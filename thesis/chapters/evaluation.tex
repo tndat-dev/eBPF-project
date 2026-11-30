@@ -510,6 +510,40 @@ Hành động event-generator bị bắt & báo kèm & 238/241 & 549/556 (98,7\%
   \textbf{Cạnh lượt v6} (mô hình v5): tập chính 315/315 so với 296/296, control 1/315 so với 0/296, p95 0,45 s so với 0,46 s; chấm cửa sổ p95 0,23 s ở cả hai.
 \end{itemize}
 
+\subsection{Sau lượt cuối 1119: tải theo giờ, nhánh session và dữ liệu học nhiều ngày}\label{sec:after-final}
+
+Lượt 1119 để lộ hai chỗ chưa đo được. Thứ nhất, mọi lượt trước chỉ áp năm chế độ tải trong 90 phút đầu rồi giữ \emph{steady} tới hết, nên mô hình học và được đo gần như chỉ trên một chế độ tải. Thứ hai, gần hết gánh cảnh báo đến từ process mới. Các bước dưới đây đều có protocol đăng ký trước, và đều chạy offline trên dữ liệu đã thu, trước lượt live cuối duy nhất ở mục~\ref{sec:token-live-diurnal}.
+
+\textbf{Tải theo giờ trong ngày} (protocol \texttt{load-\allowbreak{}diurnal-\allowbreak{}v1}). Hồ sơ tải mới đặt sáu chế độ theo giờ Việt Nam như một cửa hàng thật: đêm thấp tải, cao điểm 8 giờ và trưa, giờ hành chính có công cụ báo cáo, đợt burst lúc 8 giờ 30 và 20 giờ, bảo trì đêm. Mỗi ranh giới lệch ngẫu nhiên có seed tới ±10 phút. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}pipeline/\allowbreak{}traffic\_\allowbreak{}profile.py}. Một capture 24 giờ theo hồ sơ này (\texttt{pulse-\allowbreak{}token-\allowbreak{}capture-\allowbreak{}diurnal-\allowbreak{}1121}) cho thấy mô hình học trên tải steady bị quá tải ở burst: tỉ lệ khối 60 s vượt ngưỡng là 4,70\% ở burst, 1,54\% ở peak, 0,50--0,66\% ở các chế độ khác. Fit lại trên capture này hạ mức gộp xuống 0,71\%, nhưng burst vẫn 4,10\%. Biên nhận: \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261123/\allowbreak{}diurnal-\allowbreak{}capture/}.
+
+\textbf{Nhánh session} (protocol \texttt{session-\allowbreak{}stream-\allowbreak{}v1} và amendment 2). Hệ S1a chấm phần native của cửa sổ bằng mô hình t3 của workload ở ngưỡng t3. Phần session (process vào qua exec và các process con) được chấm bằng một mô hình session gộp ở $\alpha'$ 0,00015. Trên dataset không có process session, nên S1a trùng t3 theo cách dựng. Chấm lại trên các khoảng của lượt 1119, S1a giữ nguyên recall (296/296, tool của image 666/666, event-generator 549/556, control 0/694) và hạ gánh trên đuôi normal từ 0,362 xuống 0,273 đợt/replica-giờ. Hai biến thể đã thử mà không nhận, vì làm hỏng kết quả dataset:
+\begin{itemize}
+\tightlist
+\item S1, phần native ở $\alpha'$ 0,00015: trên dataset nó chính là t3 ở 0,00015, nên LID-DS 2021 development giảm từ 529 xuống 523/544.
+\item Ngưỡng theo số sự kiện của cửa sổ (protocol \texttt{load-\allowbreak{}threshold-\allowbreak{}v1}): báo nhầm trên dataset tăng 2--7 lần, còn mức gộp trên cụm không giảm.
+\end{itemize}
+Biên nhận: \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261123/\allowbreak{}session-\allowbreak{}stream/}, \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261124/\allowbreak{}load-\allowbreak{}threshold/}.
+
+\textbf{Vòng cải thiện 2} (protocol \texttt{improvement-\allowbreak{}round-\allowbreak{}2}, code \texttt{scripts/\allowbreak{}analysis/\allowbreak{}improvement\_\allowbreak{}round2.py}). Chẩn đoán cảnh báo lúc tải cao cho thấy khoảng 95\% sự kiện bất ngờ nhất là lời gọi quen theo thứ tự mới (futex EAGAIN, sched\_yield, rt\_sigreturn, epoll\_ctl, accept4). Bốn ứng viên đổi cách chấm đều không giữ được kết quả t3 trên dataset (LID-DS 2021 development 529/544 với 5 bản ghi báo nhầm; LID-DS 2019 development 310/321 với 9):
+\begin{itemize}
+\tightlist
+\item A2, bỏ futex, sched\_yield, rt\_sigreturn khỏi điểm: 526/544, LID-DS 2019 báo nhầm 13.
+\item A3, mỗi 4-gram chỉ tính một lần: 528/544, LID-DS 2019 309/321.
+\item A4, đòi hai cửa sổ liên tiếp vượt ngưỡng: 286/544.
+\item A5, Kneser--Ney thay Witten--Bell: 530/544 với 6 bản ghi báo nhầm, LID-DS 2019 288/321.
+\end{itemize}
+A6 được nhận: mỗi workload có $\alpha'$ riêng, bằng $\alpha'$ nhân $\min(1,\ \text{mức gộp}/\text{mức của workload})$, tức chỉ hạ mức báo cho workload ồn. A6 chỉ áp trên cụm, hạ mức gộp giữ ra từ 0,706\% xuống 0,678\% mà không mất recall. B1 (cho mô hình session gộp học phiên của các lệnh vận hành khác, rồi đo trên lệnh giữ ra) chỉ hạ số phiên bị gắn cờ ở 2/10 lệnh (printenv 65 → 54/65, hostname 44 → 42/52), nên không nhận. Biên nhận: \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261124/\allowbreak{}improvement-\allowbreak{}round-\allowbreak{}2/}.
+
+\textbf{Dữ liệu học ba ngày và vòng burst} (protocol \texttt{burst-\allowbreak{}round-\allowbreak{}v1}). Fit cuối học từ ba nguồn: capture hai ngày theo giờ (\texttt{pulse-\allowbreak{}token-\allowbreak{}capture-\allowbreak{}diurnal2-\allowbreak{}1124}, có lệnh vận hành định kỳ), capture một ngày ở trên, và đuôi normal của lượt 1119. Trên khối giữ ra của capture 1124 với A6, burst vẫn ở 2,44\%, gấp 3,49 lần mức gộp 0,698\%. Các khối vượt ngưỡng lúc burst rải trên 16/21 workload, đều theo từng phút trong đợt, và không khối nào thuộc pod mới khởi động. Cả dữ liệu học chỉ có khoảng 66 phút burst, nên mô hình chưa thấy đủ thứ tự lời gọi dưới tải này.
+
+Một capture 8 giờ theo hồ sơ ``ngày sale'' (12 đợt burst 10--15 phút, tổng 2,59 giờ; \texttt{pulse-\allowbreak{}token-\allowbreak{}capture-\allowbreak{}sale-\allowbreak{}1127}) được thêm vào dữ liệu học. Trên cùng các khối của capture 1124, burst giảm còn 1,71\% {[}1,29; 2,27{]} và mức gộp còn 0,631\%, tỉ lệ 2,71. Mọi chế độ khác cũng giảm. Dataset không phải chấm lại, vì chỉ dữ liệu học trên cụm thay đổi.
+
+Học ba ngày có một cái giá, thấy được trên các khoảng của lượt 1119. Lệnh vận hành bị gắn cờ giảm từ 594/606 (fit một ngày) xuống 428--465/606. Tấn công bằng tool của image giảm từ 666/666 xuống 634/666 (95,2\%). Fit ba ngày có và không có capture sale cho đúng cùng 634/666, nên mức giảm này đến từ việc học lệnh vận hành định kỳ, không đến từ dữ liệu burst. Bước tấn công này là một vòng \texttt{sh} gọi \texttt{cat}, \texttt{ls}, \texttt{sleep}, rất giống thao tác vận hành. Vì vậy, với một mô hình chỉ thấy chuỗi syscall, học thao tác vận hành như normal làm giảm cả báo nhầm lẫn khả năng bắt tấn công dùng đúng các công cụ đó. Biên nhận: \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261127/\allowbreak{}final-\allowbreak{}fit-\allowbreak{}3day/}, \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261128/\allowbreak{}burst-\allowbreak{}round/}.
+
+\subsection{Lượt live cuối theo giờ trong ngày}\label{sec:token-live-diurnal}
+
+Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128} (28--30/11, 50 giờ, protocol \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}v1}, đăng ký trước khi lượt bắt đầu) chạy hệ thống cuối: S1a + A6 với fit \texttt{pulse-\allowbreak{}live-\allowbreak{}burst-\allowbreak{}fit-\allowbreak{}1128}, probe có mã chương trình của phiên exec, tải theo giờ suốt lượt, và campaign 945 trial như lượt 1119. Kết quả: chờ phân tích.
+
 \section{RQ4: tách tấn công khỏi process vô hại mới}\label{sec:benign}
 
 Mô hình gắn cờ gần như mọi process mới đi vào container qua \texttt{kubectl exec}, dù vô hại:
