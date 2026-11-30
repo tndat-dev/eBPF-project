@@ -185,7 +185,7 @@ def evaluate(trials, windows, features_only, systems=None):
                 calls.update(feat[0]); events += feat[1]; errors += feat[2]; n += 1
         family = (t.get('scenario') if t['label'] == 'attack' else t.get('command') if t['label'] in ('admin', 'eventgen')
                   else t['label'])
-        rows.append(dict(pair=t['pair'], label=t['label'], family=family, workload=t['workload'], rate=pair['rate'], pad=pad,
+        rows.append(dict(pair=t['pair'], label=t['label'], family=family, workload=t['workload'], rate=pair['rate'], pad=pad, start=t['start'],
                          s0=hit['S0'], hits=hit, alarm_windows=n, session_events=events, error_events=errors,
                          calls={str(k): v for k, v in calls.items()}))
     rate = lambda kn: dict(k=kn[0], n=kn[1], rate=kn[0] / kn[1] if kn[1] else None, ci95=live.wilson(kn[0], kn[1]))
@@ -221,6 +221,76 @@ def burden(alarms, seconds, systems=SYSTEMS):
         total = sum(per_w.values())
         out[s] = dict(episodes=total, per_replica_hour=total / hours if hours else None, by_workload=dict(per_w.most_common()))
     return dict(replica_hours=hours, systems=out)
+
+
+def regime_of(schedule):
+    """load-diurnal-v1: regime at time t from CONFIG.json traffic_schedule ([{start, end, regime}]), None outside."""
+    import bisect
+    starts = [p['start'] for p in schedule]
+
+    def at(t):
+        i = bisect.bisect_right(starts, t) - 1
+        return schedule[i]['regime'] if i >= 0 and t < schedule[i]['end'] else None
+    return at
+
+
+def read_tail_regime_seconds(job):
+    """Replica-seconds per regime of one decisions.jsonl on the normal tail (rows as rule_intent.read_tail_decisions)."""
+    path, lo, hi, spans, schedule = job
+    at, seconds = regime_of(schedule), Counter()
+    with open_sealed(Path(path)) as stream:
+        for line in stream:
+            if '"candidate-raw-score-only"' not in line:
+                continue
+            end = la._field(line, 'window_end')
+            if end is None:
+                continue
+            end = float(end)
+            if lo <= end < hi and not live.in_spans(end, spans):
+                seconds[at(end)] += live.WINDOW_SECONDS
+    return seconds
+
+
+def by_regime(rows, alarms, seconds, at, systems, minimum=30):
+    """load-diurnal-v1 H9 and H10. H9: primary-set attack recall (and control, operator-command, harmless-binary,
+    lotl and event-generator rates) per regime at the interval start; tested where a regime holds >= minimum
+    primary-set trials. H10: burden per regime on the normal tail (an episode counts in the regime of its first alarm;
+    replica-hours per regime from the tail decision rows); no regime above 3 x the pooled burden."""
+    sets = defaultdict(lambda: defaultdict(lambda: {s: [0, 0] for s in systems}))
+    for r in rows:
+        name = 'attack-primary' if r['label'] == 'attack' and not r['pad'] and r['rate'] in la.PRIMARY else (
+            r['label'] if not r['pad'] else None)
+        if name is None:
+            continue
+        for s in systems:
+            c = sets[at(r['start'])][name][s]
+            c[0] += bool(r['hits'][s]); c[1] += 1
+    rate = lambda kn: dict(k=kn[0], n=kn[1], rate=kn[0] / kn[1] if kn[1] else None, ci95=live.wilson(kn[0], kn[1]))
+    recall = {str(g): {n: {s: rate(v) for s, v in row.items()} for n, row in sorted(per.items())} for g, per in sets.items()}
+    h9 = {}
+    for s in systems:
+        tested = {g: per['attack-primary'][s] for g, per in recall.items() if 'attack-primary' in per
+                  and per['attack-primary'][s]['n'] >= minimum}
+        h9[s] = dict(tested=tested, passes=all(v['rate'] >= .95 for v in tested.values()) if tested else None)
+    hours = {str(g): v / 3600 for g, v in seconds.items()}
+    total_h = sum(hours.values())
+    burden_by, h10 = {}, {}
+    for s in systems:
+        times = defaultdict(list)
+        for key, workload, end, flags, *_ in alarms:
+            if flags.get(s):
+                times[key].append(end)
+        per = Counter()
+        for ts in times.values():
+            for start, _ in bc.episodes(sorted(ts)):
+                per[str(at(start))] += 1
+        pooled = sum(per.values()) / total_h if total_h else None
+        rows_s = {g: dict(episodes=per.get(g, 0), replica_hours=h, per_replica_hour=per.get(g, 0) / h if h else None,
+                          ratio=(per.get(g, 0) / h) / pooled if h and pooled else None) for g, h in sorted(hours.items())}
+        burden_by[s] = dict(pooled=pooled, regimes=rows_s)
+        ratios = [v['ratio'] for v in rows_s.values() if v['ratio'] is not None]
+        h10[s] = dict(max_ratio=max(ratios) if ratios else None, passes=all(x <= 3 for x in ratios) if ratios else None)
+    return dict(recall=recall, H9=h9, burden=burden_by, H10=h10)
 
 
 def main():
@@ -276,6 +346,12 @@ def main():
         doc['burden']['by_stream'] = {s: dict(Counter('session' if sess and not nat else 'mixed' if sess else 'native'
                                                       for *_, f, sess, nat in alarms if f.get(s))) for s in systems}
         doc['admin_by_command'] = admin_by_command(rows, systems, a.routine.split(','))
+        schedule = cfg.get('traffic_schedule') if cfg.get('traffic_profile') else None
+        if schedule:                                                     # load-diurnal-v1 H9, H10
+            with Pool(a.jobs) as pool:
+                reg = sum(pool.map(read_tail_regime_seconds, [(f, tail[0], tail[1], excluded, schedule) for f in decisions],
+                                   chunksize=1), Counter())
+            doc['regimes'] = by_regime(rows, alarms, reg, regime_of(schedule), systems)
         ia = lambda k, s: intervals.get(k, {}).get(s, {})
         crit = {}
         for s in systems[1:]:

@@ -84,3 +84,22 @@ def test_session_branch_config_applies_the_a6_scale():
     assert abs(doc['native_thresholds']['w'] - ss.gumbel_threshold((4.0, 1.0), 0.00015)) < 1e-12
     assert abs(doc['native_thresholds']['v'] - ss.gumbel_threshold((4.0, 1.0), 0.0003)) < 1e-12
     assert doc['alpha_scale'] == {'v': 1.3, 'w': 0.5}
+
+
+def test_by_regime_tests_recall_where_enough_trials_and_burden_ratio_per_regime():
+    sched = [dict(start=0, end=100, regime='night'), dict(start=100, end=200, regime='burst')]
+    at = ss.regime_of(sched)
+    assert at(50) == 'night' and at(150) == 'burst' and at(250) is None
+    row = lambda start, hit, label='attack', rate=12, pad=0: dict(label=label, rate=rate, pad=pad, start=start,
+                                                                  hits={'S1': hit})
+    rows = [row(10, True)] * 30 + [row(110, True)] * 29 + [row(120, False)] + [row(130, False, 'control')]
+    # night: 2 episodes (alarms 0 and 60 s apart are separate; 1 s apart merge), burst: 1 episode
+    alarms = [(('p', 'c'), 'w', t, {'S1': True}) for t in (10, 11, 70)] + [(('q', 'c'), 'w', 150, {'S1': True})]
+    out = ss.by_regime(rows, alarms, {'night': 7200, 'burst': 3600}, at, ('S1',))
+    assert out['recall']['night']['attack-primary']['S1']['rate'] == 1.0
+    assert out['recall']['burst']['attack-primary']['S1']['k'] == 29 and out['recall']['burst']['control']['S1']['n'] == 1
+    assert set(out['H9']['S1']['tested']) == {'night', 'burst'} and out['H9']['S1']['passes'] is True
+    b = out['burden']['S1']
+    assert b['regimes']['night']['episodes'] == 2 and b['regimes']['burst']['episodes'] == 1
+    assert abs(b['pooled'] - 1.0) < 1e-9 and abs(b['regimes']['burst']['ratio'] - 1.0) < 1e-9
+    assert out['H10']['S1']['passes'] is True
