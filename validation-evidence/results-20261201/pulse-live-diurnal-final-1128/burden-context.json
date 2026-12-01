@@ -1,0 +1,136 @@
+{
+ "pulse-live-diurnal-final-1128": {
+  "schema": "improvement-round-v1-burden-context",
+  "run": "pulse-live-diurnal-final-1128",
+  "protocol": "sentinel_pulse/protocol/improvement-round-v1-amendment-1.json (D10, D11)",
+  "delta_seconds": 5.0,
+  "incident_gap_seconds": 600.0,
+  "replica_hours": 850.1563888888888,
+  "normal_hours": 12.854302919308344,
+  "episodes": {
+   "all": 297,
+   "single_replica": 283,
+   "multi_replica": 14,
+   "per_replica_hour": {
+    "all": 0.3493474893344787,
+    "single_replica": 0.3328799309146716
+   }
+  },
+  "by_workload": {
+   "production/aims-frontend:web": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 3
+   },
+   "production/aims-kafka-dual-role:kafka": {
+    "single": 27,
+    "multi": 0,
+    "incidents": 22
+   },
+   "production/aims-kafka-entity-operator:topic-operator": {
+    "single": 5,
+    "multi": 0,
+    "incidents": 5
+   },
+   "production/aims-kafka-entity-operator:user-operator": {
+    "single": 6,
+    "multi": 0,
+    "incidents": 6
+   },
+   "production/aims-minio-pool-0:minio": {
+    "single": 10,
+    "multi": 6,
+    "incidents": 3
+   },
+   "production/aims-minio-pool-0:sidecar": {
+    "single": 6,
+    "multi": 0,
+    "incidents": 6
+   },
+   "production/aims-postgres-cnpg:postgres": {
+    "single": 7,
+    "multi": 0,
+    "incidents": 6
+   },
+   "production/aims-rabbitmq-server:rabbitmq": {
+    "single": 12,
+    "multi": 0,
+    "incidents": 11
+   },
+   "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+    "single": 11,
+    "multi": 0,
+    "incidents": 11
+   },
+   "production/aims-redis:aims-redis": {
+    "single": 6,
+    "multi": 0,
+    "incidents": 6
+   },
+   "production/aims-waypoint:istio-proxy": {
+    "single": 6,
+    "multi": 2,
+    "incidents": 2
+   },
+   "production/api-gateway:app": {
+    "single": 13,
+    "multi": 0,
+    "incidents": 9
+   },
+   "production/auth-service:app": {
+    "single": 17,
+    "multi": 0,
+    "incidents": 16
+   },
+   "production/cart-service:app": {
+    "single": 8,
+    "multi": 0,
+    "incidents": 8
+   },
+   "production/catalog-service:app": {
+    "single": 15,
+    "multi": 0,
+    "incidents": 12
+   },
+   "production/inventory-service:app": {
+    "single": 49,
+    "multi": 6,
+    "incidents": 28
+   },
+   "production/notification-service:app": {
+    "single": 15,
+    "multi": 0,
+    "incidents": 12
+   },
+   "production/order-service:app": {
+    "single": 35,
+    "multi": 0,
+    "incidents": 21
+   },
+   "production/payment-service:app": {
+    "single": 10,
+    "multi": 0,
+    "incidents": 10
+   },
+   "production/search-recommendation-service:app": {
+    "single": 6,
+    "multi": 0,
+    "incidents": 6
+   },
+   "production/security-telemetry-service:app": {
+    "single": 16,
+    "multi": 0,
+    "incidents": 14
+   }
+  },
+  "incidents": {
+   "total": 217,
+   "per_day": 405.15615920153135
+  },
+  "attack_harm": {
+   "detected": 1423,
+   "multi_replica": 1,
+   "share": 0.0007027406886858749
+  }
+ }
+}

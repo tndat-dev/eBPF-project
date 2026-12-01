@@ -1,6 +1,6 @@
 \chapter{Đánh giá}
 
-Hệ thống cuối là mô hình token \textbf{t3} (lấy trung bình 3 độ bất ngờ lớn nhất, bỏ 0,5\% cực đại, $\alpha' = 0{,}0003$; mục~\ref{sec:lidds2019}). Trên LID-DS 2021 official nó đạt cả ba tiêu chí: recall 97,25\%, precision theo tỉ lệ của dataset 98,8\%, p95 1,54 s. Trên cụm thật, mô hình đạt cả bốn kỳ vọng đã đăng ký ở mọi lượt live. Lượt cuối \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}1119} (45 giờ) bắt 296/296 tấn công ở tốc độ chính và không báo control idle nào, với p95 0,46 s; nó cũng bắt mọi trial ở tốc độ chậm 0,1 và 0,5 lần/s, ở nhịp bật--tắt 10 s và khi pha loãng 300 cặp syscall quen. Điểm yếu chính là mô hình gắn cờ gần như mọi process vô hại mới: binary đối chứng 288/288, lệnh quản trị 254/260. Chương này đi theo thứ tự các câu hỏi nghiên cứu, sau phần phương pháp.
+Hệ thống cuối là mô hình token \textbf{t3} (lấy trung bình 3 độ bất ngờ lớn nhất, bỏ 0,5\% cực đại, $\alpha' = 0{,}0003$; mục~\ref{sec:lidds2019}). Trên LID-DS 2021 official nó đạt cả ba tiêu chí: recall 97,25\%, precision theo tỉ lệ của dataset 98,8\%, p95 1,54 s. Trên cụm thật, mô hình đạt cả bốn kỳ vọng đã đăng ký ở mọi lượt live. Lượt cuối \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128} (50 giờ, tải theo giờ trong ngày, t3 với nhánh session S1a và A6; mục~\ref{sec:token-live-diurnal}) bắt 311/311 tấn công ở tốc độ chính và không báo control idle nào, với p95 0,48 s; nó cũng bắt mọi trial ở tốc độ chậm 0,1 và 0,5 lần/s, ở nhịp bật--tắt 10 s, khi pha loãng 300 cặp syscall quen, và ở mọi chế độ tải. Điểm yếu chính là mô hình gắn cờ gần như mọi process vô hại mới: binary đối chứng 728/728, lệnh vận hành 490/662. Chương này đi theo thứ tự các câu hỏi nghiên cứu, sau phần phương pháp.
 
 \section{Phương pháp}
 
@@ -380,7 +380,7 @@ Kết quả này đúng như kỳ vọng: benchmark tĩnh không có tấn công
 
 \section{RQ3: trên cụm thật}\label{sec:token-live}
 
-Mô hình token đã chạy bốn lượt live blind trên cả 21 workload: hai lượt 24 giờ với cấu hình v5 (bên dưới), lượt v6 sau khi đổi cụm (mục~\ref{sec:token-live-v6}) và lượt cuối 45 giờ với hệ thống cuối t3 (mục~\ref{sec:token-live-final}). Ngưỡng fit trước khi lượt chạy bắt đầu và không đổi trong lượt.
+Mô hình token đã chạy năm lượt live blind trên cả 21 workload: hai lượt 24 giờ với cấu hình v5 (bên dưới), lượt v6 sau khi đổi cụm (mục~\ref{sec:token-live-v6}), lượt thứ tư 45 giờ với t3 (mục~\ref{sec:token-live-final}) và lượt cuối 50 giờ dưới tải theo giờ trong ngày, với t3 cùng nhánh session và A6 (mục~\ref{sec:token-live-diurnal}). Ngưỡng fit trước khi lượt chạy bắt đầu và không đổi trong lượt.
 
 \begin{itemize}
 \tightlist
@@ -455,7 +455,7 @@ Tấn công pha loãng PAD 30 / PAD 300 bị bắt & ≥ 95\% & \multicolumn{2}{
   \textbf{Issue của lượt:} chỉ có khoảng trống nhịp (9, 7 và 1 lần trên ba worker); map 4-gram không rơi gram nào.
 \end{itemize}
 
-\subsection{Lượt cuối: hệ thống t3, tấn công chậm, bật--tắt và event-generator}\label{sec:token-live-final}
+\subsection{Lượt thứ tư: hệ thống t3, tấn công chậm, bật--tắt và event-generator}\label{sec:token-live-final}
 
 Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}1119} (19--21/11, 45 giờ, protocol \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}v1}, đăng ký trước khi lượt bắt đầu) chạy hệ thống cuối: mô hình t3 một mình trên đường cảnh báo, fit \texttt{pulse-\allowbreak{}live-\allowbreak{}v7-\allowbreak{}fit-\allowbreak{}1118} từ 12 giờ normal của lượt thu v6 cộng normal của lượt v5 ngoài các trial; nhánh đếm chạy shadow. So với lượt v6, campaign thêm:
 
@@ -474,7 +474,7 @@ Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}1119} (1
 Mỗi trial vẫn có control idle 17 s, một lệnh quản trị của bộ v6, binary vô hại, bước tấn công fixture và bước tấn công bằng tool của image, theo thứ tự xáo bằng seed. Pha chọn 90 phút ở đầu lượt và khoảng 9,5 giờ normal không có campaign ở cuối lượt. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}attack/\allowbreak{}preview\_\allowbreak{}campaign.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}pulse\_\allowbreak{}live\_\allowbreak{}v4.py}; biên nhận \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261121/\allowbreak{}pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}1119/}.
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.38\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.14\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.26\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}@{}}
-\caption{Lượt cuối, mô hình t3: tập chính (6, 12, 24 lần/s) và mọi tốc độ (0,1--24 lần/s); trial pha loãng và bật--tắt báo riêng.}\label{tab:token-live-final}\\
+\caption{Lượt thứ tư, mô hình t3: tập chính (6, 12, 24 lần/s) và mọi tốc độ (0,1--24 lần/s); trial pha loãng và bật--tắt báo riêng.}\label{tab:token-live-final}\\
 \toprule\noalign{}
 Chỉ số & Kỳ vọng & Tập chính {[}CI 95\%{]} & Mọi tốc độ \\
 \midrule\noalign{}
@@ -510,7 +510,7 @@ Hành động event-generator bị bắt & báo kèm & 238/241 & 549/556 (98,7\%
   \textbf{Cạnh lượt v6} (mô hình v5): tập chính 315/315 so với 296/296, control 1/315 so với 0/296, p95 0,45 s so với 0,46 s; chấm cửa sổ p95 0,23 s ở cả hai.
 \end{itemize}
 
-\subsection{Sau lượt cuối 1119: tải theo giờ, nhánh session và dữ liệu học nhiều ngày}\label{sec:after-final}
+\subsection{Sau lượt thứ tư (1119): tải theo giờ, nhánh session và dữ liệu học nhiều ngày}\label{sec:after-final}
 
 Lượt 1119 để lộ hai chỗ chưa đo được. Thứ nhất, mọi lượt trước chỉ áp năm chế độ tải trong 90 phút đầu rồi giữ \emph{steady} tới hết, nên mô hình học và được đo gần như chỉ trên một chế độ tải. Thứ hai, gần hết gánh cảnh báo đến từ process mới. Các bước dưới đây đều có protocol đăng ký trước, và đều chạy offline trên dữ liệu đã thu, trước lượt live cuối duy nhất ở mục~\ref{sec:token-live-diurnal}.
 
@@ -542,7 +542,39 @@ Học ba ngày có một cái giá, thấy được trên các khoảng của l�
 
 \subsection{Lượt live cuối theo giờ trong ngày}\label{sec:token-live-diurnal}
 
-Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128} (28--30/11, 50 giờ, protocol \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}v1}, đăng ký trước khi lượt bắt đầu) chạy hệ thống cuối: S1a + A6 với fit \texttt{pulse-\allowbreak{}live-\allowbreak{}burst-\allowbreak{}fit-\allowbreak{}1128}, probe có mã chương trình của phiên exec, tải theo giờ suốt lượt, và campaign 945 trial như lượt 1119. Kết quả: chờ phân tích.
+Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128} (28--30/11, 50 giờ, protocol \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}v1}, đăng ký trước khi lượt bắt đầu) chạy hệ thống cuối: S1a + A6 với fit \texttt{pulse-\allowbreak{}live-\allowbreak{}burst-\allowbreak{}fit-\allowbreak{}1128}, probe có mã chương trình của phiên exec, tải theo giờ suốt lượt, và campaign 945 trial như lượt 1119. Phân tích: \texttt{scripts/\allowbreak{}final\_\allowbreak{}analysis\_\allowbreak{}1130.sh}; biên nhận \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261201/\allowbreak{}pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128/}.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.36\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.42\linewidth-2\tabcolsep\relax}@{}}
+\caption{Lượt live cuối theo giờ trong ngày (S1a + A6): các giả thuyết đã đăng ký.}\label{tab:token-live-diurnal}\\
+\toprule\noalign{}
+Giả thuyết & Kỳ vọng & Kết quả \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+H0: tập chính (6, 12, 24 lần/s) & recall, precision ≥ 95\%; control ≤ 5\%; p95 ≤ 3 s & 311/311 {[}98,8; 100{]}; precision 100\%; control 0/311; p95 0,48 s \\
+H3: pha loãng PAD 300 & ≥ 95\% & 104/104 \\
+H7: tốc độ 0,1 và 0,5 lần/s & ≥ 95\% mỗi mức & 105/105 và 103/103 \\
+H8: bật--tắt 10 s & ≥ 95\% & 103/103 (control 1/103) \\
+H9: recall theo chế độ tải (chế độ có ≥ 30 trial chính) & ≥ 95\% mỗi chế độ & 100\% ở cả năm: night 100/100, peak 67/67, steady 60/60, recovery 43/43, toolmix 35/35 (burst chỉ có 6 trial, 6/6, không đủ để xét) \\
+H10: gánh theo chế độ trên đuôi normal & không chế độ nào > 3 × mức gộp & gộp 0,350 đợt/replica-giờ; cao nhất burst 0,72 (2,07 lần), peak 0,54 (1,55 lần) \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Cả sáu giả thuyết đều đạt.} Trên mọi trial, mô hình bắt 728/728 tấn công fixture ở mọi tốc độ từ 0,1 tới 24 lần/s, không báo control idle nào (0/728), bắt 546/550 hành động event-generator và 695/728 tấn công bằng tool của image (95,5\%, đúng như dự báo ở mục~\ref{sec:after-final}).
+\item
+  \textbf{Gánh cảnh báo} trên 12,8 giờ đuôi normal (30/11 06:35--19:23) là 297 đợt trên 850,2 replica-giờ: \textbf{0,349 đợt/replica-giờ} {[}0,249; 0,473{]}. Chấm lại offline trên cùng cửa sổ: t3 cả cửa sổ (S0) cho 0,472 và sẽ trượt H10 (burst 3,44 lần mức gộp); S1a không có A6 cho 0,362. Với cùng mô hình, nhánh session mang phần lớn mức giảm (0,472 → 0,362), A6 thêm một phần nhỏ (→ 0,350).
+\item
+  \textbf{Process vô hại mới vẫn là điểm yếu:} binary đối chứng 728/728, lệnh vận hành 490/662 (74\%; lượt 1119: 585/606). Lệnh định kỳ đã học trong capture giảm rõ (sleep 11/69, find 38/60), còn lệnh chưa học vẫn bị gắn cờ gần hết (head, printenv, whoami, ls\_tmp 100\%).
+\item
+  \textbf{Mô hình theo chương trình (B2, offline):} với mức tối thiểu 50 khối, lệnh định kỳ bị gắn cờ giảm từ 226/423 xuống 73/423, tấn công không đổi. Nhưng gánh trên đuôi normal tăng hơn gấp đôi (0,350 → 0,787) và control lên 2/728, nên B2 không phải ứng viên cho đường cảnh báo. Ở mức 200 khối đã đăng ký, B2 không giúp lệnh định kỳ (233/423).
+\item
+  \textbf{Đường tới người nhận:} bridge giao 5.615/5.615 đợt, p95 từ decision tới Alertmanager 0,08 s. Kernel → Alertmanager cho trial tấn công có p95 \textbf{0,75 s} (lượt 1119: 3,04 s, trước khi sửa chỉ mục case RCA). RCA đặt tấn công ở hạng 1 trong 65,0\% case và trong top 5 ở 86,4\%.
+\item
+  \textbf{Sức khoẻ của lượt:} cả ba worker chạy đủ 180.000 s; \texttt{insert\_fail} 0; chấm 23,7 triệu cửa sổ live (p95 0,32 s sau khi cửa sổ đóng); chấm lại offline 155.845 cửa sổ trong các khoảng trial cho đúng điểm live (chênh lớn nhất 0). Không cặp trial nào dừng giữa chừng.
+\end{itemize}
 
 \section{RQ4: tách tấn công khỏi process vô hại mới}\label{sec:benign}
 
@@ -551,7 +583,7 @@ Mô hình gắn cờ gần như mọi process mới đi vào container qua \text
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Binary vô hại:} 313/315 trial tập chính ở lượt 1109, 314/314 ở lượt v5 và 288/288 ở lượt cuối (t3); mọi tốc độ 522/525, 520/522 và 672/672.
+  \textbf{Binary vô hại:} 313/315 trial tập chính ở lượt 1109, 314/314 ở lượt v5 và 288/288 ở lượt thứ tư (t3); mọi tốc độ 522/525, 520/522 và 672/672.
 \item
   \textbf{Lệnh quản trị thật} (lượt v5; mỗi trial một lệnh trong \texttt{ls}, \texttt{cat}, \texttt{ps}, \texttt{env}, \texttt{id}, \texttt{sh}, \texttt{python}, \texttt{date}, \texttt{uname}, \texttt{df}; lệnh mà image không có thì không tính): 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%). Sáu lệnh bị gắn cờ ở mọi lần chạy; thấp nhất là \texttt{uname} 43/49, \texttt{python} 34/38 và \texttt{date} 45/50. Lớp này chưa từng được dùng để chọn bất cứ gì.
 \end{itemize}
@@ -604,12 +636,12 @@ Proxy có hai điểm mù: nó không phân biệt một gram của phiên exec 
 \end{itemize}
 Proof token cũ vẫn đạt (mỗi syscall đúng một token) trên cả ba worker. LID-DS 2021 không có runtime exec nên mọi sự kiện là native và kết quả của mục~\ref{sec:lidds} không đổi.
 
-\textbf{Luồng native trên cụm (lượt v6, giả thuyết H1, đăng ký trước; lặp lại ở lượt cuối với t3).} Chấm riêng phần native của mỗi cửa sổ (cả cửa sổ trừ phần session mà probe báo) bằng đúng mô hình và ngưỡng của workload. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}native\_\allowbreak{}stream.py}.
+\textbf{Luồng native trên cụm (lượt v6, giả thuyết H1, đăng ký trước; lặp lại ở lượt thứ tư với t3).} Chấm riêng phần native của mỗi cửa sổ (cả cửa sổ trừ phần session mà probe báo) bằng đúng mô hình và ngưỡng của workload. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}native\_\allowbreak{}stream.py}.
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.28\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}@{}}
-\caption{Mọi tốc độ: khoảng bị gắn cờ khi chấm cả cửa sổ (đường cảnh báo) và khi chỉ chấm phần native; lượt v6 (v5) và lượt cuối (t3).}\label{tab:native-stream}\\
+\caption{Mọi tốc độ: khoảng bị gắn cờ khi chấm cả cửa sổ (đường cảnh báo) và khi chỉ chấm phần native; lượt v6 (v5) và lượt thứ tư (t3).}\label{tab:native-stream}\\
 \toprule\noalign{}
-Khoảng & v6: cả cửa sổ & v6: native & Lượt cuối: cả cửa sổ & Lượt cuối: native \\
+Khoảng & v6: cả cửa sổ & v6: native & Lượt thứ tư: cả cửa sổ & Lượt thứ tư: native \\
 \midrule\noalign{}
 \endhead
 \bottomrule\noalign{}
@@ -625,9 +657,9 @@ Event-generator & -- & -- & 549/556 & 0/556 \\
 \begin{itemize}
 \tightlist
 \item
-  \textbf{H1 đạt, và lặp lại với t3:} phần native gần như không gắn cờ lệnh quản trị và binary vô hại (mức đăng ký $\leq$ 5\%; lượt cuối 0/606 và 1/672). Đây là cơ chế \emph{học được} đầu tiên của đồ án tách được process vô hại mới khỏi hành vi của chính workload.
+  \textbf{H1 đạt, và lặp lại với t3:} phần native gần như không gắn cờ lệnh quản trị và binary vô hại (mức đăng ký $\leq$ 5\%; lượt thứ tư 0/606 và 1/672). Đây là cơ chế \emph{học được} đầu tiên của đồ án tách được process vô hại mới khỏi hành vi của chính workload.
 \item
-  \textbf{Cái giá đi kèm:} tấn công của campaign vào qua \texttt{kubectl exec} nên thuộc luồng session, và trên phần native không tấn công nào bị bắt (lượt cuối: fixture 0/694, tool của image 0/666, event-generator 0/556). Giới hạn này đã ghi trước trong protocol. Vì vậy chỉ chấm phần native không thay được đường cảnh báo; quyết định phải biết cửa sổ báo đến từ luồng nào, và luồng session cần một cách xử lý riêng (mục~\ref{sec:rule-layer} cho thấy luật R1 không phải cách đó).
+  \textbf{Cái giá đi kèm:} tấn công của campaign vào qua \texttt{kubectl exec} nên thuộc luồng session, và trên phần native không tấn công nào bị bắt (lượt thứ tư: fixture 0/694, tool của image 0/666, event-generator 0/556). Giới hạn này đã ghi trước trong protocol. Vì vậy chỉ chấm phần native không thay được đường cảnh báo; quyết định phải biết cửa sổ báo đến từ luồng nào, và luồng session cần một cách xử lý riêng (mục~\ref{sec:rule-layer} cho thấy luật R1 không phải cách đó).
 \item
   Luồng native chỉ được thử với normal và hoạt động vô hại trên cụm. Với tấn công chạy bên trong process của dịch vụ, bằng chứng là LID-DS 2021, nơi mọi sự kiện là native.
 \end{itemize}
@@ -681,16 +713,16 @@ Gộp mọi tốc độ: recall 521/522 ở cả hai; lệnh quản trị 422/43
   \textbf{Tấn công fixture không đổi:} 315/315 ở cả hai hệ, vì binary của nó không thuộc image.
 \end{itemize}
 
-\textbf{Lặp lại ở lượt cuối (t3).} Trên tập chính, R1 hạ lệnh quản trị từ 254/260 xuống 0/260 và tấn công bằng tool của image từ 286/286 xuống 0/286; tấn công fixture giữ 296/296. Kết luận không đổi khi đổi mô hình. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rule\_\allowbreak{}e\_\allowbreak{}benefit.py}.
+\textbf{Lặp lại ở lượt thứ tư (t3).} Trên tập chính, R1 hạ lệnh quản trị từ 254/260 xuống 0/260 và tấn công bằng tool của image từ 286/286 xuống 0/286; tấn công fixture giữ 296/296. Kết luận không đổi khi đổi mô hình. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rule\_\allowbreak{}e\_\allowbreak{}benefit.py}.
 
 Vì vậy R1, ở dạng hiện tại, \textbf{không được nhận} vào đường cảnh báo: lợi (xoá báo nhầm lệnh quản trị) và hại (bỏ sót mọi tấn công living-off-the-land) cùng đến từ một điều kiện, nên không có ngưỡng nào giữ được cái này mà bỏ cái kia. Thẻ dòng dõi (mục~\ref{sec:lineage}) cho biết lệnh nào vào qua phiên exec, nhưng chưa cho biết phiên đó có hại hay không.
 
 \subsection{Luật song song: danh mục ý đồ, có và không có luật}\label{sec:rule-intent}
 
-Theo thứ tự ``chốt mô hình trước, thêm luật sau'', protocol \texttt{rule-\allowbreak{}intent-\allowbreak{}v1} (đăng ký 21/11, trước khi tính bất kỳ cờ nào của luật; khi đó chỉ kết quả của mô hình một mình là đã biết) thử một luật chạy \emph{song song} với mô hình trên lượt cuối: một cửa sổ kích hoạt luật khi nó có một syscall thuộc danh mục ý đồ đóng băng từ 30/10 theo nguồn ngoài (seccomp mặc định của Docker, luật của Falco và Tracee): \texttt{ptrace}, \texttt{setns}, \texttt{unshare}, \texttt{mount}, \texttt{pivot\_\allowbreak{}root}, \texttt{capset}, \texttt{setuid}, \texttt{setgid}, \texttt{seccomp}, \texttt{execveat}, \texttt{chmod}, và \texttt{mprotect} ở pha ổn định (không có \texttt{execve} trong cửa sổ đó và cửa sổ trước). Luật chỉ thêm cảnh báo, không bỏ cảnh báo nào của mô hình. Mức nhận vào đường cảnh báo: thêm ít nhất một khoảng lotl hay event-generator bị bắt, control idle $\leq$ 5\%, và gánh $\leq$ 1,76 đợt/replica-giờ. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rule\_\allowbreak{}intent.py}.
+Theo thứ tự ``chốt mô hình trước, thêm luật sau'', protocol \texttt{rule-\allowbreak{}intent-\allowbreak{}v1} (đăng ký 21/11, trước khi tính bất kỳ cờ nào của luật; khi đó chỉ kết quả của mô hình một mình là đã biết) thử một luật chạy \emph{song song} với mô hình trên lượt thứ tư: một cửa sổ kích hoạt luật khi nó có một syscall thuộc danh mục ý đồ đóng băng từ 30/10 theo nguồn ngoài (seccomp mặc định của Docker, luật của Falco và Tracee): \texttt{ptrace}, \texttt{setns}, \texttt{unshare}, \texttt{mount}, \texttt{pivot\_\allowbreak{}root}, \texttt{capset}, \texttt{setuid}, \texttt{setgid}, \texttt{seccomp}, \texttt{execveat}, \texttt{chmod}, và \texttt{mprotect} ở pha ổn định (không có \texttt{execve} trong cửa sổ đó và cửa sổ trước). Luật chỉ thêm cảnh báo, không bỏ cảnh báo nào của mô hình. Mức nhận vào đường cảnh báo: thêm ít nhất một khoảng lotl hay event-generator bị bắt, control idle $\leq$ 5\%, và gánh $\leq$ 1,76 đợt/replica-giờ. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rule\_\allowbreak{}intent.py}.
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}@{}}
-\caption{Lượt cuối, mọi tốc độ: mô hình một mình, luật một mình, mô hình hoặc luật.}\label{tab:rule-intent}\\
+\caption{Lượt thứ tư, mọi tốc độ: mô hình một mình, luật một mình, mô hình hoặc luật.}\label{tab:rule-intent}\\
 \toprule\noalign{}
 Khoảng & Mô hình & Luật & Mô hình hoặc luật \\
 \midrule\noalign{}
@@ -775,7 +807,7 @@ Syscall/s & Gram khác nhau mỗi cửa sổ (trung vị) & Gram không ghi đư
 
 Map bắt đầu bỏ gram ở 400.000 syscall/s trên một cgroup; tới 300.000 syscall/s, khoảng 142.610 gram mỗi cửa sổ, chưa mất gram nào. Thời gian loader đọc map tăng theo số gram: 0,33 s (lâu nhất 0,41 s) ở 300.000 syscall/s, còn ở 400.000 syscall/s lần đọc lâu nhất là 0,63 s, vượt nhịp 0,5 s. Cửa sổ nặng nhất của cả node ở lượt v5 chỉ có 6.901 gram, nên tải thật còn cách giới hạn khoảng 20 lần. Khi map đầy, gram bị bỏ và loader đếm số lần ghi hỏng; worker không biết cửa sổ đó thiếu, nên đây là một đường né mà kẻ tấn công tạo tải lớn có thể dùng (mục~\ref{sec:limits-adaptive}).
 
-\textbf{Chi phí trên request của ứng dụng thật} (protocol \texttt{app-\allowbreak{}overhead-\allowbreak{}v1}, chạy như hướng D7 của vòng cải thiện, 19/11). Tải mở 8 request/s qua Istio ingress, 12 vòng xen kẽ 300 s tắt probe và 300 s bật probe (build của lượt cuối, chế độ gram, mọi container production được theo dõi) trên cả ba worker; 25.920/25.921 request, không lỗi. Code: \texttt{scripts/\allowbreak{}app\_\allowbreak{}overhead\_\allowbreak{}ab.py}.
+\textbf{Chi phí trên request của ứng dụng thật} (protocol \texttt{app-\allowbreak{}overhead-\allowbreak{}v1}, chạy như hướng D7 của vòng cải thiện, 19/11). Tải mở 8 request/s qua Istio ingress, 12 vòng xen kẽ 300 s tắt probe và 300 s bật probe (build của lượt thứ tư, chế độ gram, mọi container production được theo dõi) trên cả ba worker; 25.920/25.921 request, không lỗi. Code: \texttt{scripts/\allowbreak{}app\_\allowbreak{}overhead\_\allowbreak{}ab.py}.
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.32\linewidth-2\tabcolsep\relax}@{}}
 \caption{Độ trễ request khi tắt và bật probe token.}\label{tab:app-overhead}\\
@@ -838,11 +870,11 @@ Cảnh báo → case, p50 / p95 & 2,33 s / 2,61 s \\
   \textbf{Thứ tự không quyết định hạng 1 (giả thuyết H6):} với thứ tự bước xáo ngẫu nhiên, binary fixture đứng hạng 1 trong 268/355 case khi tấn công chạy sau binary vô hại (75,5\%) và 272/356 khi chạy trước (76,4\%), tổng 75,9\%. Mức thấp hơn lượt v5 đến từ thiết kế trial của v6: mỗi trial có hai tấn công. Một phân tích thăm dò (không đăng ký trước) cho thấy trong 162 trên 170 case mà fixture không đứng đầu, nghi phạm hạng 1 là process của bước tấn công bằng tool-của-image trong cùng trial (\texttt{sh}, \texttt{cat}, \texttt{rm}).
 \end{itemize}
 
-\textbf{Lượt cuối.} Bridge có hàng đợi đẩy bền (từ vòng cải thiện sau lượt v6) và nhãn luồng native/session trên mỗi cảnh báo. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}bridge\_\allowbreak{}delivery.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}alert\_\allowbreak{}delivery\_\allowbreak{}latency.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}coverage.py}.
+\textbf{Lượt thứ tư.} Bridge có hàng đợi đẩy bền (từ vòng cải thiện sau lượt v6) và nhãn luồng native/session trên mỗi cảnh báo. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}bridge\_\allowbreak{}delivery.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}alert\_\allowbreak{}delivery\_\allowbreak{}latency.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}coverage.py}.
 \begin{itemize}
 \tightlist
 \item
   \textbf{Tới Alertmanager:} cả 5.313/5.313 đợt cảnh báo của lượt đều tới, không có khoảng nghẽn; từ decision tới lúc nhận p50 0,084 s, p95 3,23 s, p99 4,96 s. Tính từ sự kiện kernel của tấn công, đường push báo ở 749/809 trial tấn công với p50 0,62 s, p95 3,04 s; 56 trial còn lại khớp một cảnh báo đã mở từ bước trước của cùng trial nên không có lần đẩy mới. Đường push chậm hơn lượt v6 (p95 1,53 s), trong khi độ trễ tới cuối cửa sổ báo không đổi (0,46 s): phần thêm nằm sau decision (p95 3,23 s so với 1,21 s ở lượt v6). Phân rã theo từng đoạn cho thấy worker (p95 0,25 s) và Alertmanager (p95 0,006 s) không đổi; độ trễ nằm ở lúc bridge đọc luồng decision, và nó nhảy lên khi thư mục RCA vượt 2.000 case (p95 0,07 s dưới 2.000 case, 3,5 s ở 3.000--5.000). Nguyên nhân là chỉ mục case của bridge chỉ giữ 2.000 tóm tắt, nên mỗi lần quét (mỗi giây) đọc lại mọi case đã bị bỏ, chặn vòng chính 3,7 s mỗi lần trên 4.915 case của lượt. Bản sửa nhớ mọi file đã đọc và chỉ giới hạn phần tóm tắt: lần quét còn 0,036 s trên cùng thư mục. Lượt v6 cũng chịu lỗi này ở phần cuối lượt. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ops/\allowbreak{}rca\_\allowbreak{}view.py}.
 \item
-  \textbf{RCA:} 766/809 tấn công có case riêng (24 được gộp sau một case khác, 19 sau case của binary vô hại); binary fixture đứng hạng 1 trong 68,8\% case và trong top 5 ở 93,2\%; theo thứ tự, 258/377 (68,4\%) khi chạy sau binary vô hại và 269/389 (69,2\%) khi chạy trước. Mỗi trial lượt cuối có ba bước tấn công (fixture, tool của image, event-generator), nên hạng 1 của riêng fixture thấp hơn lượt v6. Từ cảnh báo tới case p50 2,6 s, p95 8,7 s.
+  \textbf{RCA:} 766/809 tấn công có case riêng (24 được gộp sau một case khác, 19 sau case của binary vô hại); binary fixture đứng hạng 1 trong 68,8\% case và trong top 5 ở 93,2\%; theo thứ tự, 258/377 (68,4\%) khi chạy sau binary vô hại và 269/389 (69,2\%) khi chạy trước. Mỗi trial lượt thứ tư có ba bước tấn công (fixture, tool của image, event-generator), nên hạng 1 của riêng fixture thấp hơn lượt v6. Từ cảnh báo tới case p50 2,6 s, p95 8,7 s.
 \end{itemize}

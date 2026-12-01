@@ -1,0 +1,92 @@
+{
+ "pool/session|prog:0": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/dc0bd3e15cac5954.lm.json.gz",
+  "lm_sha256": "8e0980e6d980a1b11241b2a58a94d0de46027ac0e0a7f228c62ac164c848d9bf",
+  "threshold": 12.8071435632977,
+  "top": 3
+ },
+ "pool/session|prog:10461": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/b37a1e63318ce8e0.lm.json.gz",
+  "lm_sha256": "9a1d00b2a20e604e40bf98556c3600628fcff457cbbafbd0022701a6effaf536",
+  "threshold": 7.565741024435148,
+  "top": 3
+ },
+ "pool/session|prog:10683": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/4e7c0e272df88dfc.lm.json.gz",
+  "lm_sha256": "2ee86820aa7653f7d970a65b448b6cbc9252faf3ef2bcd27e187183f45804c39",
+  "threshold": 0.23122778563842947,
+  "top": 3
+ },
+ "pool/session|prog:19409": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/0f32aa121be14a25.lm.json.gz",
+  "lm_sha256": "43be639e0f43a39e969f07b5ae18e1f06149de822dcd9033455eb3dfda4b08e5",
+  "threshold": 0.841919057922251,
+  "top": 3
+ },
+ "pool/session|prog:20721": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/6072b08f077eb398.lm.json.gz",
+  "lm_sha256": "c82088b913bd8fb5a4d315938f8a4f563d912e557c2570249666244fa6515611",
+  "threshold": 1.1947104496283185,
+  "top": 3
+ },
+ "pool/session|prog:2153": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/9cac9c283c54ac46.lm.json.gz",
+  "lm_sha256": "408874da6810d3c02593a89229e75e95c38a6042f97b69a5c076e78c841bd05c",
+  "threshold": 6.757643166396227,
+  "top": 3
+ },
+ "pool/session|prog:23588": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/bbb2687e0ebab4c2.lm.json.gz",
+  "lm_sha256": "71225dda160ce40e4e0a9d27811b38205c408c0c87a3a39bd4293acc5fd0eec1",
+  "threshold": 1.7917684680942767,
+  "top": 3
+ },
+ "pool/session|prog:24586": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/aa2b80ec8a859045.lm.json.gz",
+  "lm_sha256": "d0e09b329e90f72d57647aabe61710a5e42e3640cfeb0294a17b2e0b63c8ec0c",
+  "threshold": 5.837356204745477,
+  "top": 3
+ },
+ "pool/session|prog:26022": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/fd6e0b73e2b1b4cc.lm.json.gz",
+  "lm_sha256": "0cc3df8b5ed60704accb4cc6392c6beb15f6654720edb86ca8f3d3499ca1e5df",
+  "threshold": 5.455082418530615,
+  "top": 3
+ },
+ "pool/session|prog:29178": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/d037715ddf9b1693.lm.json.gz",
+  "lm_sha256": "f5f479d8c28058057a7f3de9076d59dfac749614b86be1578d262e7220b942bb",
+  "threshold": 4.742560442853471,
+  "top": 3
+ },
+ "pool/session|prog:32396": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/658d0942a2cb9a91.lm.json.gz",
+  "lm_sha256": "69523db1e7285600afee675d02da7012422882f0c4432718f3a9ad122da5f72e",
+  "threshold": 1.7917945560191695,
+  "top": 3
+ },
+ "pool/session|prog:32443": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/906ee493420f29e0.lm.json.gz",
+  "lm_sha256": "e3cc00969a49049a6d53a1365a6efcde35fcc353ef69963eb722b4fdc6b3e99a",
+  "threshold": 4.861361510497925,
+  "top": 3
+ },
+ "pool/session|prog:3648": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/996bc50730a1fcbe.lm.json.gz",
+  "lm_sha256": "03a1f043271c8baebfe714d169a74c58924dc6a533c1c6f2fffb45cc60a24978",
+  "threshold": 5.656969773422285,
+  "top": 3
+ },
+ "pool/session|prog:4345": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/f2be00aa8fee6774.lm.json.gz",
+  "lm_sha256": "48f3e83c29b6af6d4f2adfe9227f6b8d0815d39fce57068c92a2be4c24bb31ab",
+  "threshold": 1.7917680825152196,
+  "top": 3
+ },
+ "pool/session|prog:5345": {
+  "lm": "/var/tmp/final-analysis-1130/session-prog-50/6c2eb9a754a8cfda.lm.json.gz",
+  "lm_sha256": "394eff7a47986a3da31e6307989f5de9af35fd16e4e12dbf01a82810e21b38fb",
+  "threshold": 7.8368228376403195,
+  "top": 3
+ }
+}

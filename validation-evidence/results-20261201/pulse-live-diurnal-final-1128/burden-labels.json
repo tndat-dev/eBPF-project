@@ -1,0 +1,2424 @@
+{
+ "schema": "pulse-live-final-v1-burden-labels",
+ "run": "pulse-live-diurnal-final-1128",
+ "window_before": 300.0,
+ "window_after": 60.0,
+ "reasons": [
+  "BackOff",
+  "Created",
+  "Evicted",
+  "Failed",
+  "Killing",
+  "Preempted",
+  "Pulled",
+  "ScalingReplicaSet",
+  "Scheduled",
+  "Started",
+  "SuccessfulCreate",
+  "SuccessfulDelete",
+  "SuccessfulRescale",
+  "SuccessfulUpdate",
+  "Unhealthy"
+ ],
+ "k8s_recorded_until": 1796041275.0125573,
+ "episodes": 297,
+ "by_stream": {
+  "mixed": 149,
+  "native": 148
+ },
+ "k8s_labelled": 3,
+ "k8s_by_reason": {
+  "SuccessfulUpdate": 3
+ },
+ "k8s_by_workload": {
+  "production/aims-rabbitmq-server:rabbitmq": 3
+ },
+ "after_k8s_record_end": 0,
+ "stream_of_labelled": {
+  "native": 3
+ },
+ "episodes_list": [
+  {
+   "workload": "production/auth-service:app",
+   "start": 1795995542.556,
+   "end": 1795995542.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1795995832.118,
+   "end": 1795995832.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1795995922.576,
+   "end": 1795995922.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1795995922.576,
+   "end": 1795995922.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1795996211.118,
+   "end": 1795996211.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1795996372.556,
+   "end": 1795996372.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1795996638.056,
+   "end": 1795996638.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1795997558.618,
+   "end": 1795997558.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1795997687.576,
+   "end": 1795997687.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1795998216.576,
+   "end": 1795998216.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1795998301.576,
+   "end": 1795998301.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1795998322.056,
+   "end": 1795998322.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1795999107.556,
+   "end": 1795999107.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1795999378.556,
+   "end": 1795999378.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1795999490.618,
+   "end": 1795999490.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1795999490.618,
+   "end": 1795999490.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1795999490.618,
+   "end": 1795999490.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1795999490.618,
+   "end": 1795999490.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1795999747.056,
+   "end": 1795999747.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1795999775.118,
+   "end": 1795999775.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1795999866.556,
+   "end": 1795999866.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796000125.618,
+   "end": 1796000125.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796000221.576,
+   "end": 1796000221.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796000243.556,
+   "end": 1796000243.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796000378.076,
+   "end": 1796000378.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796000701.076,
+   "end": 1796000701.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796000763.118,
+   "end": 1796000763.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796000763.576,
+   "end": 1796000763.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796001314.576,
+   "end": 1796001314.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796001663.576,
+   "end": 1796001663.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796001669.076,
+   "end": 1796001669.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796001763.576,
+   "end": 1796001763.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796001775.576,
+   "end": 1796001775.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796001963.576,
+   "end": 1796001963.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796002278.556,
+   "end": 1796002278.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796002510.576,
+   "end": 1796002510.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796002592.076,
+   "end": 1796002592.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796002653.618,
+   "end": 1796002653.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796002777.576,
+   "end": 1796002777.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796002835.618,
+   "end": 1796002835.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796002864.576,
+   "end": 1796002864.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796002865.118,
+   "end": 1796002865.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796003114.556,
+   "end": 1796003114.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796003119.618,
+   "end": 1796003119.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796003183.576,
+   "end": 1796003183.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:topic-operator",
+   "start": 1796003272.076,
+   "end": 1796003272.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796003305.618,
+   "end": 1796003305.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796003463.576,
+   "end": 1796003463.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796003757.576,
+   "end": 1796003757.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796003767.556,
+   "end": 1796003767.556,
+   "stream": "native",
+   "k8s": [
+    "SuccessfulUpdate"
+   ],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796003882.118,
+   "end": 1796003882.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796003974.056,
+   "end": 1796003974.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004018.556,
+   "end": 1796004018.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004020.056,
+   "end": 1796004020.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004021.576,
+   "end": 1796004021.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004037.118,
+   "end": 1796004037.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004038.056,
+   "end": 1796004038.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004068.118,
+   "end": 1796004068.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004078.576,
+   "end": 1796004078.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004107.556,
+   "end": 1796004107.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004217.118,
+   "end": 1796004217.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004219.118,
+   "end": 1796004219.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004228.576,
+   "end": 1796004228.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004250.056,
+   "end": 1796004250.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004258.056,
+   "end": 1796004258.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004294.056,
+   "end": 1796004294.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004314.556,
+   "end": 1796004314.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796004315.056,
+   "end": 1796004315.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004343.618,
+   "end": 1796004343.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796004363.576,
+   "end": 1796004363.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004392.056,
+   "end": 1796004392.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796004392.618,
+   "end": 1796004392.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796004464.056,
+   "end": 1796004464.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796004628.118,
+   "end": 1796004628.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796004639.076,
+   "end": 1796004639.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796004759.576,
+   "end": 1796004759.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796004760.118,
+   "end": 1796004760.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796004904.076,
+   "end": 1796004904.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796004929.056,
+   "end": 1796004929.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796004937.618,
+   "end": 1796004937.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796004998.576,
+   "end": 1796004998.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796004998.576,
+   "end": 1796004998.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796005078.576,
+   "end": 1796005078.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796005529.618,
+   "end": 1796005529.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796005855.076,
+   "end": 1796005855.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796005952.056,
+   "end": 1796005952.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796005992.076,
+   "end": 1796005992.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796006164.076,
+   "end": 1796006164.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-frontend:web",
+   "start": 1796006419.076,
+   "end": 1796006419.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796006561.576,
+   "end": 1796006561.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796006612.056,
+   "end": 1796006612.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796006666.076,
+   "end": 1796006666.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796006688.576,
+   "end": 1796006688.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796006743.056,
+   "end": 1796006743.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796006764.076,
+   "end": 1796006764.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796006816.576,
+   "end": 1796006816.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796006963.076,
+   "end": 1796006963.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796007063.618,
+   "end": 1796007063.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796007127.576,
+   "end": 1796007127.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796007402.576,
+   "end": 1796007402.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796007459.118,
+   "end": 1796007459.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796007631.576,
+   "end": 1796007631.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796007689.556,
+   "end": 1796007689.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796007940.618,
+   "end": 1796007940.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796008554.618,
+   "end": 1796008554.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796008561.056,
+   "end": 1796008561.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796008574.118,
+   "end": 1796008574.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796008574.618,
+   "end": 1796008574.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796008574.618,
+   "end": 1796008574.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796008614.118,
+   "end": 1796008614.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796009064.076,
+   "end": 1796009064.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796009151.576,
+   "end": 1796009151.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796009278.556,
+   "end": 1796009278.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:topic-operator",
+   "start": 1796009487.076,
+   "end": 1796009487.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796009812.056,
+   "end": 1796009812.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796010063.618,
+   "end": 1796010063.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796010316.056,
+   "end": 1796010316.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796010339.618,
+   "end": 1796010339.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796010904.576,
+   "end": 1796010904.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796011300.576,
+   "end": 1796011300.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796011397.056,
+   "end": 1796011397.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796011788.576,
+   "end": 1796011788.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796012196.056,
+   "end": 1796012196.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796012266.076,
+   "end": 1796012266.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796013061.576,
+   "end": 1796013061.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796013310.118,
+   "end": 1796013310.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796013871.118,
+   "end": 1796013871.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796013964.618,
+   "end": 1796013964.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796013965.618,
+   "end": 1796013965.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796013980.056,
+   "end": 1796013980.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796014028.618,
+   "end": 1796014028.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-frontend:web",
+   "start": 1796014157.076,
+   "end": 1796014157.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796014264.576,
+   "end": 1796014264.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796014422.576,
+   "end": 1796014422.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796014532.576,
+   "end": 1796014532.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796014565.076,
+   "end": 1796014565.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796014565.618,
+   "end": 1796014566.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796014587.618,
+   "end": 1796014587.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796014805.618,
+   "end": 1796014805.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796015031.618,
+   "end": 1796015031.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796015416.576,
+   "end": 1796015416.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796015564.118,
+   "end": 1796015564.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796015774.556,
+   "end": 1796015774.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796015832.056,
+   "end": 1796015832.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796015846.076,
+   "end": 1796015846.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796016053.576,
+   "end": 1796016053.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796016069.076,
+   "end": 1796016069.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796016130.118,
+   "end": 1796016130.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796016145.118,
+   "end": 1796016145.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796016364.618,
+   "end": 1796016364.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796016552.576,
+   "end": 1796016552.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796016665.076,
+   "end": 1796016665.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796016712.056,
+   "end": 1796016713.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796016712.118,
+   "end": 1796016713.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796016838.576,
+   "end": 1796016838.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-frontend:web",
+   "start": 1796016881.556,
+   "end": 1796016881.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:minio",
+   "start": 1796016944.618,
+   "end": 1796016944.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796017025.076,
+   "end": 1796017025.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796017264.618,
+   "end": 1796017264.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796017266.118,
+   "end": 1796017266.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796017345.118,
+   "end": 1796017345.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796017490.118,
+   "end": 1796017490.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796017566.118,
+   "end": 1796017566.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796017651.056,
+   "end": 1796017651.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796017717.076,
+   "end": 1796017717.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796017804.618,
+   "end": 1796017804.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796017859.576,
+   "end": 1796017859.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796017909.118,
+   "end": 1796017909.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796018164.618,
+   "end": 1796018164.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796019375.076,
+   "end": 1796019375.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796019481.118,
+   "end": 1796019481.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796020045.118,
+   "end": 1796020045.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796020149.056,
+   "end": 1796020149.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796020234.118,
+   "end": 1796020234.118,
+   "stream": "native",
+   "k8s": [
+    "SuccessfulUpdate"
+   ],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796020257.076,
+   "end": 1796020257.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796020505.076,
+   "end": 1796020505.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796020579.556,
+   "end": 1796020579.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796020691.056,
+   "end": 1796020691.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796021059.556,
+   "end": 1796021059.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796021250.556,
+   "end": 1796021250.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796021291.618,
+   "end": 1796021291.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796021291.618,
+   "end": 1796021291.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796021332.576,
+   "end": 1796021332.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796021350.576,
+   "end": 1796021350.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796021350.576,
+   "end": 1796021350.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796021350.576,
+   "end": 1796021350.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796022371.076,
+   "end": 1796022371.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796022463.118,
+   "end": 1796022463.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796023105.576,
+   "end": 1796023105.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796023144.118,
+   "end": 1796023144.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796023805.118,
+   "end": 1796023805.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796023865.576,
+   "end": 1796023865.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796023987.056,
+   "end": 1796023987.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796024021.556,
+   "end": 1796024021.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796024411.076,
+   "end": 1796024411.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796024573.618,
+   "end": 1796024573.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796024754.056,
+   "end": 1796024754.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796024767.118,
+   "end": 1796024767.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796024888.118,
+   "end": 1796024888.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796024919.056,
+   "end": 1796024919.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796025365.118,
+   "end": 1796025365.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796025365.118,
+   "end": 1796025365.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796026029.076,
+   "end": 1796026029.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796026398.076,
+   "end": 1796026398.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796026737.056,
+   "end": 1796026737.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796026798.076,
+   "end": 1796026798.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796026798.076,
+   "end": 1796026798.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796026924.118,
+   "end": 1796026924.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796027500.118,
+   "end": 1796027500.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796027658.556,
+   "end": 1796027658.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796027694.076,
+   "end": 1796027694.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796028000.618,
+   "end": 1796028000.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796028115.618,
+   "end": 1796028115.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796028613.576,
+   "end": 1796028613.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796028667.118,
+   "end": 1796028667.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796028973.556,
+   "end": 1796028973.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796029265.618,
+   "end": 1796029265.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796029559.618,
+   "end": 1796029559.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796030043.076,
+   "end": 1796030043.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796030106.076,
+   "end": 1796030106.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796030298.056,
+   "end": 1796030298.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796030373.118,
+   "end": 1796030373.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796030402.118,
+   "end": 1796030402.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796030428.076,
+   "end": 1796030428.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796030428.076,
+   "end": 1796030428.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796030604.576,
+   "end": 1796030604.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796030921.076,
+   "end": 1796030921.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796031415.118,
+   "end": 1796031415.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796031798.556,
+   "end": 1796031798.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796032181.056,
+   "end": 1796032181.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796032210.618,
+   "end": 1796032210.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796032276.618,
+   "end": 1796032276.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796032751.076,
+   "end": 1796032751.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796033072.576,
+   "end": 1796033072.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796033156.618,
+   "end": 1796033156.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796033166.076,
+   "end": 1796033166.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796033465.618,
+   "end": 1796033465.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796033514.076,
+   "end": 1796033514.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796033724.556,
+   "end": 1796033724.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796033920.618,
+   "end": 1796033920.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796034001.056,
+   "end": 1796034001.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/cart-service:app",
+   "start": 1796034001.056,
+   "end": 1796034001.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796034004.618,
+   "end": 1796034004.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796034004.618,
+   "end": 1796034004.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796034055.576,
+   "end": 1796034055.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796034055.576,
+   "end": 1796034055.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796034055.576,
+   "end": 1796034055.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796034152.076,
+   "end": 1796034152.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796034366.576,
+   "end": 1796034366.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:topic-operator",
+   "start": 1796034447.076,
+   "end": 1796034447.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796034666.576,
+   "end": 1796034666.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796034747.076,
+   "end": 1796034747.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796035307.056,
+   "end": 1796035307.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796035611.618,
+   "end": 1796035611.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796035750.118,
+   "end": 1796035750.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796035820.056,
+   "end": 1796035820.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796035871.076,
+   "end": 1796035871.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796035998.056,
+   "end": 1796035998.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796036166.576,
+   "end": 1796036166.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796036290.118,
+   "end": 1796036290.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796036396.056,
+   "end": 1796036396.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796036398.076,
+   "end": 1796036398.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796036669.076,
+   "end": 1796036669.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796037637.056,
+   "end": 1796037637.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796037655.556,
+   "end": 1796037655.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796037681.076,
+   "end": 1796037681.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796037681.076,
+   "end": 1796037681.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796037932.056,
+   "end": 1796037932.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796038232.576,
+   "end": 1796038232.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796038266.118,
+   "end": 1796038266.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796038330.056,
+   "end": 1796038330.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796038345.118,
+   "end": 1796038345.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:topic-operator",
+   "start": 1796038692.076,
+   "end": 1796038692.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796038857.076,
+   "end": 1796038857.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796039166.618,
+   "end": 1796039166.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796039167.076,
+   "end": 1796039167.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796039249.618,
+   "end": 1796039249.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796039630.118,
+   "end": 1796039630.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796039777.556,
+   "end": 1796039777.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796039778.056,
+   "end": 1796039778.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796039896.076,
+   "end": 1796039896.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796040007.076,
+   "end": 1796040007.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796040032.576,
+   "end": 1796040032.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796040070.576,
+   "end": 1796040070.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:topic-operator",
+   "start": 1796040147.076,
+   "end": 1796040147.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796040218.056,
+   "end": 1796040218.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796040346.618,
+   "end": 1796040346.618,
+   "stream": "native",
+   "k8s": [
+    "SuccessfulUpdate"
+   ],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796040348.076,
+   "end": 1796040348.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796040454.118,
+   "end": 1796040454.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796040469.118,
+   "end": 1796040469.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796040502.556,
+   "end": 1796040502.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796040744.618,
+   "end": 1796040744.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-dual-role:kafka",
+   "start": 1796040872.576,
+   "end": 1796040872.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-postgres-cnpg:postgres",
+   "start": 1796040971.576,
+   "end": 1796040971.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796041267.576,
+   "end": 1796041267.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796041269.618,
+   "end": 1796041269.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796041271.576,
+   "end": 1796041271.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  }
+ ]
+}
