@@ -99,7 +99,7 @@
   {
    "id": 2,
    "type": "stat",
-   "title": "Containers alerting now",
+   "title": "Alerting now",
    "description": "",
    "datasource": {
     "type": "prometheus",
@@ -113,7 +113,8 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "decimals": 0
     },
     "overrides": []
    },
@@ -129,7 +130,7 @@
   {
    "id": 3,
    "type": "stat",
-   "title": "Alert episodes in range",
+   "title": "Episodes",
    "description": "",
    "datasource": {
     "type": "prometheus",
@@ -143,7 +144,8 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "decimals": 0
     },
     "overrides": []
    },
@@ -159,7 +161,7 @@
   {
    "id": 4,
    "type": "stat",
-   "title": "Immediate notifications in range",
+   "title": "Immediate",
    "description": "Triage alerts routed to the immediate receiver (tripwire or security operation).",
    "datasource": {
     "type": "prometheus",
@@ -174,6 +176,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
+     "decimals": 0,
      "thresholds": {
       "mode": "absolute",
       "steps": [
@@ -209,7 +212,7 @@
   {
    "id": 5,
    "type": "stat",
-   "title": "p95 preview → Alertmanager → webhook (push)",
+   "title": "p95 push",
    "description": "Target: below 2 s, at most 3 s.",
    "datasource": {
     "type": "prometheus",
@@ -263,7 +266,7 @@
   {
    "id": 6,
    "type": "stat",
-   "title": "Decision streams connected",
+   "title": "Streams up",
    "description": "One per worker node; 3 expected.",
    "datasource": {
     "type": "prometheus",
@@ -278,6 +281,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
+     "decimals": 0,
      "thresholds": {
       "mode": "absolute",
       "steps": [
@@ -313,7 +317,7 @@
   {
    "id": 7,
    "type": "stat",
-   "title": "RCA cases in range",
+   "title": "RCA cases",
    "description": "",
    "datasource": {
     "type": "prometheus",
@@ -327,7 +331,8 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "decimals": 0
     },
     "overrides": []
    },
@@ -343,7 +348,7 @@
   {
    "id": 15,
    "type": "stat",
-   "title": "RCA cases with incomplete evidence in range",
+   "title": "RCA incomplete cases",
    "description": "Cases without suspects or without runtime events: their suspect list cannot be trusted.",
    "datasource": {
     "type": "prometheus",
@@ -358,6 +363,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
+     "decimals": 0,
      "thresholds": {
       "mode": "absolute",
       "steps": [
@@ -397,7 +403,7 @@
   {
    "id": 16,
    "type": "stat",
-   "title": "RCA events dropped (ring full) in range",
+   "title": "RCA events dropped",
    "description": "Events the RCA ring dropped because it reached its count cap; network events go first, process, credential and file events only when no network event is left.",
    "datasource": {
     "type": "prometheus",
@@ -412,6 +418,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
+     "decimals": 0,
      "thresholds": {
       "mode": "absolute",
       "steps": [
@@ -427,14 +434,27 @@
      },
      "color": {
       "mode": "thresholds"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "no RCA status",
+         "color": "red",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=\"ring_events_dropped_by_cap\"}[$__range])) or vector(0)",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=\"ring_events_dropped_by_cap\"}[$__range]))",
      "legendFormat": "",
      "instant": false
     }
@@ -447,7 +467,7 @@
   {
    "id": 17,
    "type": "stat",
-   "title": "RCA process events dropped in range",
+   "title": "RCA process drops",
    "description": "Process, credential, file or ptrace events dropped: cases in this period may miss their suspects.",
    "datasource": {
     "type": "prometheus",
@@ -462,6 +482,7 @@
    "fieldConfig": {
     "defaults": {
      "unit": "short",
+     "decimals": 0,
      "thresholds": {
       "mode": "absolute",
       "steps": [
@@ -477,14 +498,27 @@
      },
      "color": {
       "mode": "thresholds"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "no RCA status",
+         "color": "red",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_(process|credential|file|ptrace)\"}[$__range])) or vector(0)",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_(process|credential|file|ptrace)\"}[$__range]))",
      "legendFormat": "",
      "instant": false
     }
@@ -497,7 +531,7 @@
   {
    "id": 18,
    "type": "stat",
-   "title": "RCA service status age",
+   "title": "RCA status age",
    "description": "Seconds since the RCA service last wrote its status (about every 10 s when healthy).",
    "datasource": {
     "type": "prometheus",
@@ -531,7 +565,20 @@
      },
      "color": {
       "mode": "thresholds"
-     }
+     },
+     "mappings": [
+      {
+       "type": "special",
+       "options": {
+        "match": "null",
+        "result": {
+         "text": "no RCA status",
+         "color": "red",
+         "index": 0
+        }
+       }
+      }
+     ]
     },
     "overrides": []
    },
@@ -964,6 +1011,13 @@
         }
        },
        {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "transparent"
+        }
+       },
+       {
         "id": "mappings",
         "value": [
          {
@@ -1078,7 +1132,28 @@
       "desc": true
      }
     ]
-   }
+   },
+   "transformations": [
+    {
+     "id": "organize",
+     "options": {
+      "indexByName": {
+       "Created": 0,
+       "Case": 1,
+       "Class": 2,
+       "Notify": 3,
+       "Evidence": 4,
+       "Workload": 5,
+       "Node": 6,
+       "Top suspect": 7,
+       "Reasons": 8,
+       "Suspects": 9,
+       "Network destinations": 10,
+       "Tree": 11
+      }
+     }
+    }
+   ]
   },
   {
    "id": 14,

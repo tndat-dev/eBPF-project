@@ -22,6 +22,8 @@ CLASSES = ('tripwire', 'security_operation', 'new_binary', 'probe_only', 'other'
 def panel(pid, kind, title, x, y, w, h, targets, description='', unit='short', thresholds=None, **extra):
     """thresholds: [(value or None, color), ...] from the base up; colours the stat background."""
     defaults = dict(unit=unit)
+    if kind == 'stat' and unit == 'short':
+        defaults['decimals'] = 0
     if thresholds:
         defaults['thresholds'] = dict(mode='absolute', steps=[dict(value=v, color=c) for v, c in thresholds])
         defaults['color'] = dict(mode='thresholds')
@@ -47,41 +49,46 @@ def build(bridge):
         'not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* '
         'and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by '
         'identity and time, not proven causality).'))))
-    p.append(panel(2, 'stat', 'Containers alerting now', 0, 4, 4, 4,
+    p.append(panel(2, 'stat', 'Alerting now', 0, 4, 4, 4,
                    [prom(f'count(sentinel_pulse_preview_active{{{F},workload=~"$workload",node=~"$node"}}) or vector(0)')]))
-    p.append(panel(3, 'stat', 'Alert episodes in range', 4, 4, 4, 4,
+    p.append(panel(3, 'stat', 'Episodes', 4, 4, 4, 4,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_started"}}[$__range]))')]))
-    p.append(panel(4, 'stat', 'Immediate notifications in range', 8, 4, 4, 4,
+    p.append(panel(4, 'stat', 'Immediate', 8, 4, 4, 4,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event=~"notifications_.*"}}[$__range])) or vector(0)')],
                    description='Triage alerts routed to the immediate receiver (tripwire or security operation).',
                    thresholds=[(None, 'green'), (1, 'red')]))
-    p.append(panel(5, 'stat', 'p95 preview → Alertmanager → webhook (push)', 12, 4, 4, 4,
+    p.append(panel(5, 'stat', 'p95 push', 12, 4, 4, 4,
                    [prom(f'histogram_quantile(0.95, sum by (le) (increase(sentinel_pulse_alert_delivery_seconds_bucket{{{F},path="push"}}[$__range])))')],
                    unit='s', thresholds=[(None, 'green'), (2, 'orange'), (3, 'red')],
                    description='Target: below 2 s, at most 3 s.'))
-    p.append(panel(6, 'stat', 'Decision streams connected', 16, 4, 4, 4,
+    p.append(panel(6, 'stat', 'Streams up', 16, 4, 4, 4,
                    [prom(f'sum(sentinel_pulse_decision_stream_up{{{F}}}) or vector(0)')], description='One per worker node; 3 expected.',
                    thresholds=[(None, 'red'), (3, 'green')]))
-    p.append(panel(7, 'stat', 'RCA cases in range', 20, 4, 4, 4,
+    p.append(panel(7, 'stat', 'RCA cases', 20, 4, 4, 4,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event=~"rca_cases_.*"}}[$__range])) or vector(0)')]))
     # RCA evidence health (01/12: at peak load the RCA ring dropped the process events of 46 of 137 attack cases)
-    p.append(panel(15, 'stat', 'RCA cases with incomplete evidence in range', 0, 8, 6, 4,
+    p.append(panel(15, 'stat', 'RCA incomplete cases', 0, 8, 6, 4,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="rca_incomplete_evidence"}}[$__range])) or vector(0)')],
                    description='Cases without suspects or without runtime events: their suspect list cannot be trusted.',
                    thresholds=[(None, 'green'), (1, 'orange'), (10, 'red')]))
-    p.append(panel(16, 'stat', 'RCA events dropped (ring full) in range', 6, 8, 6, 4,
+    p.append(panel(16, 'stat', 'RCA events dropped', 6, 8, 6, 4,
                    [prom(f'sum(increase(sentinel_pulse_rca_count{{{F},name="ring_events_dropped_by_cap"}}[$__range])) or vector(0)')],
                    description='Events the RCA ring dropped because it reached its count cap; network events go first, '
                                'process, credential and file events only when no network event is left.',
                    thresholds=[(None, 'green'), (1, 'orange')]))
-    p.append(panel(17, 'stat', 'RCA process events dropped in range', 12, 8, 6, 4,
+    p.append(panel(17, 'stat', 'RCA process drops', 12, 8, 6, 4,
                    [prom(f'sum(increase(sentinel_pulse_rca_count{{{F},name=~"ring_events_dropped_by_cap_(process|credential|file|ptrace)"}}[$__range])) or vector(0)')],
                    description='Process, credential, file or ptrace events dropped: cases in this period may miss their suspects.',
                    thresholds=[(None, 'green'), (1, 'red')]))
-    p.append(panel(18, 'stat', 'RCA service status age', 18, 8, 6, 4,
+    p.append(panel(18, 'stat', 'RCA status age', 18, 8, 6, 4,
                    [prom(f'max(sentinel_pulse_rca_status_age_seconds{{{F}}})')], unit='s',
                    description='Seconds since the RCA service last wrote its status (about every 10 s when healthy).',
                    thresholds=[(None, 'green'), (60, 'orange'), (300, 'red')]))
+    for x in p:                                  # an RCA panel without data means the bridge exports no RCA status
+        if x['id'] in (16, 17, 18):
+            x['fieldConfig']['defaults']['mappings'] = [dict(type='special', options=dict(
+                match='null', result=dict(text='no RCA status', color='red', index=0)))]
+            x['targets'][0]['expr'] = x['targets'][0]['expr'].replace(' or vector(0)', '')
     p.append(panel(19, 'timeseries', 'RCA ring: events dropped per minute, by category', 0, 12, 12, 8,
                    [prom(f'sum by (name) (increase(sentinel_pulse_rca_count{{{F},name=~"ring_events_dropped_by_cap_.*"}}[1m]))',
                          '{{name}}')]))
@@ -117,6 +124,7 @@ def build(bridge):
         options=dict(showHeader=True, sortBy=[dict(displayName='Created', desc=True)]),
         description='From the alert bridge (/cases.json). Case opens the case page; Tree opens the drawing at full size. '
                     'Evidence other than "complete" means the RCA lost events of this alert.')
+    table['transformations'] = [dict(id='organize', options=dict(indexByName={t: i for i, (_, t, _) in enumerate(columns)}))]
     table['fieldConfig']['overrides'] = [
         dict(matcher=dict(id='byName', options='Case'), properties=[dict(id='links', value=[
             dict(title='Open RCA case', url=f'{bridge}/cases/${{__value.raw}}', targetBlank=True)]),
@@ -130,6 +138,7 @@ def build(bridge):
                                                                    'dashboard': dict(color='transparent', index=1)})])]),
         dict(matcher=dict(id='byName', options='Evidence'), properties=[
             dict(id='custom.cellOptions', value=dict(type='color-background')),
+            dict(id='color', value=dict(mode='fixed', fixedColor='transparent')),
             dict(id='mappings', value=[dict(type='value', options={'complete': dict(color='transparent', index=0)}),
                                        dict(type='regex', options=dict(pattern='.+', result=dict(color='orange', index=1)))])])]
     p.append(table)
