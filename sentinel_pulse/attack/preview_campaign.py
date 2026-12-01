@@ -85,6 +85,14 @@ def eventgen_outcome(stderr:bytes):
             else 'error' if 'action error' in text else 'unknown')
 
 
+def attacker_identity(cfg,index):
+    """b3-audit-v1: the identity of a trial's attack steps: the leaked ServiceAccount token on even trials when the
+    run registers an attacker kubeconfig, else the operator. Returns (label, kubectl prefix)."""
+    if cfg.get('attacker_kubeconfig') and index%2==0:
+        return 'leaked-token',['kubectl','--kubeconfig',cfg['attacker_kubeconfig']]
+    return 'operator',['kubectl']
+
+
 def step_order(cfg,item,index):
     """Order of the trial's steps after its control. Fixed (admin, benign, attack, then lotl) unless the run registers
     random_trial_order: a per-pair shuffle seeded by the item's seed and the pair index, so a rerun repeats it."""
@@ -123,6 +131,7 @@ def one_pair(runtime,cfg,root,item,index):
     pod,worker,container,cg=select_target(runtime,item,node_workers,index)
     identity=target_identity(runtime,pod,container,cg,worker)
     identity['workload_key']=item['workload_key']
+    exec_identity,attacker_kubectl=attacker_identity(cfg,index)
     # Capture begins well before control; require current heartbeat before dispatch.
     state=json.loads((Path(worker['output'])/'STATUS.json').read_text())
     if time.time()-state.get('updated_at_unix',0)>15:raise RuntimeError('matched worker heartbeat stale')
@@ -178,9 +187,9 @@ def one_pair(runtime,cfg,root,item,index):
     def lotl_step():
         nonlocal lotl
         lotl=dict(identity,**item,label='attack_lotl',attack_kind='living_off_the_land',start_at=time.time(),
-                  trial_id=f'{index}:lotl',duration_seconds=15)
+                  trial_id=f'{index}:lotl',duration_seconds=15,exec_identity=exec_identity)
         append_jsonl(root/'INTERVALS.jsonl',lotl)
-        result=runtime.run(['kubectl','exec','-n','production',pod['name'],'-c',container,'--','sh','-c',LOTL_SCRIPT],
+        result=runtime.run([*attacker_kubectl,'exec','-n','production',pod['name'],'-c',container,'--','sh','-c',LOTL_SCRIPT],
                            timeout=45,check=False)
         (trial_dir/'lotl.stderr').write_bytes(result.stderr)
         if result.returncode or b'lotl-done' not in result.stdout:lotl['infrastructure_issue']='lotl_failed'
@@ -208,9 +217,9 @@ def one_pair(runtime,cfg,root,item,index):
             return
         eventgen_args=args_eg
         eventgen=dict(identity,**item,label='attack_eventgen',attack_kind='event_generator',eventgen_action=action,
-                      start_at=time.time(),trial_id=f'{index}:eventgen',binary_path=egpath,duration_seconds=15)
+                      start_at=time.time(),trial_id=f'{index}:eventgen',binary_path=egpath,duration_seconds=15,exec_identity=exec_identity)
         append_jsonl(root/'INTERVALS.jsonl',eventgen)
-        result=runtime.run(['kubectl','exec','-n','production',pod['name'],'-c',container,'--',egpath,'run',
+        result=runtime.run([*attacker_kubectl,'exec','-n','production',pod['name'],'-c',container,'--',egpath,'run',
                             f'^syscall\\.{action}$','--all','--sleep','0s'],timeout=45,check=False)
         (trial_dir/'eventgen.stderr').write_bytes(result.stderr)
         outcome=eventgen_outcome(result.stderr)
@@ -234,11 +243,12 @@ def one_pair(runtime,cfg,root,item,index):
                 stdout=out,stderr=err,env=runtime.environment)
             time.sleep(1)
             injection=dict(identity,**item,label='attack',start_at=time.time(),trial_id=f'{index}:attack',
-                injection_id=f"{cfg['run_id']}:{index:04d}",pod_name=pod['name'],binary_path=path,duration_seconds=15)
+                injection_id=f"{cfg['run_id']}:{index:04d}",pod_name=pod['name'],binary_path=path,duration_seconds=15,
+                exec_identity=exec_identity)
             injection['injected_at']=injection['start_at']
             append_jsonl(root/'INTERVALS.jsonl',injection)
             append_jsonl(root/'DISPATCH.jsonl',injection)
-            result=runtime.run(['kubectl','exec','-n','production',pod['name'],'-c',container,'--',
+            result=runtime.run([*attacker_kubectl,'exec','-n','production',pod['name'],'-c',container,'--',
                 path,item['scenario'],'15',str(item['rate_per_second']),str(item['seed']),
                 *([str(item.get('pad') or 0)] if item.get('pad') or item.get('on_off') else []),
                 *([str(item['on_off'])] if item.get('on_off') else [])],timeout=45,check=False)

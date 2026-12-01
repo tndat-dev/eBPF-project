@@ -73,3 +73,11 @@ def test_rehearsal_takes_one_trial_of_each_kind():
     assert len(out) == 6
     assert [o['workload_controller'] for o in out] == list(REHEARSAL_TARGETS)
     assert out[1]['rate_per_second'] < 1 and out[2].get('pad') and out[3].get('on_off')
+
+
+def test_b3_attack_steps_of_even_trials_use_the_leaked_identity():
+    from sentinel_pulse.attack.preview_campaign import attacker_identity
+    assert attacker_identity({}, 2) == ('operator', ['kubectl'])
+    cfg = {'attacker_kubeconfig': '/home/dat/.kube/b3.kubeconfig'}
+    assert attacker_identity(cfg, 4) == ('leaked-token', ['kubectl', '--kubeconfig', '/home/dat/.kube/b3.kubeconfig'])
+    assert attacker_identity(cfg, 5) == ('operator', ['kubectl'])

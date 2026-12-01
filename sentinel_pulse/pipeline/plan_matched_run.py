@@ -62,7 +62,8 @@ def rehearsal_schedule(schedule):
 
 
 def plan(source,root,run_id,smoke=False,profile='custom',frozen_source=None,custom=None,rates=(6,12,24),
-         final_system=None,recalibration=None,tokens=None,local_decisions=None,rehearsal=False,traffic_profile=None):
+         final_system=None,recalibration=None,tokens=None,local_decisions=None,rehearsal=False,traffic_profile=None,
+         attacker_kubeconfig=None):
     if not re.fullmatch('[a-z0-9-]{3,60}',run_id):raise ValueError('unsafe run id')
     # custom: every pinned value comes from the command line (later runs need no code change)
     if profile!='custom' or not custom:raise ValueError('a run needs the custom profile with every pinned value')
@@ -189,6 +190,7 @@ def plan(source,root,run_id,smoke=False,profile='custom',frozen_source=None,cust
     # Xáo thứ tự trial bằng seed cố định → lịch giống hệt nếu dựng lại, nhưng không theo thứ tự workload.
     random.Random(20261015).shuffle(cfg['schedule'])
     if rehearsal:cfg['schedule']=rehearsal_schedule(cfg['schedule'])
+    if attacker_kubeconfig:cfg['attacker_kubeconfig']=str(attacker_kubeconfig)   # b3-audit-v1: leaked identity, even trials
     # load-diurnal-v1: the regimes on the Vietnamese wall clock for the whole run (pipeline/traffic_profile.py), seed kept
     if traffic_profile in ('diurnal','sale'):   # sale: burst-round-v1 sale-day capture (repeated flash sales)
         seed=int(start)%100000
@@ -243,6 +245,7 @@ if __name__=='__main__':
     p.add_argument('--on-off',help='on-off attacker (improvement-round-v1 D12): comma-separated periods in s (2-60), extra trials '
                    'at --on-off-rate with operations only in the first second of each period')
     p.add_argument('--on-off-rate',type=float,default=12)
+    p.add_argument('--attacker-kubeconfig',help='b3-audit-v1: kubeconfig of the leaked identity for the attack steps of even trials')
     p.add_argument('--traffic-profile',choices=['selection','diurnal','sale'],default='selection',
                    help='selection: five regimes in the first 90 min then steady (default); diurnal: load-diurnal-v1 day plan; '
                         'sale: burst-round-v1 repeated flash-sale cycles')
@@ -274,4 +277,4 @@ if __name__=='__main__':
                 on_off_rate=(lambda r:int(r) if r==int(r) else r)(a.on_off_rate)) if a.token_build else None
     plan(a.source,a.root,a.run_id,a.smoke,a.profile,a.frozen_source,custom,rates,final,recal,tokens,
          a.stream_root if a.local_decisions else None,rehearsal=a.rehearsal,
-         traffic_profile=None if a.traffic_profile=='selection' else a.traffic_profile)
+         traffic_profile=None if a.traffic_profile=='selection' else a.traffic_profile,attacker_kubeconfig=a.attacker_kubeconfig)

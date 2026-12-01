@@ -1,0 +1,37 @@
+{
+  "schema": "sentinel-pulse-b3-audit-v1",
+  "registered_at": "2026-12-01T19:31+07:00",
+  "registered_before": "any code, cluster change or data of this study; the audit records of pulse-live-diurnal-final-1128 rotated out (10 files x 100 MB, about 16 h kept), so B3 needs its own run",
+  "owner_decisions": [
+    "24/11: B3 (Kubernetes pods/exec audit) last, after the model is fixed, as the rule comparison (with and without)",
+    "01/12: 'chon 2': a short B3 run with the audit records kept, two exec identities, with and without the rules"
+  ],
+  "question": "does a rule on the Kubernetes API audit record of each pods/exec (who ran which command, outside the eBPF model) add detection or remove false alerts beside the model, and what does it miss",
+  "run": {
+    "name": "pulse-live-b3-audit-<MMDD>",
+    "system": "the final system unchanged: S1a + A6 with pulse-live-burst-fit-1128 (MODELS d6d1aef4..., SESSION bed55930...), probe pulse-tokens-prog-bee57bf, count branch in shadow; diurnal traffic profile",
+    "campaign": "the pulse-live-final-v1 step set (control, operator command of the v6 set, harmless binary, fixture attack, living off the land, event-generator action; seeded random order) at the primary rates 6, 12 and 24 per s only (315 trials, no slow, dilution or on-off trials)",
+    "identities": "operator steps (operator command, harmless binary) run as the cluster operator (kubernetes-admin). The three attack steps of a trial run as the operator when its index is odd (stolen operator credentials) and as the ServiceAccount production/b3-leaked when even (a leaked workload token; Role: get and list pods, create and get pods/exec in production, nothing else). Staging binaries goes through the worker, not the API, as in every run",
+    "seconds_total": "selection 5400 s + 315 trials x about 139 s + 3600 s of tail, rounded up",
+    "audit": "a light tailer on each of the three control-plane nodes keeps every audit record with objectRef.subresource exec (tail -F of the API server log, line filter) for the whole run; the API server configuration is not changed"
+  },
+  "systems": {
+    "M": "the model alone (live alerts of the alert path)",
+    "R1": "rule alone: any exec into a production pod by an identity other than the operator allow-list {kubernetes-admin} alarms on that container at the audit record time",
+    "M_or_R1": "M or R1",
+    "M_minus_R2": "M, with a session-stream alarm of a container dropped when it falls within 15 s after an operator-identity exec into that container whose command (from the audit requestURI) is exactly one of the five routine operator commands of the v6 set (find, grep, sleep, stat, wc as the campaign runs them)",
+    "M_or_R1_minus_R2": "both rules"
+  },
+  "measures": "per system on the trial intervals (alarm window ending within 15 s of the step start, as the final run): fixture attack, living-off-the-land and event-generator recall per attacker identity; idle control; harmless binary; operator commands flagged, routine and held-out; burden on the normal tail after the campaign (exec probes run by the kubelet do not pass the API and have no audit record); audit coverage (share of campaign exec steps with an audit record) and audit delay (record time minus step start)",
+  "adoption": "a rule layer is adopted when, against M: recall of every attack family >= M's for both identities, idle control <= 5 %, harmless binary and operator commands flagged not higher, burden not higher, and it changes at least one of them; otherwise reported only",
+  "known_before": [
+    "by construction R1 flags every leaked-identity exec and no stolen-operator exec; its value is the share of attacks the model would miss and the delay",
+    "R2 can only suppress the five allow-listed commands run by the operator identity; an attacker with stolen operator credentials who runs one of them is suppressed too"
+  ],
+  "code": "sentinel_pulse/attack/preview_campaign.py (attacker kubeconfig for the attack steps of even trials), sentinel_pulse/pipeline/plan_matched_run.py (--attacker-kubeconfig), scripts/launch_run.sh (ATTACKER_KUBECONFIG), scripts/analysis/b3_audit.py",
+  "rules": [
+    "rehearsal first (REHEARSAL=1): every step runs, both identities appear in the audit records",
+    "run the full cycle; no heavy job on any node during the run",
+    "the ServiceAccount, Role, RoleBinding, token and tailers are removed after the run"
+  ]
+}
