@@ -571,6 +571,8 @@ H10: gánh theo chế độ trên đuôi normal & không chế độ nào > 3 ×
 \item
   \textbf{Mô hình theo chương trình (B2, offline):} với mức tối thiểu 50 khối, lệnh định kỳ bị gắn cờ giảm từ 226/423 xuống 73/423, tấn công không đổi. Nhưng gánh trên đuôi normal tăng hơn gấp đôi (0,350 → 0,787) và control lên 2/728, nên B2 không phải ứng viên cho đường cảnh báo. Ở mức 200 khối đã đăng ký, B2 không giúp lệnh định kỳ (233/423).
 \item
+  \textbf{Chỉ phần native} (mục~\ref{sec:lineage}): lệnh vận hành 0/662, binary vô hại 0/728, nhưng cũng 0/728 tấn công, như ở lượt thứ tư; tấn công vào qua \texttt{kubectl exec} nên thuộc luồng session.
+\item
   \textbf{Đường tới người nhận:} bridge giao 5.615/5.615 đợt, p95 từ decision tới Alertmanager 0,08 s. Kernel → Alertmanager cho trial tấn công có p95 \textbf{0,75 s} (lượt 1119: 3,04 s, trước khi sửa chỉ mục case RCA). RCA đặt tấn công ở hạng 1 trong 65,0\% case và trong top 5 ở 86,4\%.
 \item
   \textbf{Sức khoẻ của lượt:} cả ba worker chạy đủ 180.000 s; \texttt{insert\_fail} 0; chấm 23,7 triệu cửa sổ live (p95 0,32 s sau khi cửa sổ đóng); chấm lại offline 155.845 cửa sổ trong các khoảng trial cho đúng điểm live (chênh lớn nhất 0). Không cặp trial nào dừng giữa chừng.

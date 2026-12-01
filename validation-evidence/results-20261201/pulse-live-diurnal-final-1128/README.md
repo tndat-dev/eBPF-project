@@ -124,4 +124,16 @@ The source is `session-stream.json.gz`, from `scripts/analysis/session_stream.py
 - **A likely cause, not yet attributed per program:** the program models are noisier than the pooled one; python's held-out exceedance in the fit is 1.16 %, against 0.26 % for the pooled session model.
 - **B2 is reported as measured; it is not a candidate for the alert path.**
 
-**Native stream.** `native-stream-h0pairs.json`, from `scripts/analysis/native_stream.py --h0-pairs`, was rerun at a 16 GB cap after an out-of-memory at 8 GB.
+**Native stream** (`native-stream-h0pairs.json`, `scripts/analysis/native_stream.py --h0-pairs`, rerun at a 16 GB cap
+after an out-of-memory at 8 GB). The native part alone, each window against the workload's t3 threshold, flags:
+
+| Set | Flagged |
+|---|---|
+| Operator commands | 0/662 |
+| Harmless binaries | 0/728 |
+| Attacks | 0/728 |
+| Living off the land | 0/728 |
+| Event generator | 0/550 |
+| Idle control | 1/728 (on-off) |
+
+H1 of pulse-live-v6-v1 is met, as on pulse-live-final-1119. The attacks enter through `kubectl exec`, so they belong to the session stream.
