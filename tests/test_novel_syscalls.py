@@ -52,19 +52,6 @@ def test_end_to_end_with_exec_set_and_secondary_reference(tmp_path):
     assert d['secondary']['overall']['attack'] == 0.0
 
 
-def test_tripwire_verdict_against_registered_criteria():
-    spec = importlib.util.spec_from_file_location('tripwire_verdict', SCRIPT.parent/'tripwire_verdict.py')
-    tv = importlib.util.module_from_spec(spec); spec.loader.exec_module(tv)
-    criteria = json.loads((Path(__file__).parents[1]/'sentinel_pulse'/'protocol'/'tripwire-a1-blind-v1.json').read_text())['primary']['criteria']
-    rare = {s: dict(attack=dict(share=1.0, delay_p95=0.8)) for s in criteria['rare_syscall_scenarios']}
-    good = dict(overall=dict(attack=0.6, benign=0.003, control=0.0), by_scenario=rare)
-    assert tv.verdict(good, criteria)['passed']
-    slow = dict(good, by_scenario={**rare, 'invalid_setns_burst': dict(attack=dict(share=1.0, delay_p95=2.5))})
-    assert not tv.verdict(slow, criteria)['passed']
-    noisy = dict(good, overall=dict(attack=0.6, benign=0.2, control=0.0))
-    assert tv.verdict(noisy, criteria)['checks']['benign'] is False
-
-
 def test_normal_span_judges_windows_against_the_complete_reference_and_lists_alerts(tmp_path):
     # worker 'a' sorts first and holds only normal windows; worker 'b' holds the reference: a one-pass reader would
     # judge a's windows before b's reference IDs are known

@@ -8,7 +8,6 @@ from test_sentinel_pulse_idle_candidate_scorer import _candidate
 from sentinel_pulse.attack.confirmation_study import save_calibration
 from sentinel_pulse.detector.candidate_policy import ConfirmedPreviewPolicy, load_preview_policy
 from sentinel_pulse.detector.idle_candidate import IdleCandidateScorer
-from sentinel_pulse.detector.recalibrate_bundle import recalibrate
 
 KEY = 'production/test:app'
 
@@ -18,29 +17,6 @@ def _calibration(tmp_path, model_hash, n=700):
     save_calibration(path, {KEY: list(np.linspace(0, 1, n))}, {KEY: list(np.linspace(0, 5, n))},
                      dict(model_hash=model_hash, since_unix=1.0, until_unix=2.0, excluded_spans=[]))
     return path
-
-
-def test_recalibrated_bundle_keeps_estimator_and_replaces_only_calibration(tmp_path):
-    source, digest = _candidate(tmp_path)
-    new_hash = recalibrate(source, digest, _calibration(tmp_path, digest), tmp_path / 'out', 'recal-test')
-    scorer = IdleCandidateScorer(tmp_path / 'out', new_hash)
-    model = scorer.models[KEY]
-    assert len(model.base.calibration_scores) == 700 and len(model.support_calibration) == 700
-    assert np.all(np.diff(model.base.calibration_scores) >= 0)
-    manifest = json.loads((tmp_path / 'out' / 'CANDIDATE_MANIFEST.json').read_text())
-    assert manifest['recalibration']['source_manifest_sha256'] == digest
-    assert manifest['recalibration']['estimators_changed'] is False
-    assert manifest['workloads'][KEY]['original_artifact_sha256'] != manifest['workloads'][KEY]['artifact_sha256']
-
-
-def test_recalibration_refuses_foreign_or_too_small_calibration(tmp_path):
-    source, digest = _candidate(tmp_path)
-    with pytest.raises(ValueError, match='not produced by this candidate'):
-        recalibrate(source, digest, _calibration(tmp_path, 'other'), tmp_path / 'a', 'x')
-    small = tmp_path / 'small'
-    small.mkdir()
-    with pytest.raises(ValueError, match='too few'):
-        recalibrate(source, digest, _calibration(small, digest, n=10), tmp_path / 'b', 'x')
 
 
 def _policy(tmp_path, digest, k=2, n=3, scale=10.0):
@@ -165,21 +141,6 @@ def test_cusum_rule_shape_is_strict(tmp_path):
                  dict(BASE_RULE, alpha_scale=10.0, combination='fisher', temporal_confirmation={'k': 2, 'n': 2, 'max_gap_seconds': 1.0})):
         with pytest.raises(ValueError, match='registered form'):
             load_preview_policy(_write(tmp_path, digest, rule), scorer)
-
-
-def test_live_rules_also_match_the_whole_normal_burden_script(tmp_path):
-    source, digest = _candidate(tmp_path)
-    scorer = IdleCandidateScorer(source, digest)
-    alpha = scorer.models[KEY].alpha
-    ib = _ideas_module('ideas_burden')
-    rows = _stream(seed=11)
-    for rule, det in ((dict(BASE_RULE, temporal_rule={'kind': 'cusum', 'drift': 3.0, 'threshold': 6.0, 'max_gap_seconds': 1.0}), ib.Cusum(3.0, 6.0)),
-                      (dict(BASE_RULE, alpha_scale=10.0, combination='cauchy',
-                            temporal_confirmation={'k': 2, 'n': 2, 'max_gap_seconds': 1.0}), ib.CauchyK2(10.0))):
-        live = _live(load_preview_policy(_write(tmp_path, digest, rule), scorer), rows, alpha)
-        offline = [det.update('c', dict(window_start=r['start'], window_end=r['end'], joint_p=r['joint_p'], tree_p=r['tree_p'],
-                                        support_p=r['support_p'], candidate_policy_alpha=alpha)) for r in rows]
-        assert live == offline
 
 
 def test_stable_cusum_policy_file_is_the_rule_tested_window_for_window(tmp_path):

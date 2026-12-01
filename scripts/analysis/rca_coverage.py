@@ -5,7 +5,7 @@ For each attack trial starting at or after --since: a case on the same node/pod/
 trigger window ends within [start, start+20 s] counts as the attack's case; otherwise the trial is
 classified as grouped by an earlier case (cooldown), expired by retention, or without a case.
 Also reports the rank of the fixture binary among stored suspects, flow presence and
-preview->case latency. Ranking with a corrected baseline is rca.evaluate_ranking --rerank-db.
+preview->case latency.
 pulse-live-v6-v1 H6: when a trial has ORDER.json (seeded random step order), the rank-1 share is also reported by
 whether the attack ran before or after the benign binary of its trial.
 """

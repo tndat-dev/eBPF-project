@@ -70,8 +70,8 @@ CODE = {
     'Khoá trước khi chấm': SP + 'pipeline/matched_worker.py (run), ' + SP + 'detector/token_model.py (TokenBranch)',
     # page 4
     # page 5
-    'LID-DS 2021 development + CB-DS': 'scripts/analysis/lidds_ml_v5.py, lidds_ml_token_crossfit.py',
-    'LID-DS 2021 official': 'scripts/analysis/lidds_ml_v5.py; t3: lidds2019_dev.py (official)',
+    'LID-DS 2021 development + CB-DS': 'scripts/analysis/lidds_token_study.py, lidds_ml_token_crossfit.py',
+    'LID-DS 2021 official': 'scripts/analysis/lidds2019_dev.py (official; v5 and t3)',
     'LID-DS 2019': 'scripts/analysis/lidds2019_dev.py, scripts/lidds2019_amendment1_run.sh',
     'Thu normal + fit trên cụm': 'scripts/launch_run.sh, scripts/analysis/token_branch_fit.py',
     'Lượt live v4–v6': 'scripts/analysis/pulse_live_v4.py, native_stream.py',
@@ -498,7 +498,7 @@ def evaluation():
     p.group(20, 290, 830, 420, 'Offline (máy phân tích .234, systemd-run có giới hạn bộ nhớ)', kind='eval', size=12)
     p.box(40, 330, 380, 170, 'Chuyển đổi và chấm', 'sentinel_pulse/lidds: convert.py<br>'
           'lidds_ml_token_alphabets.py (token), lidds_ml_token_crossfit.py (cross-fit)<br>'
-          'lidds_ml_v5.py (chọn trên development + CB-DS, chấm official một ứng viên)<br>lidds2019_dev.py (2019: split, '
+          'lidds_token_study.py (chọn trên development + CB-DS)<br>lidds2019_dev.py (official 2021 cho v5 và t3; 2019: split, '
           'development, holdout)', kind='user',
           align='left', small=10)
     p.box(440, 330, 390, 170, 'Ngưỡng', 'Gumbel theo moment trên điểm lớn nhất giữ ra của cross-fit 5 fold, bỏ 1% cao nhất; '

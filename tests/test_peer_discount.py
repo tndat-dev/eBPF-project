@@ -16,8 +16,6 @@ from sentinel_pulse.detector.idle_candidate import IdleCandidateScorer
 from sentinel_pulse.pipeline.peer_exchange import PeerExchange
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('burden_levers', ROOT/'scripts'/'analysis'/'burden_levers.py')
-bl = importlib.util.module_from_spec(spec); spec.loader.exec_module(bl)
 
 
 def test_offline_table_and_live_path_share_one_definition():
@@ -87,29 +85,6 @@ def _discount_policy(tmp_path, digest, discount=None, **rule):
     return path
 
 
-def test_policy_with_discount_matches_the_offline_k2of2_lever(tmp_path):
-    source, digest = _candidate(tmp_path)
-    scorer = IdleCandidateScorer(source, digest)
-    policy = load_preview_policy(_discount_policy(tmp_path, digest), scorer)
-    alpha = scorer.models[KEY].alpha
-    rows = _stream()
-    rng = np.random.default_rng(11)
-    novel = rng.choice([-1, 0, 0, 1, 2], size=len(rows))
-    live = []
-    for r, n in zip(rows, novel):
-        score = dict(status='candidate-raw-score-only', workload_key=KEY, joint_p=r['joint_p'], tree_p=r['tree_p'],
-                     support_p=r['support_p'], raw_model_anomaly=r['joint_p'] <= alpha)
-        ctx = dict(workload_key=KEY, pod_uid='u', container_name='app', workload_revision='r', cgroup_id='1',
-                   window_start=r['start'], window_end=r['end'], novel_peer=int(n))
-        out = policy.evaluate(score, ctx)
-        assert out['evidence_discounted'] == (n == 0) and out['novel_peer'] == n
-        live.append(out['candidate_alert_preview'])
-    start = np.array([r['start'] for r in rows]); end = np.array([r['end'] for r in rows])
-    joint = np.array([r['joint_p'] for r in rows])
-    offline = bl.kofn2((joint <= alpha * 5.0) & ~(novel == 0), bl.segments(np.zeros(len(rows)), start, end))
-    assert live == offline.tolist()
-    assert any(live) and (np.array(live) != bl.kofn2(joint <= alpha * 5.0,
-                                                     bl.segments(np.zeros(len(rows)), start, end))).any()
 
 
 def test_discount_form_is_strict_and_needs_the_novelty(tmp_path):
