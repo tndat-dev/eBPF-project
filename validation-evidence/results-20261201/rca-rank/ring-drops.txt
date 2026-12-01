@@ -1,0 +1,3 @@
+1128 drop events 1817 dropped 5393493
+{'steady': (5, 4915, 0.4), 'peak': (1773, 5276237, 154.0), 'burst': (37, 108286, 45.8), 'recovery': (0, 0, 0.0), 'night': (0, 0, 0.0), 'toolmix': (2, 4055, 0.3)}
+1119 drop events 237 dropped 578754
