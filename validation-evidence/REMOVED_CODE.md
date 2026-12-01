@@ -1,9 +1,9 @@
 # Code removed from HEAD
 
 Code that the current system, the final analyses, the dataset reproduction and the thesis/paper no longer use was
-removed in the codebase audit of 01/12/2026. Every file is still in git: **`git show 119fe2a:<path>`** prints it, and
-`git checkout 119fe2a -- <path>` restores it. Receipts that name a removed file were produced by the version at or
-before commit `119fe2a`.
+removed in the codebase audit of 01/12/2026. Every file is still in git: **`git show <commit>:<path>`** prints it,
+and `git checkout <commit> -- <path>` restores it, with the commit that each section names. Receipts that name a
+removed file were produced by the version at or before that commit.
 
 ## Audit of 01/12/2026, last commit with the files: `119fe2a`
 
@@ -59,7 +59,7 @@ before commit `119fe2a`.
 | `sentinel_pulse/syscall_study/baselines.py` | `results-20261031/dl-baseline-smoke` |
 | `sentinel_pulse/syscall_study/loo_study.py` | - |
 
-## Token-only live path, 02/12/2026, last commit with the files: `cc9f839`
+## Token-only live path, 01/12/2026, last commit with the files: `cc9f839`
 
 The live worker kept only the token branch: the count model scored in shadow (tree + support), its preview policy
 (k-of-n, CUSUM, peer discount), the count branch of lidds-ml-v3, tripwire A1, live recalibration, the score buffer,
@@ -97,3 +97,18 @@ analyses do), and the run configuration no longer pins the count-model bundle or
 | `sentinel_pulse/syscall_study/feature_groups.py` | `results-20261021/pulse-stable-candidate/final` |
 | `sentinel_pulse/syscall_study/matched_holdout.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
 | `sentinel_pulse/syscall_study/score_dump.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+
+## One-off run chains, 01/12/2026, last commit with the files: `64cb4b2`
+
+The chains written for one fit or one run were replaced by two scripts with parameters and the same steps:
+`scripts/fit_final_models.sh` (the models of the final system and B2, from the same captures and with the same
+arguments) and `scripts/analyze_live_run.sh` (the analyses of a finished live run; adds RCA rank and, with an audit
+log, B3). The burst-round metric and the attack scoring on run 1119, and the B2 50-block refit, were evaluations made
+once; their results are in the receipts below.
+
+| Removed file | Receipts that name it | Replaced by |
+|---|---|---|
+| `scripts/final_fit_chain_1126.sh` | `results-20261127/final-fit-3day` | `scripts/fit_final_models.sh` |
+| `scripts/final_fit_rest_1127.sh` | `results-20261127/final-fit-3day` | `scripts/fit_final_models.sh` |
+| `scripts/burst_fit_chain_1128.sh` | `results-20261128/burst-round` | `scripts/fit_final_models.sh` |
+| `scripts/final_analysis_1130.sh` | `results-20261201/pulse-live-diurnal-final-1128` | `scripts/analyze_live_run.sh` |

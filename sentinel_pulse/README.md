@@ -53,6 +53,6 @@ uv run --with pytest --with numpy --with scikit-learn --with scipy python -m pyt
 
 - Service trên cụm chạy từ **snapshot** của source trên NFS (`runtime-<commit>-<ngày>`), không chạy từ checkout này.
 - Worker dừng nếu kernel, loader/object eBPF, proof của probe hoặc mô hình token khác bản lượt chạy đã ghim.
-- Từ 02/12/2026 worker chỉ còn nhánh token: không còn `features.jsonl`, mô hình đếm chạy shadow, tripwire, peer
+- Từ 01/12/2026 (commit `64cb4b2`) worker chỉ còn nhánh token: không còn `features.jsonl`, mô hình đếm chạy shadow, tripwire, peer
   exchange hay recalibration; replica-thời gian lấy từ dòng `container-window`. Các lượt trước dùng
   `candidate-raw-score-only` cho việc này; các script phân tích đọc được cả hai (`pulse_live_v4.REPLICA_STATUSES`).
