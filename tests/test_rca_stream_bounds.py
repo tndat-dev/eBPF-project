@@ -43,8 +43,8 @@ def _row(window_end):
 
 
 def _exec_event(svc, at, binary='/tmp/x', received=None):
-    svc.db.execute('insert into events values(?,?,?,?,?,?)', (f'h{at}', at, 'n1', 'u1', 'app',
-                   '{"operation":"exec","source":{"binary":"%s"}}' % binary))
+    svc.db.execute('insert into events(hash,at,node,pod,container,document,category) values(?,?,?,?,?,?,?)',
+                   (f'h{at}', at, 'n1', 'u1', 'app', '{"operation":"exec","source":{"binary":"%s"}}' % binary, 'process'))
     svc.db.execute('insert into exec_log values(?,?,?,?,?,?)', ('n1', 'u1', 'app', binary, at, at if received is None else received))
 
 
@@ -196,3 +196,26 @@ def test_a_recheck_is_tried_once_and_probes_stay_grouped():
     svc.recheck_follow_ups(123.0)
     assert svc.rechecks == [] and svc.counts['follow_up_refused_binary_not_new'] == 2
     assert len(svc.db.execute('select 1 from cases').fetchall()) == 1 and svc.counts['positive_decisions_grouped_by_cooldown'] == 1
+
+
+def test_ring_count_cap_drops_network_events_first_and_keeps_process_events(tmp_path):
+    from sentinel_pulse.rca.service import database, prune_ring
+    db = database(str(tmp_path / 'ring.sqlite3'))
+    rows = [(f'h{i}', float(i), 'n', 'p', 'c', '{}', 'process' if i % 4 == 0 else 'network') for i in range(20)]
+    db.executemany('insert into events(hash,at,node,pod,container,document,category) values(?,?,?,?,?,?,?)', rows)
+    assert prune_ring(db, 10) == {'network': 10}
+    left = db.execute('select category, count(*) from events group by category').fetchall()
+    assert dict(left) == {'process': 5, 'network': 5}
+    assert prune_ring(db, 7) == {'network': 5, 'process': 2}          # no network left: oldest of the rest
+    assert db.execute('select min(at) from events').fetchone()[0] == 8.0
+
+
+def test_old_ring_database_gets_the_category_column(tmp_path):
+    import sqlite3
+    from sentinel_pulse.rca.service import database
+    path = str(tmp_path / 'old.sqlite3')
+    old = sqlite3.connect(path)
+    old.execute('create table events(hash text primary key, at real, node text, pod text, container text, document text)')
+    old.commit(); old.close()
+    db = database(path)
+    assert 'category' in {c[1] for c in db.execute('pragma table_info(events)')}

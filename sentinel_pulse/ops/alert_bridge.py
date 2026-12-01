@@ -60,6 +60,7 @@ import signal
 import subprocess
 import threading
 import time
+import urllib.parse
 import urllib.request
 
 from ..rca.tree import case_id, identity, trigger_kind
@@ -170,10 +171,12 @@ class Bridge:
         self.delivery = Histogram('sentinel_pulse_alert_delivery_seconds',
                                   'Alertmanager webhook receipt of an episode alert minus preview_emitted_at, by path')
         self.cases = None
+        self.rca_status_path = None
         if cfg.get('rca_cases_dir'):
             listen = cfg.get('listen', ['0.0.0.0', 9478])
             base = cfg.get('case_base_url') or f"http://{listen[0]}:{listen[1]}"
             self.cases = rca_view.CaseIndex(cfg['rca_cases_dir'], base)
+            self.rca_status_path = Path(cfg['rca_cases_dir']).parent/'STATUS.json'   # the RCA service's health counters
             self.cases.refresh()                    # cases written before this bridge started: indexed, never pushed
         self.case_scan_at = 0.0
         self.case_wait = float(cfg.get('case_wait_seconds', 120))
@@ -241,6 +244,8 @@ class Bridge:
         for summary in self.cases.refresh():
             ep = self.episodes.get(summary['case_id'])
             self.count(f"rca_cases_{summary['rca_class']}")
+            if summary.get('evidence', 'complete') != 'complete':
+                self.count('rca_incomplete_evidence')       # not 'rca_cases_*': the dashboard sums those as all cases
             if ep is None or ep.get('rca') is not None or now - ep['bridge_received_at'] > self.case_wait:
                 continue
             ep['rca'] = summary
@@ -340,12 +345,34 @@ class Bridge:
                     '# TYPE sentinel_pulse_decision_stream_up gauge']
             out += [series('sentinel_pulse_decision_stream_up', {'node': n}, int(v)) for n, v in sorted(self.stream_up.items())]
             out += self.lag.render() + self.delivery.render()
-            return '\n'.join(out) + '\n'
+        out += rca_health(self.rca_status_path)
+        return '\n'.join(out) + '\n'
 
     def status(self):
         with self.lock:
             return dict(active=len(self.active), episodes_known=len(self.episodes), counters=dict(self.counters),
                         stream_up=dict(self.stream_up), at=time.time())
+
+
+def rca_health(path):
+    """The RCA service's STATUS.json as Prometheus series (its counters since the service started, ring size, age),
+    so that evidence loss is visible on the dashboard; nothing when there is no readable status."""
+    try:
+        status = json.loads(Path(path).read_text()) if path else None
+    except (OSError, ValueError):
+        status = None
+    if not status:
+        return []
+    out = ['# HELP sentinel_pulse_rca_count RCA service counters since it started (STATUS.json counts)',
+           '# TYPE sentinel_pulse_rca_count gauge']
+    out += [series('sentinel_pulse_rca_count', {'name': k}, v) for k, v in sorted((status.get('counts') or {}).items())
+            if isinstance(v, (int, float))]
+    out += ['# HELP sentinel_pulse_rca_ring_events Runtime events held in the RCA ring', '# TYPE sentinel_pulse_rca_ring_events gauge',
+            series('sentinel_pulse_rca_ring_events', {}, status.get('ring_events') or 0),
+            '# HELP sentinel_pulse_rca_status_age_seconds Seconds since the RCA service last wrote its status',
+            '# TYPE sentinel_pulse_rca_status_age_seconds gauge',
+            series('sentinel_pulse_rca_status_age_seconds', {}, round(time.time() - float(status.get('updated_at_unix') or 0), 1))]
+    return out
 
 
 class PushQueue:
@@ -466,17 +493,17 @@ def serve(bridge: Bridge, host, port):
 
         def case_view(self, path):
             route, _, query = path.partition('?')
+            params = dict(urllib.parse.parse_qsl(query))
             if route in ('/cases', '/cases/'):
-                self.reply(200, rca_view.render_index(bridge.cases.recent(limit=200)), 'text/html; charset=utf-8'); return
+                self.reply(200, rca_view.render_index(bridge.cases.recent(limit=500), params), 'text/html; charset=utf-8'); return
             if route == '/cases.json':
-                hours = 6.0
-                for part in query.split('&'):
-                    if part.startswith('hours='):
-                        try:
-                            hours = max(0.1, min(168.0, float(part[6:])))
-                        except ValueError:
-                            pass
-                rows = bridge.cases.recent(since=time.time() - hours * 3600)
+                try:
+                    hours = max(0.1, min(168.0, float(params.get('hours', 6.0))))
+                except ValueError:
+                    hours = 6.0
+                # Grafana's workload / node variables arrive as 'All' or as a value
+                filt = {k: v for k, v in params.items() if k in ('workload', 'node', 'class') and v not in ('', 'All', '$__all', '.*')}
+                rows = rca_view.filter_rows(bridge.cases.recent(since=time.time() - hours * 3600), filt)
                 self.reply(200, json.dumps(rows), 'application/json'); return
             name = route[len('/cases/'):]
             cid, dot, suffix = name.partition('.')

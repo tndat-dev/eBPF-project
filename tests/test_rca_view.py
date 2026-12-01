@@ -137,7 +137,13 @@ def test_http_serves_case_list_page_files_and_refuses_other_paths(tmp_path):
         rows = json.loads(urllib.request.urlopen(base + '/cases.json?hours=1').read())
         assert [r['case_id'] for r in rows] == [cid]
         page = urllib.request.urlopen(base + f'/cases/{cid}').read().decode()
-        assert 'Sentinel Pulse RCA case' in page and '/tmp/sentinel-runtime-attack-blind' in page
+        assert page.startswith('<!doctype html>') and 'RCA case:' in page and '/tmp/sentinel-runtime-attack-blind' in page
+        assert 'Alert window ended' in page and '(+07)' in page and 'tree at full size' in page
+        assert 'No file content' in page or '<ul></ul>' in page                   # limitations as sentences
+        rows_w = json.loads(urllib.request.urlopen(base + '/cases.json?hours=1&workload=no-such-workload').read())
+        assert rows_w == [] and json.loads(urllib.request.urlopen(base + '/cases.json?hours=1&workload=All').read())
+        assert json.loads(urllib.request.urlopen(base + '/cases.json?hours=1&workload=.%2A&node=.%2A').read())
+        assert 'Evidence' in urllib.request.urlopen(base + '/cases?node=').read().decode()
         assert urllib.request.urlopen(base + f'/cases/{cid}.md').read() == b'# case'
         assert json.loads(urllib.request.urlopen(base + f'/cases/{cid}.json').read())['case_id'] == cid
         assert 'Recent RCA cases' in urllib.request.urlopen(base + '/cases').read().decode()
@@ -181,3 +187,39 @@ def test_case_index_beyond_its_summary_limit_does_not_parse_old_files_again(tmp_
     cid = 'f' * 24
     (tmp_path/(cid + '.json')).write_text(json.dumps(case(cid, created=9.0)))
     assert [s['case_id'] for s in idx.refresh()] == [cid] and len(calls) == 1
+
+
+def test_case_page_warns_when_the_evidence_is_incomplete_and_groups_suspects_by_binary():
+    from sentinel_pulse.ops import rca_view
+    case = dict(case_id='a' * 24, created_at=1796137123.0, trigger_kind='candidate_alert_preview', edges=[],
+                matched_runtime_events=4, limitations=['no_file_content_argv_or_network_payload'],
+                nodes=[dict(id='s', kind='signal', trigger=dict(window_end=1796137120.0, workload_key='production/x:app')),
+                       dict(id='p1', kind='process', binary='/usr/bin/df', pid=1, start_time='2026-12-01T14:58:37Z'),
+                       dict(id='p2', kind='process', binary='/usr/bin/df', pid=2, start_time='2026-12-01T14:58:35Z')],
+                suspects=[dict(process='p1', binary='/usr/bin/df', pid=1, rank=2, score=2, reasons=['started_in_window']),
+                          dict(process='p2', binary='/usr/bin/df', pid=2, rank=3, score=2, reasons=['started_in_window'])])
+    rows = rca_view.suspect_rows(case)
+    assert len(rows) == 1 and rows[0]['rank'] == 2 and rows[0]['pids'] == [1, 2]
+    assert rows[0]['when'] == 'started 5.0 s before the alert' and rows[0]['reasons_text'] == 'started in the alert window'
+    summary = rca_view.summarize(case)
+    assert summary['evidence'] == 'complete'
+    page = rca_view.render_html(summary, case)
+    assert 'Incomplete evidence' not in page and 'No file content, command-line arguments' in page
+    empty = dict(case, suspects=[], matched_runtime_events=0)
+    assert rca_view.evidence_status(empty) == 'no suspects (runtime events missing)'
+    assert 'Incomplete evidence' in rca_view.render_html(rca_view.summarize(empty), empty)
+    svg = b'<svg width="3107pt" height="985pt" viewBox="0 0 3107 985"><g/></svg>'
+    assert rca_view._svg_fit(svg).startswith('<svg style="width:100%;height:auto" viewBox=')
+    assert rca_view.filter_rows([dict(workload='api:app', node='w1', rca_class='new_binary'),
+                                 dict(workload='cart:app', node='w2', rca_class='other')], {'workload': 'API'}) == \
+        [dict(workload='api:app', node='w1', rca_class='new_binary')]
+
+
+def test_metrics_carry_the_rca_health_counters(tmp_path):
+    from sentinel_pulse.ops.alert_bridge import rca_health
+    status = tmp_path / 'STATUS.json'
+    status.write_text(json.dumps(dict(counts=dict(ring_events_dropped_by_cap=12, cases_without_runtime_context=3),
+                                      ring_events=900, updated_at_unix=time.time())))
+    lines = rca_health(status)
+    assert 'sentinel_pulse_rca_count{name="ring_events_dropped_by_cap"} 12' in lines
+    assert 'sentinel_pulse_rca_ring_events 900' in lines and rca_health(tmp_path / 'missing.json') == []

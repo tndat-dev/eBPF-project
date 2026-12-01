@@ -6,7 +6,7 @@
  ],
  "timezone": "browser",
  "schemaVersion": 39,
- "version": 2,
+ "version": 3,
  "refresh": "10s",
  "time": {
   "from": "now-6h",
@@ -19,6 +19,52 @@
     "type": "datasource",
     "query": "prometheus",
     "label": "Prometheus"
+   },
+   {
+    "name": "workload",
+    "label": "Workload",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${datasource}"
+    },
+    "includeAll": true,
+    "multi": false,
+    "allValue": ".*",
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    },
+    "refresh": 2,
+    "sort": 1,
+    "query": {
+     "query": "label_values(sentinel_pulse_preview_active, workload)",
+     "refId": "v"
+    },
+    "definition": "label_values(sentinel_pulse_preview_active, workload)"
+   },
+   {
+    "name": "node",
+    "label": "Node",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${datasource}"
+    },
+    "includeAll": true,
+    "multi": false,
+    "allValue": ".*",
+    "current": {
+     "text": "All",
+     "value": "$__all"
+    },
+    "refresh": 2,
+    "sort": 1,
+    "query": {
+     "query": "label_values(sentinel_pulse_preview_active, node)",
+     "refId": "v"
+    },
+    "definition": "label_values(sentinel_pulse_preview_active, node)"
    }
   ]
  },
@@ -47,7 +93,7 @@
    "targets": [],
    "options": {
     "mode": "markdown",
-    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes; an *episode* is consecutive alerting windows of one container (gap > 3 s ends it). *Immediate* alerts are tripwire hits or RCA cases with a credential, namespace, mount or ptrace operation; probe-only and other cases stay on this dashboard. Episode counts here include attack-campaign trials and Kubernetes exec probes, so they are not the thesis burden metric (normal time only, per replica-hour). Click a case id to open its evidence tree (association by identity and time, not proven causality)."
+    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting windows of one container, ended by a gap of more than 3 s (the bridge's delivery unit); the thesis burden merges alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* alerts are tripwire hits or RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by identity and time, not proven causality)."
    }
   },
   {
@@ -74,7 +120,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "count(sentinel_pulse_preview_active{pull_profile=\"fast\"}) or vector(0)",
+     "expr": "count(sentinel_pulse_preview_active{pull_profile=\"fast\",workload=~\"$workload\",node=~\"$node\"}) or vector(0)",
      "legendFormat": "",
      "instant": false
     }
@@ -127,7 +173,23 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
     },
     "overrides": []
    },
@@ -138,13 +200,17 @@
      "legendFormat": "",
      "instant": false
     }
-   ]
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
   },
   {
    "id": 5,
    "type": "stat",
    "title": "p95 preview → Alertmanager → webhook (push)",
-   "description": "",
+   "description": "Target: below 2 s, at most 3 s.",
    "datasource": {
     "type": "prometheus",
     "uid": "${datasource}"
@@ -157,7 +223,27 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "s"
+     "unit": "s",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 2,
+        "color": "orange"
+       },
+       {
+        "value": 3,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
     },
     "overrides": []
    },
@@ -168,7 +254,11 @@
      "legendFormat": "",
      "instant": false
     }
-   ]
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
   },
   {
    "id": 6,
@@ -187,18 +277,38 @@
    },
    "fieldConfig": {
     "defaults": {
-     "unit": "short"
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "red"
+       },
+       {
+        "value": 3,
+        "color": "green"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
     },
     "overrides": []
    },
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(sentinel_pulse_decision_stream_up{pull_profile=\"fast\"})",
+     "expr": "sum(sentinel_pulse_decision_stream_up{pull_profile=\"fast\"}) or vector(0)",
      "legendFormat": "",
      "instant": false
     }
-   ]
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
   },
   {
    "id": 7,
@@ -231,10 +341,10 @@
    ]
   },
   {
-   "id": 8,
-   "type": "timeseries",
-   "title": "Containers alerting, by workload",
-   "description": "",
+   "id": 15,
+   "type": "stat",
+   "title": "RCA cases with incomplete evidence in range",
+   "description": "Cases without suspects or without runtime events: their suspect list cannot be trusted.",
    "datasource": {
     "type": "prometheus",
     "uid": "${datasource}"
@@ -242,7 +352,215 @@
    "gridPos": {
     "x": 0,
     "y": 8,
-    "w": 24,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "orange"
+       },
+       {
+        "value": 10,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_incomplete_evidence\"}[$__range])) or vector(0)",
+     "legendFormat": "",
+     "instant": false
+    }
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 16,
+   "type": "stat",
+   "title": "RCA events dropped (ring full) in range",
+   "description": "Events the RCA ring dropped because it reached its count cap; network events go first, process, credential and file events only when no network event is left.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 6,
+    "y": 8,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "orange"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=\"ring_events_dropped_by_cap\"}[$__range])) or vector(0)",
+     "legendFormat": "",
+     "instant": false
+    }
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 17,
+   "type": "stat",
+   "title": "RCA process events dropped in range",
+   "description": "Process, credential, file or ptrace events dropped: cases in this period may miss their suspects.",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 1,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_(process|credential|file|ptrace)\"}[$__range])) or vector(0)",
+     "legendFormat": "",
+     "instant": false
+    }
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 18,
+   "type": "stat",
+   "title": "RCA service status age",
+   "description": "Seconds since the RCA service last wrote its status (about every 10 s when healthy).",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 8,
+    "w": 6,
+    "h": 4
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s",
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "value": null,
+        "color": "green"
+       },
+       {
+        "value": 60,
+        "color": "orange"
+       },
+       {
+        "value": 300,
+        "color": "red"
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     }
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(sentinel_pulse_rca_status_age_seconds{pull_profile=\"fast\"})",
+     "legendFormat": "",
+     "instant": false
+    }
+   ],
+   "options": {
+    "colorMode": "background",
+    "graphMode": "none"
+   }
+  },
+  {
+   "id": 19,
+   "type": "timeseries",
+   "title": "RCA ring: events dropped per minute, by category",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 12,
+    "w": 12,
     "h": 8
    },
    "fieldConfig": {
@@ -254,11 +572,88 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "count by (workload) (sentinel_pulse_preview_active{pull_profile=\"fast\"})",
-     "legendFormat": "{{workload}}",
+     "expr": "sum by (name) (increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_.*\"}[1m]))",
+     "legendFormat": "{{name}}",
      "instant": false
     }
    ]
+  },
+  {
+   "id": 20,
+   "type": "timeseries",
+   "title": "RCA ring size (events held)",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 12,
+    "w": 12,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(sentinel_pulse_rca_ring_events{pull_profile=\"fast\"})",
+     "legendFormat": "events in ring",
+     "instant": false
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Containers alerting, top 10 workloads",
+   "description": "",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "${datasource}"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 20,
+    "w": 24,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "custom": {
+      "drawStyle": "bars",
+      "stacking": {
+       "mode": "normal"
+      },
+      "fillOpacity": 80
+     }
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "topk(10, count by (workload) (sentinel_pulse_preview_active{pull_profile=\"fast\",workload=~\"$workload\",node=~\"$node\"}))",
+     "legendFormat": "{{workload}}",
+     "instant": false
+    }
+   ],
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "right",
+     "calcs": [
+      "max",
+      "mean"
+     ]
+    }
+   }
   },
   {
    "id": 9,
@@ -271,7 +666,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 16,
+    "y": 28,
     "w": 12,
     "h": 8
    },
@@ -331,7 +726,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 16,
+    "y": 28,
     "w": 12,
     "h": 8
    },
@@ -385,7 +780,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 24,
+    "y": 36,
     "w": 12,
     "h": 8
    },
@@ -415,7 +810,7 @@
    },
    "gridPos": {
     "x": 12,
-    "y": 24,
+    "y": 36,
     "w": 12,
     "h": 8
    },
@@ -443,15 +838,15 @@
   {
    "id": 13,
    "type": "table",
-   "title": "Recent RCA cases (last 6 h)",
-   "description": "From the alert bridge (/cases.json). Case opens the English case page; Tree opens the SVG drawing.",
+   "title": "Recent RCA cases (last 6 h; filtered by the workload and node variables)",
+   "description": "From the alert bridge (/cases.json). Case opens the case page; Tree opens the drawing at full size. Evidence other than \"complete\" means the RCA lost events of this alert.",
    "datasource": {
     "type": "yesoreyeram-infinity-datasource",
     "uid": "sentinel-pulse-infinity"
    },
    "gridPos": {
     "x": 0,
-    "y": 32,
+    "y": 44,
     "w": 24,
     "h": 12
    },
@@ -473,6 +868,20 @@
           "title": "Open RCA case",
           "url": "http://10.1.16.234:9478/cases/${__value.raw}",
           "targetBlank": true
+         }
+        ]
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "regex",
+          "options": {
+           "pattern": ".*",
+           "result": {
+            "text": "open case"
+           }
+          }
          }
         ]
        }
@@ -541,6 +950,44 @@
         ]
        }
       ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Evidence"
+      },
+      "properties": [
+       {
+        "id": "custom.cellOptions",
+        "value": {
+         "type": "color-background"
+        }
+       },
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "complete": {
+            "color": "transparent",
+            "index": 0
+           }
+          }
+         },
+         {
+          "type": "regex",
+          "options": {
+           "pattern": ".+",
+           "result": {
+            "color": "orange",
+            "index": 1
+           }
+          }
+         }
+        ]
+       }
+      ]
      }
     ]
    },
@@ -555,7 +1002,7 @@
      "source": "url",
      "format": "table",
      "parser": "backend",
-     "url": "http://10.1.16.234:9478/cases.json?hours=6",
+     "url": "http://10.1.16.234:9478/cases.json?hours=6&workload=${workload}&node=${node}",
      "url_options": {
       "method": "GET"
      },
@@ -581,6 +1028,11 @@
        "type": "string"
       },
       {
+       "selector": "evidence",
+       "text": "Evidence",
+       "type": "string"
+      },
+      {
        "selector": "workload",
        "text": "Workload",
        "type": "string"
@@ -596,13 +1048,13 @@
        "type": "string"
       },
       {
-       "selector": "top_reasons",
+       "selector": "top_reasons_text",
        "text": "Reasons",
        "type": "string"
       },
       {
-       "selector": "top_score",
-       "text": "Score",
+       "selector": "suspects",
+       "text": "Suspects",
        "type": "number"
       },
       {
@@ -639,7 +1091,7 @@
    },
    "gridPos": {
     "x": 0,
-    "y": 44,
+    "y": 56,
     "w": 24,
     "h": 8
    },

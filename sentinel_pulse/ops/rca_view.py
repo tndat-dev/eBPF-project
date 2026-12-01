@@ -73,7 +73,20 @@ def summarize(case, base_url=''):
                 connect_events=case.get('matched_connect_events', 0), flow_events=case.get('matched_flow_events', 0),
                 probe_only=bool((case.get('triage') or {}).get('probe_only')),
                 follow_up_of=trig.get('follow_up_of'),
+                runtime_events=case.get('matched_runtime_events'), evidence=evidence_status(case),
+                top_reasons_text=_graph_module().reason_text(top.get('reasons')),
                 url=f'{base_url}/cases/{cid}', svg_url=f'{base_url}/cases/{cid}.svg')
+
+
+def evidence_status(case):
+    """'complete', or what the case lacks: an operator must not read an empty case as 'nothing happened'."""
+    if not case.get('suspects'):
+        return 'no suspects (runtime events missing)'
+    if not case.get('matched_runtime_events'):
+        return 'no runtime events'
+    if (case.get('coverage') or {}).get('query_event_cap_reached'):
+        return 'event query cap reached'
+    return 'complete'
 
 
 def alert_annotations(summary):
@@ -144,10 +157,56 @@ class CaseIndex:
         return p if p.is_file() else None
 
 
+_GRAPH = []
+
+
 def _graph_module():
-    spec = importlib.util.spec_from_file_location('rca_case_graph', GRAPH)
-    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
-    return module
+    if not _GRAPH:
+        spec = importlib.util.spec_from_file_location('rca_case_graph', GRAPH)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        _GRAPH.append(module)
+    return _GRAPH[0]
+
+
+LIMITS = {
+    'aggregate_anomaly_does_not_prove_process_causality': 'The alert is a window-level anomaly; it does not prove which process caused it.',
+    'file_open_write_detail_is_sampled_per_process_1s': 'File open and write details are sampled once per second per process.',
+    'kprobes_may_not_observe_syscalls_rejected_before_entry_by_seccomp': 'System calls rejected by seccomp before entry may not be seen.',
+    'return_receipt_required_for_success_or_failure': 'Success or failure of an operation is known only when its return was recorded.',
+    'namespace_fd_and_ptrace_pid_are_not_fully_resolved_kernel_objects': 'Namespace file descriptors and ptrace targets are not fully resolved.',
+    'no_file_content_argv_or_network_payload': 'No file content, command-line arguments or network payload are recorded.',
+}
+
+
+def _svg_fit(svg):
+    """The drawing scaled to the page width (Graphviz writes a fixed width/height in pt; the viewBox stays)."""
+    text = svg.decode() if isinstance(svg, bytes) else svg
+    return re.sub(r'<svg([^>]*?)\swidth="[^"]*"\s+height="[^"]*"', r'<svg\1 style="width:100%;height:auto"', text, count=1)
+
+
+def suspect_rows(case):
+    """Suspects grouped by binary: best rank, pids, highest score, reasons, earliest start relative to the alert."""
+    g = _graph_module()
+    nodes = {n['id']: n for n in case.get('nodes', [])}
+    window_end = signal(case).get('window_end')
+    rows = {}
+    for s in case.get('suspects') or []:
+        if s.get('binary') in (None, 'None') and s.get('pid') in (None, 'None'):
+            continue                                     # an unresolved process: nothing an operator can act on
+        r = rows.setdefault(s.get('binary'), dict(binary=s.get('binary'), rank=s.get('rank'), pids=[], score=s.get('score'),
+                                                  reasons=list(s.get('reasons') or []), start=None))
+        r['rank'] = min(r['rank'], s.get('rank')) if r['rank'] is not None and s.get('rank') is not None else r['rank']
+        r['pids'].append(s.get('pid'))
+        r['score'] = max(r['score'] or 0, s.get('score') or 0)
+        r['reasons'] += [x for x in s.get('reasons') or [] if x not in r['reasons']]
+        start = g.iso_seconds((nodes.get(s.get('process')) or {}).get('start_time'))
+        if start is not None and (r['start'] is None or start < r['start']):
+            r['start'] = start
+    out = sorted(rows.values(), key=lambda r: r['rank'] if r['rank'] is not None else 99)
+    for r in out:
+        r['when'] = g.relative_text(r['start'], window_end)
+        r['reasons_text'] = g.reason_text(r['reasons'])
+    return out
 
 
 def case_svg(case_path: Path, cache_dir: Path):
@@ -164,39 +223,79 @@ def case_svg(case_path: Path, cache_dir: Path):
     return out.read_bytes()
 
 
+STYLE = """body{font-family:Arial,sans-serif;margin:24px;color:#111;max-width:1400px}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #bbb;padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#f2f2f2}.svg{border:1px solid #ddd;overflow:auto}.warn{background:#fff3cd;border:1px solid #e0b100;padding:8px 12px}
+.top td{background:#fdecee}.incomplete td{background:#fff3cd}form input,form select{margin-right:8px}code{font-size:90%}"""
+
+
 def render_html(summary, case, svg=None):
     e = html.escape
-    rows = ''.join(f"<tr><td>{s.get('rank')}</td><td><code>{e(str(s.get('binary')))}</code></td><td>{s.get('pid')}</td>"
-                   f"<td>{s.get('score')}</td><td>{e(', '.join(s.get('reasons') or []))}</td></tr>"
-                   for s in (case.get('suspects') or [])[:10])
+    g = _graph_module()
+    trig = signal(case)
+    created, window_end = summary.get('created_at'), trig.get('window_end')
+    after = f" ({created - float(window_end):.1f} s after the alert window)" if created and window_end else ''
+    groups = suspect_rows(case)
+    rows = ''.join(f"<tr class=\"{'top' if i == 0 else ''}\"><td>{r['rank']}</td><td><code>{e(str(r['binary']))}</code></td>"
+                   f"<td>{len(r['pids'])}: {e(', '.join(str(p) for p in r['pids'][:5]))}{' …' if len(r['pids']) > 5 else ''}</td>"
+                   f"<td>{e(r['when'] or '-')}</td><td>{r['score']}</td><td>{e(r['reasons_text'])}</td></tr>"
+                   for i, r in enumerate(groups[:12]))
     facts = ''.join(f'<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>' for k, v in (
-        ('Case', summary['case_id']), ('Workload', f"{summary['target_namespace']}/{summary['workload']}"),
-        ('Node / container', f"{summary['node']} / {summary['container']}"), ('Trigger', summary['trigger']),
+        ('Workload', f"{summary['target_namespace']}/{summary['workload']}"),
+        ('Node / container', f"{summary['node']} / {summary['container']}"),
+        ('Alert window ended', g.clock(window_end)), ('Case built', g.clock(created) + after),
         ('Triage class', f"{summary['rca_class']} (notify: {summary['notify']})"),
+        ('Evidence', summary.get('evidence') or evidence_status(case)),
         ('Network destinations', summary['connections']),
         ('Events', ', '.join(f'{k} {v}' for k, v in sorted((case.get('event_categories') or {}).items())) or 'none'),
-        ('Follow-up of', summary['follow_up_of'] or '-')))
-    drawing = svg.decode() if svg else '<p>Tree drawing unavailable (Graphviz <code>dot</code> is not installed on the bridge host).</p>'
-    limits = ''.join(f'<li>{e(x)}</li>' for x in case.get('limitations') or [])
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RCA case {e(summary['case_id'])}</title>
-<style>body{{font-family:Arial,sans-serif;margin:24px;color:#111}}table{{border-collapse:collapse;margin:8px 0}}
-td,th{{border:1px solid #bbb;padding:4px 8px;text-align:left;vertical-align:top}}th{{background:#f2f2f2}}
-.svg{{border:1px solid #ddd;overflow:auto;max-height:80vh}}</style></head><body>
-<h1>Sentinel Pulse RCA case {e(summary['case_id'])}</h1>
-<p>Evidence tree for one alert. It shows association by identity and time, not proven causality; no automatic response was taken.
-Raw files: <a href="{e(summary['case_id'])}.json">JSON (evidence)</a> · <a href="{e(summary['case_id'])}.md">Markdown</a> ·
-<a href="{e(summary['case_id'])}.svg">SVG</a> · <a href="../cases">recent cases</a></p>
+        ('Follow-up of', summary['follow_up_of'] or '-'), ('Case id', summary['case_id'])))
+    status = summary.get('evidence') or evidence_status(case)
+    warning = ('' if status == 'complete' else
+               f'<p class="warn"><b>Incomplete evidence: {e(status)}.</b> The RCA did not keep the process events of this '
+               'alert (for example when its event ring was full at high load). An empty or short suspect list here does not '
+               'mean that nothing ran; check the RCA health panels of the dashboard.</p>')
+    drawing = (_svg_fit(svg) if svg else
+               '<p>Tree drawing unavailable (Graphviz <code>dot</code> is not installed on the bridge host).</p>')
+    limits = ''.join(f'<li>{e(LIMITS.get(x, x.replace("_", " ")))}</li>' for x in case.get('limitations') or [])
+    cid = e(summary['case_id'])
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>RCA case {cid}</title>
+<style>{STYLE}</style></head><body>
+<h1>RCA case: {e(summary['workload'] or '')} on {e(summary['node'] or '')}</h1>
+<p>Evidence for one alert: association by identity and time, not proven causality; no automatic response was taken.
+Raw files: <a href="{cid}.json">JSON (evidence)</a> · <a href="{cid}.md">Markdown</a> · <a href="{cid}.svg">tree at full size</a> ·
+<a href="../cases">recent cases</a></p>{warning}
 <table>{facts}</table><h2>Suspects (triage order, not probability)</h2>
-<table><tr><th>Rank</th><th>Binary</th><th>PID</th><th>Score</th><th>Reasons</th></tr>{rows}</table>
-<h2>Evidence tree</h2><div class="svg">{drawing}</div><h2>Limitations recorded in the case</h2><ul>{limits}</ul></body></html>"""
+<table><tr><th>Rank</th><th>Binary</th><th>Processes (PIDs)</th><th>Started</th><th>Score</th><th>Reasons</th></tr>{rows}</table>
+<h2>Evidence tree</h2><p>Scaled to the page; open <a href="{cid}.svg">the tree at full size</a> to read every label.</p>
+<div class="svg">{drawing}</div><h2>Limitations recorded in the case</h2><ul>{limits}</ul></body></html>"""
 
 
-def render_index(rows):
+def filter_rows(rows, query):
+    """Rows matching the query's workload, node and class (substring, case-insensitive); query is a dict."""
+    keep = []
+    for r in rows:
+        if all((query.get(k) or '').lower() in str(r.get(f) or '').lower()
+               for k, f in (('workload', 'workload'), ('node', 'node'), ('class', 'rca_class'))):
+            keep.append(r)
+    return keep
+
+
+def render_index(rows, query=None):
     e = html.escape
-    body = ''.join(f"<tr><td>{e(str(r['created_at']))}</td><td><a href=\"cases/{r['case_id']}\">{r['case_id']}</a></td>"
+    g = _graph_module()
+    query = query or {}
+    shown = filter_rows(rows, query)
+    body = ''.join(f"<tr class=\"{'' if r.get('evidence', 'complete') == 'complete' else 'incomplete'}\">"
+                   f"<td>{e(g.clock(r['created_at']))}</td><td><a href=\"cases/{r['case_id']}\">open</a></td>"
                    f"<td>{e(r['workload'] or '')}</td><td>{e(r['node'] or '')}</td><td>{e(r['rca_class'])}</td>"
-                   f"<td>{e(r['notify'])}</td><td><code>{e(str(r['top_binary']))}</code></td></tr>" for r in rows)
-    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sentinel Pulse RCA cases</title>
-<style>body{{font-family:Arial,sans-serif;margin:24px}}td,th{{border:1px solid #bbb;padding:4px 8px}}
-table{{border-collapse:collapse}}th{{background:#f2f2f2}}</style></head><body><h1>Recent RCA cases</h1>
-<table><tr><th>Created (unix)</th><th>Case</th><th>Workload</th><th>Node</th><th>Class</th><th>Notify</th><th>Top suspect</th></tr>{body}</table></body></html>"""
+                   f"<td>{e(r['notify'])}</td><td><code>{e(str(r['top_binary'] or '-'))}</code></td>"
+                   f"<td>{e(r.get('top_reasons_text') or '')}</td><td>{r.get('suspects', '')}</td>"
+                   f"<td>{e(r.get('evidence') or '')}</td></tr>" for r in shown)
+    value = lambda k: e(query.get(k) or '')
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="30">
+<title>Sentinel Pulse RCA cases</title><style>{STYLE}</style></head><body><h1>Recent RCA cases</h1>
+<form method="get"><label>Workload <input name="workload" value="{value('workload')}"></label>
+<label>Node <input name="node" value="{value('node')}"></label><label>Class <input name="class" value="{value('class')}"></label>
+<button type="submit">Filter</button> <a href="?">clear</a> · {len(shown)} of {len(rows)} cases · refreshes every 30 s</form>
+<table><tr><th>Created (+07)</th><th>Case</th><th>Workload</th><th>Node</th><th>Class</th><th>Notify</th><th>Top suspect</th>
+<th>Reasons</th><th>Suspects</th><th>Evidence</th></tr>{body}</table></body></html>"""

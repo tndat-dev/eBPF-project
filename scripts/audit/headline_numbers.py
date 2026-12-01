@@ -319,8 +319,16 @@ def claims():
     FIN = 'results-20261121/pulse-live-final-1119'
     TF = receipt(f'{FIN}/pulse-live-final.json')['arms']['T']
     pf, af = TF['primary'], TF['all_rates']
-    add('live-all-benign', thesis, f"{frac(p4['benign'])} trial tập chính ở lượt 1109, {frac(p5['benign'])} ở lượt v5 và {frac(pf['benign'])} ở lượt cuối (t3); "
+    add('live-all-benign', thesis, f"{frac(p4['benign'])} trial tập chính ở lượt 1109, {frac(p5['benign'])} ở lượt v5 và {frac(pf['benign'])} ở lượt thứ tư (t3); "
         f"mọi tốc độ {frac(a4['benign'])}, {frac(a5['benign'])} và {frac(af['benign'])}", [], f'{LIVE}, {LIVE5}, {FIN}/pulse-live-final.json')
+    DIU = 'results-20261201/pulse-live-diurnal-final-1128'
+    TD = receipt(f'{DIU}/pulse-live-final.json')['arms']['T']
+    pd, ad = TD['primary'], TD['all_rates']
+    add('final-diurnal-primary', thesis, f"bắt {frac(pd['attack'])} tấn công ở tốc độ chính và không báo control idle nào, "
+        f"với p95 {num(pd['latency_p95'], 2)} s", [], f'{DIU}/pulse-live-final.json')
+    add('final-diurnal-all', thesis, f"mô hình bắt {frac(ad['attack'])} tấn công fixture ở mọi tốc độ", [], f'{DIU}/pulse-live-final.json')
+    add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
+        f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)
     hard = p5['attack']['hits'] / (p5['attack']['hits'] + p5['control']['hits'] + p5['benign']['hits'])
     add('token-live-hard-precision', thesis, tex(f"{pct(hard)} ({p5['attack']['hits']}/({p5['attack']['hits']} + "

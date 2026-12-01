@@ -880,3 +880,17 @@ Cảnh báo → case, p50 / p95 & 2,33 s / 2,61 s \\
 \item
   \textbf{RCA:} 766/809 tấn công có case riêng (24 được gộp sau một case khác, 19 sau case của binary vô hại); binary fixture đứng hạng 1 trong 68,8\% case và trong top 5 ở 93,2\%; theo thứ tự, 258/377 (68,4\%) khi chạy sau binary vô hại và 269/389 (69,2\%) khi chạy trước. Mỗi trial lượt thứ tư có ba bước tấn công (fixture, tool của image, event-generator), nên hạng 1 của riêng fixture thấp hơn lượt v6. Từ cảnh báo tới case p50 2,6 s, p95 8,7 s.
 \end{itemize}
+
+\textbf{Lượt cuối.} Đường đẩy tới Alertmanager đã có bản sửa chỉ mục case RCA của bridge. Code thêm: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}rank\_\allowbreak{}diff.py}; biên nhận \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261201/\allowbreak{}rca-\allowbreak{}rank/}.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Tới Alertmanager:} 5.615/5.615 đợt tới nơi, từ decision tới lúc nhận p95 0,08 s. Tính từ sự kiện kernel của tấn công, đường đẩy có p50 0,49 s và p95 0,75 s (lượt thứ tư 3,04 s).
+\item
+  \textbf{RCA:} 846/935 tấn công có case riêng. Binary fixture đứng hạng 1 trong 65,0\% case và trong top 5 ở 86,4\% (lượt thứ tư 68,8\% và 93,2\%). Nếu chỉ xét các case có binary tấn công trong danh sách nghi phạm, hạng 1 vẫn là 70,5\% (lượt thứ tư 70,8\%). Như vậy thứ hạng không kém đi; phần giảm đến từ 66 case thiếu binary tấn công, trong đó 36 case không có nghi phạm nào (lượt thứ tư 22 và 1).
+\item
+  \textbf{Nguyên nhân là tải cao làm đầy vòng đệm sự kiện của RCA.} Case thiếu bằng chứng dồn vào peak (46/137) và burst (8/8); năm chế độ còn lại cộng lại chỉ 12/701. Vòng đệm giữ 180 s nhưng bị chặn ở 120.000 sự kiện, và khi đầy thì xoá sự kiện cũ nhất bất kể loại. Lúc peak, mức chặn này bị chạm 1.773 lần (5,28 triệu sự kiện bị xoá), lúc đêm và recovery không lần nào. Sự kiện exec của tấn công vì vậy bị xoá trước khi case được dựng.
+\item
+  \textbf{Cách sửa, chưa thử trên lượt live:} khi vòng đệm đầy, xoá sự kiện mạng cũ nhất trước (chúng chiếm 52\% số sự kiện); sự kiện process, credential và file chỉ bị xoá khi không còn sự kiện mạng nào. Dashboard có thêm hàng ``RCA evidence health'', và trang case báo rõ khi case thiếu bằng chứng, để người trực không đọc một danh sách nghi phạm rỗng thành ``không có gì chạy''. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}service.py} (\texttt{prune\_ring}), \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ops/\allowbreak{}rca\_\allowbreak{}view.py}, \texttt{scripts/\allowbreak{}ops/\allowbreak{}build\_\allowbreak{}pulse\_\allowbreak{}dashboard.py}.
+\end{itemize}

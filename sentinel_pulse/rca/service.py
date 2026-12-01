@@ -87,6 +87,23 @@ def atomic(path, value):
     os.replace(temporary, path)
 
 
+def prune_ring(db, excess):
+    """Drop `excess` events when the ring is over its count cap: the oldest network events first, since network events
+    are the bulk at high load and a case needs the process, credential and file events of the 30 s before its alert
+    (pulse-live-diurnal-final-1128: at peak the oldest-first cap dropped the attack's exec events before its case was
+    built); only when no network event is left, the oldest events of any category. Returns {category: dropped}."""
+    dropped = {}
+    for where in ("category='network'", "category is null or category!='network'"):
+        if excess <= 0:
+            break
+        rows = db.execute(f'select hash, category from events where {where} order by at limit ?', (excess,)).fetchall()
+        db.executemany('delete from events where hash=?', [(h,) for h, _ in rows])
+        for _, category in rows:
+            dropped[category or 'unknown'] = dropped.get(category or 'unknown', 0) + 1
+        excess -= len(rows)
+    return dropped
+
+
 # Mở (tạo) CSDL SQLite cục bộ: vòng đệm sự kiện, bảng binary đã thấy (baseline), case đã phát.
 def database(path):
     db = sqlite3.connect(path)
@@ -94,7 +111,7 @@ def database(path):
     db.execute('pragma synchronous=FULL')
     db.executescript('''
       create table if not exists events(hash text primary key, at real, node text,
-        pod text, container text, document text);
+        pod text, container text, document text, category text);
       create index if not exists event_identity_time on events(node,pod,container,at);
       create table if not exists cursors(path text primary key, offset integer, inode integer);
       create table if not exists cases(id text primary key, created real, emitted integer,
@@ -109,6 +126,10 @@ def database(path):
     # received (arrival at the subscriber) came later: a database created before it gets the column
     if 'received' not in {c[1] for c in db.execute('pragma table_info(exec_log)')}:
         db.execute('alter table exec_log add column received real')
+    # category came later (01/12, the count cap prunes network events first): an older database gets the column
+    if 'category' not in {c[1] for c in db.execute('pragma table_info(events)')}:
+        db.execute('alter table events add column category text')
+    db.execute('create index if not exists event_category_time on events(category,at)')
     return db
 
 
@@ -250,9 +271,9 @@ class Service:
             self.count('runtime_missing_identity')
             return None
         at = event_time(edge['observed_at'])
-        self.db.execute('insert or ignore into events values(?,?,?,?,?,?)',
+        self.db.execute('insert or ignore into events(hash,at,node,pod,container,document,category) values(?,?,?,?,?,?,?)',
             (edge['raw_event_sha256'], at, node, edge['source']['pod_uid'],
-             edge['source']['container_name'], json.dumps(edge, separators=(',', ':'))))
+             edge['source']['container_name'], json.dumps(edge, separators=(',', ':')), edge.get('category', 'network')))
         if edge.get('operation') == 'exec' and edge['source'].get('binary'):
             # Never expires with the ring: first sighting per workload feeds suspect ranking.
             self.db.execute('insert or ignore into binaries values(?,?,?)', (workload_of(
@@ -590,9 +611,11 @@ class Service:
             self.count('derived_cases_expired_by_retention')
         count = self.db.execute('select count(*) from events').fetchone()[0]
         if count > self.cfg['max_ring_events']:
-            self.db.execute('delete from events where hash in (select hash from events order by at limit ?)',
-                            (count-self.cfg['max_ring_events'],))
-            self.issue('event_ring_count_cap', dropped_oldest=count-self.cfg['max_ring_events'])
+            dropped = prune_ring(self.db, count-self.cfg['max_ring_events'])
+            for category, n in dropped.items():
+                self.count('ring_events_dropped_by_cap_'+category, n)
+            self.count('ring_events_dropped_by_cap', sum(dropped.values()))
+            self.issue('event_ring_count_cap', dropped_oldest=sum(dropped.values()), dropped_by_category=dropped)
         self.db.commit()
         self.db.execute('pragma wal_checkpoint(TRUNCATE)')
         atomic(self.root/'STATUS.json', dict(state='running', updated_at_unix=now, counts=self.counts,
