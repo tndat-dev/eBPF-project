@@ -93,7 +93,7 @@
    "targets": [],
    "options": {
     "mode": "markdown",
-    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting windows of one container, ended by a gap of more than 3 s (the bridge's delivery unit); the thesis burden merges alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* alerts are tripwire hits or RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by identity and time, not proven causality)."
+    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting windows of one container, ended by a gap of more than 3 s (the bridge's delivery unit); the thesis burden merges alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* alerts are RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by identity and time, not proven causality)."
    }
   },
   {
@@ -162,7 +162,7 @@
    "id": 4,
    "type": "stat",
    "title": "Immediate",
-   "description": "Triage alerts routed to the immediate receiver (tripwire or security operation).",
+   "description": "Triage alerts routed to the immediate receiver (security operation).",
    "datasource": {
     "type": "prometheus",
     "uid": "${datasource}"
@@ -786,30 +786,24 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_cases_tripwire\"}[1h]))",
-     "legendFormat": "tripwire",
-     "instant": false
-    },
-    {
-     "refId": "B",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_cases_security_operation\"}[1h]))",
      "legendFormat": "security_operation",
      "instant": false
     },
     {
-     "refId": "C",
+     "refId": "B",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_cases_new_binary\"}[1h]))",
      "legendFormat": "new_binary",
      "instant": false
     },
     {
-     "refId": "D",
+     "refId": "C",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_cases_probe_only\"}[1h]))",
      "legendFormat": "probe_only",
      "instant": false
     },
     {
-     "refId": "E",
+     "refId": "D",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"rca_cases_other\"}[1h]))",
      "legendFormat": "other",
      "instant": false
@@ -870,12 +864,6 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"notifications_tripwire\"}[1h]))",
-     "legendFormat": "tripwire",
-     "instant": false
-    },
-    {
-     "refId": "B",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"notifications_security_operation\"}[1h]))",
      "legendFormat": "security_operation",
      "instant": false

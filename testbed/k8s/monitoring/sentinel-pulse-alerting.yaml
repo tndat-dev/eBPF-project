@@ -80,7 +80,7 @@ metadata:
 spec:
   # Measured path (unchanged): SentinelPulseAnomaly / SentinelPulseAnomalyPull -> pulse-bridge webhook (latency
   # receipts and RCA triggers). Delivery split (30/10): SentinelPulseTriage, pushed by the bridge with the RCA class,
-  #   notify=immediate (tripwire hit, or an RCA case with a credential/namespace/mount/ptrace operation) -> pulse-immediate
+  #   notify=immediate (an RCA case with a credential/namespace/mount/ptrace operation) -> pulse-immediate
   #   notify=dashboard (probe-only, new binary, other)                                                   -> pulse-dashboard
   # pulse-immediate is the bridge's /alertmanager/notify webhook, the stand-in for a person (no external receiver);
   # pulse-dashboard sends nothing, the alert is only shown (Alertmanager UI, Grafana table).

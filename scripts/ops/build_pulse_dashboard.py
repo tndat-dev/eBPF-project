@@ -16,7 +16,7 @@ import json
 PROM = {'type': 'prometheus', 'uid': '${datasource}'}
 INFINITY = {'type': 'yesoreyeram-infinity-datasource', 'uid': 'sentinel-pulse-infinity'}
 F = 'pull_profile="fast"'
-CLASSES = ('tripwire', 'security_operation', 'new_binary', 'probe_only', 'other')
+CLASSES = ('security_operation', 'new_binary', 'probe_only', 'other')
 
 
 def panel(pid, kind, title, x, y, w, h, targets, description='', unit='short', thresholds=None, **extra):
@@ -44,7 +44,7 @@ def build(bridge):
         'response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting '
         'windows of one container, ended by a gap of more than 3 s (the bridge\'s delivery unit); the thesis burden merges '
         'alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* '
-        'alerts are tripwire hits or RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. '
+        'alerts are RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. '
         'Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could '
         'not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* '
         'and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by '
@@ -55,7 +55,7 @@ def build(bridge):
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_started"}}[$__range]))')]))
     p.append(panel(4, 'stat', 'Immediate', 8, 4, 4, 4,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event=~"notifications_.*"}}[$__range])) or vector(0)')],
-                   description='Triage alerts routed to the immediate receiver (tripwire or security operation).',
+                   description='Triage alerts routed to the immediate receiver (security operation).',
                    thresholds=[(None, 'green'), (1, 'red')]))
     p.append(panel(5, 'stat', 'p95 push', 12, 4, 4, 4,
                    [prom(f'histogram_quantile(0.95, sum by (le) (increase(sentinel_pulse_alert_delivery_seconds_bucket{{{F},path="push"}}[$__range])))')],
@@ -112,7 +112,7 @@ def build(bridge):
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_started"}}[1h]))', 'episodes/hour')]))
     p.append(panel(12, 'timeseries', 'Immediate notifications per hour, by class', 12, 36, 12, 8,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="notifications_{c}"}}[1h]))', c, chr(65 + i))
-                    for i, c in enumerate(('tripwire', 'security_operation'))]))
+                    for i, c in enumerate(('security_operation',))]))
     columns = [('created_at', 'Created', 'timestamp_epoch_s'), ('case_id', 'Case', 'string'), ('rca_class', 'Class', 'string'),
                ('notify', 'Notify', 'string'), ('evidence', 'Evidence', 'string'), ('workload', 'Workload', 'string'),
                ('node', 'Node', 'string'), ('top_binary', 'Top suspect', 'string'), ('top_reasons_text', 'Reasons', 'string'),

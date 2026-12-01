@@ -126,96 +126,23 @@ def test_token_branch_scores_and_checks_models(tmp_path):
         TokenBranch({**spec, 'production/api:app': dict(spec['production/api:app'], lm_sha256='0' * 64)}, sha256_file)
 
 
-def test_count_branches(tmp_path):
-    import json as _json
-    from sentinel_pulse.detector.v3_policy import CountBranches, tree_logit
-    from sentinel_pulse.integrity import sha256_file
-    path = tmp_path / 'counts.json'
-    path.write_text(_json.dumps(dict(schema='pulse-v3-count-thresholds-v1',
-                                     workloads={'production/api:app': dict(tree=tree_logit(0.9), support=5.0)})))
-    cb = CountBranches(path, sha256_file(path), sha256_file)
-    base = dict(status='candidate-raw-score-only', workload_key='production/api:app', candidate_alert_preview=False)
-    assert cb.apply(dict(base, tree_score=0.5, support_score=1.0))['candidate_alert_preview'] is False
-    hit = cb.apply(dict(base, tree_score=0.95, support_score=1.0))
-    assert hit['v3_tree_alert'] and not hit['v3_support_alert'] and hit['candidate_alert_preview'] is True
-    assert cb.apply(dict(base, tree_score=0.5, support_score=6.0))['v3_support_alert'] is True
-    assert cb.apply(dict(base, status='record_rejected')) is None
-    assert cb.apply(dict(base, workload_key='production/other:c', tree_score=1, support_score=9)) is None
-    with pytest.raises(ValueError):
-        CountBranches(path, '0' * 64, sha256_file)
 
 
-# --- gate of the token branch (protocol lidds-ml-v5)
 
-def gate_branch(tmp_path, hold=1.0):
-    from sentinel_pulse.detector.token_model import TokenBranch
-    common = [TOK_NONE, TOK_NONE, tok(1), tok(2)]
-    lm, pool = CountTokenLM(), CountTokenLM()
-    lm.learn_window([common + [50]])
-    pool.learn_window([common + [50], [TOK_NONE, TOK_NONE, tok(3), tok(4)] + [50]])
-    lm.finalize(); pool.finalize()
-    a, b = tmp_path / 'lm.json.gz', tmp_path / 'pool.json.gz'
-    lm.save(a); pool.save(b)
-    sha = lambda path: str(path)
-    spec = {'w': dict(lm=str(a), lm_sha256=str(a), threshold=2.0, pool_threshold=5.0)}
-    gate = dict(pool=dict(lm=str(b), lm_sha256=str(b)), exec_hold_seconds=hold)
-    return TokenBranch(spec, sha, gate)
 
 
 def window(end, grams):
     return dict(workload_key='w', pod_uid='p', container_name='c', window_end=end, grams=grams)
 
 
-def test_gate_needs_surprise_to_the_pool(tmp_path):
-    branch = gate_branch(tmp_path)
-    known_to_pool = branch.score(window(10.0, [[TOK_NONE, TOK_NONE, tok(3), tok(4), 5]]))
-    assert known_to_pool['token_alert_raw'] is True and known_to_pool['token_alert'] is False
-    unknown = branch.score(window(11.0, [[TOK_NONE, TOK_NONE, tok(7), tok(8), 5]]))
-    assert unknown['token_alert_raw'] is True and unknown['token_alert'] is True
-    assert unknown['token_pool_score'] > unknown['token_pool_threshold']
 
 
-def test_gate_holds_after_execve_only(tmp_path):
-    branch = gate_branch(tmp_path, hold=1.0)
-    odd = [TOK_NONE, TOK_NONE, tok(7), tok(8), 5]
-    start = branch.score(window(10.0, [odd, [TOK_NONE, TOK_NONE, tok(7), tok(59), 1]]))
-    assert start['token_exec_held'] is True and start['token_alert'] is False
-    assert branch.score(window(10.5, [odd]))['token_exec_held'] is True
-    assert branch.score(window(11.0, [odd]))['token_exec_held'] is True      # exactly hold seconds later
-    later = branch.score(window(11.5, [odd]))
-    assert later['token_exec_held'] is False and later['token_alert'] is True
 
 
-def test_no_gate_keeps_the_plain_branch(tmp_path):
-    from sentinel_pulse.detector.token_model import TokenBranch
-    lm = CountTokenLM()
-    lm.learn_window([[TOK_NONE, TOK_NONE, tok(1), tok(2), 50]])
-    lm.finalize()
-    path = tmp_path / 'lm.json.gz'
-    lm.save(path)
-    branch = TokenBranch({'w': dict(lm=str(path), lm_sha256=str(path), threshold=2.0)}, str)
-    out = branch.score(window(1.0, [[TOK_NONE, TOK_NONE, tok(7), tok(8), 5]]))
-    assert out['token_alert'] is True and set(out) == {'token_score', 'token_threshold', 'token_alert'}
 
 
-def test_phase_threshold_replaces_the_hold(tmp_path):
-    branch = gate_branch(tmp_path, hold=1.0)
-    branch.phase_threshold = 1e6
-    odd = [TOK_NONE, TOK_NONE, tok(7), tok(8), 5]
-    held_low = branch.score(window(10.0, [odd, [TOK_NONE, TOK_NONE, tok(7), tok(59), 1]]))
-    assert held_low['token_exec_held'] is True and held_low['token_alert'] is False
-    branch.phase_threshold = 1.0
-    held_high = branch.score(window(10.5, [odd]))
-    assert held_high['token_exec_held'] is True and held_high['token_alert'] is True
-    branch.phase_threshold = 1e6
-    outside = branch.score(window(11.5, [odd]))
-    assert outside['token_exec_held'] is False and outside['token_alert'] is True
 
 
-def test_no_hold_never_holds_the_execve_window(tmp_path):
-    branch = gate_branch(tmp_path, hold=0.0)
-    out = branch.score(window(10.0, [[TOK_NONE, TOK_NONE, tok(7), tok(8), 5], [TOK_NONE, TOK_NONE, tok(7), tok(59), 1]]))
-    assert out['token_exec_held'] is False and out['token_alert'] is True
 
 
 def test_token_window_carries_the_session_lineage_share():

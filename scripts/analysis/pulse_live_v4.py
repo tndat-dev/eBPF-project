@@ -51,6 +51,9 @@ QUIET = 15.0
 WINDOW_SECONDS = 0.5
 EXPECT = dict(recall=.95, precision=.95, control=.05, latency_p95=3.0)
 CAMPAIGN = 'pulse-development-matrix'
+# rows that mark a watched container's 0.5 s window, the replica time of burden: container-window (token-only workers,
+# from 02/12/2026), candidate-raw-score-only (earlier runs, whose workers also scored the count model in shadow)
+REPLICA_STATUSES = ('container-window', 'candidate-raw-score-only')
 
 
 # Khoảng tin cậy Wilson 95% cho tỉ lệ k/n (dùng cho mọi tỉ lệ trong đồ án).
@@ -138,7 +141,7 @@ def read_decisions(root, normal, spans):
             for line in stream:
                 row = json.loads(line)
                 status, end = row.get('status'), row.get('window_end')
-                if status not in ('token-score', 'candidate-raw-score-only') or end is None:
+                if (status != 'token-score' and status not in REPLICA_STATUSES) or end is None:
                     continue
                 key = (row['pod_uid'], row['container_name'])
                 workload_of[key] = row['workload_key']
@@ -147,7 +150,7 @@ def read_decisions(root, normal, spans):
                 emitted = row.get('preview_emitted_at')
                 if emitted is not None:
                     latency['token' if status == 'token-score' else 'counts'].append(emitted - end)
-                if status == 'candidate-raw-score-only' and normal[0] <= end < normal[1] and not in_spans(end, spans):
+                if status in REPLICA_STATUSES and normal[0] <= end < normal[1] and not in_spans(end, spans):
                     seconds[row['workload_key']] += WINDOW_SECONDS
     return alarms, seconds, workload_of, latency
 

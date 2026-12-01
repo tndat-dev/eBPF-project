@@ -21,8 +21,7 @@ def install(config, role, credential=None):
     if not re.fullmatch('[a-z0-9-]{3,60}',run_id):raise ValueError('unsafe run id')
     source=Path(cfg['source'])
     if not source.is_absolute() or any(c.isspace() for c in str(source)):raise ValueError('unsafe source path')
-    module={'worker':'pipeline.matched_worker','study':'syscall_study.matched_study',
-            'campaign':'attack.preview_campaign','traffic':'pipeline.matched_traffic'}[role]
+    module={'worker':'pipeline.matched_worker','campaign':'attack.preview_campaign','traffic':'pipeline.matched_traffic'}[role]
     name=f'pulse-matched-{role}-{run_id}.service'
     path=Path('/etc/systemd/system')/name
     if path.exists():raise ValueError('service exists; inspect and resume explicitly')
@@ -77,5 +76,5 @@ WantedBy=multi-user.target
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--config',type=Path,required=True)
-    p.add_argument('--role',choices=['worker','study','campaign','traffic'],required=True)
+    p.add_argument('--role',choices=['worker','campaign','traffic'],required=True)
     p.add_argument('--credential',type=Path);a=p.parse_args();install(a.config,a.role,a.credential)

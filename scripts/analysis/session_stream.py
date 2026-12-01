@@ -240,7 +240,7 @@ def read_tail_regime_seconds(job):
     at, seconds = regime_of(schedule), Counter()
     with open_sealed(Path(path)) as stream:
         for line in stream:
-            if '"candidate-raw-score-only"' not in line:
+            if not any(f'"status":"{s}"' in line for s in live.REPLICA_STATUSES):
                 continue
             end = la._field(line, 'window_end')
             if end is None:

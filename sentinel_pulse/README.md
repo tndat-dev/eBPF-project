@@ -1,59 +1,58 @@
 # sentinel_pulse — bản đồ mã nguồn
 
-README này chỉ hướng dẫn tìm code. Trạng thái và số liệu nằm ở 4 báo cáo:
-[notes/STATE.md](../notes/STATE.md) (các file trạng thái cũ Pulse, syscall, RCA, rule xoá 07/11; xem git `8b1bc44`).
+README này chỉ hướng dẫn tìm code. Trạng thái và số liệu nằm ở [notes/STATE.md](../notes/STATE.md) và
+`validation-evidence/`. Code đã gỡ khỏi HEAD (kèm commit cuối còn chứa nó) ghi trong
+[validation-evidence/REMOVED_CODE.md](../validation-evidence/REMOVED_CODE.md).
 
-## Luồng dữ liệu
+## Luồng dữ liệu của một lượt live
 
 ```
-eBPF đếm syscall theo container ──► collector/ ──► vector 249 số / 500 ms
-                                                     │
-                     detector/ (model đã đóng băng) ◄┘
-                                                     │
-                 pipeline/matched_worker: thu + chấm điểm trong 1 tiến trình
-                                                     │
-                  "cảnh báo thử" (preview) ──────────┼──► rca/: dựng đồ thị bằng chứng
-                                                     │
-        attack/: chạy tấn công/đối chứng để đo   ◄───┘
-        syscall_study/: thí nghiệm chọn syscall (chạy offline, tách biệt)
+probe eBPF (ebpf/, build token) ──► loader: mỗi 0,5 s một frame (bộ đếm theo container + cửa sổ token 4-gram)
+        │
+        ▼
+pipeline/matched_worker (mỗi node): chấm cửa sổ token bằng detector/token_model (S1a + A6)
+        │   decisions.jsonl: token-score (cảnh báo) + container-window (replica-thời gian); tokens.jsonl
+        ├──► ops/alert_bridge: đợt cảnh báo → Alertmanager (push), /metrics, trang case
+        ├──► rca/service: ghép sự kiện Tetragon thành cây bằng chứng cho mỗi cảnh báo
+        ▼
+attack/preview_campaign: chạy trial (control, lệnh vận hành, binary vô hại, tấn công, lotl, event-generator)
+scripts/analysis/: chấm các khoảng trial và gánh cảnh báo sau lượt chạy (pulse_live_v4.py, session_stream.py, ...)
 ```
 
 ## Các package
 
 | Package | Làm gì | File chính |
 |---|---|---|
-| [collector/](collector/) | Ánh xạ pod → cgroup, đọc counter eBPF, tạo vector đặc trưng | `cgroup_resolver.py`, `capture.py`, `extended_capture.py`, `features.py`, `telemetry_recovery.py` |
-| [detector/](detector/) | Model ExtraTrees + nhánh "vùng normal" (support), chấm điểm theo lô, chính sách preview (k-of-n, CUSUM, chiết khấu theo replica) | `idle_candidate.py`, `idle_batch.py`, `candidate_policy.py`, `confirmation.py`, `novelty.py`, `support_model.py`, `model.py` |
-| [pipeline/](pipeline/) | Worker 500 ms chạy trên từng node, trao đổi mặt nạ syscall giữa các worker (chiết khấu theo replica), sinh unit systemd, lập kế hoạch một lượt chạy, phát tải | `matched_worker.py`, `peer_exchange.py`, `matched_services.py`, `plan_matched_run.py`, `matched_traffic.py` |
-| [attack/](attack/) | Chạy cặp tấn công/đối chứng trên pod thật, chấm TP/FP/FN/TN, đo độ trễ | `preview_campaign.py`, `preview_evaluation.py`, `cluster.py`, `tetragon_evidence.py` |
-| [syscall_study/](syscall_study/) | So sánh các bộ syscall (thêm/bớt kênh) trên cùng dữ liệu, chấm holdout | `matched_study.py`, `matched_holdout.py` |
-| [rca/](rca/) | Nhận preview, ghép sự kiện Tetragon (process/file/network) thành đồ thị điều tra | `service.py`, `tree.py`, `runtime_tree.py`, `connect.py` |
-| [ops/](ops/) | Đường cảnh báo vận hành (thử nghiệm): preview → Alertmanager (push) và /metrics cho Prometheus (pull), webhook đo độ trễ; chỉ đọc decision | `alert_bridge.py` |
+| [pipeline/](pipeline/) | CONFIG.json của một lượt, unit systemd, worker 0,5 s trên từng node, lịch tải | `plan_matched_run.py`, `matched_services.py`, `matched_worker.py`, `matched_traffic.py`, `traffic_profile.py`, `async_sink.py` |
+| [detector/](detector/) | Mô hình token (Witten–Bell 4-gram, ngưỡng Gumbel, nhánh session) trên đường cảnh báo; `load_threshold.py` cho các phân tích ngưỡng | `token_model.py` |
+| [collector/](collector/) | Ánh xạ pod → cgroup (resolver), cửa sổ token, danh sách syscall theo dõi | `cgroup_resolver.py`, `token_capture.py`, `capture.py`, `features.py` |
+| [attack/](attack/) | Campaign trial trên pod thật, stage binary, thời điểm kernel của tấn công (Tetragon) | `preview_campaign.py`, `preview_target.py`, `cluster.py`, `tetragon_evidence.py` |
+| [rca/](rca/) | Nhận cảnh báo, ghép sự kiện Tetragon (process/file/network) thành cây bằng chứng | `service.py`, `tree.py`, `runtime_tree.py`, `connect.py`, `ranking.py` |
+| [ops/](ops/) | Alert bridge (Alertmanager, Prometheus, trang case HTML/JSON/SVG) | `alert_bridge.py`, `rca_view.py` |
+| [lidds/](lidds/) | Chuyển LID-DS 2019/2021 và CB-DS sang định dạng của probe để chấm dataset | `convert.py`, `lidds2019.py`, `cbds.py`, `signals.py` |
 
-File dùng chung ở gốc package: `common.py` (ghi JSON an toàn, theo dõi file
-JSONL, kiểm tra source sạch), `integrity.py` (SHA-256), `encoding.py` (nén vector).
+Mô hình đếm cũ (cây + support, lidds-ml-v1–v4) không còn chạy trên cụm. `detector/model.py`, `support_model.py`,
+`idle_candidate.py`, `extended_reference_experiment.py`, `collector/extended_capture.py`,
+`telemetry_recovery.py` và `syscall_study/matched_study.py` chỉ còn phục vụ chuỗi tái lập dataset
+(`scripts/analysis/lidds_evaluate*.py` nạp bundle cũ) và các phân tích được đồ án trích.
 
-Thư mục không phải Python: `ebpf/` (chương trình kernel + loader C),
-`protocol/` (giao thức/ngưỡng đã đăng ký — **được băm SHA-256, không sửa**),
-`systemd/` (unit cho collector, resolver, RCA), `k8s/` (TracingPolicy Tetragon
-cho RCA). Tài sản của cụm thử nghiệm (script phát tải, binary tấn công,
-policy exec-provenance) nằm ở [../testbed/](../testbed/).
+File dùng chung ở gốc package: `common.py` (ghi JSON an toàn, đọc file đã nén có niêm phong, nạp artifact cũ),
+`integrity.py` (SHA-256), `encoding.py` (nén vector).
+
+Thư mục không phải Python: `ebpf/` (chương trình kernel + loader C), `protocol/` (giao thức đã đăng ký — **không sửa**),
+`systemd/` (unit cho resolver, RCA), `k8s/` (TracingPolicy Tetragon cho RCA). Tài sản của cụm thử nghiệm (script
+phát tải, binary tấn công, policy exec-provenance) nằm ở [../testbed/](../testbed/).
 
 ## Chạy test
 
 ```bash
-# venv có numpy/scikit-learn đúng phiên bản trong requirements-lock.txt
-~/.venvs/sentinel-pulse/bin/python -m pytest -q -p no:cacheprovider tests
+uv run --with pytest --with numpy --with scikit-learn --with scipy python -m pytest -q tests
 ```
 
 ## Lưu ý khi deploy
 
-- Service đang chạy trên cụm dùng **bản source đã đóng băng** (snapshot trên
-  NFS hoặc `/opt/sentinel-pulse`), không chạy trực tiếp từ checkout này.
-- `pipeline/matched_worker.py` từ chối chấm điểm nếu các file toán học của
-  scorer khác bản đóng băng. Sau đợt tái cấu trúc 18/10/2026 các file này đã
-  đổi dòng import, nên lượt chạy live mới cần đóng băng lại source và kiểm tra
-  điểm số trùng khớp với bản cũ trước.
-- Code của các thế hệ thí nghiệm trước (v8/AIMS, lifecycle 500 ms B1–B7,
-  recovery coordinator, A/B overhead…) đã gỡ khỏi nhánh này; xem tag Git
-  `archive/pre-refactor-20261018`.
+- Service trên cụm chạy từ **snapshot** của source trên NFS (`runtime-<commit>-<ngày>`), không chạy từ checkout này.
+- Worker dừng nếu kernel, loader/object eBPF, proof của probe hoặc mô hình token khác bản lượt chạy đã ghim.
+- Từ 02/12/2026 worker chỉ còn nhánh token: không còn `features.jsonl`, mô hình đếm chạy shadow, tripwire, peer
+  exchange hay recalibration; replica-thời gian lấy từ dòng `container-window`. Các lượt trước dùng
+  `candidate-raw-score-only` cho việc này; các script phân tích đọc được cả hai (`pulse_live_v4.REPLICA_STATUSES`).

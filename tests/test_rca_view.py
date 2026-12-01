@@ -15,16 +15,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT/'validation-evidence'/'rca'/'examples-20261023'
 ATTACK = EXAMPLES/'attack-ptrace-api-gateway-2e6d889a740dd5b609786274.json'
 PROBE = EXAMPLES/'normal-probe-inventory-service-00a0b1e0f074049e0b62676c.json'
-CFG = dict(model_hash='m' * 64, policy_hash='p' * 64, resolve_after_seconds=3, refresh_seconds=5)
+CFG = dict(model_sha256='m' * 64, session_sha256='p' * 64, resolve_after_seconds=3, refresh_seconds=5)
 
 
 def row(t, pod='pod-a', **extra):
-    return dict(dict(schema='sentinel-pulse-candidate-shadow-score-v1', status='candidate-raw-score-only',
+    return dict(dict(status='token-score', branch='token',
                      policy_evaluated=True, candidate_alert_preview=True, alert=False, run_id='run',
                      capture_segment='s00001', node_name='k8s-worker1.local', pod_uid=pod, container_name='postgres',
                      cgroup_id=7, workload_key='production/aims-postgres-cnpg:postgres', window_start=t - .5,
-                     window_end=t, preview_emitted_at=t + .1, joint_p=1e-5, candidate_manifest_sha256='m' * 64,
-                     policy_sha256='p' * 64), **extra)
+                     window_end=t, preview_emitted_at=t + .1, joint_p=1e-5, model_sha256='m' * 64,
+                     session_sha256='p' * 64), **extra)
 
 
 def case(cid, trigger_kind='candidate_alert_preview', suspects=(), probe_only=False, created=100.0):
@@ -50,7 +50,6 @@ def test_real_cases_are_classified_for_routing():
 
 
 @pytest.mark.parametrize('kw, cls', [
-    (dict(trigger_kind='tripwire_alert'), 'tripwire'),
     (dict(suspects=[suspect('/bin/x', 'novel_binary'), suspect('/bin/y', 'security_operation')]), 'security_operation'),
     (dict(suspects=[suspect('/bin/sh', 'started_in_window')], probe_only=True), 'probe_only'),
     (dict(suspects=[suspect('/tmp/new', 'novel_binary', 'started_in_window')]), 'new_binary'),
@@ -60,7 +59,7 @@ def test_real_cases_are_classified_for_routing():
 def test_classes_and_their_notify_level(kw, cls):
     c = case('a' * 24, **kw)
     assert rca_view.classify(c) == cls
-    assert rca_view.summarize(c)['notify'] == ('immediate' if cls in ('tripwire', 'security_operation') else 'dashboard')
+    assert rca_view.summarize(c)['notify'] == ('immediate' if cls == 'security_operation' else 'dashboard')
 
 
 def test_annotations_are_strings_with_the_operator_facts():
@@ -107,21 +106,6 @@ def test_episode_alert_is_enriched_when_its_case_appears_and_triage_alert_routes
     assert json.loads((tmp_path/'rca.jsonl').read_text())['rca_class'] == 'security_operation'
 
 
-def test_tripwire_episode_is_routed_at_once_and_probe_only_case_to_the_dashboard(tmp_path):
-    cases = tmp_path/'cases'; cases.mkdir()
-    bridge = Bridge(dict(CFG, rca_cases_dir=str(cases)), tmp_path)
-    bridge.ingest(row(100.0, tripwire_alert=True, tripwire_status='judged', status='x', policy_evaluated=False), 100.3)
-    bridge.pushes.get_nowait()
-    _, (triage,) = bridge.pushes.get_nowait()
-    assert triage['labels']['rca_class'] == 'tripwire' and triage['labels']['notify'] == 'immediate'
-    assert triage['annotations']['rca_status'] == 'case pending'
-    ep = bridge.ingest(row(100.0, pod='pod-b'), 100.3)
-    bridge.pushes.get_nowait()
-    (cases/(ep['episode'] + '.json')).write_text(json.dumps(case(ep['episode'], probe_only=True,
-                                                                  suspects=[suspect('/bin/sh', 'started_in_window')])))
-    bridge.tick(102.0)
-    _, (_, routed) = bridge.pushes.get_nowait()
-    assert routed['labels']['notify'] == 'dashboard' and routed['labels']['severity'] == 'info'
 
 
 def test_http_serves_case_list_page_files_and_refuses_other_paths(tmp_path):

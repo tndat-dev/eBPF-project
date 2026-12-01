@@ -47,7 +47,7 @@ def join(outcomes, episodes, deliveries, since):
         key = (o['node_name'], o['pod_uid'], o['container_name'])
         begin, kernel = float(o['start_at']), o.get('kernel_event_at')
         row = dict(trial_id=o['trial_id'], scenario=o.get('scenario'), rate_per_second=o.get('rate_per_second'),
-                   outcome=o['outcome'], kernel_to_preview_seconds=o.get('kernel_to_preview_seconds'))
+                   outcome=o.get('outcome'), kernel_to_preview_seconds=o.get('kernel_to_preview_seconds'))
         eps = sorted(starts.get(key, []), key=lambda e: e['preview_emitted_at'])
         active = [e for e in eps if e['preview_emitted_at'] < begin and ended.get(e['episode'], float('inf')) >= begin]
         inside = [e for e in eps if begin <= e['preview_emitted_at'] <= begin + HORIZON]

@@ -166,7 +166,7 @@ def main():
         with open_sealed(seg / 'decisions.jsonl') as stream:
             for line in stream:
                 line = line.decode() if isinstance(line, bytes) else line
-                if '"token-score"' not in line and '"candidate-raw-score-only"' not in line:
+                if '"token-score"' not in line and not any(f'"{s}"' in line for s in live.REPLICA_STATUSES):
                     continue
                 row = json.loads(line)
                 end = row.get('window_end')
@@ -175,7 +175,7 @@ def main():
                 key = (row['pod_uid'], row['container_name'])
                 if 'T' in live.arms_of(row):
                     alarms[key].append((end, row.get('token_alert_stream')))
-                if row.get('status') == 'candidate-raw-score-only' and tail[0] <= end < tail[1]:
+                if row.get('status') in live.REPLICA_STATUSES and tail[0] <= end < tail[1]:
                     seconds[row['workload_key']] += live.WINDOW_SECONDS
     # audit coverage of the campaign's exec steps (every step but the idle control runs kubectl exec)
     by_key = defaultdict(list)

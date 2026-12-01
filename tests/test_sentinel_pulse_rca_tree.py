@@ -11,8 +11,8 @@ from sentinel_pulse.rca.service import Service, initial_offset, read_complete
 
 
 def trigger(**extra):
-    return dict(status='candidate-raw-score-only', candidate_manifest_sha256='model',
-        policy_sha256='policy', policy_evaluated=True, candidate_alert_preview=True,
+    return dict(status='token-score', branch='token', model_sha256='model',
+        session_sha256='policy', policy_evaluated=True, candidate_alert_preview=True,
         alert=False, node_name='worker1', pod_uid='pod1', container_name='app',
         workload_key='production/order:app', cgroup_id=123, window_end=100.,
         **extra)
@@ -77,8 +77,8 @@ def test_container_id_is_checked_if_trigger_has_one():
     assert build_tree(row, [item])['matched_connect_events']==0
 
 
-@pytest.mark.parametrize('key,value', [('policy_sha256','changed'), ('candidate_manifest_sha256','changed'),
-    ('policy_evaluated',False), ('candidate_alert_preview',False), ('pod_uid',None), ('status','warming')])
+@pytest.mark.parametrize('key,value', [('session_sha256','changed'), ('model_sha256','changed'),
+    ('branch','count'), ('candidate_alert_preview',False), ('pod_uid',None), ('status','warming')])
 def test_only_bound_scored_preview_triggers(key, value):
     row = trigger(); row[key]=value
     assert trigger_kind(row, 'model', 'policy') is None
@@ -114,8 +114,8 @@ def test_only_complete_tail_lines_are_consumed(tmp_path):
 
 def service(tmp_path, monkeypatch):
     config = tmp_path/'CONFIG.json'
-    config.write_text(json.dumps(dict(output=str(tmp_path/'rca'), model_hash='model',
-        policy_hash='policy', case_cooldown_seconds=300, before_seconds=30, after_seconds=5,
+    config.write_text(json.dumps(dict(output=str(tmp_path/'rca'), model_sha256='model',
+        session_sha256='policy', case_cooldown_seconds=300, before_seconds=30, after_seconds=5,
         ring_seconds=180, max_ring_events=1000, max_cases=10, workers=[],
         connect_policy='sentinel-aims-syscalls')))
     monkeypatch.setattr('sentinel_pulse.rca.service.time.time', lambda: 100.)
@@ -146,7 +146,7 @@ def test_durable_cases_and_cooldown_survive_restart(tmp_path, monkeypatch):
 def test_resume_refuses_config_binding_change(tmp_path, monkeypatch):
     first, config = service(tmp_path, monkeypatch)
     first.db.close(); first.lock.close()
-    changed = json.loads(config.read_text()); changed['model_hash']='different'
+    changed = json.loads(config.read_text()); changed['model_sha256']='different'
     config.write_text(json.dumps(changed))
     with pytest.raises(ValueError, match='changed'): Service(config)
 
@@ -159,7 +159,7 @@ def test_case_generation_is_idempotent_and_records_empty_context(tmp_path, monke
     doc = json.loads(next((srv.root/'cases').glob('*.json')).read_text())
     assert doc['matched_connect_events']==0
     assert doc['coverage']['connect_policy_selected'] is None
-    assert doc['nodes'][0]['trigger']['policy_evaluated'] is True
+    assert doc['nodes'][0]['trigger']['branch'] == 'token'
     from sentinel_pulse.rca.audit_cases import validate
     assert validate(doc, 'model', 'policy') == []
     srv.db.close(); srv.lock.close()

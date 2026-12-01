@@ -197,10 +197,6 @@ class CountTokenLM:
             return cls.from_json(json.load(handle))
 
 
-# ---------------------------------------------------------------------------------------------------------------
-# Phần dưới dùng cho GATE của protocol lidds-ml-v5 (đã thử và BỊ LOẠI: làm mất phát hiện trên LID-DS). Mã vẫn giữ để
-# tái lập; trong các lượt chạy hiện tại không truyền `gate` nên nhánh này không chạy.
-# ---------------------------------------------------------------------------------------------------------------
 NR_EXECVE = 59
 
 
@@ -217,15 +213,9 @@ def has_execve(grams) -> bool:
 class TokenBranch:
     """Online token branch for the worker. spec (worker cfg tokens.models): {workload_key: {"lm": path,
     "lm_sha256": hex, "threshold": float}}; a workload without a model gets no token score. One window above its
-    workload's threshold is a token alert (the lidds-ml-v3 rule: one window fires).
+    workload's threshold is a token alert (the lidds-ml-v3 rule: one window fires)."""
 
-    gate (worker cfg tokens.gate, protocol lidds-ml-v5), optional: {"pool": {"lm": path, "lm_sha256": hex},
-    "exec_hold_seconds": float}, with "pool_threshold" per workload in spec. The alert then also needs the window to be
-    surprising to the model of all workloads together (score above pool_threshold) and to lie more than
-    exec_hold_seconds after the container's last execve. With "phase_threshold" (amendment 1) a window within those
-    seconds is not held but compared with that threshold instead."""
-
-    def __init__(self, spec: dict, sha256_file, gate: dict | None = None, session: dict | None = None):
+    def __init__(self, spec: dict, sha256_file, session: dict | None = None):
         self.models, self.thresholds = {}, {}
         self.persist, self.previous = set(), {}              # improvement-round-2 A4: workloads, container -> (end, score)
         # session-stream-v1 (optional, worker cfg tokens.session): the native part of each window against
@@ -250,21 +240,6 @@ class TokenBranch:
                 raise ValueError('token native threshold is not finite')
             self.session = dict(native=native, pooled=load(session['pooled']),
                                 per={k: load(v) for k, v in session.get('per', {}).items()})
-        self.pool, self.pool_thresholds, self.hold, self.last_exec = None, {}, 0.0, {}
-        self.phase_threshold = None
-        if gate:
-            path = Path(gate['pool']['lm'])
-            if sha256_file(path) != gate['pool']['lm_sha256']:
-                raise ValueError('token pool model changed')
-            self.pool = CountTokenLM.load(path)
-            self.hold = float(gate['exec_hold_seconds'])
-            if gate.get('phase_threshold') is not None:
-                self.phase_threshold = float(gate['phase_threshold'])
-                if not math.isfinite(self.phase_threshold):
-                    raise ValueError('token phase threshold is not finite')
-            self.pool_thresholds = {key: float(item['pool_threshold']) for key, item in spec.items()}
-            if not all(math.isfinite(t) for t in self.pool_thresholds.values()):
-                raise ValueError('token pool threshold is not finite')
         for key, item in spec.items():
             path = Path(item['lm'])
             if sha256_file(path) != item['lm_sha256']:
@@ -295,18 +270,6 @@ class TokenBranch:
         out = dict(token_score=s, token_threshold=self.thresholds[window['workload_key']], token_alert=raw)
         if self.session is not None:
             return self._session_score(window, lm, out)
-        if self.pool is None:
-            return out
-        key = (window['pod_uid'], window['container_name'])
-        if has_execve(window['grams']):
-            self.last_exec[key] = window['window_end']
-        held = self.hold > 0 and window['window_end'] - self.last_exec.get(key, -math.inf) <= self.hold
-        pool_score = self.pool.window_score(window['grams'])
-        threshold = self.pool_thresholds[window['workload_key']]
-        passes = (pool_score > self.phase_threshold) if held and self.phase_threshold is not None else (
-            pool_score > threshold and not held)
-        out.update(token_alert=bool(raw and passes), token_alert_raw=raw,
-                   token_pool_score=pool_score, token_pool_threshold=threshold, token_exec_held=held)
         return out
 
     def _session_score(self, window, lm, out):

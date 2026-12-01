@@ -58,3 +58,42 @@ before commit `119fe2a`.
 | `sentinel_pulse/syscall_study/arm_bootstrap.py` | `results-20261021/pulse-stable-candidate/final` |
 | `sentinel_pulse/syscall_study/baselines.py` | `results-20261031/dl-baseline-smoke` |
 | `sentinel_pulse/syscall_study/loo_study.py` | - |
+
+## Token-only live path, 02/12/2026, last commit with the files: `cc9f839`
+
+The live worker kept only the token branch: the count model scored in shadow (tree + support), its preview policy
+(k-of-n, CUSUM, peer discount), the count branch of lidds-ml-v3, tripwire A1, live recalibration, the score buffer,
+retention and raw frames were removed with the code below; the campaign no longer evaluates intervals live (the
+analyses do), and the run configuration no longer pins the count-model bundle or its policy.
+
+| Removed file | Receipts that name it |
+|---|---|
+| `scripts/analysis/alarm_taxonomy.py` | - |
+| `scripts/analysis/count_branch_fit.py` | - |
+| `scripts/analysis/ideas_screen.py` | - |
+| `scripts/analysis/live_recalibration_check.py` | `results-20261029/recal-smoke` |
+| `scripts/analysis/novel_syscalls.py` | `results-20261025`, `results-20261026` |
+| `scripts/analysis/session_triage.py` | `results-20261123/session-stream` |
+| `sentinel_pulse/attack/confirmation_study.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/attack/preview_evaluation.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/attack/preview_read_tail.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/attack/rolling_recalibration.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/attack/window_table.py` | - |
+| `sentinel_pulse/detector/candidate_policy.py` | `pulse/pulse-batch-canary-b1-evidence-20261014`, `pulse/pulse-batch-canary-b2-evidence-final-20261014`, `pulse/pulse-parallel-completion-20261014`, `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/candidate_shadow.py` | `pulse/pulse-batch-canary-b1-evidence-20261014`, `pulse/pulse-batch-canary-b2-evidence-final-20261014`, `pulse/pulse-parallel-completion-20261014`, `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/confirmation.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/fast_forest.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/idle_batch.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/novelty.py` | - |
+| `sentinel_pulse/detector/recalibration.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/detector/v3_policy.py` | - |
+| `sentinel_pulse/pipeline/live_recalibration.py` | - |
+| `sentinel_pulse/pipeline/peer_exchange.py` | - |
+| `sentinel_pulse/pipeline/retention.py` | - |
+| `sentinel_pulse/rules/__init__.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/rules/tripwire.py` | `results-20261026` |
+| `sentinel_pulse/syscall_study/arm_attack_replay.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/syscall_study/arm_budget.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/syscall_study/feature_groups.py` | `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/syscall_study/matched_holdout.py` | `results-20261018`, `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |
+| `sentinel_pulse/syscall_study/score_dump.py` | `results-20261019/equivalence`, `results-20261021/pulse-stable-candidate/final` |

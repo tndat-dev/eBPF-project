@@ -9,21 +9,21 @@ import urllib.request
 from sentinel_pulse.ops.alert_bridge import FOLLOWER, NEEDLE, Bridge, push_worker, serve
 from sentinel_pulse.rca.tree import case_id
 
-CFG = dict(model_hash='m' * 64, policy_hash='p' * 64, resolve_after_seconds=3, refresh_seconds=5)
+CFG = dict(model_sha256='m' * 64, session_sha256='p' * 64, resolve_after_seconds=3, refresh_seconds=5)
 
 
 def row(t, preview=True, pod='pod-a', **extra):
-    return dict(dict(schema='sentinel-pulse-candidate-shadow-score-v1', status='candidate-raw-score-only',
+    return dict(dict(status='token-score', branch='token',
                      policy_evaluated=True, candidate_alert_preview=preview, alert=False, run_id='run',
                      capture_segment='s00001', node_name='k8s-worker1.local', pod_uid=pod, container_name='postgres',
                      cgroup_id=7, workload_key='production/aims-postgres-cnpg:postgres', window_start=t - .5,
-                     window_end=t, preview_emitted_at=t + .1, joint_p=1e-5, candidate_manifest_sha256='m' * 64,
-                     policy_sha256='p' * 64), **extra)
+                     window_end=t, preview_emitted_at=t + .1, joint_p=1e-5, model_sha256='m' * 64,
+                     session_sha256='p' * 64), **extra)
 
 
 def test_episode_starts_on_first_preview_continues_and_resolves_after_the_gap(tmp_path):
     bridge = Bridge(CFG, tmp_path)
-    assert bridge.ingest(row(100.0, policy_sha256='x' * 64), 100.3) is None      # other policy: never an alert
+    assert bridge.ingest(row(100.0, session_sha256='x' * 64), 100.3) is None      # other session configuration: never an alert
     assert bridge.ingest(row(100.0, preview=False), 100.3) is None
     ep = bridge.ingest(row(100.0), 100.3)
     assert ep['episode'] == case_id(row(100.0))                                  # names the RCA case of the trigger
@@ -202,19 +202,9 @@ def test_first_delivery_of_an_episode_writes_one_rca_trigger_with_the_original_r
     assert 'row' not in json.loads((tmp_path/'episodes.jsonl').read_text().splitlines()[0])
 
 
-def test_tripwire_rows_open_and_extend_the_same_container_episode(tmp_path):
-    bridge = Bridge(CFG, tmp_path)
-    trip = row(100.0, preview=False, tripwire_alert=True, tripwire_status='judged', tripwire_novel_ids=[308])
-    ep = bridge.ingest(trip, 100.3)
-    assert ep is not None and ep['first_kind'] == 'tripwire_alert'
-    assert bridge.ingest(row(100.5), 100.8) is ep and ep['rows'] == 2            # ML preview joins the episode
-    assert bridge.ingest(row(101.0, preview=False, tripwire_status='reference_pending', tripwire_alert=True), 101.3) is None
-    _, (alert,) = bridge.pushes.get_nowait()
-    assert alert['annotations']['trigger'] == 'tripwire_alert' and alert['labels']['episode'] == case_id(trip)
-    assert bridge.counters['rows_tripwire_alert'] == 1 and bridge.counters['rows_candidate_alert_preview'] == 1
 
 
-def test_follower_passes_preview_and_tripwire_rows(tmp_path):
+def test_follower_passes_only_alerting_rows(tmp_path):
     from sentinel_pulse.ops.alert_bridge import NEEDLES
     seg = tmp_path/'segments'/'s00001'; seg.mkdir(parents=True)
     log = seg/'decisions.jsonl'; log.write_text('')
@@ -224,10 +214,10 @@ def test_follower_passes_preview_and_tripwire_rows(tmp_path):
         with open(log, 'a') as handle:
             handle.write('{"a":1,"candidate_alert_preview":false}\n{"a":2,"candidate_alert_preview":false,"tripwire_alert":true}\n'
                          '{"a":3,"candidate_alert_preview":true,"tripwire_alert":false}\n')
-        lines = [json.loads(child.stdout.readline()) for _ in range(2)]
+        lines = [json.loads(child.stdout.readline())]
     finally:
         child.kill()
-    assert [l['a'] for l in lines] == [2, 3]
+    assert [l['a'] for l in lines] == [3]
 
 
 def test_token_rows_trigger_an_episode():
@@ -235,10 +225,10 @@ def test_token_rows_trigger_an_episode():
     from sentinel_pulse.rca.tree import trigger_kind
     good = row(100.0, status='token-score', branch='token')
     good.pop('policy_evaluated', None)
-    assert trigger_kind(good, good['candidate_manifest_sha256'], good['policy_sha256']) == 'candidate_alert_preview'
+    assert trigger_kind(good, good['model_sha256'], good['session_sha256']) == 'candidate_alert_preview'
     other = dict(good, branch='counts')
-    assert trigger_kind(other, good['candidate_manifest_sha256'], good['policy_sha256']) is None
-    assert trigger_kind(dict(good, candidate_alert_preview=False), good['candidate_manifest_sha256'], good['policy_sha256']) is None
+    assert trigger_kind(other, good['model_sha256'], good['session_sha256']) is None
+    assert trigger_kind(dict(good, candidate_alert_preview=False), good['model_sha256'], good['session_sha256']) is None
 
 
 def test_durable_queue_delivers_after_a_long_outage_and_survives_a_restart(tmp_path):

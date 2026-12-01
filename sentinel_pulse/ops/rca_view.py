@@ -6,7 +6,6 @@ case id of the first trigger of an alert episode equals the bridge's episode id.
 - ``summarize``: the facts an operator needs first (top suspect, its reasons and binary, security operations,
   network destinations, probe-only label) and a triage class used for alert routing:
 
-  ``tripwire``            the alert came from tripwire A1 (a syscall never seen in the workload)   -> notify now
   ``security_operation``  a suspect performed a credential / namespace / mount / ptrace operation  -> notify now
   ``probe_only``          every exec in the window was a Kubernetes probe of the pod spec          -> dashboard
   ``new_binary``          the top suspect is a new or unknown binary, no security operation        -> dashboard
@@ -32,7 +31,7 @@ import subprocess
 import threading
 
 CASE_ID = re.compile(r'^[0-9a-f]{24}$')
-NOTIFY = {'tripwire': 'immediate', 'security_operation': 'immediate', 'probe_only': 'dashboard',
+NOTIFY = {'security_operation': 'immediate', 'probe_only': 'dashboard',
           'new_binary': 'dashboard', 'other': 'dashboard'}
 NEW_BINARY = {'novel_binary', 'unknown_binary'}
 GRAPH = Path(__file__).resolve().parents[2]/'scripts'/'analysis'/'rca_case_graph.py'
@@ -44,8 +43,6 @@ def signal(case):
 
 def classify(case):
     suspects = case.get('suspects') or []
-    if case.get('trigger_kind') == 'tripwire_alert':
-        return 'tripwire'
     if any('security_operation' in (s.get('reasons') or []) for s in suspects):
         return 'security_operation'
     if (case.get('triage') or {}).get('probe_only'):

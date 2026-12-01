@@ -20,9 +20,8 @@ RCA integration (``rca_cases_dir`` in the config, 30/10; ``sentinel_pulse/ops/rc
 - when the RCA case of an episode appears (about 2.7 s after the alert), the same ``SentinelPulseAnomaly`` alert is
   pushed again with RCA annotations (top suspect, reasons, binary, network destinations, case link); later refreshes
   keep them. Labels are unchanged, so it stays one alert and the latency measurement is unaffected;
-- a second alert ``SentinelPulseTriage`` carries the routing labels ``rca_class`` and ``notify``: tripwire episodes at
-  once (``notify=immediate``), ML episodes when their case is ready (security operation -> immediate; probe-only, new
-  binary, other -> dashboard). Alertmanager routes on ``notify`` (``testbed/k8s/monitoring/``); the measured alert
+- a second alert ``SentinelPulseTriage`` carries the routing labels ``rca_class`` and ``notify`` when the episode's
+  case is ready (security operation -> immediate; probe-only, new binary, other -> dashboard). Alertmanager routes on ``notify`` (``testbed/k8s/monitoring/``); the measured alert
   path and every evaluation metric are unchanged;
 - the HTTP server also serves the cases: ``/cases`` (HTML list), ``/cases.json`` (Grafana Infinity table),
   ``/cases/<id>`` (English page with suspects and the tree), ``/cases/<id>.json|.md|.svg``; ``/alertmanager/notify``
@@ -67,8 +66,8 @@ from ..rca.tree import case_id, identity, trigger_kind
 from . import rca_view
 
 NEEDLE = '"candidate_alert_preview":true'
-NEEDLES = (NEEDLE, '"tripwire_alert":true')     # ML preview and tripwire A1 rows (final system, 25/10)
-TRIGGERS = ('candidate_alert_preview', 'tripwire_alert')
+NEEDLES = (NEEDLE,)
+TRIGGERS = ('candidate_alert_preview',)
 ALERTNAMES = ('SentinelPulseAnomaly', 'SentinelPulseAnomalyPull')
 BUCKETS = (0.25, 0.5, 1, 1.5, 2, 3, 5, 10, 20, 30, 45, 60, 90, 120)
 PUSH_ATTEMPTS, PUSH_RETRY_SECONDS = 3, 0.5
@@ -193,7 +192,7 @@ class Bridge:
 
     # Nhận một decision dương: mở đợt mới (id = id case RCA của dòng đầu) hoặc kéo dài đợt đang mở của container.
     def ingest(self, row, received_at):
-        kind = trigger_kind(row, self.cfg['model_hash'], self.cfg['policy_hash'])
+        kind = trigger_kind(row, self.cfg['model_sha256'], self.cfg['session_sha256'])
         if kind not in TRIGGERS:
             self.count('rows_ignored'); return None
         key = identity(row)
@@ -204,16 +203,13 @@ class Bridge:
                 ep = dict(episode=case_id(row), node=row['node_name'], pod_uid=row['pod_uid'],
                           container=row['container_name'], workload_key=row['workload_key'],
                           window_end=float(row['window_end']), preview_emitted_at=float(row['preview_emitted_at']),
-                          joint_p=row.get('joint_p'), bridge_received_at=received_at, rows=0, first_push_at=None,
+                          token_score=row.get('token_score'), bridge_received_at=received_at, rows=0, first_push_at=None,
                           last_push=received_at, ended_at=None, row=row, triggered=False, first_kind=kind)
                 self.active[key] = ep; self.episodes[ep['episode']] = ep
                 self.count('episodes_started')
                 self.lag.observe({}, received_at - ep['preview_emitted_at'])
                 self.log('episodes', dict(event='start', **{k: v for k, v in ep.items() if k != 'row'}))
                 self.pushes.put((ep['episode'], [self.alert(ep, received_at + 3 * self.refresh)]))
-                if kind == 'tripwire_alert' and self.cases is not None:   # a rule hit: notify without waiting for RCA
-                    self.pushes.put((None, [self.triage_alert(ep, received_at)]))
-                    self.count('triage_tripwire_at_start')
             ep['rows'] += 1; ep['last_seen'] = received_at; ep['last_window_end'] = float(row['window_end'])
             return ep
 
@@ -257,7 +253,7 @@ class Bridge:
 
     def triage_alert(self, ep, now):
         rca = ep.get('rca')
-        cls = 'tripwire' if ep.get('first_kind') == 'tripwire_alert' else rca['rca_class']
+        cls = rca['rca_class']
         notify = rca_view.NOTIFY[cls]
         labels = dict(alertname='SentinelPulseTriage', namespace=self.cfg.get('alert_namespace', 'sentinel-pulse'),
                       severity='critical' if notify == 'immediate' else 'info', rca_class=cls, notify=notify,
@@ -279,9 +275,9 @@ class Bridge:
         return dict(labels=labels, startsAt=iso(ep['window_end']), endsAt=iso(ends_at),
                     annotations=dict(summary=f"Pulse preview on {labels['workload']} ({ep['node']})",
                                      window_end=str(ep['window_end']), preview_emitted_at=str(ep['preview_emitted_at']),
-                                     joint_p=str(ep['joint_p']), rca_case=ep['episode'],
+                                     token_score=str(ep.get('token_score')), rca_case=ep['episode'],
                                      trigger=ep.get('first_kind', 'candidate_alert_preview'),
-                                     stage='shadow preview of the frozen model and policy; not an automatic response',
+                                     stage='alert of the registered token models; not an automatic response',
                                      **(rca_view.alert_annotations(ep['rca']) if ep.get('rca') else {})))
 
     def pushed(self, episode, at):

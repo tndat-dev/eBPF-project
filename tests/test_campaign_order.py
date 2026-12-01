@@ -44,8 +44,12 @@ def test_live_analysis_labels_the_lotl_interval(tmp_path):
 
 def test_dilution_trials_are_extra_items_at_one_rate():
     import re
-    text = (Path(__file__).resolve().parents[1] / 'sentinel_pulse/pipeline/plan_matched_run.py').read_text()
-    assert "pad=pad)" in text and "tokens.get('dilution_pads')" in text
+    from sentinel_pulse.pipeline.plan_matched_run import WORKLOADS, SCENARIOS, trial_schedule
+    schedule = trial_schedule((6, 12), dilution_pads=(300,), dilution_rate=12, on_off=(10,), on_off_rate=12)
+    assert len(schedule) == len(WORKLOADS) * len(SCENARIOS) * 4
+    pads = [i for i in schedule if i.get('pad')]
+    assert len(pads) == 105 and {i['rate_per_second'] for i in pads} == {12} and {i['pad'] for i in pads} == {300}
+    assert schedule == trial_schedule((6, 12), dilution_pads=(300,), dilution_rate=12, on_off=(10,), on_off_rate=12)
     campaign = (Path(__file__).resolve().parents[1] / 'sentinel_pulse/attack/preview_campaign.py').read_text()
     # PAD 0 without on-off keeps the earlier argv; an on-off trial passes PAD (0) and its period (improvement-round-v1 D12)
     assert "*([str(item.get('pad') or 0)] if item.get('pad') or item.get('on_off') else [])" in campaign

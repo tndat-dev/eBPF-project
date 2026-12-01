@@ -106,7 +106,7 @@ def read_tail_decisions(job):
     alarms, seconds, workload_of = defaultdict(list), defaultdict(float), {}
     with open_sealed(Path(path)) as stream:
         for line in stream:
-            if '"token-score"' not in line and '"candidate-raw-score-only"' not in line:
+            if '"token-score"' not in line and not any(f'"{s}"' in line for s in live.REPLICA_STATUSES):
                 continue
             end = la._field(line, 'window_end')
             if end is None:
@@ -119,7 +119,7 @@ def read_tail_decisions(job):
             workload_of[key] = row['workload_key']
             if 'T' in live.arms_of(row):
                 alarms[key].append(end)
-            if row.get('status') == 'candidate-raw-score-only':
+            if row.get('status') in live.REPLICA_STATUSES:
                 seconds[row['workload_key']] += live.WINDOW_SECONDS
     return dict(alarms), dict(seconds), workload_of
 

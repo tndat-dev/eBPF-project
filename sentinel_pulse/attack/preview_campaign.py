@@ -1,7 +1,8 @@
-"""Persistent development attack/control matrix for the frozen Pulse preview.
-
-Previously exposed scenarios diagnose the present candidate. They are never
-called a fresh blind set. No outcome changes a model, alpha or policy.
+"""The attack/control campaign of a live run: one trial per schedule item, each a sequence of timed steps in one
+production container (idle control, operator command, harmless binary, fixture attack, living off the land,
+event-generator action). It records when each step ran (INTERVALS.jsonl), the attack's first kernel exec event
+(Tetragon) and the trial's inputs (trials/NNNN/EVALUATION_INPUT.json); it never reads the detector's decisions: the
+analyses score the intervals afterwards (scripts/analysis/pulse_live_v4.py).
 """
 # ==============================================================================================================
 # preview_campaign.py — CAMPAIGN CỦA LƯỢT LIVE (unit pulse-matched-campaign-<run> trên .234).
@@ -33,7 +34,6 @@ import time
 from ..integrity import sha256_file
 from .cluster import Runtime, benign_path_for, binary_path_for_controller, select_target
 from ..common import append_jsonl, atomic_json
-from .preview_evaluation import evaluate_interval, summarize
 from .tetragon_evidence import EXEC_PROVENANCE_POLICY, find_execve_kprobe_event
 
 
@@ -101,17 +101,6 @@ def step_order(cfg,item,index):
     return steps
 
 
-# Đọc decision của một container kể từ `begin` NGAY TRÊN worker (bản local), tránh cache NFS của máy khác che dòng mới.
-def tail_rows(runtime,cfg,worker,begin,pod_uid,cgroup_id):
-    # Read on the writer's client. A second NFS client's attribute/page cache
-    # can temporarily hide appended rows even after Python flushes on worker.
-    args=['/usr/bin/env','PYTHONPATH='+cfg['source'],'PYTHONDONTWRITEBYTECODE=1',
-        '/opt/sentinel-pulse/runtime-venv/bin/python','-m','sentinel_pulse.attack.preview_read_tail',
-        '--root',worker.get('stream_root',worker['output']),'--since',str(begin),'--pod-uid',pod_uid,'--cgroup-id',str(cgroup_id)]
-    result=runtime.remote_sudo(worker['host'],shlex.join(args))
-    return [json.loads(line) for line in result.stdout.splitlines()]
-
-
 # Danh tính đầy đủ của container được nhắm (pod UID, cgroup, phiên bản...) — dùng để khớp decision với trial.
 def target_identity(runtime,pod,container,cg,worker):
     data=runtime.kubectl_json('get','pod',pod['name'],'-n','production','-o','json')
@@ -138,8 +127,7 @@ def one_pair(runtime,cfg,root,item,index):
     control=dict(identity,label='expected_normal',start_at=time.time(),trial_id=f'{index}:control')
     append_jsonl(root/'INTERVALS.jsonl',control)
     time.sleep(17)
-    ctl=evaluate_interval(tail_rows(runtime,cfg,worker,control['start_at'],pod['uid'],cg),control,cfg['model_hash'],cfg['policy_hash'])
-    atomic_json(trial_dir/'CONTROL.json',ctl)
+    atomic_json(trial_dir/'CONTROL.json',control)
     order=step_order(cfg,item,index)
     marks=dict(order=order)
     path=binary_path_for_controller(item['workload_controller'])
@@ -149,11 +137,10 @@ def one_pair(runtime,cfg,root,item,index):
             '/opt/sentinel-pulse/runtime-venv/bin/python','-m','sentinel_pulse.attack.preview_target']
     runtime.remote_sudo(worker['host'],shlex.join([*prefix,'stage',*args]))
     sensor=None;capture=None;staged=True;injection=None;benign=None;benign_args=None;lotl=None;eventgen=None;eventgen_args=None
-    benign_path=path
-    if cfg.get('benign_exec_control') and cfg.get('benign_binary_distinct'):
-        benign_path=benign_path_for(path)
-        benign_args=[*args[:-1],benign_path]
-        runtime.remote_sudo(worker['host'],shlex.join([*prefix,'stage',*benign_args]))
+    # the harmless binary is the fixture in benign mode under its own file name
+    benign_path=benign_path_for(path)
+    benign_args=[*args[:-1],benign_path]
+    runtime.remote_sudo(worker['host'],shlex.join([*prefix,'stage',*benign_args]))
 
     def admin_step():
         if not cfg.get('admin_control'):return
@@ -171,7 +158,6 @@ def one_pair(runtime,cfg,root,item,index):
 
     def benign_step():
         nonlocal benign
-        if not cfg.get('benign_exec_control'):return
         # Same launch path and binary, attack-free body: isolates the
         # effect of "a new process ran" from attack behaviour.
         benign=dict(identity,**item,label='expected_normal',control_kind='benign_exec',
@@ -268,22 +254,10 @@ def one_pair(runtime,cfg,root,item,index):
     try:
         for step in order:steps[step]()
         atomic_json(trial_dir/'ORDER.json',marks)
-        outcome=evaluate_interval(tail_rows(runtime,cfg,worker,injection['start_at'],pod['uid'],cg),injection,cfg['model_hash'],cfg['policy_hash'])
-        # Store exact selected rows as evidence so later replay is independent of tail position.
-        last=max(v for k,v in marks.items() if k!='order')
-        rows=[r for r in tail_rows(runtime,cfg,worker,control['start_at'],pod['uid'],cg)
-              if r.get('pod_uid')==pod['uid'] and str(r.get('cgroup_id'))==str(cg)
-              and r.get('window_end',0)<=last+17]
-        evidence=dict(control=control,attack=injection,decisions=rows,order=order)
-        if lotl is not None:evidence['lotl']=lotl
-        if benign is None:
-            atomic_json(trial_dir/'EVALUATION_INPUT.json',evidence)
-            return [ctl,outcome]
-        evidence['benign']=benign
+        evidence=dict(control=control,attack=injection,benign=benign,order=order,
+                      **{k:v for k,v in (('lotl',lotl),('eventgen',eventgen)) if v is not None})
         atomic_json(trial_dir/'EVALUATION_INPUT.json',evidence)
-        benign_outcome=evaluate_interval(rows,benign,cfg['model_hash'],cfg['policy_hash'])
-        atomic_json(trial_dir/'BENIGN.json',benign_outcome)
-        return [ctl,benign_outcome,outcome]
+        return [control,benign,injection]
     finally:
         if capture is not None:
             capture.terminate()
@@ -300,13 +274,20 @@ def one_pair(runtime,cfg,root,item,index):
 # VÒNG CAMPAIGN: kiểm binary/policy đúng SHA-256 đã đăng ký → chờ hết đoạn normal đầu lượt (attack_not_before) → với mỗi
 # trial: chờ worker còn "nhịp tim" (STATUS cập nhật < 20 s), ghi ATTEMPTS.jsonl TRƯỚC khi chạy (trial bị ngắt giữa chừng
 # sẽ ghi "unknown" chứ không chạy lại), chạy one_pair, lưu RESULTS.json. Hết lịch → TERMINAL.json.
+def summarize(records):
+    """Counts of the recorded steps for STATUS.json: attack steps, those with a kernel exec event, infrastructure issues."""
+    attacks=[r for r in records if r and r.get('label')=='attack']
+    return dict(attack_steps=len(attacks),kernel_provenance=sum(r.get('kernel_event_at') is not None for r in attacks),
+                infrastructure_issues=sum(bool(r.get('infrastructure_issue') or r.get('reason')) for r in records if r))
+
+
 def run(config,credential):
     cfg=json.loads(config.read_text());root=Path(cfg['campaign_output']);root.mkdir(parents=True,exist_ok=True)
     lock=(root/'campaign.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     runtime=PreviewRuntime(credential.read_text().strip())
-    binding=dict(config_sha256=sha256_file(config),model_hash=cfg['model_hash'],policy_hash=cfg['policy_hash'],
-        binary_sha256=sha256_file(Path(cfg['binary'])),evidence_class='development_candidate_preview',
-        fresh_blind=False,automatic_promotion=False,stop_on_false_positive=False,stop_on_miss=False)
+    binding=dict(config_sha256=sha256_file(config),binary_sha256=sha256_file(Path(cfg['binary'])),
+                 model_sha256=(cfg['tokens'].get('models_document') or {}).get('sha256'),
+                 session_sha256=(cfg['tokens'].get('session_document') or {}).get('sha256'))
     exec_policy=Path(cfg['exec_provenance_policy'])
     binding['exec_provenance_policy_sha256']=sha256_file(exec_policy)
     if binding['exec_provenance_policy_sha256']!=cfg['exec_provenance_policy_sha256']:

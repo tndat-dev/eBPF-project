@@ -24,8 +24,8 @@ def record(call, args=(), ret=0, at=99.):
 
 
 def trigger():
-    return dict(status='candidate-raw-score-only', candidate_manifest_sha256='model',
-        policy_sha256='policy', policy_evaluated=True, candidate_alert_preview=True,
+    return dict(status='token-score', branch='token', model_sha256='model',
+        session_sha256='policy', policy_evaluated=True, candidate_alert_preview=True,
         alert=False, node_name='worker1', pod_uid='pod1', container_name='app',
         workload_key='production/app:app', cgroup_id=123, window_end=100.)
 
@@ -140,8 +140,8 @@ def test_fork_exec_link_requires_parent_identity_not_just_same_pid():
 def test_runtime_service_stores_all_categories_and_exports_v2(tmp_path, monkeypatch):
     from sentinel_pulse.rca.service import Service
     config = tmp_path/'CONFIG.json'
-    config.write_text(json.dumps(dict(output=str(tmp_path/'rca'), model_hash='model',
-        policy_hash='policy', case_cooldown_seconds=300, before_seconds=30, after_seconds=5,
+    config.write_text(json.dumps(dict(output=str(tmp_path/'rca'), model_sha256='model',
+        session_sha256='policy', case_cooldown_seconds=300, before_seconds=30, after_seconds=5,
         ring_seconds=180, max_ring_events=1000, max_cases=10, workers=[],
         runtime_events=True, connect_policy=POLICY)))
     monkeypatch.setattr('sentinel_pulse.rca.service.time.time', lambda: 110.)
@@ -163,7 +163,7 @@ def test_case_ready_grace_is_explicit_and_bounded_by_config(tmp_path, monkeypatc
     from sentinel_pulse.rca.service import Service
     root = tmp_path/'rca'
     config = tmp_path/'CONFIG.json'
-    config.write_text(json.dumps(dict(output=str(root), model_hash='model', policy_hash='policy',
+    config.write_text(json.dumps(dict(output=str(root), model_sha256='model', session_sha256='policy',
         connect_policy=POLICY, case_cooldown_seconds=300, before_seconds=30, after_seconds=3,
         case_ready_grace_seconds=2, ring_seconds=180, max_ring_events=1000,
         max_cases=10, workers=[])))
@@ -183,7 +183,7 @@ def test_initial_case_uses_pre_alert_buffer_without_post_context(tmp_path, monke
     from sentinel_pulse.rca.service import Service
     root = tmp_path/'rca'
     config = tmp_path/'CONFIG.json'
-    config.write_text(json.dumps(dict(output=str(root), model_hash='model', policy_hash='policy',
+    config.write_text(json.dumps(dict(output=str(root), model_sha256='model', session_sha256='policy',
         connect_policy=POLICY, case_cooldown_seconds=300, before_seconds=30, after_seconds=0,
         case_ready_grace_seconds=2, ring_seconds=180, max_ring_events=1000,
         max_cases=10, workers=[], runtime_events=True)))

@@ -13,7 +13,7 @@ from .tree import case_id, identity, trigger_kind
 from ..integrity import sha256_file
 
 
-def validate(tree, model_hash, policy_hash):
+def validate(tree, model_sha256, session_sha256):
     errors = []
     if tree.get('schema') not in ('sentinel-pulse-rca-evidence-tree-v1', 'sentinel-pulse-rca-evidence-tree-v2'):
         return ['unsupported_case_schema']
@@ -23,11 +23,9 @@ def validate(tree, model_hash, policy_hash):
         return ['missing_or_duplicate_signal']
     trigger = signal[0].get('trigger', {})
     try:
-        if trigger.get('policy_evaluated') is None:
-            errors.append('policy_evaluation_receipt_missing')
-        kind = trigger_kind(trigger, model_hash, policy_hash)
+        kind = trigger_kind(trigger, model_sha256, session_sha256)
         if not kind or kind != tree.get('trigger_kind'):
-            errors.append('trigger_model_policy_or_kind_mismatch')
+            errors.append('trigger_model_or_kind_mismatch')
         if case_id(trigger) != tree.get('case_id'):
             errors.append('case_identity_mismatch')
         for node in nodes:
@@ -88,7 +86,7 @@ def audit(config):
         import hashlib
         sources[path.name] = hashlib.sha256(payload).hexdigest()
         tree = json.loads(payload)
-        errors = validate(tree, cfg['model_hash'], cfg['policy_hash'])
+        errors = validate(tree, cfg['model_sha256'], cfg['session_sha256'])
         counts['cases_checked'] += 1
         counts['cases_with_errors'] += bool(errors)
         counts['cases_without_connect_context'] += not tree.get('matched_connect_events')

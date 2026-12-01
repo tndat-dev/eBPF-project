@@ -21,26 +21,16 @@ def event_time(value):
     return float(value)
 
 
-def trigger_kind(row, model_hash, policy_hash):
-    if row.get('candidate_manifest_sha256') != model_hash or row.get('policy_sha256') != policy_hash:
+def trigger_kind(row, model_sha256, session_sha256):
+    """'candidate_alert_preview' for an alarm of the token branch scored by the registered models, else None."""
+    if row.get('model_sha256') != model_sha256 or row.get('session_sha256') != session_sha256:
         return None
-    scored = ((row.get('status') == 'candidate-raw-score-only' and row.get('policy_evaluated') is True)
-              or (row.get('status') == 'token-score' and row.get('branch') == 'token'))  # lidds-ml token branch
-    tripwire = row.get('tripwire_alert') is True and row.get('tripwire_status') == 'judged'
-    if not (scored or tripwire):
+    if row.get('status') != 'token-score' or row.get('branch') != 'token':
         return None
     if not all(row.get(k) for k in ('node_name', 'pod_uid', 'container_name', 'workload_key')):
         return None
     event_time(row.get('window_end'))
-    # A preview is not relabeled as an operational alert, even if both flags exist.
-    if scored and row.get('candidate_alert_preview') is True:
-        return 'candidate_alert_preview'
-    if scored and row.get('alert') is True:
-        return 'operational_alert'
-    # tripwire A1 (rules/tripwire.py) beside ML: it judges every window of a modelled workload, warming ones too
-    if tripwire:
-        return 'tripwire_alert'
-    return None
+    return 'candidate_alert_preview' if row.get('candidate_alert_preview') is True else None
 
 
 def identity(row):
@@ -49,7 +39,7 @@ def identity(row):
 
 def case_id(row):
     fields = {k: row.get(k) for k in ('run_id', 'capture_segment', 'node_name', 'pod_uid',
-              'container_name', 'cgroup_id', 'window_end', 'candidate_manifest_sha256', 'policy_sha256')}
+              'container_name', 'cgroup_id', 'window_end', 'model_sha256', 'session_sha256')}
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()[:24]
 
 
@@ -104,7 +94,7 @@ def build_tree(trigger, edges, *, before_seconds=30, after_seconds=5, max_edges=
                       dict(source=connect_id, target=dest_id, relation='attempted_destination')])
     unique_links = {json.dumps(link, sort_keys=True): link for link in links}
     return dict(schema='sentinel-pulse-rca-evidence-tree-v1', case_id=case_id(trigger),
-        trigger_kind='candidate_alert_preview' if trigger.get('candidate_alert_preview') is True else 'operational_alert',
+        trigger_kind='candidate_alert_preview',
         causal_root_confirmed=False, automatic_response=False, affects_model_decision=False,
         join=dict(node_pod_uid_container=True, before_seconds=before_seconds, after_seconds=after_seconds,
                   process_causality='not_established_by_aggregate_anomaly'),

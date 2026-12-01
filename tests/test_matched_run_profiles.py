@@ -1,19 +1,25 @@
 from pathlib import Path
+import subprocess
+import sys
 
-from sentinel_pulse.integrity import sha256_file
+import pytest
+
 from sentinel_pulse.pipeline.matched_worker import NullSink
+from sentinel_pulse.pipeline.plan_matched_run import WORKLOADS, plan, traffic_schedule
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_a_run_needs_every_pinned_value_and_the_frozen_source(tmp_path):
-    import pytest
-    from sentinel_pulse.pipeline.plan_matched_run import PROFILES, plan
-    assert PROFILES == {}
-    with pytest.raises(ValueError, match='custom profile'):
-        plan(ROOT, tmp_path / 'run', 'abc', profile='custom', frozen_source=ROOT, custom=None)
-    with pytest.raises(ValueError, match='frozen-source'):
-        plan(ROOT, tmp_path / 'run', 'abc', profile='custom', frozen_source=None, custom=dict(candidate='/x'))
+def test_a_session_configuration_needs_the_token_models_and_models_must_be_aims_workloads(tmp_path):
+    with pytest.raises(ValueError, match='needs the token models'):
+        plan(ROOT, tmp_path / 'run', 'abc', fixture='x.c', seconds=60, token_build='/b', stream_root='/s',
+             token_session=tmp_path / 's.json')
+    models = tmp_path / 'MODELS.json'
+    models.write_text('{"production/other:app": {}}')
+    with pytest.raises(ValueError, match='unknown workloads'):
+        plan(ROOT, tmp_path / 'run', 'abc', fixture='x.c', seconds=60, token_build='/b', stream_root='/s',
+             token_models=models)
+    assert len(WORKLOADS) == 21 and list(WORKLOADS) == sorted(WORKLOADS)
 
 
 def test_campaign_fixtures_and_policies_are_in_the_repository():
@@ -29,10 +35,18 @@ def test_null_sink_accepts_worker_calls():
 
 
 def test_attack_rates_option_validates_and_defaults():
-    import subprocess, sys
     r = subprocess.run([sys.executable, '-m', 'sentinel_pulse.pipeline.plan_matched_run', '--source', '/x', '--root', '/y',
-                        '--run-id', 'abc', '--frozen-source', '/z', '--attack-rates', '0,3'], capture_output=True, text=True)
+                        '--run-id', 'abc', '--fixture', 'f.c', '--token-build', '/b', '--attack-rates', '0,3'],
+                       capture_output=True, text=True)
     assert r.returncode == 2 and 'attack rates' in r.stderr
     import inspect
-    from sentinel_pulse.pipeline.plan_matched_run import plan
     assert inspect.signature(plan).parameters['rates'].default == (6, 12, 24)
+
+
+def test_default_traffic_is_five_regimes_then_steady_and_profiles_cover_the_run():
+    default = traffic_schedule(None, 0.0, 7200.0, 1)
+    assert [p['regime'] for p in default[:5]] == ['steady', 'toolmix', 'peak', 'burst', 'recovery']
+    assert default[-1]['regime'] == 'steady' and default[-1]['end'] - default[-1]['start'] == 86400
+    for name in ('diurnal', 'sale'):
+        sched = traffic_schedule(name, 1795000000.0, 1795000000.0 + 8 * 3600, 5)
+        assert sched[0]['start'] == 1795000000.0 and all(a['end'] == b['start'] for a, b in zip(sched, sched[1:]))

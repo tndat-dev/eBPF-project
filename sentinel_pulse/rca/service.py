@@ -173,7 +173,7 @@ class Service:
         self.db.commit()
         if not (self.root/'START.json').exists():
             atomic(self.root/'START.json', dict(binding=binding, registered_at=time.time(),
-                model_hash=self.cfg['model_hash'], policy_hash=self.cfg['policy_hash'],
+                model_sha256=self.cfg['model_sha256'], session_sha256=self.cfg['session_sha256'],
                 trigger='alertmanager_delivered_alert' if self.cfg.get('alert_trigger_file') else 'candidate_alert_preview',
                 automatic_response=False,
                 runtime_events=self.cfg.get('runtime_events', False),
@@ -321,7 +321,7 @@ class Service:
 
     # Nhận một trigger (cảnh báo đã giao): quyết định mở case mới, follow-up, hay gộp vào case đang cool-down.
     def observe_trigger(self, row, now, recheck=False):
-        kind = trigger_kind(row, self.cfg['model_hash'], self.cfg['policy_hash'])
+        kind = trigger_kind(row, self.cfg['model_sha256'], self.cfg['session_sha256'])
         if kind is None: return
         if not recheck: self.count('positive_decisions_observed')
         key = json.dumps(identity(row))
@@ -339,10 +339,8 @@ class Service:
             self.count('follow_up_cases_on_new_exec')
         safe = {k: row.get(k) for k in ('schema', 'status', 'run_id', 'capture_segment', 'node_name',
             'workload_key', 'pod_uid', 'container_name', 'cgroup_id', 'window_start', 'window_end',
-            'preview_emitted_at', 'candidate_manifest_sha256', 'policy_sha256', 'candidate_alert_preview',
-            'policy_evaluated', 'serving_compatible', 'container_id',
-            'joint_p', 'tree_p', 'support_p', 'candidate_policy_alpha', 'alert', 'policy_applied',
-            'trigger_source', 'alert_delivered_at', 'alert_path', 'tripwire_status', 'tripwire_alert', 'tripwire_novel_ids')}
+            'preview_emitted_at', 'model_sha256', 'session_sha256', 'candidate_alert_preview', 'branch', 'container_id',
+            'token_score', 'token_threshold', 'token_alert_stream', 'trigger_source', 'alert_delivered_at', 'alert_path')}
         if follow_up_of:
             safe['follow_up_of'] = follow_up_of
         self.db.execute('insert or ignore into cases values(?,?,?,?,?)',
@@ -619,7 +617,7 @@ class Service:
         self.db.commit()
         self.db.execute('pragma wal_checkpoint(TRUNCATE)')
         atomic(self.root/'STATUS.json', dict(state='running', updated_at_unix=now, counts=self.counts,
-            model_hash=self.cfg['model_hash'], policy_hash=self.cfg['policy_hash'],
+            model_sha256=self.cfg['model_sha256'], session_sha256=self.cfg['session_sha256'],
             ring_events=self.db.execute('select count(*) from events').fetchone()[0],
             pending_cases=self.db.execute('select count(*) from cases where emitted=0').fetchone()[0],
             retained_cases=self.db.execute('select count(*) from cases where emitted=1').fetchone()[0],

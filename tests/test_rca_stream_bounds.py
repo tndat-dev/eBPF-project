@@ -29,7 +29,7 @@ def test_campaign_provenance_capture_has_an_in_container_timeout():
 
 def _service(**cfg):
     svc = service.Service.__new__(service.Service)
-    svc.cfg = dict(model_hash='m', policy_hash='p', case_cooldown_seconds=300, **cfg)
+    svc.cfg = dict(model_sha256='m', session_sha256='p', case_cooldown_seconds=300, **cfg)
     svc.db = service.database(':memory:')
     svc.counts = {}
     svc.started_at = -1e9   # exec log long since warm
@@ -37,7 +37,7 @@ def _service(**cfg):
 
 
 def _row(window_end):
-    return dict(candidate_manifest_sha256='m', policy_sha256='p', status='candidate-raw-score-only',
+    return dict(model_sha256='m', session_sha256='p', status='token-score', branch='token',
                 policy_evaluated=True, node_name='n1', pod_uid='u1', container_name='app',
                 workload_key='production/app:app', window_end=window_end, candidate_alert_preview=True)
 

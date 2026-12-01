@@ -23,7 +23,7 @@ rca, out = json.load(open(sys.argv[1])), sys.argv[2]
 cfg = dict(run=sys.argv[1].split('rca-', 1)[1][:-5], workers=rca['workers'],
            ssh=dict(credential=rca['decision_stream']['credential'], user=rca['decision_stream'].get('user', 'dat'),
                     rotate_seconds=3600),
-           model_hash=rca['model_hash'], policy_hash=rca['policy_hash'],
+           model_sha256=rca['model_sha256'], session_sha256=rca['session_sha256'],
            alertmanager_url='http://monitoring-kube-prometheus-alertmanager.monitoring.svc:9093',
            listen=['0.0.0.0', 9478], resolve_after_seconds=3, refresh_seconds=5, output=out,
            # RCA integration (30/10): enrich alerts from the run's RCA cases, triage routing, case pages

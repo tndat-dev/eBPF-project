@@ -4,8 +4,6 @@ from pathlib import Path
 
 from sentinel_pulse.rca.triage import probe_entries, triage
 
-spec = importlib.util.spec_from_file_location('alarm_taxonomy', Path(__file__).parents[1]/'scripts'/'analysis'/'alarm_taxonomy.py')
-at = importlib.util.module_from_spec(spec); spec.loader.exec_module(at)
 
 
 def case(execs):
@@ -34,14 +32,8 @@ CASES = [
 ]
 
 
-def test_triage_equals_the_offline_taxonomy_rule():
+def test_triage_is_probe_only_when_every_exec_in_the_window_is_a_pod_spec_probe():
     entries = {'python', 'sh'}
-    for c in CASES:
-        kind, _, _ = at.classify(c)
-        execs, probes = at.probe_flags(c, entries)
-        offline = kind == 'exec_in_window' and execs > 0 and probes == execs
-        out = triage(c, entries)
-        assert out['probe_only'] == offline and (out['execs'], out['probe_execs']) == (execs, probes)
     assert [triage(c, entries)['probe_only'] for c in CASES] == [True, True, False, False, False]
 
 
