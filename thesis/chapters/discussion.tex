@@ -10,6 +10,28 @@ So với luật đếm 4-gram chưa thấy, mô hình có lợi thế rõ ở b�
 
 Giới hạn ngược chiều với tấn công đi qua exec là tấn công không tạo hành vi hệ thống mới. Mọi bản ghi LID-DS official bị lọt đều thuộc Juice-Shop, và 28 trong số đó không có dấu vết ở mọi tín hiệu đã thử. Trong các bản ghi đã xem của loại \texttt{SQLInjectionUser}, exploit là một request đăng nhập có câu SQL bị sửa, dài hơn bình thường (thân 444 byte so với 55 byte), gửi tới đúng endpoint mà người dùng bình thường gọi. Process \texttt{node} xử lý nó như một lần đăng nhập thường: không có process mới, đường dẫn mới, mã lỗi mới hay cỡ đọc ghi bất thường. Trace syscall của dataset cũng chỉ giữ khoảng 80 byte đầu của buffer, nên câu SQL độc không có trong dữ liệu mà detector đọc. Tấn công chỉ đổi ngữ nghĩa câu truy vấn bên trong process thì mọi detector chỉ đọc syscall đều không thấy; cần một lớp bổ trợ ở tầng ứng dụng như WAF, RASP hay giám sát câu truy vấn ở driver cơ sở dữ liệu. Đồ án không thêm tín hiệu riêng cho loại này, vì thiết kế tín hiệu cho đúng một exploit sau khi đã thấy nó bị lọt là chỉnh theo dữ liệu đã xem.
 
+\textbf{Process vô hại mới: các hướng đã thử và giới hạn.} Đây là giới hạn chưa giải được của đồ án. Các hướng sau đã đo trên dataset hoặc trên cụm, và không hướng nào vừa giữ mọi tấn công vừa bớt gắn cờ:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Gate theo mô hình gộp và theo pha sau \texttt{execve}} (mục~\ref{sec:benign}): hạ LID-DS 2021 development từ 530/544 còn 315--509/544.
+\item
+  \textbf{Học lệnh quản trị như normal} (mục~\ref{sec:lineage}): lệnh chưa học vẫn bị gắn cờ 362/439 và 372/439; recall tập chính giảm từ 314/314 xuống 303/314.
+\item
+  \textbf{Chỉ chấm phần native theo thẻ dòng dõi:} ở lượt cuối, binary vô hại 0/728 và lệnh quản trị 0/662, nhưng tấn công vào qua exec cũng 0/728.
+\item
+  \textbf{Mô hình riêng cho phiên exec} (S1a, hệ thống của lượt cuối): giảm gánh trên normal từ 0,47 xuống 0,35 đợt/replica-giờ, nhưng binary vô hại vẫn bị gắn cờ 728/728 và lệnh quản trị 490/662 (428/662 khi chấm cả cửa sổ). Mô hình riêng theo từng chương trình (B2) không bớt cờ: binary vô hại 728/728, lệnh quản trị 507/662, gánh 0,79.
+\item
+  \textbf{Luật:} hạ cảnh báo của tool thuộc image (R1) bỏ sót mọi tấn công dùng tool của image (286/286 về 0/286); danh mục ý đồ kích hoạt ở 670/672 khoảng binary vô hại của lượt thứ tư, vì chính \texttt{kubectl exec} gọi các syscall trong danh mục, nên đòi thêm điều kiện này hầu như không bớt cờ.
+\end{itemize}
+
+Nguyên nhân chung nằm ở thiết kế đối chứng: binary vô hại và tấn công là cùng một chương trình, cùng đường vào, cùng danh tính, chỉ khác hành vi sau khi chạy. Mọi tín hiệu về danh tính hay ngữ cảnh khởi chạy vì vậy cho cùng câu trả lời với cả hai, và với mô hình học từ normal thì cả hai đều mới. Hướng còn lại chưa thử là đếm hành vi theo từng đời process (tách pha khởi động khỏi pha ổn định, kèm mã lỗi của các syscall nhạy cảm). Hướng này cần hook mới trong kernel, và nhiều khả năng vẫn không tách được tấn công dùng tool của image khỏi lệnh quản trị. Đồ án vì vậy ghi đây là giới hạn: mỗi lần có người chạy một chương trình mới trong container, hệ thống gần như chắc chắn báo, và việc phân biệt thuộc về người vận hành với sự hỗ trợ của cây bằng chứng RCA.
+
+\textbf{Workload chưa có mô hình.} Mỗi workload cần một mô hình học từ normal của chính nó. Workload mới triển khai, hoặc chưa đủ dữ liệu học, không được chấm cho tới khi có lượt thu và lần học riêng. Đồ án chưa đo một mô hình dùng chung cho giai đoạn này.
+
+\textbf{Không có baseline cùng protocol.} Đồ án không chạy lại các bộ phát hiện đã công bố (STIDE theo thread, LSTM hay MLP của thư viện LID-DS, CHIDS) trên cùng bản ghi, cùng cách chia và cùng quy tắc ngưỡng với mô hình t3. Trong đồ án chỉ có một LSTM lớn được so trên development (bảng~\ref{tab:token-params}), mô hình đếm cũ và luật đếm 4-gram chưa thấy. So sánh với công trình khác dừng ở số mà tác giả công bố, đo theo cách khác.
+
 \section{Gánh cảnh báo}\label{sec:limits-burden}
 
 Với cấu hình v5, gánh giảm từ 0,41 xuống 0,17 đợt/replica-giờ khi mô hình học thêm normal của một lượt live, nhưng vẫn trên ngân sách tham chiếu 0,1. Hệ thống cuối t3 tăng lại gánh: 0,36 đợt/replica-giờ {[}0,28; 0,44{]} trên 9,5 giờ normal cuối lượt thứ tư (223 đợt trên 616,8 replica-giờ), đúng như tỉ lệ khối giữ ra vượt ngưỡng của fit đã báo trước (0,795\% so với 0,333\%). Với khoảng 64 container được chấm cùng lúc, 0,36 tương đương cỡ 550 đợt cảnh báo mỗi ngày (ước tính $0{,}36 \times 64 \times 24$), chưa kể cảnh báo do process mới vô hại. Đây là cái giá của việc chọn t3 vì recall trên LID-DS 2019.

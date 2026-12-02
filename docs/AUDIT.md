@@ -47,6 +47,9 @@
 | `live-all-benign` | thesis/chapters/evaluation.tex | 313/315 trial tập chính ở lượt 1109, 314/314 ở lượt v5 và 288/288 ở lượt thứ tư (t3); mọi tốc độ 522/525, 520/522 và 672/672 | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json, results-20261121/pulse-live-final-1119/pulse-live-final.json` | có |
 | `final-diurnal-primary` | thesis/chapters/evaluation.tex | bắt 311/311 tấn công ở tốc độ chính và không báo control idle nào, với p95 0,48 s | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `final-diurnal-all` | thesis/chapters/evaluation.tex | mô hình bắt 728/728 tấn công fixture ở mọi tốc độ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
+| `limits-benign-session` | thesis/chapters/discussion.tex | từ 0,47 xuống 0,35 đợt/replica-giờ, nhưng binary vô hại vẫn bị gắn cờ 728/728 và lệnh quản trị 490/662 (428/662 khi chấm cả cửa sổ) | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
+| `limits-benign-b2` | thesis/chapters/discussion.tex | binary vô hại 728/728, lệnh quản trị 507/662, gánh 0,79 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
+| `conclusion-benign` | thesis/chapters/conclusion.tex | lượt cuối (mọi tốc độ): 728/728 và 490/662 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |

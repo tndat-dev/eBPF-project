@@ -179,6 +179,16 @@ def claims():
     add('final-diurnal-primary', thesis, f"bắt {frac(pd['attack'])} tấn công ở tốc độ chính và không báo control idle nào, "
         f"với p95 {num(pd['latency_p95'], 2)} s", [], f'{DIU}/pulse-live-final.json')
     add('final-diurnal-all', thesis, f"mô hình bắt {frac(ad['attack'])} tấn công fixture ở mọi tốc độ", [], f'{DIU}/pulse-live-final.json')
+    SD = receipt(f'{DIU}/session-stream.json.gz'); disc = 'thesis/chapters/discussion.tex'
+    ivs, bur = SD['intervals'], SD['burden']['systems']
+    share = lambda step, system: f"{ivs[step][system]['k']}/{ivs[step][system]['n']}"
+    add('limits-benign-session', disc, f"từ {num(bur['S0']['per_replica_hour'], 2)} xuống {num(bur['S1']['per_replica_hour'], 2)} đợt/replica-giờ, "
+        f"nhưng binary vô hại vẫn bị gắn cờ {share('benign', 'S1')} và lệnh quản trị {share('admin', 'S1')} ({share('admin', 'S0')} khi chấm cả cửa sổ)",
+        [], f'{DIU}/session-stream.json.gz')
+    add('limits-benign-b2', disc, f"binary vô hại {share('benign', 'B2')}, lệnh quản trị {share('admin', 'B2')}, gánh {num(bur['B2']['per_replica_hour'], 2)}",
+        [], f'{DIU}/session-stream.json.gz')
+    add('conclusion-benign', 'thesis/chapters/conclusion.tex', f"lượt cuối (mọi tốc độ): {share('benign', 'S1')} và {share('admin', 'S1')}",
+        [], f'{DIU}/session-stream.json.gz')
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

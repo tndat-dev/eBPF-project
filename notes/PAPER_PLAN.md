@@ -31,7 +31,7 @@ Kubernetes, với mọi lựa chọn thiết kế được kiểm bằng protoco
 |---|---|---|---|---|
 | W1 | Process vô hại mới bị gắn cờ (binary 314/314, lệnh quản trị 419/436) | Gate mất exploit LID-DS; B (học lệnh khác) 82,5% vẫn bị gắn cờ | B2, B3 (amendment 1): proxy dòng dõi trên dữ liệu v5 → thẻ dòng dõi trong probe → lượt live xác nhận | native ≤ 5% trên control/admin/benign; tool đã biết ≤ 20%; tấn công ≥ 95%; LID-DS giữ nguyên (mọi sự kiện là native) |
 | W3 | Kẻ tấn công thích nghi chưa đo; chỉ dùng chuỗi đã thấy thì mô hình 0/544 | D: tín hiệu tần suất 225/544, trượt tiêu chí một báo nhầm CB-DS | (a) fixture pha loãng: chèn syscall quen giữa thao tác tấn công, theo mức hiểu biết về detector; (b) đăng ký lại tín hiệu tần suất với cách chia α giữa hai nhánh | báo cả tỉ lệ bị bắt và tỉ lệ đạt mục tiêu của tấn công |
-| W4 | Chưa có baseline cùng protocol | Luật đếm 4-gram chưa thấy (development); cây + support | STIDE theo thread, bag-of-syscalls + Isolation Forest, LSTM LM, Transformer LM, autoencoder n-gram; cùng split, cùng quy tắc ngưỡng, một lần official mỗi baseline; Falco mặc định trên campaign live | bảng so sánh ở cùng ngân sách báo nhầm |
+| W4 (**02/12: chủ đồ án không làm, ghi giới hạn**) | Chưa có baseline cùng protocol | Luật đếm 4-gram chưa thấy (development); cây + support | STIDE theo thread, bag-of-syscalls + Isolation Forest, LSTM LM, Transformer LM, autoencoder n-gram; cùng split, cùng quy tắc ngưỡng, một lần official mỗi baseline; Falco mặc định trên campaign live | bảng so sánh ở cùng ngân sách báo nhầm |
 | W5 | Official không hoàn toàn chưa nhìn | CB-DS 891/891 | LID-DS 2019 đúng một lần, sau khi W1–W4 chốt hệ thống | protocol `lidds2019-confirmation-v1` |
 | W6 | Chi phí: chưa có request thật, chưa có điểm map đầy | microbenchmark; lượt v5 dùng tối đa 2,6% map | Tải HTTP vào api-gateway, bật/tắt probe xen kẽ; fixture stress tới khi `insert_fail` > 0 | báo p50/p99 độ trễ request và ngưỡng tải |
 | W7 | RCA: thứ tự có lợi, đua exec | 467/522, hạng 1 99,4% | Thứ tự ngẫu nhiên trong trial; đo `follow_up_recheck_seconds` | cùng lượt live của W1 |
@@ -41,7 +41,7 @@ Kubernetes, với mọi lựa chọn thiết kế được kiểm bằng protoco
 
 1. **B2, B3** trên dữ liệu v5 (đang chạy 13/11). Đạt thì viết thẻ dòng dõi vào probe (`pulse_task_state.lineage`, bit trong
    `pulse_gram_key.pad`), loader và worker ghi hai dòng; proof trên 3 worker.
-2. **Baseline (W4)** song song trên `.234`, dùng lại cache development; không cần cụm.
+2. ~~**Baseline (W4)**~~ (không làm, 02/12) song song trên `.234`, dùng lại cache development; không cần cụm.
 3. **Một lượt live `pulse-live-v6`:** AIMS, thẻ dòng dõi, thứ tự ngẫu nhiên, lệnh quản trị mới, fixture pha loãng, RCA
    recheck. Trước và sau lượt: W6.
 4. **Rule (phần E)** trên dữ liệu v6: R2 drift cho binary lạ; so sánh có và không có rule.
@@ -88,9 +88,24 @@ Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` v�
 
 | Ý tưởng | Trạng thái | Cần cho |
 |---|---|---|
-| W4, G1 baseline cùng protocol với t3 (STIDE theo thread, LSTM/MLP của thư viện LID-DS, CHIDS) | tạm dừng 02/11, hẹn làm khi ML chốt; ML đã chốt. Kết quả từng phần: `results-20261102/dl-baseline-partial/`; runner ở commit `119fe2a` | paper (câu hỏi đầu tiên của reviewer) |
+| W4, G1 baseline cùng protocol với t3 (STIDE theo thread, LSTM/MLP của thư viện LID-DS, CHIDS) | **không làm (chủ đồ án, 02/12), ghi giới hạn.** Trước đó tạm dừng 02/11. Kết quả từng phần: `results-20261102/dl-baseline-partial/`; runner ở commit `119fe2a` | paper (câu hỏi đầu tiên của reviewer) |
 | G5 binary vô hại mới | chưa giải: lượt cuối và B3 vẫn gắn cờ gần hết; ghi trong hướng phát triển | paper top-4 |
 | B4 mô hình cho workload mới (chưa có mô hình thì không được chấm) | chưa làm, **đồ án chưa nhắc** | đồ án (giới hạn), paper |
 | G9 gói tái lập, dữ liệu ẩn danh | có repo, biên nhận, audit số; chưa có gói | paper |
 | Tấn công chỉ dùng 4-gram đã thấy, `io_uring` | trong hướng phát triển của đồ án | paper |
 | Học lại định kỳ (R1, B1 cho t3) | mới đo lão hoá (`model-aging`); trong hướng phát triển | vận hành |
+
+### Rà soát `reports/` và `research_notes/` (02/12/2026 13:25)
+
+Hai thư mục khôi phục từ `455fdd3`. Chủ đồ án quyết định không làm baseline (W4, G1), chuyển thành giới hạn.
+
+| Báo cáo | Trạng thái |
+|---|---|
+| Cải thiện Pulse trên LID DS; Cải thiện ML Pulse LID DS; ML Pulse tới trần LID DS | xong: dẫn tới bảng chữ token và mô hình t3; các bước cho cây, support, min-p, CUSUM thuộc mô hình cũ |
+| Thiết kế probe token Pulse | xong: probe chạy từ lượt v4 |
+| Hướng cải thiện sau lượt v4 | xong: học thêm normal, chấm theo dòng dõi; gate bị loại trên dataset; exploit thật không làm |
+| Giảm gắn cờ binary vô hại | xong phần phân rã, danh mục ý đồ, bộ lệnh quản trị, nhãn stream; bộ đếm theo đời process (`exec-intent-v1` P2, P3) tạm dừng từ 31/10 |
+| Giới hạn và hướng phát triển | xong: đo độ trễ exec log, gom sự cố, tấn công chậm và bật-tắt, thứ tự ngẫu nhiên, tải ngày đêm |
+
+Mục còn lại của báo cáo cuối, chưa làm và đồ án chưa nhắc: normal học bị nhiễm tấn công (đầu độc dữ liệu học), tỉ lệ thu gọn và
+precision/recall theo entity của cây RCA. `io_uring` và ứng dụng thứ hai đã có trong hướng phát triển.
