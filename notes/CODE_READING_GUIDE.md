@@ -1,207 +1,207 @@
-# Hướng dẫn đọc code — hiểu đồ án từ gốc (cập nhật 18/11/2026)
+# Hướng dẫn đọc code — hiểu đồ án từ gốc (cập nhật 02/12/2026)
 
-File này là **đường đọc code**: muốn hiểu tường tận hệ thống bằng cách đọc mã nguồn thì đọc theo thứ tự nào, mỗi file
-làm gì, chúng nối với nhau ra sao. Khác với [DOCS_INDEX.md](../DOCS_INDEX.md) (điều hướng *tài liệu*) và
-[README.md](../README.md) (từ con số trong báo cáo → biên nhận). Mọi đường dẫn tính từ gốc repo.
+File này là **đường đọc code**: muốn hiểu hệ thống bằng mã nguồn thì đọc gì trước, mỗi file làm gì, chúng nối nhau ra
+sao, và đọc xong thì kiểm hiểu đúng chưa bằng cách nào. Khác với [DOCS_INDEX.md](../DOCS_INDEX.md) (danh mục *tài liệu*),
+[README.md](../README.md) (từ con số tới biên nhận) và [sentinel_pulse/README.md](../sentinel_pulse/README.md) (bản đồ
+package). Mọi đường dẫn tính từ gốc repo.
 
-**Chú thích tiếng Việt trong code:** các đoạn chú thích tiếng Việt (C: `/* ... */`, Python và shell: `# ...`) được
-thêm để đọc code; chúng không đổi logic (mỗi đợt được kiểm bằng so sánh AST / so code đã bỏ chú thích). Chú thích tiếng
-Anh gốc giữ nguyên. Mức chú thích từng phần ở §10.
+**Code đã gỡ** (mô hình đếm cây + support, tripwire, hình cũ, báo cáo cũ) nằm trong
+[validation-evidence/REMOVED_CODE.md](../validation-evidence/REMOVED_CODE.md), kèm commit còn chứa nó và **bảng đổi tên file**
+(vd. `matched_worker.py` → `live_worker.py`). Biên nhận và nhật ký cũ có thể còn gọi tên cũ.
 
 ---
 
 ## 0. Đồ án là gì (một đoạn)
 
-Một hệ **phát hiện xâm nhập runtime** cho Kubernetes: một **probe eBPF** biến mỗi syscall của container thành một
-*token* 32 bit (tên + mã lỗi / cỡ đọc-ghi / thư mục đầu) và đếm **4-gram token theo thread** trong cửa sổ 0,5 s; một
-**mô hình ngôn ngữ đếm** (học chỉ từ hành vi *bình thường*) chấm mỗi cửa sổ; cửa sổ vượt ngưỡng thì báo, cảnh báo được
-đẩy thẳng tới Alertmanager và RCA dựng cây bằng chứng. Mục tiêu: recall ≥ 95%, precision ≥ 95%, p95 kernel→alert ≤ 3 s,
-và càng ít gắn cờ nhầm hành vi hợp lệ càng tốt. Hệ được **chọn và đo offline trên LID-DS 2021 + CB-DS**, rồi **chạy live
-blind trên cụm** (fixture tự viết, không exploit CVE). Luật (rule) chỉ thêm *sau khi* ML chốt, để so có/không có luật.
-
-Hai câu hỏi lớn xuyên suốt code: **(1) mô hình học-từ-normal có bắt được tấn công không?** và **(2) nó có gắn cờ nhầm
-hành vi hợp lệ không?** Gần như mọi file phục vụ một trong hai câu đó.
+Một hệ **phát hiện hành vi bất thường lúc chạy** của container Kubernetes. Một **probe eBPF** biến mỗi syscall của
+container thành một *token* 32 bit (tên + mã lỗi / cỡ đọc ghi / thư mục đầu) và đếm **4-gram token theo thread** trong cửa
+sổ 0,5 s. Một **mô hình ngôn ngữ đếm** (t3, học chỉ từ normal) chấm mỗi cửa sổ; cửa sổ lạ hơn ngưỡng thì báo. Cảnh báo
+được đẩy thẳng tới Alertmanager, và RCA dựng cây bằng chứng process. Hai câu hỏi xuyên suốt: **(1) có bắt được tấn công
+không?** và **(2) có gắn cờ nhầm hành vi hợp lệ không?** Câu (2) còn mở: một chương trình vô hại mới vẫn gần như luôn bị
+báo (xem §7).
 
 ---
 
-## 1. Đọc theo thứ tự này (xương sống)
+## 1. Đường đọc chính: theo một syscall từ kernel tới người trực
 
-| # | Câu hỏi | Đọc |
+Đọc đúng thứ tự này. Mỗi bước nêu file, hàm nên đọc, và câu hỏi tự trả lời.
+
+| # | Chặng | Đọc (hàm) | Tự trả lời |
+|---|---|---|---|
+| 1 | Token là gì | `sentinel_pulse/ebpf/pulse_token_ids.h` | Vì sao 39 syscall phải chờ giá trị trả về? Bit nào là số syscall, bit nào là loại chi tiết? |
+| 2 | Kernel | `sentinel_pulse/ebpf/pulse_counter.bpf.c` (`raw_tp/sys_enter`, `fexit/__seccomp_filter`) → `pulse_tokens.bpf.h` (`raw_tp/sys_exit`; `pulse_tok_emit` ghi 4-gram; `pulse_tok_lineage` native/session; `pulse_tok_prog` tên chương trình; `raw_tp/sched_process_fork`) | Một syscall phát đúng một token ở đâu? Process con thừa hưởng gì? |
+| 3 | Lên user space | `sentinel_pulse/ebpf/pulse_counter_loader.c` (đọc map 0,5 s/lần: dòng `token_grams` có `grams`, `session`, `session_prog`; dòng `prog_names`) → `sentinel_pulse/collector/token_capture.py` (`check_grams`, `check_session`, `token_window`, `MapOverflow`) | Dòng sai bị chặn ở đâu? Map đầy thì sao? |
+| 4 | **Mô hình** (quan trọng nhất) | `sentinel_pulse/detector/token_model.py`: `CountTokenLM.learn`, `prob`, `window_score`; `TokenBranch` và `_session_score`; `alarm_program` | Vì sao một sự kiện chưa thấy không có xác suất 0? Điểm của cửa sổ là gì? |
+| 5 | Worker trên mỗi node | `sentinel_pulse/pipeline/live_worker.py`: `run` (vòng segment → frame), `container_windows`, `token_decision`, `check_binding` | Dòng nào vào `decisions.jsonl`, và vì sao worker không chờ NFS? |
+| 6 | Cảnh báo | `sentinel_pulse/ops/alert_bridge.py`: `Bridge.ingest`, `tick`, `push_worker`; `sentinel_pulse/ops/levels.py` (`info`/`critical`) | Đợt cảnh báo mở, kéo dài, đóng khi nào? |
+| 7 | RCA | `sentinel_pulse/rca/service.py`: `observe_trigger`, `follow_up_allowed`, `emit_cases`, `prune_ring` → `rca/runtime_tree.py` (`build_runtime_tree`) → `rca/ranking.py` (`rank_suspects`) → `rca/focus.py` → `ops/rca_view.py` | Vì sao chương trình của cảnh báo đứng đầu? Case tiếp nối mở khi nào? |
+
+**Chỉ có 30 phút:** bước 1 → 4 (`CountTokenLM`) → 5 (`token_decision`) → một biên nhận:
+`validation-evidence/results-20261201/pulse-live-diurnal-final-1128/README.md`.
+
+**Muốn hiểu cách học và chấm:** sau bước 4, đọc `scripts/analysis/token_branch_fit.py` (cluster) và
+`scripts/analysis/lidds_token_crossfit.py` + `scripts/analysis/lidds_scoring.py` (dataset).
+
+---
+
+## 2. Luồng dữ liệu kernel → người trực
+
+```
+syscall ─► probe eBPF ─► map 4-gram ─► loader C ─► live_worker.py (mỗi node, 0,5 s)
+           token + gram   (cgroup, cửa sổ,         token_window: kiểm dòng, gắn pod
+           theo thread     4 token, dòng dõi,       TokenBranch.score: chấm
+                           chương trình)            decisions.jsonl (local + NFS) ── tokens.jsonl (NFS)
+                                                       │
+                  cgroup_resolver.py ghi allow-list ◄──┤
+                                                       ▼
+   Alertmanager ◄── alert_bridge.py (SentinelPulseAnomaly info; SentinelPulseCritical) ──► triggers.jsonl
+                                                                                              │
+   Grafana / trang case ◄── rca_view.py ◄── case JSON ◄── rca/service.py ◄── luồng Tetragon ◄─┘
+```
+
+### Các loại dòng cần nhận ra
+
+| File | Dòng | Dùng để |
 |---|---|---|
-| 1 | Hiện trạng & vì sao | [notes/STATE.md](STATE.md), [notes/PAPER_PLAN.md](PAPER_PLAN.md) (W1–W8), [README.md](../README.md) |
-| 2 | **Token sinh ra thế nào?** (kernel) | `sentinel_pulse/ebpf/pulse_token_ids.h` (bảng chữ, bố cục 32 bit) → `pulse_counter.bpf.c` (hook sys_enter, lọc cgroup) → `pulse_tokens.bpf.h` (token lúc trả về, 4-gram, thư mục đầu, dòng dõi, hook fork) |
-| 3 | **Token lên user space thế nào?** | `sentinel_pulse/ebpf/pulse_counter_loader.c` (`drain_grams`: dòng `token_grams` mỗi (cgroup, cửa sổ), có phần `session`) → `sentinel_pulse/collector/token_capture.py` (kiểm tra dòng, gắn danh tính pod/container) |
-| 4 | **Mô hình chấm điểm thế nào?** | `sentinel_pulse/detector/token_model.py` (`CountTokenLM`: Witten–Bell, top-10; `TokenBranch`: nạp mô hình + ngưỡng, chấm một cửa sổ) — **file quan trọng nhất** |
-| 5 | **Học mô hình & đặt ngưỡng** | Dataset: `scripts/analysis/lidds_token_crossfit.py` → `lidds_ml_v5.py`. Cụm: `scripts/analysis/token_branch_fit.py` |
-| 6 | **Chạy một lượt live** | `scripts/launch_run.sh` → `sentinel_pulse/pipeline/plan_run.py` (CONFIG.json) → `pipeline/live_worker.py` (mỗi node) → `ops/alert_bridge.py` → `rca/service.py`; campaign: `attack/campaign.py` + fixture `testbed/attack/runtime_attack_with_benign_control.c` |
-| 7 | **Phân tích lượt live** | `scripts/analysis/live_results.py` → `live_attribution.py`, `native_stream.py`, `rule_e_benefit.py`, `rca_coverage.py` |
-| 8 | **Luật & RCA** (sau ML) | `scripts/analysis/rule_e_benefit.py` (R1/R2), `sentinel_pulse/rca/` |
-
-Hiểu nhanh "hệ làm gì": chặng 1–4. Tái lập số liệu: chặng 5 và 7 cùng §8.
+| `decisions.jsonl` | `status: "token-score"` | điểm, ngưỡng, `candidate_alert_preview` (có báo không), `token_alert_stream` (native/session), `token_alert_program` (tên chương trình của cảnh báo session) |
+| `decisions.jsonl` | `status: "container-window"` | một dòng cho mỗi container được theo dõi mỗi 0,5 s: mẫu số replica-giờ của gánh cảnh báo. Lượt trước 01/12 dùng `candidate-raw-score-only` (`live_results.REPLICA_STATUSES` đọc cả hai) |
+| `tokens.jsonl` | `type: "token_window"` | cửa sổ đã gắn danh tính: `grams` (cả cửa sổ), `session` (phần session), `session_prog` (phần session theo chương trình) |
+| `tokens.jsonl` | `type: "prog_names"` | mã băm → tên chương trình |
+| `CONFIG.json` | — | "hợp đồng" bất biến của lượt: commit, SHA-256 mô hình, lịch trial, lịch tải |
 
 ---
 
-## 2. Bản đồ thư mục
+## 3. Mô hình t3 và hai nhánh: khái niệm then chốt
+
+- **Token 32 bit:** số syscall = `tok >> 23`; bit 21–22 là loại chi tiết (0 tên, 1 errno, 2 cỡ, 3 mở file). `0xFFFFFFFF`
+  là ô lịch sử trống ở đầu thread. Bảng chữ của hệ thống là `select1f`.
+- **4-gram theo thread:** mỗi syscall cho một gram gồm 3 token trước của *chính thread đó* và token mới.
+- **`CountTokenLM`:** nội suy Witten–Bell từ ngữ cảnh dài về ngắn, đáy là P(tên) × P(token | tên), nên token lạ của tên quen
+  vẫn có xác suất. Điểm cửa sổ = trung bình **top-3** giá trị −ln P (t3; v5 dùng top-10).
+- **Ngưỡng:** cực đại điểm giữ ra (cross-fit 5 fold, khối 60 s trên cụm, bản ghi trên dataset), bỏ 0,5% cao nhất, khớp Gumbel
+  theo moment, α′ = 0,0003. Tức ngưỡng ≈ trung bình + 5,9 độ lệch chuẩn của các cực đại. α′ là núm chỉnh, không phải tỉ lệ
+  báo nhầm được bảo đảm (giới hạn W8).
+- **native / session:** native = cây process của workload; session = vào qua runtime exec (`kubectl exec`, exec probe) và con
+  cháu. Kernel gắn thẻ và thừa hưởng qua `fork`.
+- **S1a (đường cảnh báo hiện tại):** phần native so với mô hình t3 của *workload* (α′ = 0,0003 × hệ số **A6** của workload), phần
+  session so với **một** mô hình session gộp (α′ = 0,00015); một trong hai vượt là báo. Hệ cũ (**S0**) chấm cả cửa sổ.
+- **Hai mức cảnh báo:** mọi cảnh báo ở `info`. `critical` khi cảnh báo không thuộc session, hoặc container có cảnh báo session
+  khác trong 5 s trước đó. Nghĩa là "còn tiếp diễn", không phải "có hại".
+- **Trial:** control 17 s, một lệnh vận hành, binary vô hại, tấn công (fixture), tấn công bằng tool có sẵn (`lotl`), một hành
+  động event-generator, thứ tự xáo bằng seed. **Tập chính** = 6, 12, 24 lần/s; **PAD** = tấn công pha loãng; **bật-tắt** = chỉ
+  một giây hoạt động mỗi chu kỳ.
+- **Gánh cảnh báo:** số đợt (các cửa sổ báo của cùng container cách nhau < 15 s) trên mỗi replica-giờ normal.
+
+---
+
+## 4. Bản đồ thư mục (code hiện tại)
 
 | Thư mục | Vai trò |
 |---|---|
-| `sentinel_pulse/ebpf/` | **Probe eBPF** (C). Kernel: `pulse_counter.bpf.c` (hook sys_enter, fexit seccomp, map allow-list + bộ đếm cũ), `pulse_tokens.bpf.h` (probe token: sys_exit, 4-gram, dòng dõi, fork), `pulse_token_ids.h` (bảng chữ select1f, 39 syscall có hook, bố cục token, khoá gram), `pulse_counter_ids.h` + `pulse_counter_projection.h` (bộ đếm syscall của mô hình đếm cũ, nay shadow). User space: `pulse_counter_loader.c`. `Makefile` (`make tokens`). `visibility_probe*.c`, `seccomp_fixture.c`: fixture kiểm tra probe. |
-| `sentinel_pulse/collector/` | Từ dòng loader → bản ghi có danh tính: `token_capture.py` (cửa sổ token), `cgroup_resolver.py` (cgroup→pod, chạy root mỗi node, không cần RBAC), `capture.py` (danh tính workload, namespace được theo dõi), `features.py`/`extended_capture.py` (vector đếm của mô hình cũ), `telemetry_recovery.py`. |
-| `sentinel_pulse/detector/` | **Mô hình**: `token_model.py` (nhánh token — *đường cảnh báo hiện tại*). Shadow/cũ: `v3_policy.py` (ngưỡng nhánh đếm), `model.py`, `support_model.py`, `fast_forest.py`, `candidate_policy.py`, `candidate_shadow.py`, `idle_*.py`, `novelty.py`, `recalibration.py`, `confirmation.py`. |
-| `sentinel_pulse/pipeline/` | **Chạy online**: `plan_run.py` (dựng CONFIG.json của một lượt), `live_worker.py` (vòng 0,5 s mỗi node: chạy loader, ghi tokens/decisions, chấm), `install_services.py` (tạo unit systemd), `traffic.py` (đổi chế độ tải), `async_sink.py` (ghi NFS ngoài vòng chấm), `retention.py`, `live_recalibration.py`. |
-| `sentinel_pulse/attack/` | **Campaign trên cụm**: `campaign.py` (mỗi trial: control → lệnh quản trị / binary vô hại / tấn công / lotl theo thứ tự có seed; pha loãng PAD), `targets.py` (đưa binary vào container), `preview_evaluation.py`, `tetragon_evidence.py` (sự kiện exec để đo độ trễ). Cũ: `cluster.py`, `confirmation_study.py`, `rolling_recalibration.py`, `window_table.py`. |
-| `sentinel_pulse/ops/` | `alert_bridge.py` (đọc decision trên đĩa local của worker → đẩy Alertmanager, đo độ trễ), `rca_view.py`. |
-| `sentinel_pulse/rca/` | **RCA**: `service.py` (mở case cho mỗi alert đã giao, recheck sau 2 s), `runtime_events.py`/`runtime_tree.py`/`tree.py` (cây process từ Tetragon), `ranking.py` (xếp nghi phạm), `connect.py`, `triage.py`, `audit_cases.py`, `baseline_seed.py`, `evaluate_ranking.py`. |
-| `sentinel_pulse/lidds/` | Dataset: `convert.py` (LID-DS → bản ghi), `cbds.py` (CB-DS), `lidds2019.py` (2019 → bố cục 2021), `signals.py`. |
-| `sentinel_pulse/rules/` | `tripwire.py` — luật cũ, giữ shadow. |
-| `sentinel_pulse/protocol/` | **Protocol đăng-ký-trước** (JSON). Xem §7. |
-| `testbed/` | `attack/runtime_attack_with_benign_control.c` (5 fixture tấn công + chế độ vô hại + PAD pha loãng), `bench/syscall_bench.c` (đo chi phí), `bench/gram_stress.c` (đo sức chứa map), `traffic/set_aims_traffic_regime.sh` (chế độ tải). |
-| `scripts/` | Vận hành và đo: `launch_run.sh` (khởi chạy lượt live), `token_probe_proof.py`, `lineage_probe_proof.py` (proof của build), `overhead_ab.sh` (chi phí A/B), `map_capacity_test.py`. |
-| `scripts/analysis/` | **Nghiên cứu offline + phân tích live** (mỗi file một thí nghiệm). Xem §4, §5. |
-| `scripts/audit/` | `headline_numbers.py` (tính lại mọi số chủ chốt của đồ án từ biên nhận; chạy trong test). |
-| `validation-evidence/results-YYYYMMDD/<study>/` | **Biên nhận**: README + JSON mỗi lần chạy. Mọi con số truy về đây. |
-| `thesis/` | Đồ án LaTeX (`main.tex` + `chapters/`), build bằng tectonic. |
-| `paper/` | Paper USENIX Security '27 (quy trình PaperOrchestra): `raw_materials/`, `outline.json`, `literature/`, `latex/`, `tools/`. Xem `paper/README.md`. |
-| `notes/` | `STATE.md`, `WORKLOG.md`, `PAPER_PLAN.md`, `RESEARCH_NOTES.md`, file này. |
-| `tests/` | 586 test (18/11); ví dụ `test_token_model.py` chốt CountTokenLM trên cụm = TokenLM offline. |
+| `sentinel_pulse/ebpf/` | Probe C: hook, token, 4-gram, dòng dõi, tên chương trình; loader; `make tokens`. `visibility_probe*`, `seccomp_fixture.c` chỉ để kiểm probe |
+| `sentinel_pulse/collector/` | `token_capture.py` (cửa sổ token), `watched.py` (namespace, khoá workload, danh sách syscall probe đếm), `cgroup_resolver.py` (pod → cgroup, chạy root trên mỗi node) |
+| `sentinel_pulse/detector/` | `token_model.py` (mô hình); `load_threshold.py` chỉ dùng cho nghiên cứu ngưỡng theo tải |
+| `sentinel_pulse/pipeline/` | `plan_run.py` (dựng `CONFIG.json`), `install_services.py` (unit systemd), `live_worker.py`, `traffic.py` + `traffic_profile.py` (tải normal: diurnal, sale), `async_sink.py` (ghi NFS ngoài vòng chấm) |
+| `sentinel_pulse/attack/` | `campaign.py` (các bước của một trial: `one_pair`, `step_order`), `targets.py`, `cluster.py`, `tetragon_evidence.py` (thời điểm exec trong kernel) |
+| `sentinel_pulse/ops/` | `alert_bridge.py`, `levels.py`, `rca_view.py` (trang case, dashboard) |
+| `sentinel_pulse/rca/` | `service.py`, `runtime_events.py` + `connect.py` (chuẩn hoá sự kiện Tetragon), `tree.py`, `runtime_tree.py`, `ranking.py`, `focus.py`, `triage.py`, `baseline_seed.py`, `audit_cases.py` |
+| `sentinel_pulse/lidds/` | Đọc LID-DS 2021 (`recordings.py`, `signals.py`), chuyển LID-DS 2019 (`lidds2019.py`) và CB-DS (`cbds.py`) sang cùng bố cục |
+| `sentinel_pulse/protocol/` | Protocol đăng ký trước. **Không sửa**; thay đổi là một file amendment |
+| `scripts/` | Vận hành: `launch_run.sh`, `fit_final_models.sh`, `analyze_live_run.sh`, `alert_bridge.sh`, các script proof và đo chi phí |
+| `scripts/analysis/` | Phân tích offline và sau lượt chạy; mỗi file một câu hỏi (§5, §6) |
+| `testbed/` | Fixture tấn công, tải, microbenchmark, manifest K8s |
+| `validation-evidence/results-YYYYMMDD/` | Biên nhận: README + JSON; mọi con số truy về đây |
+| `thesis/` | Đồ án LaTeX. `paper/` dừng ở lượt 1119, chỉ cập nhật khi chủ đồ án nhắc |
+| `notes/` | `STATE.md` (hiện trạng, việc tiếp), `WORKLOG.md` (nhật ký), file này |
 
 ---
 
-## 3. Luồng dữ liệu kernel → alert
+## 5. Nhánh dataset: chọn và chốt mô hình
 
-```
-syscall ─► pulse_counter.bpf.c ─► pulse_tokens.bpf.h ─► map pulse_grams ─► loader drain_grams ─► live_worker
-(kernel)   sys_enter: lọc cgroup   token (lúc vào hoặc     (cgroup, cửa sổ,    mỗi 0,5 s: dòng       token_capture.token_window
-           đếm syscall (shadow)    sys_exit), 4-gram       4 token, dòng dõi)  "token_grams" JSON    → TokenBranch.score (token_model)
-                                   theo thread                                  + "session"          → vượt ngưỡng: decision
-                                                                                                          │
-                                       cgroup_resolver.py ghi allow-list (cgroup cần theo dõi) ◄──────────┤
-                                                                                                          ▼
-                                       Alertmanager ◄── ops/alert_bridge.py (đọc decision trên đĩa local) ──► rca/service.py
-```
+| Bước | File | Ghi chú |
+|---|---|---|
+| Đọc bản ghi | `sentinel_pulse/lidds/recordings.py`, `signals.py` | trace syscall và tham số |
+| Token hoá, bảng chữ | `scripts/analysis/lidds_token_alphabets.py`, `lidds_token_lm.py` | cùng số học với `token_model.py` (test chốt sai lệch < 1e-12) |
+| Chấm cross-fit | `lidds_token_crossfit.py` (`val/<tên>` là bản ghi giữ ra) | |
+| Chấm và chỉ số | `lidds_scoring.py` (chia development/official, Gumbel, recall/precision/độ trễ) | dùng inventory `results-20261101/lidds-v4/*-alarms.json.gz` |
+| Nghiên cứu thiết kế | `lidds_token_cache.py` → `lidds_token_study.py` | bảng chữ, từng syscall, top-k, ngưỡng |
+| LID-DS 2019 | `lidds2019_token.py` (gate + chấm), `lidds2019_dev.py` (chốt t3) | |
+| Dữ liệu học bị nhiễm | `lidds_poisoning.py` | `k = 0` tái lập t3 development 529/544 |
 
-- **Token:** số 32 bit. Số syscall = `tok >> 23`; bit 21–22 là loại (0 tên, 1 errno, 2 nhóm cỡ, 3 mở file); bit thấp là
-  chi tiết. `0xFFFFFFFF` (TOK_NONE) = ô lịch sử trống ở đầu thread. Định nghĩa: `pulse_token_ids.h`.
-- **Mỗi sự kiện đúng một 4-gram:** ở mỗi syscall, gram = 3 token trước của *chính thread đó* + token mới; kernel đếm
-  (cgroup, cửa sổ, gram) nên gram lặp lại chỉ tăng số đếm. Dòng `token_grams` cho mỗi gram phân biệt một số đếm c, và
-  "gram thấy c lần" = c lần `learn` (`tests/test_token_model.py`).
-- **Thẻ dòng dõi:** khoá gram có trường `pad` = native(0)/session(1). Loader in `grams` (cả cửa sổ, hai dòng cộng lại —
-  thứ được chấm) và `session` (phần session); native = grams − session (`scripts/analysis/native_stream.py`).
-- **token_capture.py:** kiểm dòng (4 token + count, ô trống chỉ ở đầu), gắn danh tính, bỏ cgroup ngoài namespace
-  được theo dõi. CONTRACT `pulse-token-select1f-v1`.
-- **token_model.py:** `CountTokenLM` (P₀ add-½ theo tên × biến thể, Witten–Bell nội suy k=1..3, điểm = trung bình 10
-  giá trị −ln P₃ lớn nhất, có bội) và `TokenBranch` (nạp MODELS.json đã khoá SHA-256, chấm một cửa sổ, so ngưỡng).
-- **live_worker.py:** mỗi node, chạy loader, tách dòng token/snapshot, ghi `tokens.jsonl`/`decisions.jsonl` theo
-  segment (NFS qua `async_sink`, và bản local cho bridge/RCA), chấm cửa sổ token ngay khi đóng.
-- **alert_bridge.py:** đẩy cảnh báo tới Alertmanager (không chờ Prometheus scrape); **rca/service.py** mở case.
+Kết quả cần nhớ của t3: LID-DS 2021 official 1.236/1.271 (97,25%), 15/7.938 báo nhầm; CB-DS 891/891 với 3 báo nhầm.
 
 ---
 
-## 4. Nhánh offline — chọn & chốt mô hình trên dataset
+## 6. Nhánh cụm: học, chạy, phân tích một lượt live
 
-1. **Chuyển dataset:** `sentinel_pulse/lidds/recordings.py` (LID-DS 2021), `cbds.py`, `lidds2019.py`.
-2. **Ma trận điểm cross-fit (đường của con số official):** `scripts/analysis/lidds_token_crossfit.py` — mỗi kịch
-   bản: học training+validation, chia 5 fold theo sha256(tên), mỗi bản ghi giữ ra được chấm bằng mô hình 4 fold kia
-   (`val/<tên>`), bản ghi test chấm bằng mô hình học hết. Token và điểm dùng `lidds_token_alphabets.py` /
-   `lidds_token_lm.py`.
-3. **Chọn & chấm:** `lidds_ml_v4.py` (Gumbel moment bỏ 1% cao nhất, α×0,9) → **`lidds_ml_v5.py`** (chỉ token, thử gate
-   rồi loại) → biên nhận `validation-evidence/results-20261110/lidds-ml-v5/` (official **97,40%**, 26/7.938 báo nhầm).
-   Đánh giá dùng "alarms inventory" `validation-evidence/results-20261101/lidds-v4/lidds-evaluation-v2-alarms.json.gz`
-   (mỗi bản ghi: split, subset dev/official, thời điểm exploit) do `lidds_evaluate_v2.py` tạo.
-4. **Nghiên cứu thiết kế (RQ2):** `lidds_token_cache.py` (cache "fact" mỗi syscall) → `lidds_token_study.py` (bộ khung:
-   bảng chữ, bỏ-từng-syscall, tham số, quy tắc ngưỡng, mô hình vs luật) → biên nhận `results-20261112/token-design-study/`.
-5. **Nhánh tần suất (âm):** `lidds_token_rate.py` → `results-20261115/w3b-rate-signal/`.
-6. **LID-DS 2019 (chạy một lần):** `scripts/analysis/lidds2019_token.py` (gate tái lập official 2021 rồi chấm 2019) theo
-   protocol `lidds2019-confirmation-v2`.
-7. Lịch sử mô hình: v1 65% (âm) → v2 95,99% → v3 97,32% → v4 97,40% (3 nhánh) → **v5 97,40% chỉ token** (bỏ cây+support
-   khỏi đường cảnh báo, báo nhầm 36→26).
+1. **Học:** lượt thu normal (`launch_run.sh` không có `TOKEN_MODELS`, bước `traffic` và `workers`) →
+   `scripts/fit_final_models.sh` (`DRY=1` in lệnh mà không chạy) → `token_branch_fit.py`, `improvement_round2.py a6`,
+   `session_branch_config.py` → `MODELS.json`, `SESSION-S1a-A6.json`.
+2. **Kiểm probe trước lượt:** `scripts/token_probe_proof.py`, `scripts/lineage_probe_proof.py`.
+3. **Chạy:** `scripts/launch_run.sh all` (biến môi trường ghi ở đầu file). Trình tự: `plan_run.plan` →
+   `install_services.install` trên từng worker → RCA → bridge → traffic + campaign. Chạy `REHEARSAL=1` trước.
+4. **Phân tích:** `scripts/analyze_live_run.sh` (RUN, FIT, PROTOCOL) gọi theo thứ tự các script dưới.
 
----
-
-## 5. Nhánh cụm — học, chạy, phân tích một lượt live
-
-1. **Học trên cụm:** lượt thu normal 12 giờ (`launch_run.sh traffic` + `workers`) → `scripts/analysis/token_branch_fit.py`
-   (cross-fit theo đoạn 30 phút, cực đại khối 60 s, Gumbel bỏ 1%, α′=0,00018; `--extra-run` học thêm normal của lượt
-   trước ngoài trial) → `MODELS.json`. Nhánh đếm shadow: `count_branch_fit.py --shadow`.
-2. **Kiểm build trước lượt:** `scripts/token_probe_proof.py` (mỗi syscall đúng một token), `lineage_probe_proof.py`.
-3. **Khởi chạy:** `scripts/launch_run.sh plan|workers|rca|bridge|master` (biến môi trường ghi ở đầu file; lệnh đầy đủ
-   của lượt v6 trong `notes/STATE.md`). `plan` gọi `plan_run.py` dựng `CONFIG.json` (lịch trial, lịch tải).
-4. **Campaign:** `attack/campaign.py` — mỗi trial: control 15 s; rồi theo thứ tự có seed: lệnh quản trị
-   (`ADMIN_SETS`), binary vô hại, tấn công (fixture, có thể PAD), bước living-off-the-land (`LOTL_SCRIPT`); ghi
-   `INTERVALS.jsonl`, `ORDER.json`, bằng chứng exec của Tetragon.
-5. **Phân tích (lượt v6):** `live_results.py` (recall/precision/control/độ trễ/gánh; tập chính, PAD, lotl) →
-   `live_attribution.py` (recall gắn với hành vi tấn công) → `native_stream.py` (H1) → `rule_e_benefit.py` (R1/R2,
-   mặt hại trên lotl) → `rca_coverage.py`, `rca_follow_up.py` (H6). Khác: `cluster_threshold.py`, `session_model.py`
-   (B2/B3), `model_aging.py` (mô hình cũ trên normal mới), `token_load.py`.
-6. **Đo chi phí và giới hạn:** `scripts/overhead_ab.sh` + `analysis/overhead_ab.py` + `testbed/bench/syscall_bench.c`;
-   `scripts/map_capacity_test.py` + `testbed/bench/gram_stress.c`.
-
----
-
-## 6. Khái niệm then chốt (từ điển)
-
-- **Bảng chữ select1f:** token = syscall + (errno của 27 syscall gồm futex / nhóm log2 cỡ đọc-ghi trả về, 16 nhóm /
-  chế độ mở + thư mục đầu). **probe1f** = cùng bảng chữ, theo thứ tự probe phát (syscall không hook phát lúc vào).
-- **39 syscall có hook:** cần giá trị trả về nên phát token ở `raw_tp/sys_exit` (một chương trình chung, không phải 39
-  fexit — vì chi phí ftrace khi Tetragon cũng hook openat). Chỉ 5 trong 39 thực sự cần trên LID-DS (RQ2).
-- **4-gram theo thread, Witten–Bell nội suy;** điểm cửa sổ = trung bình top-10 (−ln p).
-- **Ngưỡng Gumbel (moment, bỏ 1% cao nhất)** trên cực đại giữ ra (bản ghi trên dataset, khối 60 s trên cụm);
-  α′=0,0002×0,9=0,00018; τ = trung bình + 6,27 độ lệch chuẩn. α′ là núm chỉnh, không phải tỉ lệ báo nhầm bảo đảm.
-- **Đường cảnh báo = chỉ nhánh token** (từ v5); cây + support chạy shadow.
-- **Thẻ dòng dõi native/session:** native = cây process của workload; session = vào qua runtime exec (`kubectl exec`,
-  exec probe của kubelet) và con cháu. **Chỉ là telemetry:** đường cảnh báo vẫn chấm cả cửa sổ. Mọi tấn công của
-  campaign vào qua `kubectl exec` nên thuộc session; H1 của lượt v6 kiểm "chấm riêng phần native thì lệnh quản trị và
-  binary vô hại không còn bị gắn cờ".
-- **Trial, tập chính, PAD, lotl:** trial = control + lệnh quản trị + binary vô hại + tấn công (+ lotl ở v6); tập chính =
-  tốc độ 6/12/24 lần/s; PAD = số cặp getpid+sched_yield chèn sau mỗi thao tác tấn công (pha loãng, H3); lotl = tấn công
-  bằng tool có sẵn trong image (`sh`, `cat`, `ls`) — mặt hại của luật R1 (H4).
-- **Gánh cảnh báo:** số đợt (các cửa sổ báo của cùng container cách nhau < 15 s) trên mỗi replica-giờ normal.
-- **W1–W8** ([PAPER_PLAN.md](PAPER_PLAN.md)): W1 hành vi hợp lệ/dòng dõi, W3 né tránh (pha loãng, nhánh tần suất),
-  W4 baseline (baseline học sâu chủ đồ án bỏ 15/11), W6 chi phí, W7 thứ tự RCA, W8 ngưỡng.
-
----
-
-## 7. Protocol, biên nhận, test — vì sao tin được số
-
-- **Protocol** `sentinel_pulse/protocol/*.json`: định nghĩa thí nghiệm *trước khi* chạy (`registered_at`,
-  `registered_before`). Sửa = amendment (`*-amendment-N.json`). Đang dùng: `lidds-ml-v5.json`, `ml-final-study-v1*.json`,
-  `pulse-live-v6-v1*.json`, `lidds2019-confirmation-v2.json`, `token-probe-overhead-v1*.json`, `map-capacity-v1.json`.
-- **Biên nhận** `validation-evidence/results-YYYYMMDD/<study>/`: README + JSON thô + lệnh tái lập.
-- **Kiểm toán** `scripts/audit/headline_numbers.py`: tính lại số trong đồ án LaTeX từ biên nhận (100/100 câu).
-- **Test** `tests/`: 586 test.
-
----
-
-## 8. Tái lập một con số (ví dụ)
-
-- **Official LID-DS 2021 (97,40%):** `validation-evidence/results-20261110/lidds-ml-v5/README.md`; gate tái lập bằng code
-  khác: `results-20261117/lidds2019-gate/`.
-- **ML-only vs ML+rule** (báo nhầm lệnh quản trị 0,977→0): `results-20261115/rule-e-benefit/README.md`.
-- **Mô hình lão hoá** (0,59% vs 0,26%): `results-20261117/model-aging/README.md` → `model_aging.py`.
-
----
-
-## 9. Đọc tối thiểu nếu chỉ có 30 phút
-
-`sentinel_pulse/ebpf/pulse_token_ids.h` (token là gì) → `sentinel_pulse/detector/token_model.py` (mô hình) →
-`scripts/analysis/token_branch_fit.py` (ngưỡng trên cụm) → một biên nhận `validation-evidence/results-20261110/lidds-ml-v5/`.
-
----
-
-## 10. Trạng thái chú thích tiếng Việt trong code
-
-Xong 18/11, theo thứ tự §1. Mọi đợt được kiểm bằng máy là chỉ thêm chú thích (Python: AST không đổi; C: code sau khi bỏ chú
-thích không đổi; shell: các dòng không phải chú thích không đổi).
-
-| Phần | Mức chú thích |
+| Câu hỏi | Script |
 |---|---|
-| `sentinel_pulse/ebpf/` (kernel, header, loader, fixture, Makefile) | chi tiết từng hàm, struct, map, hook |
-| `sentinel_pulse/detector/token_model.py` | chi tiết: công thức P₀, Witten–Bell, điểm top-10, TokenBranch |
-| `sentinel_pulse/collector/token_capture.py`, `cgroup_resolver.py` | chi tiết |
-| `sentinel_pulse/pipeline/plan_run.py`, `live_worker.py` | chi tiết (vòng segment, frame, phần token, niêm phong) |
-| `sentinel_pulse/attack/campaign.py`, `testbed/attack/runtime_attack_with_benign_control.c` | chi tiết (trial, bước, PAD, lotl, 5 kịch bản) |
-| `sentinel_pulse/ops/alert_bridge.py`, `sentinel_pulse/rca/service.py`, `ranking.py` | chi tiết |
-| `scripts/launch_run.sh`, `scripts/analysis/token_branch_fit.py`, `live_results.py` | chi tiết từng bước / hàm |
-| Các module còn lại của `sentinel_pulse/` | đoạn mô tả đầu file; module của hệ thống cũ ghi rõ "(Hệ thống cũ ... shadow)" hoặc "(Lịch sử)" |
-| Mọi script trong `scripts/` (62 script phân tích + script vận hành), `paper/tools/` | đoạn mô tả đầu file: làm gì, thuộc chặng nào, còn dùng hay lịch sử |
-| `tests/`, script trong `validation-evidence/`, `docs/meetings/` | không chú thích (tên test tự mô tả; script cạnh biên nhận giữ nguyên như lúc tạo biên nhận) |
+| Recall, control, precision, độ trễ, gánh? | `live_results.py` |
+| S0 / S1a / theo chương trình, gánh theo chế độ tải, H9, H10? | `session_stream.py` |
+| Phần native một mình? | `native_stream.py` |
+| Cảnh báo có tới Alertmanager không, mất bao lâu? | `bridge_delivery.py`, `alert_delivery_latency.py` |
+| Đợt normal đến từ đâu? | `burden_context.py`, `burden_labels.py` |
+| Tấn công bị bắt nhờ hành vi của nó hay nhờ cửa sổ khởi chạy? | `live_attribution.py` |
+| RCA: có case không, hạng mấy, vì sao thiếu? | `rca_coverage.py`, `rca_rank_diff.py`, `rca_tree_quality.py` |
+| Chương trình nào gây cảnh báo, và lọc cây? | `session_extract.py` → `rca_attribution.py` |
+| Gate và hai mức cảnh báo? | `session_extract.py` → `session_phase.py` |
+| Luật audit của Kubernetes? | `b3_audit.py` |
+| Chi phí probe? | `scripts/overhead_ab.sh` → `overhead_ab.py`; `map_capacity_test.py`; `app_overhead_ab.py` |
+
+---
+
+## 7. Đọc kết quả cho đúng
+
+- **Đạt:** bắt gần như mọi tấn công trong campaign, độ trễ p95 khoảng 0,5 s, cảnh báo tới Alertmanager p95 khoảng 0,75 s,
+  RCA chỉ đúng chương trình khi bằng chứng còn.
+- **Chưa giải được:** chương trình vô hại mới và lệnh vận hành lạ vẫn bị báo. Các hướng đã thử, và vì sao đều không đủ, nằm
+  trong `thesis/chapters/discussion.tex` (mục đầu). Đây là giới hạn của "học normal", không phải lỗi code.
+- **Không có trong hệ thống:** luật R1, R2 của B3 và tripwire; baseline cùng protocol; exploit thật trên cụm.
+
+---
+
+## 8. Vì sao tin được số
+
+- **Protocol** (`sentinel_pulse/protocol/*.json`): viết *trước* khi chạy, có `registered_at` và `registered_before`; sửa đổi là
+  amendment, kể cả khi đã thấy kết quả (khi đó ghi rõ `seen_before`).
+- **Biên nhận**: README + JSON trong `validation-evidence/`, ghi commit hoặc snapshot đã chạy.
+- **Kiểm toán**: `scripts/audit/headline_numbers.py` tính lại mọi số chủ chốt của đồ án từ biên nhận và chạy trong test. Sửa
+  một câu trong đồ án mà không sửa kiểm toán thì test hỏng.
+- **Test** (`tests/`, `uv run --with pytest --with numpy --with scipy python -m pytest -q tests`, khoảng 3–6 phút). Đọc test là cách
+  nhanh nhất để hiểu hợp đồng của một hàm, ví dụ `test_token_model.py`, `test_live_worker.py`, `test_alert_bridge.py`,
+  `test_rca_stream_bounds.py`, `test_session_phase.py`.
+
+---
+
+## 9. Thực hành: truy một cảnh báo từ đầu tới cuối
+
+Làm thử với một lượt bất kỳ trên `.234` để kiểm mình hiểu đúng (lượt đang chạy chỉ đọc, không chạy job nặng):
+
+1. Lấy một dòng `token-score` có `"candidate_alert_preview":true` trong
+   `/mnt/sentinel-pulse-archive/<run>/workers/<node>/segments/s*/decisions.jsonl`. Ghi `pod_uid`, `container_name`, `window_end`,
+   `token_alert_stream`, `token_alert_program`.
+2. Tìm cửa sổ cùng khoá và cùng `window_end` trong `tokens.jsonl` của segment đó, xem các gram có `-ln p` lớn nhất bằng
+   `CountTokenLM.load(...)` (đường dẫn mô hình trong `CONFIG.json`, mục `tokens`).
+3. Xem đợt cảnh báo trong `/var/lib/sentinel-pulse-alert-bridge/<run>/episodes.jsonl`, và case RCA có cùng `episode` trong
+   `/var/lib/sentinel-pulse-rca/rca-<run>/cases/<episode>.json` (cần root).
+4. Đối chiếu với trial: `pulse-development-matrix/INTERVALS.jsonl` (bước nào đang chạy lúc `window_end`).
+
+Nếu đọc được bốn bước này thì đã hiểu toàn bộ đường đi của hệ thống.
+
+---
+
+## 10. Quy ước trong code
+
+- Chú thích tiếng Việt (`# ...`, `/* ... */`) giải thích để đọc; docstring tiếng Anh nêu hợp đồng của hàm. Đầu mỗi script
+  ghi nó làm gì, thuộc protocol nào, và cách gọi.
+- Job nặng trên `.234` luôn chạy trong `systemd-run` có `MemoryMax` và `OOMPolicy=continue`, không cùng lúc với lượt live.
+- Lượt live chạy từ **snapshot** (`runtime-<commit>-<ngày>/source` trên NFS), không từ checkout. Sửa code xong phải push và tạo
+  snapshot mới mới có hiệu lực.
