@@ -93,7 +93,7 @@
    "targets": [],
    "options": {
     "mode": "markdown",
-    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting windows of one container, ended by a gap of more than 3 s (the bridge's delivery unit); the thesis burden merges alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* alerts are RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by identity and time, not proven causality)."
+    "content": "Sentinel Pulse runs in **shadow mode**: an alert is a preview of the frozen model and policy, never an automatic response. *Containers alerting* counts open alert episodes. An *episode* on this dashboard is consecutive alerting windows of one container, ended by a gap of more than 3 s (the bridge's delivery unit); the thesis burden merges alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* alerts are RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. **Info / critical:** every alert is delivered at *info*; it is also *critical* when it is not a session alarm, or when the container had another session alarm within 5 s. Critical means that it keeps going, not that it is malicious; one-shot commands and one-shot attacks stay at info. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by identity and time, not proven causality)."
    }
   },
   {
@@ -814,7 +814,7 @@
    "id": 11,
    "type": "timeseries",
    "title": "Alert episodes per hour (whole cluster)",
-   "description": "",
+   "description": "Every alarm is delivered at info; an episode is critical when its alarm is native, or session alarms of the container came within 5 s (it keeps going).",
    "datasource": {
     "type": "prometheus",
     "uid": "${datasource}"
@@ -835,7 +835,13 @@
     {
      "refId": "A",
      "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"episodes_started\"}[1h]))",
-     "legendFormat": "episodes/hour",
+     "legendFormat": "all episodes (info)",
+     "instant": false
+    },
+    {
+     "refId": "B",
+     "expr": "sum(increase(sentinel_pulse_bridge_events_total{pull_profile=\"fast\",event=\"episodes_critical\"}[1h]))",
+     "legendFormat": "of which critical",
      "instant": false
     }
    ]
