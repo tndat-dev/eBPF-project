@@ -6,7 +6,7 @@
 # dat with a memory cap (at most about 32 GB at once). Outputs and logs in $OUT; failed steps in $OUT/failed.
 #
 #   RUN=pulse-live-... FIT=/mnt/.../<fit dir> PROTOCOL=sentinel_pulse/protocol/<run protocol>.json \
-#   [PROG=/mnt/.../session-prog] [AUDIT="/var/tmp/b3-audit/<run>-*.jsonl"] [OUT=/var/tmp/analysis-$RUN] \
+#   [PROG=/mnt/.../session-prog] [AUDIT="/var/tmp/b3-audit/<run>-*.jsonl"] [OUT=/var/tmp/analysis-$RUN] [DRAIN=600] \
 #   bash scripts/analyze_live_run.sh
 # Phân tích một lượt live đã xong (cùng các bước đã chạy cho lượt cuối, thêm RCA rank và B3).
 set -u
@@ -29,8 +29,8 @@ while [ "$(ls $R/workers/*/TERMINAL.json 2>/dev/null | wc -l)" -lt 3 ]; do
   [ "$(date +%s)" -gt "$deadline" ] && { log "FAILED: timeout"; echo timeout > "$D/FAILED"; exit 1; }
   sleep 120
 done
-log "workers done; 10 min for the bridge and RCA to drain"
-sleep 600
+log "workers done; ${DRAIN:-600} s for the bridge and RCA to drain"
+sleep "${DRAIN:-600}"
 for u in pulse-alert-bridge-$RUN rca-$RUN pulse-matched-traffic-$RUN pulse-k8s-events-$RUN; do systemctl stop "$u"; done
 log "bridge, RCA, traffic and K8s events stopped"
 SINCE=$("$PY" -c "import json; print(json.load(open('$R/CONFIG.json'))['attack_not_before'])")
