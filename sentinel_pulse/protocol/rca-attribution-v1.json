@@ -1,0 +1,26 @@
+{
+ "schema": "sentinel-pulse-rca-attribution-v1",
+ "registered_at": "2026-12-02T13:49+07:00",
+ "owner_decision": "02/12: 'cải thiện RCA offline trước. Thử nốt tất cả các hướng cải thiện (nếu có thể): Cải thiện RCA, làm baseline, Phần đầu độc dữ liệu học, binary vô hại'; R1 and R2 of b3-audit-v1 stay out of the system",
+ "registered_before": "any value of a candidate on any run. Seen before: the RCA results of 1128 and of the B3 run (rank 1, top 5, what stands above the attack binary, tree quality of 1128) and that tokens.jsonl of both runs holds the session part per program (session_prog) and the prog_names lines",
+ "question": "does the program that made the alarm, known to the probe, point RCA to the right process, and does a tree around the first suspects hold the attack with less of everything else",
+ "development": "pulse-live-diurnal-final-1128 (selection)",
+ "confirmation": "pulse-live-b3-audit-1201, once, with the candidates chosen on 1128 unchanged; then the live run of rca-ring-check-v1 if adopted",
+ "truth": "the step of the trial whose start is the latest before the case's trigger window ends (window end in [start, start + 20 s]); attack, harmless binary and event generator have a known binary path, the other steps are not scored here",
+ "candidates": {
+  "C0": "the deployed ranking (rank_suspects, recency)",
+  "C1-program": "the alarm window's program p*: the program of the session gram with the highest -log p under the pooled session model in the trigger window (ties by count). Processes whose 15-character command name is the name of p* (prog_names of the segment) come first, in C0 order, then the others; no session part, no match or a native alarm leaves C0",
+  "C2-window": "processes whose start lies in the 3 s before the window end come first, in C0 order, then the others",
+  "C3-program-window": "C1 first, then C2 within the two groups",
+  "F1, F3": "tree focus: signal and container, the first 1 (3) suspects by the chosen ranking (one row per binary), their ancestors and descendants by parent_of, and the events, connects, flows and objects of these processes"
+ },
+ "selection": "on 1128 the candidate with the highest rank-1 share of the attack binary over the attack cases that hold it; ties by C1 before C3 before C2",
+ "must": {
+  "rank": "on the B3 run: rank-1 share of the attack binary >= C0's plus 5 points, and rank 1 of harmless binary and event generator cases not lower than C0's",
+  "focus": "on the B3 run the focused tree keeps the truth process in at least 95 % of the attack cases that hold it in the whole tree, and the median process precision is at least 2 x the whole tree's"
+ },
+ "rules": [
+  "no change of the alert path; RCA only",
+  "missing evidence (ring cap) is counted as a miss in both"
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "schema": "sentinel-pulse-token-baseline-v1",
+ "registered_at": "2026-12-02T13:49+07:00",
+ "owner_decision": "02/12: 'cải thiện RCA offline trước. Thử nốt tất cả các hướng cải thiện (nếu có thể): Cải thiện RCA, làm baseline, Phần đầu độc dữ liệu học, binary vô hại'; R1 and R2 of b3-audit-v1 stay out of the system",
+ "registered_before": "any score of a baseline on any split, except the development result of the large LSTM of 11/2026 (validation-evidence/results-20261105/ml-exploration/teacher-big-compare.txt). Owner: baselines are made again on 02/12",
+ "question": "how t3 compares with published families of host anomaly detectors on the same recordings, the same split and the same threshold rule",
+ "data": "LID-DS 2021 development, CB-DS, then LID-DS 2021 official once per baseline with the parameters below; the recordings, the parts and the metrics of lidds_scoring.py",
+ "baselines": {
+  "STIDE": "per-thread syscall-name n-grams (n = 7) of the training recordings; window score = number of n-grams never seen in training (Forrest, Grimmer)",
+  "BoSC-IF": "syscall-name histogram of the 0.5 s window, Isolation Forest (scikit-learn defaults, 200 trees, random_state 0)",
+  "AE": "the same histogram as log-frequency, an autoencoder (64-16-64, ReLU, Adam 1e-3, 20 epochs, seed 0), score = squared error",
+  "LSTM": "per-thread language model on the same select1f tokens (one layer, 64 cells, embedding 32, Adam 1e-3, 3 epochs, at most 200,000 sequences, seed 0), window score = mean of the 3 highest -log p"
+ },
+ "threshold": "as t3: moment Gumbel on the maximum window score of held-out normal recordings with the top 0.5 % left out, at alpha' 0.0003. STIDE and BoSC-IF are cross-fitted in 5 folds as t3; AE and LSTM learn the training recordings and take their maxima from the validation recordings, so their fits use fewer held-out recordings",
+ "reported": "recall, false-alarm recordings, p95 latency on development, CB-DS and official, per scenario; also at the t3 false-alarm count (the threshold moved to give t3's number of false alarms on development)",
+ "rules": [
+  "no parameter is changed after a score is seen",
+  "a baseline that a resource limit stops is reported as not finished, not dropped"
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "schema": "sentinel-pulse-session-phase-v1",
+ "registered_at": "2026-12-02T13:49+07:00",
+ "owner_decision": "02/12: 'cải thiện RCA offline trước. Thử nốt tất cả các hướng cải thiện (nếu có thể): Cải thiện RCA, làm baseline, Phần đầu độc dữ liệu học, binary vô hại'; R1 and R2 of b3-audit-v1 stay out of the system",
+ "registered_before": "any value of a candidate. Seen before: every earlier result on harmless binaries (gate of lidds-ml-v5 on whole windows, B, B2, B3, S1a, R1, intent catalogue, exec-identity-v1 B2)",
+ "question": "can a gate on the session branch only, which the datasets do not contain, stop the alarm of a harmless program and of operator commands without losing attacks",
+ "why_dataset_neutral": "LID-DS 2021, LID-DS 2019 and CB-DS recordings hold no runtime exec, so every event is native and the native branch is not changed",
+ "development": "pulse-live-diurnal-final-1128",
+ "confirmation": "pulse-live-b3-audit-1201, once",
+ "base": "S1a + A6, the deployed path; only the session part of a window is gated, native alarms pass",
+ "candidates": {
+  "P-d": "a session alarm counts only when the program's first event in that container came at least d s before the window end, d in {0.5, 1, 2, 3}",
+  "K-n": "a session alarm counts only at the n-th alarm window of the same program within 5 s, n in {2, 3, 5}",
+  "I": "a session alarm counts only when one of the three most surprising session events of the window is ptrace, setns, unshare, mount, pivot_root, execveat, chmod, or mprotect later than 1 s after the program's first event. setuid, setgid, capset and seccomp are left out because the runtime calls them at every exec",
+  "P-d and K-n": "the pairs d in {1, 2} with n in {2, 3}"
+ },
+ "selection": "on 1128: among the candidates that keep fixture attack (primary set), living off the land and event generator each >= 95 %, the one with the lowest harmless-binary rate; if none, the one with the highest minimum of the three is reported and nothing is adopted",
+ "must": {
+  "keep": "B3 run: fixture attack, living off the land and event generator >= 95 % each, idle control <= 5 %",
+  "win": "harmless binary <= 20 % and operator commands <= 20 %, or both reduced by at least half against S1a",
+  "burden": "not above S1a"
+ },
+ "known_before": "a gate that delays or repeats the alarm hits the short steps (living off the land, event generator) first: the expected result is that no candidate meets both musts"
+}
