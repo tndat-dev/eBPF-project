@@ -1,0 +1,37 @@
+{
+  "schema": "sentinel-pulse-rca-ring-check-v1",
+  "registered_at": "2026-12-02T12:43+07:00",
+  "registered_before": "the rehearsal and the run of this check; no data of either exists. Seen before: every result of pulse-live-diurnal-final-1128 including validation-evidence/results-20261201/rca-rank/ (where the cause and the likely fix are recorded) and the B3 run pulse-live-b3-audit-1201, whose campaign finished before this registration and was not analysed yet",
+  "owner_decision": "01/12: 'ok chạy lượt kiểm RCA sau B3'",
+  "question": "does the category-aware pruning of the RCA event ring (network events dropped first at the cap of 120,000) keep the attack's process evidence at peak and burst load, and does the token-only worker of commit 64cb4b2 behave as the worker of the final run",
+  "system": {
+    "alert_path": "unchanged: S1a + A6, pulse-live-burst-fit-1128 (MODELS d6d1aef4..., SESSION-S1a-A6 bed55930...), probe /home/dat/pulse-tokens-prog-bee57bf",
+    "changed_code": "sentinel_pulse/rca/service.py prune_ring (commit 2e034e3), sentinel_pulse/pipeline/matched_worker.py and the bridge, RCA and campaign that follow it (commit 64cb4b2: the count model no longer runs in shadow)"
+  },
+  "run": {
+    "name": "pulse-live-rca-ring-<MMDD>",
+    "traffic": "sale profile (repeated steady, peak, burst 10-15 min, peak, recovery cycles): peak and burst in about 60 % of the time, because the fall on 1128 was confined to them",
+    "campaign": "105 trials: 21 workloads x 5 fixture scenarios at 12 per s, steps and seeded random order as the final run (control, operator command of the v6 set, harmless binary, living off the land, event-generator action)",
+    "seconds_total": 22000,
+    "timing": "5400 s of selection span without trials, 105 trials x about 139 s, then about 2000 s of normal"
+  },
+  "measures": {
+    "primary": "attack cases whose attack start falls in peak or burst and whose suspects lack the attack binary, share of all such cases (scripts/analysis/rca_rank_diff.py); pulse-live-diurnal-final-1128: 54/145 (37.2 %)",
+    "reported": "the same on all regimes and on the 12 per s trials of 1128 alone; cases with no suspect; rank 1 and top 5 of all cases and of the cases that hold the attack binary; ring events dropped per category and cap hits per hour; RCA process memory"
+  },
+  "must": {
+    "R_ring": "primary share <= 10 % and lower than 54/145 by Fisher's exact test, one-sided, p < 0.01",
+    "R_rank": "rank 1 among the cases that hold the attack binary >= 65 % (1128: 70.5 %)",
+    "W_alerts": "fixture attack recall >= 95 %, idle control positives <= 5 %, p95 kernel -> end of alarm window <= 3 s",
+    "W_path": "the three workers end completed_capture; every live alert has the run's model_sha256 and session_sha256; bridge delivery complete"
+  },
+  "not_claims": "burden under repeated flash sales is not comparable with the diurnal burden of 1128 (H10) and replaces no number of the final run; detection numbers of this run check the rewritten worker only",
+  "rules": [
+    "rehearsal first (REHEARSAL=1): every step, the bridge, RCA and the analysis chain run on the new code",
+    "run the full cycle; no heavy job on any node during the run",
+    "the result is reported whether or not the musts are met; a missed must keeps the 1128 RCA numbers in the thesis and records the fix as not confirmed"
+  ],
+  "analysis": [
+    "scripts/analyze_live_run.sh"
+  ]
+}
