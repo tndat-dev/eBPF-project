@@ -1,0 +1,52 @@
+"""session-phase-v1 gates and rca-attribution-v1 orders on small examples."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'analysis'))
+import rca_attribution as ra  # noqa: E402
+import session_phase as sp  # noqa: E402
+
+
+def row(end, pooled=True, native=False, call=1, age=0.0, prog=7):
+    return dict(end=end, native=native, pooled=pooled, top=[[9.0, prog, call]] if pooled else [], prog={str(prog): [5, age]}, t=False)
+
+
+def test_gates_never_drop_a_native_alarm():
+    c = sp.candidates()
+    for name, accept in c.items():
+        assert sp.alarming([row(1.0, pooled=False, native=True)], accept) == [1.0], name
+
+
+def test_age_repeat_and_intent():
+    c = sp.candidates()
+    rows = [row(1.0, age=0.0), row(1.5, age=0.5), row(2.0, age=1.0), row(9.0, age=0.0)]
+    assert sp.alarming(rows, c['S1a']) == [1.0, 1.5, 2.0, 9.0]
+    assert sp.alarming(rows, c['P-1']) == [2.0]
+    assert sp.alarming(rows, c['K-3']) == [2.0]
+    assert sp.alarming(rows, c['K-2']) == [1.5, 2.0]
+    assert sp.alarming([row(1.0, call=101)], c['I']) == [1.0] and sp.alarming([row(1.0, call=0)], c['I']) == []
+    assert sp.alarming([row(1.0, call=10, age=0.5)], c['I']) == [] and sp.alarming([row(1.0, call=10, age=1.5)], c['I']) == [1.0]
+
+
+def tree():
+    p = lambda i, b, at: dict(id=i, kind='process', binary=b, pid=ord(i[0]), start_time=at)
+    return dict(nodes=[dict(id='sig', kind='signal'), dict(id='box', kind='container'), p('sh', '/usr/bin/sh', '1970-01-01T00:00:10Z'),
+                       p('atk', '/tmp/sentinel-runtime-attack-blind', '1970-01-01T00:00:19Z'), p('old', '/usr/bin/cat', '1970-01-01T00:00:11Z'),
+                       dict(id='e', kind='runtime_event'), dict(id='o', kind='file_object'), dict(id='e2', kind='runtime_event')],
+                edges=[dict(source='atk', target='e', relation='performed_open'), dict(source='e', target='o', relation='target_object'),
+                       dict(source='old', target='e2', relation='performed_open')],
+                suspects=[dict(process='sh', binary='/usr/bin/sh', rank=1), dict(process='old', binary='/usr/bin/cat', rank=2),
+                          dict(process='atk', binary='/tmp/sentinel-runtime-attack-blind', rank=3)])
+
+
+def test_the_program_of_the_alarm_comes_first():
+    assert ra.command('/tmp/sentinel-runtime-attack-blind') == 'sentinel-runtim'
+    o = ra.orders(tree(), 20.0, 'sentinel-runtim')
+    rank = lambda c: ra.rank_of(o[c], '/tmp/sentinel-runtime-attack-blind')
+    assert [rank(c) for c in ra.CANDIDATES] == [3, 1, 1, 1]
+    assert ra.rank_of(ra.orders(tree(), 20.0, None)['C1-program'], '/tmp/sentinel-runtime-attack-blind') == 3
+
+
+def test_focus_keeps_the_first_suspect_with_its_objects_only():
+    t = ra.focus(tree(), ra.orders(tree(), 20.0, 'sentinel-runtim')['C1-program'], 1)
+    assert {n['id'] for n in t['nodes']} == {'sig', 'box', 'atk', 'e', 'o'}
