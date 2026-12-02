@@ -1,0 +1,11 @@
+{
+ "schema": "sentinel-pulse-token-baseline-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/token-baseline-v1.json",
+ "registered_at": "2026-12-02T13:50+07:00",
+ "registered_before": "any score of a baseline",
+ "change": [
+  "STIDE uses n = 6, not 7: the token caches of token-design-study-v1 hold 6-grams of syscall exits (6 is the length of the first STIDE work); the syscall names of the cached facts are used, per thread",
+  "LSTM: the sequences are the 6-grams of the same caches (predict an event from up to five earlier events of the thread); at most 200,000 distinct grams, drawn with their counts as weights; no longer context is available",
+  "LID-DS 2021 official: caches with 6-grams of the official recordings are built first with lidds_token_cache.py --part official --n 6 (the existing official caches hold 4-grams)"
+ ]
+}
