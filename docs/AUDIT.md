@@ -50,6 +50,9 @@
 | `limits-benign-session` | thesis/chapters/discussion.tex | từ 0,47 xuống 0,35 đợt/replica-giờ, nhưng binary vô hại vẫn bị gắn cờ 728/728 và lệnh quản trị 490/662 (428/662 khi chấm cả cửa sổ) | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
 | `limits-benign-b2` | thesis/chapters/discussion.tex | binary vô hại 728/728, lệnh quản trị 507/662, gánh 0,79 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
 | `conclusion-benign` | thesis/chapters/conclusion.tex | lượt cuối (mọi tốc độ): 728/728 và 490/662 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
+| `rca-tree-recall` | thesis/chapters/evaluation.tex | ở 786/846 case (92,9\%); ngoài peak và burst là 695/701. Khi có mặt, process đó luôn nối được tới container runtime (786/786) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
+| `rca-tree-precision` | thesis/chapters/evaluation.tex | 6,7\% theo trung vị, 3,5\% khi gộp; tính theo sự kiện và kết nối là 1,7\% và 1,4\% | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
+| `rca-tree-condense` | thesis/chapters/evaluation.tex | (0,60 sự kiện mỗi node) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |

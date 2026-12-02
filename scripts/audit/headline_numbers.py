@@ -189,6 +189,14 @@ def claims():
         [], f'{DIU}/session-stream.json.gz')
     add('conclusion-benign', 'thesis/chapters/conclusion.tex', f"lượt cuối (mọi tốc độ): {share('benign', 'S1')} và {share('admin', 'S1')}",
         [], f'{DIU}/session-stream.json.gz')
+    QP = 'results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz'; TQ = receipt(QP)
+    qa, calm = TQ['all'], [r for r in TQ['rows'] if r['regime'] not in ('peak', 'burst')]
+    tex1 = lambda x: num(100 * x, 1) + '\\%'
+    add('rca-tree-recall', thesis, f"ở {qa['recall_root']['k']}/{qa['recall_root']['n']} case ({tex1(qa['recall_root']['share'])}); ngoài peak và burst là "
+        f"{sum(r['root'] for r in calm)}/{len(calm)}. Khi có mặt, process đó luôn nối được tới container runtime ({qa['chain']['k']}/{qa['chain']['n']})", [], QP)
+    add('rca-tree-precision', thesis, f"{tex1(qa['precision_process']['median'])} theo trung vị, {tex1(qa['precision_process']['pooled'])} khi gộp; tính theo "
+        f"sự kiện và kết nối là {tex1(qa['precision_event']['median'])} và {tex1(qa['precision_event']['pooled'])}", [], QP)
+    add('rca-tree-condense', thesis, f"({num(qa['events_per_node']['median'], 2)} sự kiện mỗi node)", [], QP)
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

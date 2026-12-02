@@ -1,6 +1,6 @@
 #!/bin/bash
 # Analyse a finished live run: H0-H10 on the live alerts, the native stream, burden and its labels, alert delivery,
-# attribution, the offline systems on the same windows (S0, S1a, S1a + A6, B2), RCA coverage and rank, and, with an
+# attribution, the offline systems on the same windows (S0, S1a, S1a + A6, B2), RCA coverage, rank and tree quality, and, with an
 # audit log, the B3 rules. Waits for the three workers' TERMINAL.json, lets the bridge and RCA drain 10 min, then stops
 # the run's bridge, RCA, traffic and Kubernetes-event units. Run on .234 as root; every step is a systemd unit run as
 # dat with a memory cap (at most about 32 GB at once). Outputs and logs in $OUT; failed steps in $OUT/failed.
@@ -55,7 +55,8 @@ run attribution 12G scripts/analysis/live_attribution.py --run-root $R --models 
 log "start rca"
 ( cd "$CODE" && "$PY" scripts/analysis/rca_coverage.py --cases $CASES --campaign $R/pulse-development-matrix \
     --output $D/rca-coverage.json > $D/rca.log 2> $D/rca.err \
-  && "$PY" scripts/analysis/rca_rank_diff.py --cases $CASES --run-root $R --output $D/rca-rank.json >> $D/rca.log 2>> $D/rca.err ) \
+  && "$PY" scripts/analysis/rca_rank_diff.py --cases $CASES --run-root $R --output $D/rca-rank.json >> $D/rca.log 2>> $D/rca.err \
+  && "$PY" scripts/analysis/rca_tree_quality.py --cases $CASES --run-root $R --output $D/rca-tree-quality.json >> $D/rca.log 2>> $D/rca.err ) \
   || echo rca >> "$D/failed"
 log "end rca"
 chown -R dat:dat "$D"

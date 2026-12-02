@@ -60,7 +60,7 @@ Kubernetes, với mọi lựa chọn thiết kế được kiểm bằng protoco
 
 ## Rà soát `RESEARCH_IDEAS.md` và `TODO.md` (02/12/2026 13:21)
 
-Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` và biên nhận hiện có. Hai file gốc đã khôi phục từ commit `455fdd3`.
+Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` và biên nhận hiện có. Hai file gốc ở commit `455fdd3`.
 
 **Đã làm (trong t3, hoặc kết quả đã vào đồ án)**
 
@@ -88,7 +88,7 @@ Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` v�
 
 | Ý tưởng | Trạng thái | Cần cho |
 |---|---|---|
-| W4, G1 baseline cùng protocol với t3 (STIDE theo thread, LSTM/MLP của thư viện LID-DS, CHIDS) | **không làm (chủ đồ án, 02/12), ghi giới hạn.** Trước đó tạm dừng 02/11. Kết quả từng phần: `results-20261102/dl-baseline-partial/`; runner ở commit `119fe2a` | paper (câu hỏi đầu tiên của reviewer) |
+| W4, G1 baseline cùng protocol với t3 (STIDE theo thread, LSTM/MLP của thư viện LID-DS, CHIDS) | **không làm (chủ đồ án, 02/12), ghi giới hạn.** Trước đó tạm dừng 02/11. Biên nhận và runner ở commit `119fe2a`, `455fdd3` | paper (câu hỏi đầu tiên của reviewer) |
 | G5 binary vô hại mới | chưa giải: lượt cuối và B3 vẫn gắn cờ gần hết; ghi trong hướng phát triển | paper top-4 |
 | B4 mô hình cho workload mới (chưa có mô hình thì không được chấm) | chưa làm, **đồ án chưa nhắc** | đồ án (giới hạn), paper |
 | G9 gói tái lập, dữ liệu ẩn danh | có repo, biên nhận, audit số; chưa có gói | paper |
@@ -97,7 +97,7 @@ Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` v�
 
 ### Rà soát `reports/` và `research_notes/` (02/12/2026 13:25)
 
-Hai thư mục khôi phục từ `455fdd3`. Chủ đồ án quyết định không làm baseline (W4, G1), chuyển thành giới hạn.
+Hai thư mục ở commit `455fdd3`. Chủ đồ án quyết định không làm baseline (W4, G1), chuyển thành giới hạn.
 
 | Báo cáo | Trạng thái |
 |---|---|
@@ -107,5 +107,5 @@ Hai thư mục khôi phục từ `455fdd3`. Chủ đồ án quyết định khô
 | Giảm gắn cờ binary vô hại | xong phần phân rã, danh mục ý đồ, bộ lệnh quản trị, nhãn stream; bộ đếm theo đời process (`exec-intent-v1` P2, P3) tạm dừng từ 31/10 |
 | Giới hạn và hướng phát triển | xong: đo độ trễ exec log, gom sự cố, tấn công chậm và bật-tắt, thứ tự ngẫu nhiên, tải ngày đêm |
 
-Mục còn lại của báo cáo cuối, chưa làm và đồ án chưa nhắc: normal học bị nhiễm tấn công (đầu độc dữ liệu học), tỉ lệ thu gọn và
-precision/recall theo entity của cây RCA. `io_uring` và ứng dụng thứ hai đã có trong hướng phát triển.
+Hai mục còn lại: chất lượng cây RCA đã đo (`rca-tree-quality-v1`, `results-20261202/rca-tree-quality/`); dữ liệu học bị đầu độc chưa
+cần làm (chủ đồ án, 02/12). `io_uring` và ứng dụng thứ hai đã có trong hướng phát triển. Các file gốc đã xoá sau khi rà.

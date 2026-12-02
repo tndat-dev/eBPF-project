@@ -63,5 +63,5 @@ Các hướng dưới được xếp theo giới hạn mà chúng nhắm tới (
 \item
   \textbf{Probe gọn hơn:} một bản build chỉ giữ chi tiết cho 5 syscall và bỏ bộ đếm theo cgroup, qua lượt thu và lượt live mới; đo chi phí trên request ở tải cao hơn 8 request/s.
 \item
-  \textbf{RCA:} đánh giá chất lượng case bởi người điều tra; LLM chạy cục bộ chỉ để chú thích case bất đồng bộ, ngoài đường cảnh báo, vì CORTEX mất trung vị 152,4 s mỗi cảnh báo \citep{wei2025}.
+  \textbf{RCA:} đánh giá chất lượng case bởi người điều tra; lọc cây theo phần liên quan tới nghi phạm, vì cây hiện giữ mọi việc container làm trong 30 s; LLM chạy cục bộ chỉ để chú thích case bất đồng bộ, ngoài đường cảnh báo, vì CORTEX mất trung vị 152,4 s mỗi cảnh báo \citep{wei2025}.
 \end{itemize}
