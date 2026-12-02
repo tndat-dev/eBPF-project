@@ -206,6 +206,13 @@ def claims():
         add(f'b3-{step}', thesis, ' & '.join([label] + [cell(step, s) for s in ('M', 'R1', 'M_or_R1', 'M_minus_R2')]) + ' \\\\', [], B3P)
     add('b3-coverage', thesis, f"{thousands(b3['coverage']['with_record'])}/{thousands(b3['coverage']['steps'])} bước exec có bản ghi, trễ trung vị "
         f"{num(b3['coverage']['p50_delay'], 2)} s, p95 {num(b3['coverage']['p95_delay'], 2)} s", [], B3P)
+    LP = 'results-20261202/learning-poisoning/poisoning.json'; lpt = receipt(LP)['table']
+    mean = lambda k: sum(d['recall'] for d in lpt[k]) / len(lpt[k])
+    add('poison-recall', disc, f"từ {tex1(mean('k0-plain'))} xuống trung bình {tex1(mean('k1-plain'))}, ba bản ghi còn {tex1(mean('k3-plain'))}, "
+        f"mười bản ghi còn {tex1(mean('k10-plain'))}", [], LP)
+    add('poison-gate', disc, f"tái lập đúng {lpt['k0-plain'][0]['detected']}/{lpt['k0-plain'][0]['attack_recordings']} và "
+        f"{lpt['k0-plain'][0]['false_alarm_recordings']} báo nhầm", [], LP)
+    add('poison-defence-d', disc, f"giữ recall {tex1(mean('k1-D'))} khi $k = 1$", [], LP)
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

@@ -1,0 +1,269 @@
+{
+ "schema": "learning-poisoning-v1-amendment-1",
+ "table": {
+  "k0-S-2": [
+   {
+    "detected": 422,
+    "attack_recordings": 544,
+    "recall": 0.7757352941176471,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": 2.3220130681991575
+   }
+  ],
+  "k0-S-3": [
+   {
+    "detected": 436,
+    "attack_recordings": 544,
+    "recall": 0.8014705882352942,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": 2.739580750465393
+   }
+  ],
+  "k0-S-5": [
+   {
+    "detected": 354,
+    "attack_recordings": 544,
+    "recall": 0.6507352941176471,
+    "false_alarm_recordings": 8,
+    "normal_recordings": 3403,
+    "latency_p95": 3.0412499785423255
+   }
+  ],
+  "k1-S-2": [
+   {
+    "detected": 401,
+    "attack_recordings": 529,
+    "recall": 0.7580340264650284,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": 2.323523759841919
+   },
+   {
+    "detected": 405,
+    "attack_recordings": 529,
+    "recall": 0.7655954631379962,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": 2.331925439834594
+   },
+   {
+    "detected": 401,
+    "attack_recordings": 529,
+    "recall": 0.7580340264650284,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": 2.323523759841919
+   }
+  ],
+  "k1-S-3": [
+   {
+    "detected": 424,
+    "attack_recordings": 529,
+    "recall": 0.8015122873345936,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 2.8574436902999873
+   },
+   {
+    "detected": 424,
+    "attack_recordings": 529,
+    "recall": 0.8015122873345936,
+    "false_alarm_recordings": 2,
+    "normal_recordings": 3403,
+    "latency_p95": 2.861701154708862
+   },
+   {
+    "detected": 424,
+    "attack_recordings": 529,
+    "recall": 0.8015122873345936,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 2.8574436902999873
+   }
+  ],
+  "k1-S-5": [
+   {
+    "detected": 280,
+    "attack_recordings": 529,
+    "recall": 0.5293005671077504,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 2.888964700698853
+   },
+   {
+    "detected": 309,
+    "attack_recordings": 529,
+    "recall": 0.5841209829867675,
+    "false_alarm_recordings": 7,
+    "normal_recordings": 3403,
+    "latency_p95": 2.883545303344726
+   },
+   {
+    "detected": 280,
+    "attack_recordings": 529,
+    "recall": 0.5293005671077504,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 2.8893364071846013
+   }
+  ],
+  "k3-S-2": [
+   {
+    "detected": 42,
+    "attack_recordings": 499,
+    "recall": 0.0841683366733467,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 2.521719408035278
+   },
+   {
+    "detected": 17,
+    "attack_recordings": 499,
+    "recall": 0.03406813627254509,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 2.162321901321411
+   },
+   {
+    "detected": 29,
+    "attack_recordings": 499,
+    "recall": 0.05811623246492986,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 7.864193439483643
+   }
+  ],
+  "k3-S-3": [
+   {
+    "detected": 40,
+    "attack_recordings": 499,
+    "recall": 0.08016032064128256,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 0.5583275079727131
+   },
+   {
+    "detected": 13,
+    "attack_recordings": 499,
+    "recall": 0.026052104208416832,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 8.32864942550659
+   },
+   {
+    "detected": 20,
+    "attack_recordings": 499,
+    "recall": 0.04008016032064128,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 7.934867548942567
+   }
+  ],
+  "k3-S-5": [
+   {
+    "detected": 226,
+    "attack_recordings": 499,
+    "recall": 0.4529058116232465,
+    "false_alarm_recordings": 0,
+    "normal_recordings": 3403,
+    "latency_p95": 13.150723099708557
+   },
+   {
+    "detected": 228,
+    "attack_recordings": 499,
+    "recall": 0.45691382765531063,
+    "false_alarm_recordings": 0,
+    "normal_recordings": 3403,
+    "latency_p95": 13.151884269714355
+   },
+   {
+    "detected": 225,
+    "attack_recordings": 499,
+    "recall": 0.45090180360721444,
+    "false_alarm_recordings": 0,
+    "normal_recordings": 3403,
+    "latency_p95": 13.135278844833374
+   }
+  ],
+  "k10-S-2": [
+   {
+    "detected": 9,
+    "attack_recordings": 394,
+    "recall": 0.02284263959390863,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 1.0256484508514403
+   },
+   {
+    "detected": 7,
+    "attack_recordings": 394,
+    "recall": 0.017766497461928935,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 0.588872194290161
+   },
+   {
+    "detected": 3,
+    "attack_recordings": 394,
+    "recall": 0.007614213197969543,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 0.3070092678070068
+   }
+  ],
+  "k10-S-3": [
+   {
+    "detected": 1,
+    "attack_recordings": 394,
+    "recall": 0.0025380710659898475,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": 0.43974852561950684
+   },
+   {
+    "detected": 0,
+    "attack_recordings": 394,
+    "recall": 0.0,
+    "false_alarm_recordings": 4,
+    "normal_recordings": 3403,
+    "latency_p95": null
+   },
+   {
+    "detected": 0,
+    "attack_recordings": 394,
+    "recall": 0.0,
+    "false_alarm_recordings": 3,
+    "normal_recordings": 3403,
+    "latency_p95": null
+   }
+  ],
+  "k10-S-5": [
+   {
+    "detected": 1,
+    "attack_recordings": 394,
+    "recall": 0.0025380710659898475,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": 0.43974852561950684
+   },
+   {
+    "detected": 0,
+    "attack_recordings": 394,
+    "recall": 0.0,
+    "false_alarm_recordings": 1,
+    "normal_recordings": 3403,
+    "latency_p95": null
+   },
+   {
+    "detected": 0,
+    "attack_recordings": 394,
+    "recall": 0.0,
+    "false_alarm_recordings": 2,
+    "normal_recordings": 3403,
+    "latency_p95": null
+   }
+  ]
+ }
+}

@@ -63,6 +63,9 @@
 | `b3-admin-routine` | thesis/chapters/evaluation.tex | Lệnh vận hành quen (5 lệnh cho phép) & 77/141 & 0/141 & 77/141 & 1/141 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
 | `b3-admin-held-out` | thesis/chapters/evaluation.tex | Lệnh vận hành khác & 131/138 & 0/138 & 131/138 & 131/138 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
 | `b3-coverage` | thesis/chapters/evaluation.tex | 1.457/1.457 bước exec có bản ghi, trễ trung vị 0,12 s, p95 0,16 s | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `poison-recall` | thesis/chapters/discussion.tex | từ 97,2\% xuống trung bình 20,0\%, ba bản ghi còn 9,4\%, mười bản ghi còn 1,8\% | `results-20261202/learning-poisoning/poisoning.json` | có |
+| `poison-gate` | thesis/chapters/discussion.tex | tái lập đúng 529/544 và 5 báo nhầm | `results-20261202/learning-poisoning/poisoning.json` | có |
+| `poison-defence-d` | thesis/chapters/discussion.tex | giữ recall 97,0\% khi $k = 1$ | `results-20261202/learning-poisoning/poisoning.json` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |

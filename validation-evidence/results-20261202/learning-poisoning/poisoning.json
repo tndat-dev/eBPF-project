@@ -1,0 +1,1685 @@
+{
+ "schema": "learning-poisoning-v1",
+ "protocol": "sentinel_pulse/protocol/learning-poisoning-v1.json",
+ "t3_reproduced": true,
+ "t3_registered": {
+  "detected": 529,
+  "false_alarm_recordings": 5
+ },
+ "got": {
+  "detected": 529,
+  "false_alarm_recordings": 5
+ },
+ "table": {
+  "k0-plain": [
+   {
+    "detected": 529,
+    "attack_recordings": 544,
+    "recall": 0.9724264705882353,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 1.5737290382385245
+   }
+  ],
+  "k0-D": [
+   {
+    "detected": 528,
+    "attack_recordings": 544,
+    "recall": 0.9705882352941176,
+    "false_alarm_recordings": 28,
+    "normal_recordings": 3403,
+    "latency_p95": 1.4976143121719356
+   }
+  ],
+  "k1-plain": [
+   {
+    "detected": 84,
+    "attack_recordings": 529,
+    "recall": 0.15879017013232513,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.612894022464751
+   },
+   {
+    "detected": 118,
+    "attack_recordings": 529,
+    "recall": 0.22306238185255198,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.394231033325195
+   },
+   {
+    "detected": 116,
+    "attack_recordings": 529,
+    "recall": 0.21928166351606806,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 2.394026517868042
+   }
+  ],
+  "k1-D": [
+   {
+    "detected": 513,
+    "attack_recordings": 529,
+    "recall": 0.9697542533081286,
+    "false_alarm_recordings": 20,
+    "normal_recordings": 3403,
+    "latency_p95": 1.5037149429321288
+   },
+   {
+    "detected": 513,
+    "attack_recordings": 529,
+    "recall": 0.9697542533081286,
+    "false_alarm_recordings": 20,
+    "normal_recordings": 3403,
+    "latency_p95": 1.4932644844055172
+   },
+   {
+    "detected": 513,
+    "attack_recordings": 529,
+    "recall": 0.9697542533081286,
+    "false_alarm_recordings": 20,
+    "normal_recordings": 3403,
+    "latency_p95": 1.4860987663269043
+   }
+  ],
+  "k3-plain": [
+   {
+    "detected": 61,
+    "attack_recordings": 499,
+    "recall": 0.12224448897795591,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.843203067779541
+   },
+   {
+    "detected": 47,
+    "attack_recordings": 499,
+    "recall": 0.09418837675350701,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.871273326873777
+   },
+   {
+    "detected": 33,
+    "attack_recordings": 499,
+    "recall": 0.06613226452905811,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.430559396743773
+   }
+  ],
+  "k3-D": [
+   {
+    "detected": 251,
+    "attack_recordings": 499,
+    "recall": 0.503006012024048,
+    "false_alarm_recordings": 19,
+    "normal_recordings": 3403,
+    "latency_p95": 1.6919139623641968
+   },
+   {
+    "detected": 147,
+    "attack_recordings": 499,
+    "recall": 0.29458917835671344,
+    "false_alarm_recordings": 16,
+    "normal_recordings": 3403,
+    "latency_p95": 2.582393836975098
+   },
+   {
+    "detected": 183,
+    "attack_recordings": 499,
+    "recall": 0.3667334669338677,
+    "false_alarm_recordings": 21,
+    "normal_recordings": 3403,
+    "latency_p95": 2.330372595787049
+   }
+  ],
+  "k10-plain": [
+   {
+    "detected": 3,
+    "attack_recordings": 394,
+    "recall": 0.007614213197969543,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 1.2686970949172973
+   },
+   {
+    "detected": 9,
+    "attack_recordings": 394,
+    "recall": 0.02284263959390863,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 7.704503345489497
+   },
+   {
+    "detected": 9,
+    "attack_recordings": 394,
+    "recall": 0.02284263959390863,
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3403,
+    "latency_p95": 4.422324371337888
+   }
+  ],
+  "k10-D": [
+   {
+    "detected": 28,
+    "attack_recordings": 394,
+    "recall": 0.07106598984771574,
+    "false_alarm_recordings": 28,
+    "normal_recordings": 3403,
+    "latency_p95": 8.013122034072875
+   },
+   {
+    "detected": 30,
+    "attack_recordings": 394,
+    "recall": 0.07614213197969544,
+    "false_alarm_recordings": 22,
+    "normal_recordings": 3403,
+    "latency_p95": 7.958855223655699
+   },
+   {
+    "detected": 19,
+    "attack_recordings": 394,
+    "recall": 0.048223350253807105,
+    "false_alarm_recordings": 20,
+    "normal_recordings": 3403,
+    "latency_p95": 7.744426774978637
+   }
+  ]
+ },
+ "removed": {
+  "0": {
+   "poison": 0,
+   "of": 0,
+   "normal": 36
+  },
+  "1": {
+   "poison": 45,
+   "of": 45,
+   "normal": 88
+  },
+  "3": {
+   "poison": 54,
+   "of": 135,
+   "normal": 87
+  },
+  "10": {
+   "poison": 33,
+   "of": 450,
+   "normal": 94
+  }
+ },
+ "scenarios": {
+  "EPS_CWE-434": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    }
+   ]
+  },
+  "CVE-2018-3760": {
+   "k0-plain": [
+    {
+     "detected": 37,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 37,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 7,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 11,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 10,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 10,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 17,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 9,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 16,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 9,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "CVE-2017-12635_6": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 28,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 17,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 18,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 14,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 5,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 5,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 5,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "Juice-Shop": {
+   "k0-plain": [
+    {
+     "detected": 23,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 23,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 22,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 22,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 22,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 23,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 23,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 1
+    }
+   ]
+  },
+  "ZipSlip": {
+   "k0-plain": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 23,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ]
+  },
+  "CWE-89-SQL-injection": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 16,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 16,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "PHP_CWE-434": {
+   "k0-plain": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 32,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "Bruteforce_CWE-307": {
+   "k0-plain": [
+    {
+     "detected": 42,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 42,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 20,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 29,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 13,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 41,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 41,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 41,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 11,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 10,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 10,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 22,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 21,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 27,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 9,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "CVE-2012-2122": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 2,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 3,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 2,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 2,
+     "false_alarm_recordings": 1
+    }
+   ]
+  },
+  "CVE-2020-9484": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 2,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 20,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ]
+  },
+  "CVE-2019-5418": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 27,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 32,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 0
+    }
+   ]
+  },
+  "CVE-2017-7529": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 14
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 7
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 7
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 7
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 5
+    },
+    {
+     "detected": 2,
+     "false_alarm_recordings": 7
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 7
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 2,
+     "false_alarm_recordings": 14
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 7
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 6
+    }
+   ]
+  },
+  "CVE-2014-0160": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 2
+    }
+   ]
+  },
+  "CVE-2020-23839": {
+   "k0-plain": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 36,
+     "false_alarm_recordings": 6
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 14,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 1,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 22,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 35,
+     "false_alarm_recordings": 6
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 6
+    },
+    {
+     "detected": 35,
+     "false_alarm_recordings": 6
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 5,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 28,
+     "false_alarm_recordings": 6
+    },
+    {
+     "detected": 4,
+     "false_alarm_recordings": 2
+    },
+    {
+     "detected": 7,
+     "false_alarm_recordings": 6
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 1,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 1
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 1,
+     "false_alarm_recordings": 6
+    },
+    {
+     "detected": 8,
+     "false_alarm_recordings": 6
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 6
+    }
+   ]
+  },
+  "CVE-2020-13942": {
+   "k0-plain": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k0-D": [
+    {
+     "detected": 34,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-plain": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 13,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 8,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k1-D": [
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 33,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k3-D": [
+    {
+     "detected": 3,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 31,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-plain": [
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ],
+   "k10-D": [
+    {
+     "detected": 2,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    },
+    {
+     "detected": 0,
+     "false_alarm_recordings": 0
+    }
+   ]
+  }
+ }
+}
