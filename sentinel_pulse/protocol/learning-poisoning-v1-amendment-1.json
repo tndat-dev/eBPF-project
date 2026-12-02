@@ -1,0 +1,13 @@
+{
+ "schema": "sentinel-pulse-learning-poisoning-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/learning-poisoning-v1.json",
+ "registered_at": "2026-12-02T14:18+07:00",
+ "seen_before": "the first result of learning-poisoning-v1 (k = 0: 529/544 with 5 false alarms; k = 1 without defence 84-118/529; D 513/529 with 20 false alarms, k = 0 with D 28 false alarms; k = 10 with D 19-30/394). The candidates below are new and chosen after that result",
+ "idea": "an attack that slipped into the learning data is in few recordings; normal behaviour is in many. A 4-gram counts as learnt only when it occurs in at least m distinct learning recordings",
+ "candidates": {
+  "S-m": "m in {2, 3, 5}; the same cross-fit, threshold rule and alpha' as t3, no removal of recordings"
+ },
+ "measures": "as learning-poisoning-v1 for k = 0, 1, 3, 10",
+ "proposed_only_if": "k = 0 keeps at least 528/544 with at most 6 false alarms and k = 1 keeps at least 95 % of the remaining attacks. A proposed candidate still has to hold CB-DS, LID-DS 2019 development and the cluster fit before any use",
+ "expected": "a rare normal gram becomes unseen, so false alarms or the threshold rise; with k >= m the defence does not see the attack as rare"
+}

@@ -7,7 +7,8 @@ as t3 (4-gram, top 3, trim 0.005, alpha' 0.0003, 5 folds). "plain" is that; "D" 
 held-out maximum exceeds the threshold fitted without the top 5 % of the maxima, then fits once more.
 k = 0 plain must reproduce the registered t3 development result (529/544, 5 false alarms).
 
-    lidds_poisoning.py --caches DIR --lidds-alarms a.json.gz --output out.json [--jobs 8]
+    lidds_poisoning.py --caches DIR --lidds-alarms a.json.gz --output out.json [--jobs 8] [--support]
+--support runs amendment 1 instead: S-m, a 4-gram is learnt only when at least m learning recordings hold it (m = 2, 3, 5).
 """
 # Đầu độc dữ liệu học: thêm k bản ghi tấn công vào phần học của t3, đo recall còn lại, và thử bước lọc D.
 import argparse
@@ -27,6 +28,7 @@ import lidds_token_study as st  # noqa: E402
 
 TOP, TRIM, ALPHA, FOLDS, N = 3, 0.005, 0.0003, 5, 4
 KS, DRAWS, SEED, CLEAN_TRIM = (1, 3, 10), 3, 20261202, 0.05
+SUPPORT = (2, 3, 5)
 T3_DEVELOPMENT = dict(detected=529, false_alarm_recordings=5)
 
 
@@ -55,11 +57,15 @@ class Recordings:
         return self.counts[name]
 
 
-def model(recs, names):
-    c = Counter()
+def model(recs, names, support=1):
+    """Surprisal table of the recordings; grams of fewer than `support` distinct recordings are left out (amendment 1)."""
+    c, held = Counter(), Counter()
     for name in names:
         for key, k in recs.counter(name):
             c[key] += k
+            held[key] += 1
+    if support > 1:
+        c = Counter({key: k for key, k in c.items() if held[key] >= support})
     return st.surprisal_of(st.build([c], N), N)
 
 
@@ -68,13 +74,13 @@ def maximum(recs, name, get):
     return a[:, 1].max() if len(a) else None
 
 
-def cross_fit(recs, learning):
+def cross_fit(recs, learning, support=1):
     """{recording: held-out maximum} of the learning recordings."""
     out = {}
     for k in range(FOLDS):
         members = [n for n in learning if st.fold_of(n, FOLDS) == k]
         if members:
-            get = model(recs, [n for n in learning if st.fold_of(n, FOLDS) != k])
+            get = model(recs, [n for n in learning if st.fold_of(n, FOLDS) != k], support)
             out.update((n, maximum(recs, n, get)) for n in members)
     return {n: m for n, m in out.items() if m is not None}
 
@@ -85,11 +91,11 @@ def clean(maxima, alpha=ALPHA):
     return sorted(n for n, m in maxima.items() if m > threshold)
 
 
-def evaluate(recs, alarms, learning, left_out, part='development'):
+def evaluate(recs, alarms, learning, left_out, part='development', support=1):
     """(counts of the scored recordings, held-out maxima) for one set of learning recordings."""
-    maxima = cross_fit(recs, learning)
+    maxima = cross_fit(recs, learning, support)
     threshold = scoring.threshold(scoring.trimmed_gumbel(list(maxima.values()), TRIM), ALPHA)
-    get, rows = model(recs, learning), []
+    get, rows = model(recs, learning, support), []
     wanted = scoring.part_filter(recs.meta['scenario'], alarms, part)
     for name, r in alarms.items():
         if name in left_out or name not in recs.meta['recordings'] or not wanted(name, r):
@@ -104,7 +110,7 @@ def evaluate(recs, alarms, learning, left_out, part='development'):
 
 
 def scenario(job):
-    cache, alarms = job
+    cache, alarms, supported = job
     t0 = time.time()
     recs = Recordings(cache)
     name = recs.meta['scenario']
@@ -117,6 +123,10 @@ def scenario(job):
             rng = np.random.default_rng([SEED, k, draw, sum(name.encode())])
             poison = sorted(rng.permutation(attacks)[:k].tolist())
             learning = normal + poison
+            if supported:
+                out.append(dict(scenario=name, k=k, draw=draw, poison=len(poison),
+                                **{f'S-{m}': evaluate(recs, alarms, learning, set(poison), support=m)[0] for m in SUPPORT}))
+                continue
             rows, maxima, threshold = evaluate(recs, alarms, learning, set(poison))
             removed = clean(maxima)
             kept = [n for n in learning if n not in removed]
@@ -138,19 +148,25 @@ def main():
     ap.add_argument('--lidds-alarms', required=True)
     ap.add_argument('--output', type=Path, required=True)
     ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--support', action='store_true')
     a = ap.parse_args()
     docs = scoring.load(a.lidds_alarms)['scenarios']
     caches = sorted((p for p in a.caches.glob('*.npz') if p.stem in docs), key=lambda p: -p.stat().st_size)
     runs = []
     with Pool(min(a.jobs, len(caches))) as pool:
-        for found, seconds in pool.imap_unordered(scenario, [(str(p), docs[p.stem]['alarms']) for p in caches], chunksize=1):
+        for found, seconds in pool.imap_unordered(scenario, [(str(p), docs[p.stem]['alarms'], a.support) for p in caches], chunksize=1):
             runs += found
             print(f"{found[0]['scenario']} {seconds:.0f} s", flush=True)
+    arms = [f'S-{m}' for m in SUPPORT] if a.support else ['plain', 'D']
     table = {}
     for k in (0, *KS):
-        for arm in ('plain', 'D'):
+        for arm in arms:
             draws = [pooled(runs, k, d, arm) for d in range(DRAWS if k else 1)]
             table[f'k{k}-{arm}'] = draws
+    if a.support:
+        a.output.write_text(json.dumps(dict(schema='learning-poisoning-v1-amendment-1', table=table), indent=1, default=float))
+        print(json.dumps({k: [(d['detected'], d['attack_recordings'], d['false_alarm_recordings']) for d in v] for k, v in table.items()}))
+        return
     gate = {x: table['k0-plain'][0][x] for x in T3_DEVELOPMENT}
     doc = dict(schema='learning-poisoning-v1', protocol='sentinel_pulse/protocol/learning-poisoning-v1.json', t3_reproduced=gate == T3_DEVELOPMENT,
                t3_registered=T3_DEVELOPMENT, got=gate, table=table,
