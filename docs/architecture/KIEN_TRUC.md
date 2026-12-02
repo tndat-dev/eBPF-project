@@ -86,7 +86,7 @@ map 4-gram theo lô, in mỗi (cgroup, cửa sổ đã đóng) một dòng `toke
 - Code: `sentinel_pulse/ebpf/pulse_counter_loader.c`: `main` (vòng lặp chính), `drain_grams` (xả map),
   `print_snapshots` (bộ đếm của nhánh cũ), `tok_stat_sum` (bộ đếm sức khoẻ).
 - Khoá: worker kiểm SHA-256 của loader và object cùng proof theo kernel trước khi chạy
-  (`sentinel_pulse/pipeline/matched_worker.py` `run`).
+  (`sentinel_pulse/pipeline/live_worker.py` `run`).
 
 ### sentinel-pulse-resolver
 
@@ -103,22 +103,22 @@ dùng `crictl` và quét `/sys/fs/cgroup`.
 Unit `pulse-matched-worker-<run>` trên mỗi worker (giới hạn 3 core, 3 GB). Đọc stdout của loader, gắn danh tính, chấm mô
 hình token của workload, ghi decision. Chi tiết: trang 3.
 
-- Code: `sentinel_pulse/pipeline/matched_worker.py` `run`; cấu hình
+- Code: `sentinel_pulse/pipeline/live_worker.py` `run`; cấu hình
   `/etc/sentinel-pulse/matched-worker-pulse-live-final-1119.json` trên worker (sinh từ `CONFIG.json` bởi
-  `sentinel_pulse/pipeline/matched_services.py` `install`).
+  `sentinel_pulse/pipeline/install_services.py` `install`).
 - "Map gram đầy → báo cửa sổ nặng nhất" (D1): `sentinel_pulse/collector/token_capture.py` `MapOverflow.frame`.
 - "Ghi NFS bằng thread nền": `sentinel_pulse/pipeline/async_sink.py` `AsyncSink`, `AsyncState`.
 
 ### Luồng decision local
 
 `/var/lib/sentinel-pulse-live/<run>/segments/sNNNNN/decisions.jsonl` trên đĩa từng worker: bản sao decision mà campaign đọc (đọc qua NFS chậm khoảng 5 s). Worker ghi cùng lúc với bản NFS (biến `local` trong
-`matched_worker.py` `run`).
+`live_worker.py` `run`).
 
 ### Planner + launcher (đánh giá)
 
 Dựng `CONFIG.json` bất biến của một lượt (hash mô hình, probe, fixture, lịch tải, lịch trial) và cài mọi unit.
 
-- Code: `sentinel_pulse/pipeline/plan_matched_run.py` `plan` (và `rehearsal_schedule` cho diễn tập);
+- Code: `sentinel_pulse/pipeline/plan_run.py` `plan` (và `rehearsal_schedule` cho diễn tập);
   `scripts/launch_run.sh` (bước `plan`, `workers`, `rca`, `bridge`, `master`, `traffic`, `all`).
 - Bộ ghi sự kiện Kubernetes: `scripts/k8s_events_record.py` (system unit `pulse-k8s-events-<run>`, ghi
   `/mnt/sentinel-pulse-archive/<run>/k8s-events.jsonl`).
@@ -128,13 +128,13 @@ Dựng `CONFIG.json` bất biến của một lượt (hash mô hình, probe, fi
 Mọi job nặng chạy trong `systemd-run` có `MemoryMax` và `OOMPolicy=continue`; không chạy cùng lượt live.
 
 - Fit: `scripts/analysis/token_branch_fit.py`; dataset: `scripts/analysis/lidds_*.py`, `scripts/analysis/lidds2019_dev.py`;
-  phân tích lượt live: `scripts/analysis/pulse_live_v4.py` và các script khác trong `scripts/analysis/`.
+  phân tích lượt live: `scripts/analysis/live_results.py` và các script khác trong `scripts/analysis/`.
 
 ### Tải normal (đánh giá)
 
 4 generator gửi HTTP tới AIMS theo lịch đăng ký (steady, toolmix, peak, burst, recovery).
 
-- Code: `sentinel_pulse/pipeline/matched_traffic.py` (áp từng pha), `testbed/traffic/set_aims_traffic_regime.sh`;
+- Code: `sentinel_pulse/pipeline/traffic.py` (áp từng pha), `testbed/traffic/set_aims_traffic_regime.sh`;
   unit `pulse-matched-traffic-<run>`.
 
 ### Chiến dịch tấn công (đánh giá)
@@ -142,8 +142,8 @@ Mọi job nặng chạy trong `systemd-run` có `MemoryMax` và `OOMPolicy=conti
 Lượt cuối 945 trial; mỗi trial: control 15 s, rồi theo thứ tự có seed: lệnh quản trị, binary vô hại, tấn công, lotl,
 event-generator.
 
-- Code: `sentinel_pulse/attack/preview_campaign.py` (`one_pair`, `step_order`, `LOTL_SCRIPT`, `EVENTGEN_ACTIONS`,
-  `ADMIN_SETS`); `sentinel_pulse/attack/preview_target.py` (chép binary vào container, chỉ tới đường dẫn cho phép);
+- Code: `sentinel_pulse/attack/campaign.py` (`one_pair`, `step_order`, `LOTL_SCRIPT`, `EVENTGEN_ACTIONS`,
+  `ADMIN_SETS`); `sentinel_pulse/attack/targets.py` (chép binary vào container, chỉ tới đường dẫn cho phép);
   fixture `testbed/attack/runtime_attack_with_benign_control.c`; unit `pulse-matched-campaign-<run>`.
 - Ghi: `/mnt/sentinel-pulse-archive/<run>/pulse-development-matrix/` (`INTERVALS.jsonl`, `trials/`, ...).
 
@@ -252,7 +252,7 @@ Bên Python: `sentinel_pulse/detector/token_model.py` `call_of`, `strip`, `TOK_N
 ### Dòng `token_grams` từ loader
 
 Worker đọc stdout của loader theo khối, tách dòng, gom tới `snapshot_end`
-(`sentinel_pulse/pipeline/matched_worker.py` `run`, biến `token_pending`).
+(`sentinel_pulse/pipeline/live_worker.py` `run`, biến `token_pending`).
 
 ### `token_window`
 
@@ -262,7 +262,7 @@ token + số đếm > 0, ô trống chỉ ở đầu, tổng = `events`), `check
 
 ### Metadata resolver
 
-`/run/sentinel-pulse/cgroups.json`; worker nạp lại khi file đổi mtime (`matched_worker.py` `run`, biến `metadata`).
+`/run/sentinel-pulse/cgroups.json`; worker nạp lại khi file đổi mtime (`live_worker.py` `run`, biến `metadata`).
 `workload_key` = `namespace/controller:container`: `sentinel_pulse/collector/capture.py` `workload_key`.
 
 ### CountTokenLM của workload
@@ -275,7 +275,7 @@ token + số đếm > 0, ô trống chỉ ở đầu, tổng = `events`), `check
 - `prob`: Witten–Bell nội suy k = 1, 2, 3 (có `memo`);
 - `save`, `load`, `to_json`, `from_json`: file `<hash>.lm.json.gz`.
 
-Cùng số học với bản offline `scripts/analysis/lidds_ml_tokens.py` `TokenLM` (test `tests/test_token_model.py`).
+Cùng số học với bản offline `scripts/analysis/lidds_token_lm.py` `TokenLM` (test `tests/test_token_model.py`).
 
 ### Điểm cửa sổ
 
@@ -291,21 +291,21 @@ là của protocol v5 đã loại, không bật.
 
 ### Decision
 
-Dòng `status: token-score` do `matched_worker.py` `run` ghi (trường `candidate_alert_preview` = `token_alert`, cùng
+Dòng `status: token-score` do `live_worker.py` `run` ghi (trường `candidate_alert_preview` = `token_alert`, cùng
 `token_score`, `token_threshold`, `events`, `session_events`, và khi map đầy `token_alert_reason`, `token_incomplete`).
 
 ### NFS: segment 30 phút; đĩa local; ghi ngoài vòng chấm; khoá trước khi chấm
 
-- Segment và niêm phong `TERMINAL.json`: `matched_worker.py` `run` (khối `finally`).
+- Segment và niêm phong `TERMINAL.json`: `live_worker.py` `run` (khối `finally`).
 - Bản local: `stream_root` trong cấu hình worker.
 - Ghi bất đồng bộ: `sentinel_pulse/pipeline/async_sink.py` `AsyncSink`, `AsyncState`.
-- Khoá: `matched_worker.py` `run` (kernel, SHA-256 artifact, proof, `FROZEN_SCORER_FILES`), `TokenBranch.__init__`
+- Khoá: `live_worker.py` `run` (kernel, SHA-256 artifact, proof, `FROZEN_SCORER_FILES`), `TokenBranch.__init__`
   (SHA-256 mô hình).
 
 ### Học mô hình
 
 `scripts/analysis/token_branch_fit.py`: `split`, `trial_spans`, `crossfit_one`, `fold_of`, `fit_crossfit`,
-`trimmed_gumbel`; ngưỡng `threshold` và `gumbel` trong `scripts/analysis/lidds_ml_v2.py`. Kết quả lượt cuối:
+`trimmed_gumbel`; ngưỡng `threshold` và `gumbel` trong `scripts/analysis/lidds_scoring.py`. Kết quả lượt cuối:
 `/mnt/sentinel-pulse-archive/pulse-live-v7-fit-1118/token/` (`MODELS.json`, `FIT.json`, `*.lm.json.gz`).
 
 ---
@@ -316,26 +316,26 @@ Dòng `status: token-score` do `matched_worker.py` `run` ghi (trường `candida
 
 | Bước | Code | Protocol / biên nhận |
 |---|---|---|
-| LID-DS 2021 development + CB-DS | `scripts/analysis/lidds_ml_token_alphabets.py`, `lidds_ml_token_crossfit.py`, `lidds_ml_v5.py` | `sentinel_pulse/protocol/lidds-ml-v5*.json` |
+| LID-DS 2021 development + CB-DS | `scripts/analysis/lidds_token_alphabets.py`, `lidds_token_crossfit.py`, `lidds_ml_v5.py` | `sentinel_pulse/protocol/lidds-ml-v5*.json` |
 | LID-DS 2021 official | như trên (chấm một ứng viên); t3: `scripts/lidds2019_amendment1_run.sh` | `validation-evidence/results-20261118/lidds2019-development/official2021.json` |
 | LID-DS 2019 | `scripts/analysis/lidds2019_dev.py` (`split`, `gate`, `study`, `grid`, `official`, `holdout`) | `sentinel_pulse/protocol/lidds2019-development-v1*.json`; `validation-evidence/results-20261118/lidds2019-development/` |
 | Thu normal + fit trên cụm | `scripts/launch_run.sh traffic`, `scripts/analysis/token_branch_fit.py` | `/mnt/sentinel-pulse-archive/pulse-token-capture-v6-1116/`, `/mnt/sentinel-pulse-archive/pulse-live-v7-fit-1118/` |
-| Lượt live v4–v6 | `scripts/launch_run.sh all`, `scripts/analysis/pulse_live_v4.py` | `validation-evidence/results-20261118/pulse-live-v6-1117/` |
+| Lượt live v4–v6 | `scripts/launch_run.sh all`, `scripts/analysis/live_results.py` | `validation-evidence/results-20261118/pulse-live-v6-1117/` |
 | Lượt live cuối | như trên, `REHEARSAL=1` trước | `sentinel_pulse/protocol/pulse-live-final-v1.json`; `validation-evidence/results-20261119/final-rehearsal/` |
 
 ### Offline
 
-- Chuyển đổi và chấm: `sentinel_pulse/lidds/` (`convert.py`), các script `scripts/analysis/lidds_*.py`.
-- Ngưỡng: `scripts/analysis/lidds_ml_v4.py` `trimmed_gumbel`, `scripts/analysis/lidds_ml_v2.py` `gumbel`, `threshold`.
+- Chuyển đổi và chấm: `sentinel_pulse/lidds/` (`recordings.py`, `signals.py`), các script `scripts/analysis/lidds_*.py`.
+- Ngưỡng: `scripts/analysis/lidds_scoring.py` `trimmed_gumbel`, `gumbel`, `threshold`.
 - Kiểm thêm (development) và overhead probe: biên nhận trong `validation-evidence/` theo ngày; đo overhead:
   `scripts/overhead_ab.sh`, `scripts/app_overhead_ab.py` (D7).
 
 ### Trên cụm
 
-- Planner: `sentinel_pulse/pipeline/plan_matched_run.py` (cờ `--token-build`, `--token-models`, `--admin-control`,
+- Planner: `sentinel_pulse/pipeline/plan_run.py` (cờ `--token-build`, `--token-models`, `--admin-control`,
   `--on-off`, `--eventgen`, `--rehearsal`); launcher `scripts/launch_run.sh`.
 - Fit trước lượt live: `scripts/analysis/token_branch_fit.py` (`--extra-run`, `--top`, `--trim`).
-- Chấm lượt live: `scripts/analysis/pulse_live_v4.py` (`load_trials`, `read_decisions`, `trial_table`, `trial_metrics`,
+- Chấm lượt live: `scripts/analysis/live_results.py` (`load_trials`, `read_decisions`, `trial_table`, `trial_metrics`,
   `burden`), `scripts/analysis/native_stream.py`, `scripts/analysis/live_attribution.py`,
   `scripts/analysis/burden_context.py`.
 - Gate cho binary vô hại (đã loại): `TokenBranch` nhánh `gate`, `token_branch_fit.py` `merge_models`,

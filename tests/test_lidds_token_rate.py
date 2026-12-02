@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'tests'))
 sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
 sys.path.insert(0, str(ROOT))
 
-import test_lidds_evaluate_v2 as base  # noqa: E402
+import lidds_fixture as base  # noqa: E402
 import lidds_token_cache as tc  # noqa: E402
 import lidds_token_rate as tr  # noqa: E402
 import lidds_token_study as st  # noqa: E402

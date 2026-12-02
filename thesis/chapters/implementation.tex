@@ -53,7 +53,7 @@ Probe là một object eBPF (\texttt{make tokens}) và một loader C, cả hai 
 
 \section{Worker chấm điểm}
 
-Worker (\texttt{pipeline/\allowbreak{}matched\_\allowbreak{}worker.\allowbreak{}py}) chạy như một unit systemd trên mỗi worker, giới hạn 3 core và 3 GB RAM. Với mỗi dòng cửa sổ token từ loader, nó:
+Worker (\texttt{pipeline/\allowbreak{}live\_worker.\allowbreak{}py}) chạy như một unit systemd trên mỗi worker, giới hạn 3 core và 3 GB RAM. Với mỗi dòng cửa sổ token từ loader, nó:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}

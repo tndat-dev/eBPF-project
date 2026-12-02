@@ -1,6 +1,6 @@
 """Token branch of lidds-ml-v3 on the probe's integer tokens (sentinel_pulse/ebpf/pulse_token_ids.h).
 
-The same model as scripts/analysis/lidds_ml_tokens.py TokenLM: per-thread 4-grams, Witten-Bell backoff over shorter
+The same model as scripts/analysis/lidds_token_lm.py TokenLM: per-thread 4-grams, Witten-Bell backoff over shorter
 contexts down to the base P(name) x P(token | name), both add-half, an unseen call graded by the mean unseen-token
 probability of the known calls. Two differences, neither in the arithmetic:
 
@@ -19,7 +19,7 @@ leading slots are TOK_NONE (thread start) are the shorter grams of the offline m
 # -ln p, điểm cửa sổ = trung bình `top` độ bất ngờ lớn nhất (top lấy từ MODELS.json: 10 ở v5, 3 ở v5-t3). Ngưỡng (đặt ở token_branch_fit.py) so với điểm này.
 # Ký hiệu dùng trong code: gram g = (t0, t1, t2, w) — w là token đang xét, (t0,t1,t2) là lịch sử; h = ngữ cảnh;
 # "name" = số syscall của token (tok >> 23).
-# Cùng số học với bản offline scripts/analysis/lidds_ml_tokens.py (TokenLM) — test kiểm sai lệch < 1e-12, nên
+# Cùng số học với bản offline scripts/analysis/lidds_token_lm.py (TokenLM) — test kiểm sai lệch < 1e-12, nên
 # mô hình chấm LID-DS và mô hình chạy trên cụm là MỘT.
 # ==============================================================================================================
 from __future__ import annotations
@@ -205,7 +205,7 @@ def has_execve(grams) -> bool:
     return any(call_of(int(gram[3])) == NR_EXECVE for gram in grams if int(gram[3]) != TOK_NONE)
 
 
-# TokenBranch — thứ matched_worker.py khởi tạo một lần và gọi score(window) cho MỖI cửa sổ token vừa đóng.
+# TokenBranch — thứ live_worker.py khởi tạo một lần và gọi score(window) cho MỖI cửa sổ token vừa đóng.
 #   spec = MODELS.json do token_branch_fit.py sinh: {workload_key: {lm, lm_sha256, threshold}}.
 #   Lúc nạp, SHA-256 của từng file mô hình phải khớp spec → mô hình bị đổi giữa chừng thì worker từ chối chạy.
 #   score(): workload không có mô hình → None (không chấm); có → token_score, token_threshold, token_alert

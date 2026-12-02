@@ -19,7 +19,7 @@
 #ifndef PULSE_TOKEN_IDS_H
 #define PULSE_TOKEN_IDS_H
 
-/* Token alphabet select1f of protocol lidds-ml-v3 (scripts/analysis/lidds_ml_token_alphabets.py), as the probe
+/* Token alphabet select1f of protocol lidds-ml-v3 (scripts/analysis/lidds_token_alphabets.py), as the probe
  * emits it (alphabet probe1f): a syscall in this table gives its token at return (fexit of __x64_sys_<name>), every
  * other syscall at entry (raw_tp/sys_enter), name only.
  *

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """LID-DS 2019 with the final token model (protocol lidds2019-confirmation-v2), and the gate it registers.
 
-The token matrices come from lidds_ml_token_crossfit.py, unchanged, run on each 2019 archive built by
+The token matrices come from lidds_token_crossfit.py, unchanged, run on each 2019 archive built by
 sentinel_pulse/lidds/lidds2019.py (held-out training/validation maxima as val/<name>, test recordings by name, column
 xfit; the .json beside each matrix holds every test recording's split and exploit time). The decision is lidds-ml-v5's
-token branch: moment Gumbel without the top 1 % of the held-out maxima (lidds_ml_v4.trimmed_gumbel) at alpha' = 0.0002 x
-0.9, one window above it fires; detection, latency and false alarms as lidds_ml_v2.rows and lidds_v3_combine.metrics.
+token branch: moment Gumbel without the top 1 % of the held-out maxima (lidds_scoring.trimmed_gumbel) at alpha' = 0.0002 x
+0.9, one window above it fires; detection, latency and false alarms as lidds_scoring.py.
 
   gate   recomputes the registered LID-DS 2021 official result of lidds-ml-v5 (token alone) from the 2021 matrices and
          alarms inventory through this code path: 1,238/1,271 detected, 26/7,938 false-alarm recordings, p95 1.47 s.
@@ -29,12 +29,9 @@ import zipfile
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import lidds_ml_v2 as m  # noqa: E402
-import lidds_ml_v4 as v4  # noqa: E402
-import lidds_v3_combine as v3  # noqa: E402
-import lidds_evaluate_v2 as ev  # noqa: E402
+import lidds_scoring as scoring  # noqa: E402
 
-LEVEL = v4.ALPHA * v4.SHARES['T']
+LEVEL = scoring.ALPHA * scoring.TOKEN_SHARE
 REGISTERED_2021 = dict(detected=1238, attack_recordings=1271, false_alarm_recordings=26, normal_recordings=7938,
                        latency_p95=1.47)
 C1 = dict(recall=0.95, false_alarm_rate=0.01, latency_p95=3.0)
@@ -49,8 +46,8 @@ class TokenScenario:
         cols = self.meta.get('columns', ['window_end', 'xfit'])
         self.end, self.col = cols.index('window_end'), cols.index('xfit')
         maxima = [z[k][:, self.col].max() for k in z.files if k.startswith('val/') and len(z[k])]
-        self.z, self.fit = z, v4.trimmed_gumbel(maxima)
-        self.threshold = m.threshold(self.fit, LEVEL)
+        self.z, self.fit = z, scoring.trimmed_gumbel(maxima)
+        self.threshold = scoring.threshold(self.fit, LEVEL)
 
     def firings(self, branches=None, alpha=None, name=None):
         if name not in self.z.files or not len(self.z[name]):
@@ -63,16 +60,16 @@ def score_part(scenarios, docs, part):
     pooled, per = [], {}
     for s, scn in scenarios.items():
         recs = docs['scenarios'][s]['alarms']
-        rows = list(m.rows(scn, recs, None, None, m.part_filter(s, recs, part)).values())
-        per[s] = v3.metrics(rows)
+        rows = list(scoring.rows(scn, recs, None, None, scoring.part_filter(s, recs, part)).values())
+        per[s] = scoring.metrics(rows)
         pooled.extend(rows)
-    out = v3.metrics(pooled)
+    out = scoring.metrics(pooled)
     out['detected_within_3s'] = sum(1 for x in pooled if x[0] == 'test-normal_and_attack' and x[2] is not None and x[2] <= 3.0)
     return out, per
 
 
 def gate(token_dir, alarms):
-    docs = m.load(alarms)
+    docs = scoring.load(alarms)
     scenarios = {s: TokenScenario(s, token_dir) for s in sorted(docs['scenarios'])}
     pooled, per = score_part(scenarios, docs, 'official')
     got: dict = dict(detected=pooled['detected'], attack_recordings=pooled['attack_recordings'],
@@ -86,7 +83,7 @@ def gate(token_dir, alarms):
 def library_times(archive):
     """{recording: exploit time under the LID-DS library's convention} from the inner metadata of one 2019 archive."""
     out = {}
-    for split, name, blob in ev.split_recordings(archive, {'test-normal_and_attack'}):
+    for split, name, blob in scoring.split_recordings(archive, {'test-normal_and_attack'}):
         z = zipfile.ZipFile(io.BytesIO(blob))
         meta = json.loads(z.read(next(n for n in z.namelist() if n.endswith('.json'))))
         lib = (meta.get('time') or {}).get('exploit_library') or []
@@ -95,7 +92,7 @@ def library_times(archive):
 
 
 def inventory(scenarios, archives=None):
-    """lidds_ml_v2 alarms documents for the primary and (with archives) the library exploit times."""
+    """alarms documents for the primary and (with archives) the library exploit times."""
     primary: dict = dict(scenarios={})
     library: dict = dict(scenarios={})
     for s, scn in scenarios.items():
@@ -151,7 +148,7 @@ def tolerance(token_dir, archives, token_dir_2021, alarms_2021, seconds=1.0):
     primary, _ = inventory(scenarios, archives)
     base, _ = score_part(scenarios, primary, 'all')
     tol, per = score_part(scenarios, shifted(primary, seconds), 'all')
-    docs21 = m.load(alarms_2021)
+    docs21 = scoring.load(alarms_2021)
     sc21 = {s: TokenScenario(s, token_dir_2021) for s in sorted(docs21['scenarios'])}
     base21, _ = score_part(sc21, docs21, 'official')
     tol21, _ = score_part(sc21, shifted(docs21, seconds), 'official')

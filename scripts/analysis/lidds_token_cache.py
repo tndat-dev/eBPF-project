@@ -4,12 +4,12 @@
 One pass over the archive. Every syscall exit becomes a *fact*, the finest token any alphabet of the study uses:
 
     (name, 'e', errno)      the call failed
-    (name, 'o', 'r:/etc')   an open succeeded: mode and first directory, as lidds_ml_token_alphabets.facts
+    (name, 'o', 'r:/etc')   an open succeeded: mode and first directory, as lidds_token_alphabets.facts
     (name, 's', bucket)     a positive return value of a size-capable call: min(15, floor(log2 n)), not halved
     (name, '', '')          anything else
 
 Per recording the cache holds the distinct (0.5 s window, n-gram of fact ids) rows with their counts, grams per thread
-as lidds_ml_token_alphabets.alphabet_windows (exit order; a thread's first grams are shorter, padded with -1 in front).
+as lidds_token_alphabets.alphabet_windows (exit order; a thread's first grams are shorter, padded with -1 in front).
 Every alphabet of the study maps a fact to a token on its own, so its grams and their counts follow from these rows
 (lidds_token_study.py). Learning recordings (training + validation) are stored as fit/<name>, test recordings by name;
 with --alarms only the development test recordings are read (official is not touched), or with --part official only
@@ -31,9 +31,9 @@ import zipfile
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import lidds_ml_token_alphabets as al  # noqa: E402
+import lidds_token_alphabets as al  # noqa: E402
 
-tk, signals, convert, v2 = al.tk, al.signals, al.convert, al.v2
+tk, signals, recordings, scoring = al.tk, al.signals, al.recordings, al.scoring
 N = 6
 # return value read as a size bucket: the I/O calls of the registered alphabet plus the add-one candidates of the protocol
 EXTRA_SIZE = frozenset({'getdents', 'getdents64', 'readlink', 'readlinkat', 'epoll_wait', 'epoll_pwait', 'poll', 'ppoll',
@@ -42,7 +42,7 @@ SIZE_NAMES = frozenset(signals.READS | signals.WRITES | EXTRA_SIZE)
 
 
 def fact(name, args):
-    """The fact of one exit line. At most one detail, in the priority of lidds_ml_token_alphabets.atoken."""
+    """The fact of one exit line. At most one detail, in the priority of lidds_token_alphabets.atoken."""
     err, opened, returned, _ = al.facts(name, args, None)
     if err is not None:
         return name, 'e', str(err)
@@ -97,11 +97,11 @@ def save(z, key, rows, n):
 def build(archive, output, wanted, n=N):
     vocab, meta, events = {}, {}, 0
     with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as z:
-        for split, name, blob in v2.split_recordings(archive, {'training', 'validation', 'test-normal', 'test-normal_and_attack'}):
+        for split, name, blob in scoring.split_recordings(archive, {'training', 'validation', 'test-normal', 'test-normal_and_attack'}):
             learning = split in ('training', 'validation')
             if not learning and not wanted(name, split):
                 continue
-            rows = recording_rows(convert.recording(blob)[1], vocab, n)
+            rows = recording_rows(recordings.recording(blob)[1], vocab, n)
             events += sum(rows.values())
             save(z, f'fit/{name}' if learning else name, rows, n)
             meta[name] = dict(split=split, exploit=None if learning else tk.meta_of(blob), rows=len(rows))
@@ -110,9 +110,8 @@ def build(archive, output, wanted, n=N):
 
 def part_only(alarms, scenario, part):
     """wanted(name, split) for one part (development, official) of the registered split."""
-    import lidds_ml_v2 as m
-    recs = m.load(alarms)['scenarios'][scenario]['alarms']
-    keep = m.part_filter(scenario, recs, part)
+    recs = scoring.load(alarms)['scenarios'][scenario]['alarms']
+    keep = scoring.part_filter(scenario, recs, part)
     return lambda name, split: name in recs and keep(name, recs[name])
 
 

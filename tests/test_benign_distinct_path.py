@@ -1,6 +1,6 @@
 from sentinel_pulse.attack.cluster import (BENIGN_BASENAME, CONTROLLER_BINARY_PATHS, DEFAULT_BINARY_IN_CONTAINER,
                                            benign_path_for)
-from sentinel_pulse.attack.preview_target import ALLOWED_PATHS, ATTACK_PATHS
+from sentinel_pulse.attack.targets import ALLOWED_PATHS, ATTACK_PATHS
 
 
 def test_every_attack_path_has_an_allowlisted_benign_copy_beside_it():

@@ -40,10 +40,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lidds2019_token as l19  # noqa: E402
-import lidds_ml_v2 as m  # noqa: E402
+import lidds_scoring as scoring  # noqa: E402
 import lidds_token_cache as tc  # noqa: E402
 import lidds_token_study as st  # noqa: E402
-import lidds_v3_combine as v3  # noqa: E402
 
 SALT = 'lidds2019-development:'
 TOLERANCE = 1.0
@@ -81,7 +80,7 @@ def cache(archives, scenario, split_doc, output, n=5, part='development'):
 
 
 def inventory(caches):
-    """lidds_ml_v2 alarms document of the test recordings in the caches (primary exploit time)."""
+    """alarms document of the test recordings in the caches (primary exploit time)."""
     docs: dict = dict(scenarios={})
     for p in sorted(Path(caches).glob('*.json')):
         recs = json.loads(p.read_text())['recordings']
@@ -93,16 +92,16 @@ def inventory(caches):
 def evaluate(scenarios, docs):
     pooled, per = [], {}
     for s, scn in scenarios.items():
-        rows = list(m.rows(scn, docs['scenarios'][s]['alarms'], ('T',), None, lambda n, r: True).values())
-        per[s] = v3.metrics(rows)
+        rows = list(scoring.rows(scn, docs['scenarios'][s]['alarms'], ('T',), None, lambda n, r: True).values())
+        per[s] = scoring.metrics(rows)
         pooled.extend(rows)
-    out = v3.metrics(pooled)
+    out = scoring.metrics(pooled)
     out['detected_within_3s'] = sum(1 for x in pooled if x[0] == 'test-normal_and_attack' and x[2] is not None and x[2] <= 3.0)
     return out, per
 
 
 class Fixed:
-    """A scored scenario with a fixed alpha' (m.rows passes alpha=None)."""
+    """A scored scenario with a fixed alpha' (scoring.rows passes alpha=None)."""
 
     def __init__(self, scn, alpha):
         self.scn, self.alpha = scn, alpha
@@ -223,7 +222,7 @@ def grid(caches, out, caches21, lidds_alarms, cbds_alarms, jobs):
     specs = {f'g-n{n}': st.base_spec(n=n, tops=list(GRID_TOP)) for n in GRID_N}
     st.ensure(namespace(caches, out, jobs), specs)
     a21 = SimpleNamespace(caches=str(caches21), out=str(Path(out) / 'lidds2021'), jobs=jobs,
-                          docs=(m.load(lidds_alarms), m.load(cbds_alarms)))
+                          docs=(scoring.load(lidds_alarms), scoring.load(cbds_alarms)))
     Path(a21.out).mkdir(parents=True, exist_ok=True)
     st.ensure(a21, specs)
     ref = st.Scored(a21, 'g-n4', 'top10', st.TRIM).metrics(st.ALPHA)
@@ -269,7 +268,7 @@ def latency(caches, out, scenarios=SLOW):
     res = {}
     for s in scenarios:
         scn = st.TokenScenario(d / f'{s}.npz', f'top{st.TOP}', spec['columns'], st.TRIM)
-        thr = m.threshold(scn.fit, st.ALPHA)
+        thr = scoring.threshold(scn.fit, st.ALPHA)
         rows = []
         for name, r in sorted(docs['scenarios'][s]['alarms'].items()):
             if r['exploit'] is None:
@@ -317,7 +316,7 @@ def rate(caches, out, caches21, lidds_alarms, cbds_alarms, jobs):
             print('rate scored', name, flush=True)
     cols = st.columns_of(st.base_spec())
     load = lambda d, kind, s, col, cs: st.TokenScenario(d / kind / f'{s}.npz', col, cs)
-    lidds, cbds = m.load(lidds_alarms), m.load(cbds_alarms)
+    lidds, cbds = scoring.load(lidds_alarms), scoring.load(cbds_alarms)
     rows = {}
     for level in RATE_LEVELS:
         both19 = {s: tr.EitherSplit(load(o19, 'rate', s, 'rate', tr.COLUMNS), load(o19, 'model', s, 'top10', cols), a_rate=level)
@@ -328,7 +327,7 @@ def rate(caches, out, caches21, lidds_alarms, cbds_alarms, jobs):
         for doc, part, key in ((lidds, 'development', 'lidds'), (cbds, 'all', 'cbds')):
             names = sorted(s for s in doc['scenarios'] if (o21 / 'rate' / f'{s}.npz').exists())
             sc = {s: tr.EitherSplit(load(o21, 'rate', s, 'rate', tr.COLUMNS), load(o21, 'model', s, 'top10', cols), a_rate=level) for s in names}
-            pooled, _ = m.score(sc, doc, ('T',), st.ALPHA, part)
+            pooled, _ = scoring.score(sc, doc, ('T',), st.ALPHA, part)
             r21[key] = pooled
         m21 = dict(detected=r21['lidds']['detected'], false_alarm_recordings=r21['lidds']['false_alarm_recordings'],
                    latency_p95=r21['lidds']['latency_p95'], cb_detected=r21['cbds']['detected'],
@@ -358,7 +357,7 @@ def official(caches, out, lidds_alarms, cbds_alarms, jobs):
     for p in Path(caches).glob('*.json'):
         if json.loads(p.read_text()).get('part') != 'official':
             raise SystemExit(f'{p} is not an official cache')
-    a = SimpleNamespace(caches=str(caches), out=str(Path(out) / 'official2021'), jobs=jobs, docs=(m.load(lidds_alarms), m.load(cbds_alarms)))
+    a = SimpleNamespace(caches=str(caches), out=str(Path(out) / 'official2021'), jobs=jobs, docs=(scoring.load(lidds_alarms), scoring.load(cbds_alarms)))
     Path(a.out).mkdir(parents=True, exist_ok=True)
     st.ensure(a, {'official': st.base_spec(**SPEC)})
     pick = lambda r: {k: r[k] for k in ('detected', 'attack_recordings', 'false_alarm_recordings', 'normal_recordings', 'latency_p50',
@@ -369,7 +368,7 @@ def official(caches, out, lidds_alarms, cbds_alarms, jobs):
     chosen = st.Scored(a, 'official', f"top{CHOSEN['top']}", CHOSEN['trim']).metrics(CHOSEN['alpha'], part='official')
     doc = dict(schema='lidds2019-development-official2021-v1', protocol=AMENDMENT, base_reproduces_lidds_ml_v5=True,
                lidds_ml_v5=pick(base), chosen=dict(CHOSEN, n=4, **pick(chosen)))
-    m.write_once(target, doc)
+    scoring.write_once(target, doc)
     return doc
 
 
@@ -407,7 +406,7 @@ def holdout(archives, split_path, token_dir, out, jobs):
     doc = dict(schema='lidds2019-development-holdout-v1', protocol=AMENDMENT, part='holdout', tolerance_seconds=TOLERANCE,
                base_reproduces_registered=True, note='the holdout recordings were scored by lidds-ml-v5 in lidds2019-confirmation-v2',
                chosen_system=dict(CHOSEN, n=4), **res)
-    m.write_once(target, doc)
+    scoring.write_once(target, doc)
     return doc
 
 

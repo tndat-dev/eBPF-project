@@ -2,7 +2,7 @@
 /* ===================================================================================================================
  * pulse_counter_loader.c — CHƯƠNG TRÌNH USER SPACE NẠP PROBE VÀ ĐỌC DỮ LIỆU TỪ KERNEL
  * -------------------------------------------------------------------------------------------------------------------
- * Chạy trên mỗi worker node (do matched_worker.py khởi động, quyền root). Biên dịch hai bản bằng Makefile:
+ * Chạy trên mỗi worker node (do live_worker.py khởi động, quyền root). Biên dịch hai bản bằng Makefile:
  *   - bản thường: chỉ bộ đếm syscall (mô hình đếm cũ);
  *   - bản `make tokens` (-DPULSE_TOKENS): thêm probe token — bản dùng trong mọi lượt chạy hiện tại.
  * Việc của loader:
@@ -13,7 +13,7 @@
  *      raw_tp/sched_process_fork.
  *   4) Vòng lặp mỗi --interval-ms (500 ms trong lượt chạy): làm mới allow-list, in ảnh chụp bộ đếm từng cgroup, và (bản
  *      token) "xả" map 4-gram: in mọi cửa sổ 0,5 s đã đóng rồi xoá chúng khỏi map. Mọi thứ in ra stdout dạng JSON mỗi
- *      dòng một bản ghi; matched_worker.py đọc stdout này.
+ *      dòng một bản ghi; live_worker.py đọc stdout này.
  * Các loại dòng JSON in ra: "cgroup_snapshot_extended" (bộ đếm), "token_grams" (4-gram của một cửa sổ), "token_drain"
  * (thời gian xả + bộ đếm sức khoẻ: insert_fail_cumulative phải bằng 0), "stat", "snapshot_end" (hết một nhịp).
  * =================================================================================================================== */
@@ -434,7 +434,7 @@ int main(int argc, char **argv)
     }
     if (!object_path || !allow_file || interval_ms < 100 || interval_ms > 60000) return 2;
 #ifdef PULSE_TOKENS
-    /* overhead conditions of reports/Thiết kế probe token Pulse.md: B exit-nofutex, C exit, D grams (the live probe) */
+    /* overhead conditions of the probe design report (removed, see validation-evidence/REMOVED_CODE.md): B exit-nofutex, C exit, D grams (the live probe) */
     struct pulse_tok_config token_config;
     if (!strcmp(token_mode, "exit-nofutex")) token_config = (struct pulse_tok_config){ .futex_at_exit = 0, .count_grams = 0 };
     else if (!strcmp(token_mode, "exit")) token_config = (struct pulse_tok_config){ .futex_at_exit = 1, .count_grams = 0 };

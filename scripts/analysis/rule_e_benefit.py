@@ -29,7 +29,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import live_attribution as la  # noqa: E402
-import pulse_live_v4 as live  # noqa: E402
+import live_results as live  # noqa: E402
 
 # v5 exec identity per trial label: admin runs image binaries (cat/ls/sh/...); the operator benign exec and the
 # blind attack are /operator/ binaries injected into the container, not part of the image.

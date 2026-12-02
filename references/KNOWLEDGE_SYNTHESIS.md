@@ -223,7 +223,7 @@ Tên bài viết dạng *Tác giả năm*; bảng tra sang file PDF ở [cuối 
   - phạm vi: cạnh `connect` nối process với Pod/Service đích, có ánh xạ qua NAT/mesh (RCA 5.13);
   - không cần biết trước tấn công: case dựng từ cây process quanh cửa sổ cảnh báo;
   - kịp thời: preview → case p95 2,59 s (RCA 5.11);
-  - tái dựng: cây case, ví dụ thật trong `validation-evidence/rca/examples-20261023/`.
+  - tái dựng: cây case, số đo trong `validation-evidence/results-20261201/rca-rank/`.
 - **[ĐA] QoA của ORTHRUS** cho thước đo đúng: không chỉ coverage (86,7%) mà là analyst phải xem bao nhiêu nút. Top-1 nghi phạm (100% với luật hạ quyền trên dữ liệu mới) là một đại lượng QoA; số nút mỗi case nên được báo thêm.
 - **[ĐA] NoDoze** là nguồn của luật triage theo lịch sử: hành vi đã lặp lại thì không tính là bằng chứng (Pulse 5.22, hướng 3). Luật triage probe giữ lại 54,0% case trên normal và 0 case attack (Pulse 5.18, development).
 - **[ĐA] Alahmadi 2022** là căn cứ để báo riêng benign trigger thay vì gộp chung vào "báo nhầm".

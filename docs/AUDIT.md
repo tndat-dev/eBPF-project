@@ -1,6 +1,5 @@
 | Mã | Báo cáo | Câu được kiểm (tính lại từ biên nhận) | Biên nhận | Khớp |
 |---|---|---|---|---|
-| `blind-522` | TODO.md | gánh 1,74, control 2,9%, precision 97,2%, p95 2,68 s | `results-20261023/pulse-stable-confirm/burden-blind-test.json` | có |
 | `v5-official-recall` | thesis/chapters/evaluation.tex | Recall & ≥ 95\% & 97,40\% (1.238/1.271) {[}96,38; 98,15{]} & 97,25\% (1.236/1.271) {[}96,19; 98,01{]} \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
 | `v5-official-fa` | thesis/chapters/evaluation.tex | Bản ghi normal bị báo nhầm & báo kèm & 0,33\% (26/7.938) {[}0,22; 0,48{]} & 0,19\% (15/7.938) {[}0,11; 0,31{]} \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
 | `v5-official-precision` | thesis/chapters/evaluation.tex | Precision theo tỉ lệ của dataset & ≥ 95\% & 97,9\% & 98,8\% \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
@@ -45,7 +44,10 @@
 | `live-burden-episodes` | thesis/chapters/evaluation.tex | từ 332 đợt trên 817,1 replica-giờ (0,41) xuống 104 đợt trên 630,1 replica-giờ (0,17) | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `live-all-rates` | thesis/chapters/evaluation.tex | lượt 1109 bắt 525/525 trial và lượt v5 bắt 521/522 | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `live-all-control` | thesis/chapters/evaluation.tex | control dương là 5/525 và 0/522 | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json` | có |
-| `live-all-benign` | thesis/chapters/evaluation.tex | 313/315 trial tập chính ở lượt 1109, 314/314 ở lượt v5 và 288/288 ở lượt cuối (t3); mọi tốc độ 522/525, 520/522 và 672/672 | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json, results-20261121/pulse-live-final-1119/pulse-live-final.json` | có |
+| `live-all-benign` | thesis/chapters/evaluation.tex | 313/315 trial tập chính ở lượt 1109, 314/314 ở lượt v5 và 288/288 ở lượt thứ tư (t3); mọi tốc độ 522/525, 520/522 và 672/672 | `results-20261110/pulse-live-v4-1109/arms.json, results-20261112/pulse-live-v5-1110/arms.json, results-20261121/pulse-live-final-1119/pulse-live-final.json` | có |
+| `final-diurnal-primary` | thesis/chapters/evaluation.tex | bắt 311/311 tấn công ở tốc độ chính và không báo control idle nào, với p95 0,48 s | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
+| `final-diurnal-all` | thesis/chapters/evaluation.tex | mô hình bắt 728/728 tấn công fixture ở mọi tốc độ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
+| `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `live-scoring` | thesis/chapters/evaluation.tex | Worker chấm cửa sổ thêm p50 0,15 s, p95 0,18 s | `results-20261110/pulse-live-v4-1109/arms.json` | có |

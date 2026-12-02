@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from sentinel_pulse.collector.token_capture import token_window  # noqa: E402
 from sentinel_pulse.detector.token_model import TOK_NONE, CountTokenLM, strip  # noqa: E402
 
-lt = pytest.importorskip('lidds_ml_tokens')
+lt = pytest.importorskip('lidds_token_lm')
 
 
 def tok(nr, kind=0, detail=0):

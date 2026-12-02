@@ -2,12 +2,12 @@
 
 The loader prints one ``token_grams`` line per (cgroup, closed 0.5 s window of CLOCK_MONOTONIC) with the window's
 distinct 4-grams and their counts, and one ``token_drain`` line per frame. ``token_window`` checks a line and gives
-it the identity the feature records carry (workload_key, pod, container, revision), or None for a cgroup outside the
-production namespace, as ExtendedFeatureStream does.
+it its identity (workload_key, pod, container, revision), or None for a cgroup outside the
+production namespace,.
 """
 # ==============================================================================================================
 # token_capture.py — KIỂM TRA MỘT DÒNG "token_grams" CỦA LOADER VÀ GẮN DANH TÍNH CONTAINER CHO NÓ.
-# matched_worker.py gọi token_window(row, metadata) cho mỗi dòng token_grams. Kết quả là "cửa sổ token" mà mô hình
+# live_worker.py gọi token_window(row, metadata) cho mỗi dòng token_grams. Kết quả là "cửa sổ token" mà mô hình
 # chấm (TokenBranch.score) và được ghi vào tokens.jsonl của segment. Kiểm tra chặt để dữ liệu hỏng không lọt vào mô
 # hình: mỗi gram đúng 4 token + 1 số đếm > 0, ô trống chỉ được ở ĐẦU gram, tổng số đếm = số sự kiện của cửa sổ.
 # ==============================================================================================================
@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 
-from .capture import WATCHED_NAMESPACES, workload_key
+from .watched import WATCHED_NAMESPACES, workload_key
 
 CONTRACT = 'pulse-token-select1f-v1'
 SCHEMA = 'sentinel-pulse-token-window-v1'

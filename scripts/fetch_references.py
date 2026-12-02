@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Catalog the papers and sources cited by the reports and keep one local PDF per paper.
 
-Sources: every markdown link in the four status reports and RESEARCH_IDEAS.md, plus ``references/extra.json``
+Sources: the committed ``references/catalog.json``, every markdown link in notes/STATE.md, plus ``references/extra.json``
 (classics cited by author and year, core methods, tools; an entry may set ``pdf_url``, ``html_url``, ``type`` or a
 ``bib`` override). For each paper:
 
@@ -36,7 +36,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-REPORTS = ('RESEARCH_IDEAS.md', 'notes/STATE.md')    # the four status files were removed on 07/11
+REPORTS = ('notes/STATE.md',)    # RESEARCH_IDEAS.md (removed 02/12) and older reports live on in the catalog
 LINK = re.compile(r'\[([^\]]{3,200})\]\((https?://[^)\s]+)\)')
 UA = {'User-Agent': 'eBPF-project-reference-fetcher/1.0 (research use)',     # an honest client name, not a browser
       'Accept': 'text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8', 'Accept-Language': 'en-US,en;q=0.5'}
@@ -427,7 +427,8 @@ def main():
     a = p.parse_args()
     ref = a.repo / 'references'; pdf_dir = ref / 'pdf'; pdf_dir.mkdir(parents=True, exist_ok=True)
     recons = json.loads((ref / 'reconstructions.json').read_text()) if (ref / 'reconstructions.json').exists() else {}
-    entries = {}
+    old = {e['url']: e for e in json.loads((ref / 'catalog.json').read_text())} if (ref / 'catalog.json').exists() else {}
+    entries = {u: dict(label=e['label'], url=u, cited_in=list(e['cited_in'])) for u, e in old.items()}
     for report in REPORTS:
         for label, url in LINK.findall((a.repo / report).read_text()):
             e = entries.setdefault(url, dict(label=label, url=url, cited_in=[]))
@@ -443,7 +444,6 @@ def main():
             target['cited_in'] = sorted(set(target['cited_in']) | set(e['cited_in']))
             target.setdefault('also_cited_as', []).append(url)
             del entries[url]
-    old = {e['url']: e for e in json.loads((ref / 'catalog.json').read_text())} if (ref / 'catalog.json').exists() else {}
     now = datetime.now(timezone.utc).isoformat(timespec='seconds')
     papers, landings, logs = {}, {}, {}
     for url, e in sorted(entries.items(), key=lambda kv: kv[1]['label'].lower()):   # 1. bibliography

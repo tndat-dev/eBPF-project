@@ -31,7 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sentinel_pulse.common import open_sealed  # noqa: E402
 from sentinel_pulse.detector.token_model import TOP, CountTokenLM, strip  # noqa: E402
-import pulse_live_v4 as live  # noqa: E402
+import live_results as live  # noqa: E402
 
 HORIZON, POST_LAUNCH = live.HORIZON, 1.5
 CAMPAIGN = live.CAMPAIGN

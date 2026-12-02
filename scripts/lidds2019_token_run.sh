@@ -4,7 +4,7 @@
 #   systemd-run --unit lidds2019-v2 -p MemoryMax=24G -p OOMPolicy=continue --uid=dat --gid=dat \
 #     env SRC=/home/dat/eBPF-project bash /home/dat/eBPF-project/scripts/lidds2019_token_run.sh
 # LID-DS 2019 với mô hình token cuối, đúng một lần: kiểm SHA-256 của bản phát hành → chuyển 10 kịch bản sang bố cục
-# 2021 (sentinel_pulse/lidds/lidds2019.py) → ma trận cross-fit từng kịch bản (lidds_ml_token_crossfit.py, không đổi) →
+# 2021 (sentinel_pulse/lidds/lidds2019.py) → ma trận cross-fit từng kịch bản (lidds_token_crossfit.py, không đổi) →
 # chấm một lần (lidds2019_token.py score, cần gate đã đạt; file kết quả không được tồn tại trước).
 set -euo pipefail
 SRC=${SRC:?source checkout}
@@ -23,7 +23,7 @@ echo "convert $(date -u +%FT%T)"
 [ -n "$(ls "$BASE"/archives/*.zip 2>/dev/null)" ] || $PY -u -m sentinel_pulse.lidds.lidds2019 "$RELEASE" --output "$BASE/archives"
 one() {
   [ -f "$BASE/tokens/$1.json" ] && return 0
-  $PY -u "$SRC/scripts/analysis/lidds_ml_token_crossfit.py" --archives "$BASE/archives" --scenario "$1" --folds 5 \
+  $PY -u "$SRC/scripts/analysis/lidds_token_crossfit.py" --archives "$BASE/archives" --scenario "$1" --folds 5 \
       --output "$BASE/tokens/$1.npz" > "$BASE/tokens/$1.log" 2>&1 || { echo "FAILED $1"; return 1; }
   echo "crossfit done $1 $(date -u +%FT%T)"
 }

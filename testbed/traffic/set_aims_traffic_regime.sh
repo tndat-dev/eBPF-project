@@ -2,7 +2,7 @@
 # Reproducibly switch only the Sentinel-owned AIMS traffic generators.
 # Đổi chế độ tải của ứng dụng AIMS bằng cách đổi số replica và nhịp gửi request của các deployment loadgen (chỉ các
 # deployment của Sentinel). Các chế độ: steady (nền), peak (giờ cao điểm), burst (đột biến), recovery (hạ tải), toolmix
-# (trộn công cụ), night (đêm ít người dùng, load-diurnal-v1), idle. matched_traffic.py gọi script này theo lịch traffic_schedule.
+# (trộn công cụ), night (đêm ít người dùng, load-diurnal-v1), idle. traffic.py gọi script này theo lịch traffic_schedule.
 set -euo pipefail
 
 REGIME=${1:?usage: set_aims_traffic_regime.sh steady|toolmix|peak|burst|recovery|night|idle}

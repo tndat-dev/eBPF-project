@@ -32,7 +32,7 @@ drawio -x -f pdf --crop -b 10 -o export/overview-en.pdf sentinel-pulse-overview-
 drawio -x -f png -s 2 -b 10 -o export/overview-en.png sentinel-pulse-overview-en.drawio
 ```
 
-Nội dung lấy từ `thesis/chapters/design.tex`, `implementation.tex`, `sentinel_pulse/ebpf/`, `pipeline/matched_worker.py`,
+Nội dung lấy từ `thesis/chapters/design.tex`, `implementation.tex`, `sentinel_pulse/ebpf/`, `pipeline/live_worker.py`,
 `ops/alert_bridge.py`, protocol `lidds-ml-v5`, `lidds2019-development-v1`, `improvement-round-v1`, `pulse-live-final-v1`; số liệu chỉ từ biên nhận đã ghi trong `notes/STATE.md`.
 
 Mô tả từng thành phần trong hình và code tương ứng (file, hàm): `KIEN_TRUC.md` trong thư mục này.

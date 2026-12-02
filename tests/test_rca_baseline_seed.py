@@ -1,5 +1,4 @@
 import json
-import sqlite3
 
 from sentinel_pulse.rca.baseline_seed import build, seed
 from sentinel_pulse.rca.ranking import rank_suspects

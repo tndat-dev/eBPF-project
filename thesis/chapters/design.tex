@@ -105,7 +105,7 @@ Vì vậy hệ thống chỉ còn mô hình token; cây và support không nằm
   \label{fig:token-model}
 \end{sidewaysfigure}
 
-Hình~\ref{fig:token-model} tóm tắt mô hình. Phần còn lại của mục mô tả mô hình theo đúng thứ tự dữ liệu đi qua: từ một lần gọi syscall thành token, từ token thành chuỗi theo thread, từ chuỗi thành xác suất, từ xác suất thành điểm của cửa sổ 0,5 s, và từ điểm thành quyết định báo. Công thức dưới đây là công thức của code đang chạy (\texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}detector/\allowbreak{}token\_\allowbreak{}model.py} trên cụm, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}lidds\_\allowbreak{}ml\_\allowbreak{}tokens.py} trên dataset; hai bản cho cùng xác suất tới sai số $10^{-12}$, có test kiểm).
+Hình~\ref{fig:token-model} tóm tắt mô hình. Phần còn lại của mục mô tả mô hình theo đúng thứ tự dữ liệu đi qua: từ một lần gọi syscall thành token, từ token thành chuỗi theo thread, từ chuỗi thành xác suất, từ xác suất thành điểm của cửa sổ 0,5 s, và từ điểm thành quyết định báo. Công thức dưới đây là công thức của code đang chạy (\texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}detector/\allowbreak{}token\_\allowbreak{}model.py} trên cụm, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}lidds\_\allowbreak{}token\_\allowbreak{}lm.py} trên dataset; hai bản cho cùng xác suất tới sai số $10^{-12}$, có test kiểm).
 
 \subsection{Từ syscall thành token}
 

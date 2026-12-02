@@ -1,5 +1,5 @@
 """LID-DS 2019 scenarios as LID-DS 2021 layout archives (protocol lidds2019-confirmation-v1), so
-``convert.py`` and ``scripts/analysis/lidds_evaluate_v2.py`` run on them unchanged.
+The token scripts (scripts/analysis/lidds_*.py) run on them unchanged.
 
 A 2019 scenario is ``<scenario>.tar.gz`` with ``<scenario>/<recording>.txt`` (sysdig text, one event per line:
 ``event_number HH:MM:SS.nnnnnnnnn cpu user_id process_name thread_id direction syscall args...``; no date, no process

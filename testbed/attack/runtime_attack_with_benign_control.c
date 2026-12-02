@@ -8,7 +8,7 @@
 // namespace, credential, filesystem, or network state. It must never be used
 // for training, calibration, threshold selection, or post-hoc policy tuning.
 /* =================================================================================================================
- * FIXTURE TẤN CÔNG + BINARY ĐỐI CHỨNG VÔ HẠI (tự viết; plan_matched_run.py biên dịch tĩnh thành runtime-attack-development).
+ * FIXTURE TẤN CÔNG + BINARY ĐỐI CHỨNG VÔ HẠI (tự viết; plan_run.py biên dịch tĩnh thành runtime-attack-development).
  * Cách gọi: <binary> MODE [SECONDS] [RATE] [SEED] [PAD] — lặp thao tác của MODE `RATE` lần/giây trong SECONDS giây.
  * 5 kịch bản tấn công (đều chỉ ảnh hưởng process của chính nó hoặc CHẮC CHẮN thất bại trước khi đổi trạng thái host):
  *   anonymous_mprotect_churn  : đổi quyền một trang nhớ ẩn danh RW → R → RW (kiểu chuẩn bị shellcode);

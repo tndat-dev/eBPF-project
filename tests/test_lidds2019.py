@@ -2,7 +2,7 @@ import io
 import tarfile
 import zipfile
 
-from sentinel_pulse.lidds import convert, lidds2019 as l19
+from sentinel_pulse.lidds import lidds2019 as l19, recordings
 
 NAMES = ['read', 'write', 'close', 'epoll_wait', 'openat', 'accept']
 
@@ -60,11 +60,11 @@ def test_scenario_archive_converts_and_exploit_times_are_the_strict_ones(tmp_pat
     assert summary['counts'] == {'training': 200, 'validation': 50, 'test/normal': 10, 'test/normal_and_attack': 3}
     assert summary['bad_lines'] == 263 and not summary['listed_but_missing']
     z = zipfile.ZipFile(out)
-    meta, sc = convert.recording(z.read('SCN/test/normal_and_attack/a0.zip'))
+    meta, sc = recordings.recording(z.read('SCN/test/normal_and_attack/a0.zip'))
     first = int(sc[0].split(' ', 1)[0]) / 1e9
     assert meta['exploit'] is True and abs(meta['time']['exploit'][0]['absolute'] - (first + 22)) < 1e-6
     assert abs(meta['time']['exploit_library'][0]['absolute'] - (first + 8)) < 1e-6
-    assert convert.exploit_times(meta) == [first + 22]
+    assert [e['absolute'] for e in meta['time']['exploit']] == [first + 22]
     splits = sorted({n.split('/')[1] for n in z.namelist()})
     assert splits == ['test', 'training', 'validation']
-    assert len(convert.entries(sc, {n: i for i, n in enumerate(NAMES)})[0]) == 40      # entry lines kept
+    assert sum(l.split(' ', 7)[6] == '>' for l in sc) == 40      # entry lines kept

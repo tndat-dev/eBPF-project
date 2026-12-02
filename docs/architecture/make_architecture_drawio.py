@@ -3,7 +3,7 @@
 sentinel-pulse-overview-en.drawio (one page, English, the paper's Figure 1) from the facts in the repository.
 
 Sources: thesis/chapters/design.tex and implementation.tex (system, RCA, alert path, cluster), README.md (nodes),
-sentinel_pulse/ebpf/* (probe, token layout), sentinel_pulse/pipeline/matched_worker.py (worker),
+sentinel_pulse/ebpf/* (probe, token layout), sentinel_pulse/pipeline/live_worker.py (worker),
 sentinel_pulse/protocol/lidds-ml-v5.json (+ amendments), lidds2019-development-v1 (+ amendment 1: lidds-ml-v5-t3),
 improvement-round-v1 (D1-D18) and pulse-live-final-v1 (the final live run), validation-evidence/, notes/STATE.md.
 State of 19/11/2026: the system of the final live run pulse-live-final-1119: lidds-ml-v5-t3 token model alone (top 3,
@@ -31,14 +31,14 @@ CODE = {
     'Allow-list cgroup': SP + 'ebpf/pulse_counter.bpf.c (map pulse_cgroups); nạp: pulse_counter_loader.c (refresh_targets)',
     'Loader C (pulse_counter_tokens_loader)': SP + 'ebpf/pulse_counter_loader.c',
     'sentinel-pulse-resolver': SP + 'collector/cgroup_resolver.py; unit: ' + SP + 'systemd/sentinel-pulse-resolver.service',
-    'Worker chấm điểm (pipeline/matched_worker.py, 3 core, 3 GB)': SP + 'pipeline/matched_worker.py, ' + SP + 'detector/token_model.py, '
+    'Worker chấm điểm (pipeline/live_worker.py, 3 core, 3 GB)': SP + 'pipeline/live_worker.py, ' + SP + 'detector/token_model.py, '
         + SP + 'collector/token_capture.py, ' + SP + 'pipeline/async_sink.py',
-    'Luồng decision local': SP + 'pipeline/matched_worker.py (stream_root)',
-    'Planner + launcher': SP + 'pipeline/plan_matched_run.py, scripts/launch_run.sh, scripts/k8s_events_record.py',
+    'Luồng decision local': SP + 'pipeline/live_worker.py (stream_root)',
+    'Planner + launcher': SP + 'pipeline/plan_run.py, scripts/launch_run.sh, scripts/k8s_events_record.py',
     'Job phân tích (.234)': 'scripts/analysis/',
-    'Tải normal (đánh giá)': SP + 'pipeline/matched_traffic.py, testbed/traffic/set_aims_traffic_regime.sh',
-    'Chiến dịch tấn công (đánh giá)': SP + 'attack/preview_campaign.py, testbed/attack/runtime_attack_with_benign_control.c',
-    'NFS .233: /sentinel-pulse': 'ghi bởi ' + SP + 'pipeline/matched_worker.py; nén: scripts/compress_raw_frames.py',
+    'Tải normal (đánh giá)': SP + 'pipeline/traffic.py, testbed/traffic/set_aims_traffic_regime.sh',
+    'Chiến dịch tấn công (đánh giá)': SP + 'attack/campaign.py, testbed/attack/runtime_attack_with_benign_control.c',
+    'NFS .233: /sentinel-pulse': 'ghi bởi ' + SP + 'pipeline/live_worker.py; nén: scripts/compress_raw_frames.py',
     'Repo git (GitHub, main)': 'scripts/sync_cluster_checkouts.sh',
     'Dữ liệu công khai (offline)': SP + 'lidds/, scripts/analysis/lidds_*.py',
     # page 2
@@ -56,34 +56,34 @@ CODE = {
     'Mỗi 0,5 s (MONOTONIC + 20 ms)': SP + 'ebpf/pulse_counter_loader.c (drain_grams, print_snapshots)',
     'Dòng JSON ra stdout (một frame)': 'proof: scripts/token_probe_proof.py, scripts/lineage_probe_proof.py',
     # page 3
-    'Dòng token_grams từ loader': SP + 'pipeline/matched_worker.py (run)',
+    'Dòng token_grams từ loader': SP + 'pipeline/live_worker.py (run)',
     'token_window (collector/token_capture.py)': SP + 'collector/token_capture.py (token_window, check_grams)',
     'Metadata resolver': SP + 'collector/cgroup_resolver.py; workload_key: ' + SP + 'collector/capture.py',
-    'CountTokenLM của workload': SP + 'detector/token_model.py (CountTokenLM); offline: scripts/analysis/lidds_ml_tokens.py',
+    'CountTokenLM của workload': SP + 'detector/token_model.py (CountTokenLM); offline: scripts/analysis/lidds_token_lm.py',
     'Điểm cửa sổ': SP + 'detector/token_model.py (CountTokenLM.window_score)',
     'TokenBranch (cfg tokens.models)': SP + 'detector/token_model.py (TokenBranch); ' + SP + 'collector/token_capture.py (MapOverflow)',
     'Bảng chữ select1f': SP + 'ebpf/pulse_token_ids.h, pulse_tokens.bpf.h; offline: scripts/analysis/lidds_token_cache.py',
-    'Decision = mô hình token của workload báo (một cửa sổ là đủ)': SP + 'pipeline/matched_worker.py (run)',
-    'NFS: segment 30 phút': SP + 'pipeline/matched_worker.py (run, TERMINAL.json)',
-    'Đĩa local của worker': SP + 'pipeline/matched_worker.py (stream_root)',
+    'Decision = mô hình token của workload báo (một cửa sổ là đủ)': SP + 'pipeline/live_worker.py (run)',
+    'NFS: segment 30 phút': SP + 'pipeline/live_worker.py (run, TERMINAL.json)',
+    'Đĩa local của worker': SP + 'pipeline/live_worker.py (stream_root)',
     'Ghi ngoài vòng chấm (async_sink)': SP + 'pipeline/async_sink.py (AsyncSink, AsyncState)',
-    'Khoá trước khi chấm': SP + 'pipeline/matched_worker.py (run), ' + SP + 'detector/token_model.py (TokenBranch)',
+    'Khoá trước khi chấm': SP + 'pipeline/live_worker.py (run), ' + SP + 'detector/token_model.py (TokenBranch)',
     # page 4
     # page 5
-    'LID-DS 2021 development + CB-DS': 'scripts/analysis/lidds_token_study.py, lidds_ml_token_crossfit.py',
+    'LID-DS 2021 development + CB-DS': 'scripts/analysis/lidds_token_study.py, lidds_token_crossfit.py',
     'LID-DS 2021 official': 'scripts/analysis/lidds2019_dev.py (official; v5 and t3)',
     'LID-DS 2019': 'scripts/analysis/lidds2019_dev.py, scripts/lidds2019_amendment1_run.sh',
     'Thu normal + fit trên cụm': 'scripts/launch_run.sh, scripts/analysis/token_branch_fit.py',
-    'Lượt live v4–v6': 'scripts/analysis/pulse_live_v4.py, native_stream.py',
+    'Lượt live v4–v6': 'scripts/analysis/live_results.py, native_stream.py',
     'Lượt live cuối (45 h)': 'scripts/launch_run.sh (REHEARSAL=1), ' + SP + 'protocol/pulse-live-final-v1.json',
-    'Ngưỡng': 'scripts/analysis/lidds_ml_v4.py (trimmed_gumbel), lidds_ml_v2.py (gumbel, threshold)',
+    'Ngưỡng': 'scripts/analysis/lidds_scoring.py (trimmed_gumbel, gumbel, threshold)',
     'Overhead probe token (token-probe-overhead-v1)': 'scripts/overhead_ab.sh, testbed/bench/syscall_bench.c, scripts/app_overhead_ab.py',
     'Gate cho binary vô hại (đã loại)': SP + 'detector/token_model.py (TokenBranch gate), scripts/analysis/token_branch_fit.py',
     # English page (paper)
     'eBPF probe (kernel)': SP + 'ebpf/',
     'Loader': SP + 'ebpf/pulse_counter_loader.c',
-    'Scoring worker': SP + 'pipeline/matched_worker.py, detector/token_model.py',
-    'Decisions': SP + 'pipeline/matched_worker.py',
+    'Scoring worker': SP + 'pipeline/live_worker.py, detector/token_model.py',
+    'Decisions': SP + 'pipeline/live_worker.py',
     'Resolver': SP + 'collector/cgroup_resolver.py',
     'Offline fit': 'scripts/analysis/token_branch_fit.py',
 }
@@ -269,7 +269,7 @@ def overview():
                    '0,5 s: dòng token_grams cho mỗi (cgroup, cửa sổ đã đóng)', kind='user', small=9)
     resolver = p.box(400, 480, 410, 100, 'sentinel-pulse-resolver', 'pod UID → container → cgroup → phiên bản workload',
                      kind='user', small=9)
-    worker = p.box(70, 605, 530, 175, 'Worker chấm điểm (pipeline/matched_worker.py, 3 core, 3 GB)',
+    worker = p.box(70, 605, 530, 175, 'Worker chấm điểm (pipeline/live_worker.py, 3 core, 3 GB)',
                    '• kiểm hợp đồng của cửa sổ token; gắn workload, Pod, container<br>'
                    '• mô hình ngôn ngữ 4-gram Witten-Bell của workload (khoá SHA-256)<br>'
                    '• điểm = trung bình 3 giá trị −ln p lớn nhất (top của MODELS.json)<br>'
@@ -415,7 +415,7 @@ def kernel():
 def worker():
     p = Page('3. Worker và mô hình token', 1720, 1210)
     p.title('Worker chấm điểm và mô hình token lidds-ml-v5-t3 trên cụm',
-            'pipeline/matched_worker.py, một unit systemd mỗi worker (3 core, 3 GB). Một mô hình ngôn ngữ mỗi workload; '
+            'pipeline/live_worker.py, một unit systemd mỗi worker (3 core, 3 GB). Một mô hình ngôn ngữ mỗi workload; '
             'một cửa sổ vượt ngưỡng của workload là báo động.')
     fr = p.box(20, 90, 300, 120, 'Dòng token_grams từ loader', 'mỗi 0,5 s, mỗi (cgroup, cửa sổ đã đóng): số sự kiện, '
                'danh sách (4 token, số lần)', kind='user', small=10)
@@ -496,8 +496,8 @@ def evaluation():
         if k:
             p.edge(ids[k - 1], ids[k], '', kind='eval' if kind != 'ml' else 'data')
     p.group(20, 290, 830, 420, 'Offline (máy phân tích .234, systemd-run có giới hạn bộ nhớ)', kind='eval', size=12)
-    p.box(40, 330, 380, 170, 'Chuyển đổi và chấm', 'sentinel_pulse/lidds: convert.py<br>'
-          'lidds_ml_token_alphabets.py (token), lidds_ml_token_crossfit.py (cross-fit)<br>'
+    p.box(40, 330, 380, 170, 'Chuyển đổi và chấm', 'sentinel_pulse/lidds: recordings.py<br>'
+          'lidds_token_alphabets.py (token), lidds_token_crossfit.py (cross-fit)<br>'
           'lidds_token_study.py (chọn trên development + CB-DS)<br>lidds2019_dev.py (official 2021 cho v5 và t3; 2019: split, '
           'development, holdout)', kind='user',
           align='left', small=10)
@@ -512,13 +512,13 @@ def evaluation():
           'worker, xoay điều kiện: off / A / B / C / D / D không giám sát<br>lần 1 fexit → va chạm kprobe Tetragon; '
           'lần 2 sys_exit; lần 3 đi ngược dentry; báo cáo, không đạt/trượt', kind='eval', align='left', small=10)
     p.group(870, 290, 830, 420, 'Trên cụm (lượt live)', kind='eval', size=12)
-    p.box(890, 330, 380, 170, 'Planner', 'plan_matched_run.py --token-build --token-models --admin-control --on-off --eventgen [--rehearsal] → '
+    p.box(890, 330, 380, 170, 'Planner', 'plan_run.py --token-build --token-models --admin-control --on-off --eventgen [--rehearsal] → '
           'CONFIG.json bất biến; launch_run.sh cài worker, traffic, campaign, bộ ghi sự kiện K8s (system unit)', kind='eval', align='left', small=10)
     p.box(1290, 330, 390, 170, 'Fit trước lượt live', 'token_branch_fit.py → MODELS.json (mô hình token + ngưỡng mỗi workload)<br>'
           '--extra-run: thêm normal của lượt trước, bỏ −5 s … +25 s quanh mỗi trial<br>khoá sha256 trước lượt live', kind='ml', align='left', small=10)
     p.box(890, 520, 380, 170, 'Chấm lượt live', 'trial phát hiện khi có báo động trong [start, start + 15 s]; đợt = '
           'báo động cùng container cách nhau < 15 s; gánh = đợt / replica-giờ ngoài khoảng campaign; Wilson, bootstrap '
-          'theo workload; pulse_live_v4.py, native_stream.py, live_attribution.py', kind='eval', align='left', small=10)
+          'theo workload; live_results.py, native_stream.py, live_attribution.py', kind='eval', align='left', small=10)
     p.box(1290, 520, 390, 170, 'Gate cho binary vô hại (đã loại)', 'mô hình gộp mọi workload, giữ 1–2 s sau execve, '
           'ngưỡng theo pha: không giữ được kết quả LID-DS (development 315–509/544) → hệ thống không có gate',
           kind='retired', align='left', small=10)

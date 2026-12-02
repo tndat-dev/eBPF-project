@@ -1,8 +1,3 @@
-# Candidate-training environment validated on 2026-08-15.
-# The generated model manifest records and enforces these exact versions.
+# Analysis environment of the token model (scripts/analysis); the live worker and the probe need only numpy.
 numpy==2.5.2
-scikit-learn==1.9.0
 scipy==1.18.0
-joblib==1.5.3
-threadpoolctl==3.6.0
-narwhals==2.24.0

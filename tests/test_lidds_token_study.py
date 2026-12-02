@@ -12,9 +12,9 @@ sys.path.insert(0, str(ROOT / 'tests'))
 sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
 sys.path.insert(0, str(ROOT))
 
-import test_lidds_evaluate_v2 as base  # noqa: E402
-import lidds_ml_token_alphabets as al  # noqa: E402
-import lidds_ml_token_crossfit as xf  # noqa: E402
+import lidds_fixture as base  # noqa: E402
+import lidds_token_alphabets as al  # noqa: E402
+import lidds_token_crossfit as xf  # noqa: E402
 import lidds_token_cache as tc  # noqa: E402
 import lidds_token_study as st  # noqa: E402
 from sentinel_pulse.detector.token_model import TOK_NONE, CountTokenLM  # noqa: E402
@@ -163,9 +163,9 @@ def test_budget_frontier_takes_the_most_detections_within_the_false_alarm_budget
 def test_gumbel_threshold_is_mean_plus_k_sigma_and_ad_accepts_gumbel_data():
     rng = np.random.default_rng(5)
     x = 3.0 - 2.0 * np.log(-np.log(rng.uniform(size=400)))
-    fit = st.m.gumbel(x)
+    fit = st.scoring.gumbel(x)
     k = np.sqrt(6) / np.pi * (-0.5772 - np.log(-np.log(1 - st.ALPHA)))
-    assert st.m.threshold(fit, st.ALPHA) == pytest.approx(np.mean(x) + k * np.std(x), rel=1e-9)
+    assert st.scoring.threshold(fit, st.ALPHA) == pytest.approx(np.mean(x) + k * np.std(x), rel=1e-9)
     _, p = st.ad_gumbel(x, draws=200)
     _, p_normal_tail = st.ad_gumbel(np.concatenate([x, np.full(40, x.max() * 3)]), draws=200)
     assert p > 0.05 > p_normal_tail
@@ -196,7 +196,7 @@ def test_scored_reads_the_development_part_and_the_registered_threshold(tmp_path
     assert r['attack_recordings'] == dev_attacks and 0 <= r['detected'] <= dev_attacks
     nor, att = scored.maxima()['SCN']
     assert len(att) == dev_attacks and len(nor) == r['normal_recordings']
-    t = st.m.threshold(scored.lid['SCN'].fit, st.ALPHA)
+    t = st.scoring.threshold(scored.lid['SCN'].fit, st.ALPHA)
     assert int((att > t).sum()) == r['detected'] and int((nor > t).sum()) == r['false_alarm_recordings']
 
 

@@ -2,9 +2,9 @@
 """Token design study (protocol token-design-study-v1 + amendment 1) on the fact-gram caches of lidds_token_cache.py.
 
 An alphabet is a *spec*: which syscall names keep their errno, their open information, their size bucket. A fact of the
-cache maps to a token of the spec on its own, so the grams, the cross-fitted models (lidds_ml_token_crossfit.py) and the
+cache maps to a token of the spec on its own, so the grams, the cross-fitted models (lidds_token_crossfit.py) and the
 window scores of any spec follow from the cache without reading the dataset again. Decisions reuse the registered code:
-lidds_ml_v2.score / threshold and lidds_ml_v4.trimmed_gumbel.
+lidds_scoring.py.
 
     gate   base spec = select1f: scores equal the stored cross-fit scores, decision reproduces lidds-ml-v5 development
     q1     39 hooked syscalls: leave-one-out, one-pass backward elimination to a smallest subset, add-one candidates
@@ -36,14 +36,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sentinel_pulse.detector.token_model import TOK_NONE, CountTokenLM, call_of  # noqa: E402
-import lidds_ml_token_alphabets as al  # noqa: E402
-import lidds_ml_v2 as m  # noqa: E402
-import lidds_ml_v4 as v4  # noqa: E402
+import lidds_token_alphabets as al  # noqa: E402
+import lidds_scoring as scoring  # noqa: E402
 import lidds_token_cache as tc  # noqa: E402
 
 signals = al.signals
-ALPHA = v4.ALPHA * v4.SHARES['T']                      # 0.00018, the registered level of the token model alone
-TRIM, FOLDS, N, TOP = v4.TOP_DROP, 5, 4, 10
+ALPHA = scoring.ALPHA * scoring.TOKEN_SHARE                      # 0.00018, the registered level of the token model alone
+TRIM, FOLDS, N, TOP = scoring.TOP_DROP, 5, 4, 10
 KEEP = dict(detected=530, false_alarm_recordings=6, latency_p95=1.52, cb_detected=891, cb_false_alarm_recordings=3)
 IMPROVE = 533
 ALIASES = ({'pread', 'pread64'}, {'pwrite', 'pwrite64'}, {'recv', 'recvfrom'}, {'send', 'sendto'})
@@ -259,11 +258,11 @@ class TokenScenario:
         a = self.a.get(name)
         if a is None or not len(a):
             return []
-        return sorted(a[a[:, self.i] > m.threshold(self.fit, alpha), 0].tolist())
+        return sorted(a[a[:, self.i] > scoring.threshold(self.fit, alpha), 0].tolist())
 
 
 def fit_gumbel(maxima, trim):
-    return v4.trimmed_gumbel(maxima, trim) if trim else m.gumbel(maxima)
+    return scoring.trimmed_gumbel(maxima, trim) if trim else scoring.gumbel(maxima)
 
 
 class Scored:
@@ -279,8 +278,8 @@ class Scored:
         self.cb = {s: load(s) for s in sorted(self.cbds['scenarios']) if (d / f'{s}.npz').exists()}
 
     def metrics(self, alpha=ALPHA, part='development'):
-        dev, per = m.score(self.lid, self.lidds, ('T',), alpha, part)
-        cb, _ = m.score(self.cb, self.cbds, ('T',), alpha, 'all')
+        dev, per = scoring.score(self.lid, self.lidds, ('T',), alpha, part)
+        cb, _ = scoring.score(self.cb, self.cbds, ('T',), alpha, 'all')
         return dict(detected=dev['detected'], false_alarm_recordings=dev['false_alarm_recordings'], latency_p95=dev['latency_p95'],
                     latency_p50=dev['latency_p50'], attack_recordings=dev['attack_recordings'], normal_recordings=dev['normal_recordings'],
                     detected_within_3s=dev['detected_within_3s'], recall_ci95=dev['recall_ci95'], false_alarm_ci95=dev['false_alarm_ci95'],
@@ -292,7 +291,7 @@ class Scored:
         out = {}
         for s, scn in self.lid.items():
             recs = self.lidds['scenarios'][s]['alarms']
-            wanted = m.part_filter(s, recs, 'development')
+            wanted = scoring.part_filter(s, recs, 'development')
             nor, att = [], []
             for name, r in recs.items():
                 if not wanted(name, r):
@@ -480,11 +479,11 @@ def gumbel_cdf(fit):
 
 def ad_gumbel(x, draws=2000, seed=1):
     """Anderson-Darling of the moment Gumbel, p-value by parametric bootstrap (the fit is repeated on every draw)."""
-    fit = m.gumbel(x)
+    fit = scoring.gumbel(x)
     stat = anderson_darling(x, gumbel_cdf(fit))
     rng = np.random.default_rng(seed)
     sims = fit[0] - fit[1] * np.log(-np.log(rng.uniform(size=(draws, len(x)))))
-    worse = sum(anderson_darling(s, gumbel_cdf(m.gumbel(s))) >= stat for s in sims)
+    worse = sum(anderson_darling(s, gumbel_cdf(scoring.gumbel(s))) >= stat for s in sims)
     return stat, (worse + 1) / (draws + 1)
 
 
@@ -517,7 +516,7 @@ def q3(a):
     scored = Scored(a, 'base')
     maxima = scored.maxima()
     normal = sum(len(nor) for nor, _ in maxima.values())
-    moment = lambda s, level: m.threshold(scored.lid[s].fit, level)
+    moment = lambda s, level: scoring.threshold(scored.lid[s].fit, level)
     calibration = []
     for alpha in GRID['alpha']:
         observed = sum(int((nor > moment(s, alpha)).sum()) for s, (nor, _) in maxima.items())
@@ -535,7 +534,7 @@ def q3(a):
         xi, ci, params = gev_shape(x)
         gev[s] = params
         fits[s] = dict(maxima=len(x), anderson_darling=stat, p=p, trimmed_anderson_darling=stat_t, trimmed_p=p_t, gev_shape=xi, gev_shape_ci95=ci,
-                       mean=float(np.mean(trimmed)), std=float(np.std(trimmed)), threshold=m.threshold(scn.fit, ALPHA))
+                       mean=float(np.mean(trimmed)), std=float(np.std(trimmed)), threshold=scoring.threshold(scn.fit, ALPHA))
     adjusted = holm(np.asarray([fits[s]['p'] for s in fits]))
     for s, q in zip(fits, adjusted):
         fits[s]['p_holm'] = float(q)
@@ -550,7 +549,7 @@ def q3(a):
         return x[k - 1] if k <= len(x) else np.inf
     rules = {
         'gumbel moments, trimmed (registered)': moment,
-        'gumbel moments, all maxima': lambda s, level: m.threshold(m.gumbel(held[s]), level),
+        'gumbel moments, all maxima': lambda s, level: scoring.threshold(scoring.gumbel(held[s]), level),
         'gumbel maximum likelihood': lambda s, level: float(stats.gumbel_r.ppf(1 - level, *mle[s])),
         'gev maximum likelihood': lambda s, level: float(stats.genextreme.ppf(1 - level, *gev[s])),
         'normal': lambda s, level: float(stats.norm.ppf(1 - level, *normal_fit[s])),
@@ -582,7 +581,7 @@ def q4(a):
     model = Scored(a, 'base')
     arms = dict(model=model, unseen_grams=Scored(a, 'base', 'unseen_grams'), unseen_any=Scored(a, 'base', 'unseen_any'))
     maxima = {k: v.maxima() for k, v in arms.items()}
-    thresholds = {k: (lambda s, level, v=v: m.threshold(v.lid[s].fit, level)) for k, v in arms.items()}
+    thresholds = {k: (lambda s, level, v=v: scoring.threshold(v.lid[s].fit, level)) for k, v in arms.items()}
     fronts = {k: frontier(maxima[k], thresholds[k], LEVELS) for k in arms}
     budgets = {k: {str(b): p for b, p in at_budgets(f).items()} for k, f in fronts.items()}
     registered = {k: v.metrics() for k, v in arms.items()}
@@ -600,7 +599,7 @@ def q4(a):
     stripped = seen.maxima()
     sim = {}
     for s in full:
-        t = m.threshold(model.lid[s].fit, ALPHA)                 # the model's registered threshold, not refitted
+        t = scoring.threshold(model.lid[s].fit, ALPHA)                 # the model's registered threshold, not refitted
         sim[s] = dict(attack_recordings=len(full[s][1]), detected=int((full[s][1] > t).sum()), detected_seen_only=int((stripped[s][1] > t).sum()),
                       normal_recordings=len(full[s][0]), false_alarms=int((full[s][0] > t).sum()), false_alarms_seen_only=int((stripped[s][0] > t).sum()))
     pooled = {k: sum(v[k] for v in sim.values()) for k in next(iter(sim.values()))}
@@ -629,7 +628,7 @@ def official(a):
     if any(ref[k] != v for k, v in OFFICIAL.items()) or round(ref['latency_p95'], 2) != 1.47:
         raise SystemExit(f'the base spec does not reproduce lidds-ml-v5 official: {ref}')
     ensure(a, {'smallest-subset': spec})
-    m.write_once(target, dict(schema='token-design-study-official-v1', protocol='sentinel_pulse/protocol/token-design-study-v1.json + amendment 1',
+    scoring.write_once(target, dict(schema='token-design-study-official-v1', protocol='sentinel_pulse/protocol/token-design-study-v1.json + amendment 1',
                               declared='official scoring of the smallest subset S* of q1, a reuse of LID-DS 2021 official',
                               smallest_subset=q['smallest_subset'], removed=q['removed'], base=ref,
                               subset=Scored(a, 'smallest-subset').metrics(part='official')))
@@ -646,12 +645,12 @@ def main():
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--lidds-alarms', type=Path, required=True)
     ap.add_argument('--cbds-alarms', type=Path, required=True)
-    ap.add_argument('--reference', type=Path, help='gate: directory of the stored lidds_ml_token_crossfit.py scores')
+    ap.add_argument('--reference', type=Path, help='gate: directory of the stored lidds_token_crossfit.py scores')
     ap.add_argument('--spec-from', type=Path, help='official: q1.json of the development study')
     ap.add_argument('--jobs', type=int, default=12)
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    a.docs = (m.load(a.lidds_alarms), m.load(a.cbds_alarms))
+    a.docs = (scoring.load(a.lidds_alarms), scoring.load(a.cbds_alarms))
     STEPS[a.step](a)
 
 

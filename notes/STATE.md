@@ -6,6 +6,7 @@ git: `git show 8b1bc44:SENTINEL_PULSE_STATUS.md` (tương tự với ba file kia
 
 ## Mục tiêu và quyết định đang áp dụng
 
+- **02/12: mô hình đếm (cây + support) đã gỡ khỏi HEAD theo yêu cầu chủ đồ án; code t3 đã đổi tên (bảng trong `validation-evidence/REMOVED_CODE.md`). Mọi lệnh khởi chạy cũ trong file này (CANDIDATE, POLICY, V3_COUNTS…) không còn dùng được; lệnh hiện tại: đầu file `scripts/launch_run.sh`.**
 - Mục tiêu: ML học từ normal phát hiện blind attack; recall ≥ 95%, precision ≥ 95%, p95 ≤ 3 s; binary vô hại và gánh cảnh
   báo càng thấp càng tốt. Luật (tripwire, novelty, bỏ phiếu) chỉ thêm sau khi ML chốt, để so sánh có/không có luật (01/11).
 - Quy trình: chọn trên LID-DS 2021 development + CB-DS → official LID-DS 2021 → live blind → LID-DS 2019 cuối cùng.

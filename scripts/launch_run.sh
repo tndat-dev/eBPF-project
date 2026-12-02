@@ -11,11 +11,11 @@
 #
 # =================================================================================================================
 # launch_run.sh — KHỞI CHẠY MỘT LƯỢT LIVE (chạy trên .234, user dat, từ thư mục snapshot $SNAP). Các bước:
-#   plan    : dựng CONFIG.json (pipeline/plan_matched_run.py), biên dịch fixture tấn công.
-#   workers : trên từng worker, tạo thư mục decision local rồi cài + bật unit worker (pipeline/matched_services.py).
+#   plan    : dựng CONFIG.json (pipeline/plan_run.py), biên dịch fixture tấn công.
+#   workers : trên từng worker, tạo thư mục decision local rồi cài + bật unit worker (pipeline/install_services.py).
 #   rca     : chờ 3 worker chạy, chép snapshot cho RCA, ghi config RCA, cài unit rca-<run> (rca/service.py).
 #   bridge  : dựng alert bridge (scripts/alert_bridge.sh → ops/alert_bridge.py) đẩy cảnh báo tới Alertmanager.
-#   master  : cài unit traffic (lịch tải) và campaign (attack/preview_campaign.py).
+#   master  : cài unit traffic (lịch tải) và campaign (attack/campaign.py).
 #   traffic : chỉ bộ sinh tải — dùng cho lượt thu normal (không campaign).
 #   all     : plan → workers → rca → bridge → master.
 # =================================================================================================================
@@ -33,7 +33,7 @@ export SSHPASS=$LAB_SSH_PASSWORD
 
 as_root() { printf '%s\n' "$LAB_SSH_PASSWORD" | sudo -S -p '' "$@"; }
 
-# Bước plan: ghép cờ dòng lệnh từ biến môi trường rồi gọi plan_matched_run (mọi giá trị ghim nằm trong CONFIG.json).
+# Bước plan: ghép cờ dòng lệnh từ biến môi trường rồi gọi plan_run (mọi giá trị ghim nằm trong CONFIG.json).
 plan() {
   cd /tmp
   flags=(--token-build "$TOKEN_BUILD" --stream-root "$STREAM_ROOT")
@@ -49,7 +49,7 @@ plan() {
   [ "${REHEARSAL:-0}" = 1 ] && flags+=(--rehearsal)
   [ -n "${TRAFFIC_PROFILE:-}" ] && flags+=(--traffic-profile "$TRAFFIC_PROFILE")
   [ -n "${ATTACKER_KUBECONFIG:-}" ] && flags+=(--attacker-kubeconfig "$ATTACKER_KUBECONFIG")
-  PYTHONPATH=$SNAP /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.plan_matched_run \
+  PYTHONPATH=$SNAP /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.plan_run \
     --source "$SNAP" --root "$ROOT" --run-id "$RUN" --fixture "$FIXTURE" --seconds "$SECONDS_TOTAL" "${flags[@]}"
 }
 
@@ -61,7 +61,7 @@ workers() {
       "dat@$host" "sudo -S -p '' install -d -o root -g dat -m 2750 $STREAM_ROOT/$RUN" <<<"$LAB_SSH_PASSWORD"
     sshpass -e ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/dat/.ssh/known_hosts "dat@$host" \
       "cd /tmp && sudo -S -p '' env PYTHONPATH=$SNAP /opt/sentinel-pulse/runtime-venv/bin/python \
-       -m sentinel_pulse.pipeline.matched_services --config $ROOT/CONFIG.json --role worker" <<<"$LAB_SSH_PASSWORD"
+       -m sentinel_pulse.pipeline.install_services --config $ROOT/CONFIG.json --role worker" <<<"$LAB_SSH_PASSWORD"
   done
 }
 
@@ -160,7 +160,7 @@ events() {
 
 traffic() {
   cd /tmp
-  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.matched_services \
+  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.install_services \
     --config "$ROOT/CONFIG.json" --role traffic
   events    # a normal capture records Kubernetes events too (load-diurnal-v1)
 }
@@ -168,9 +168,9 @@ traffic() {
 # Bước master: bộ sinh tải + campaign (campaign tự chờ hết 90 phút đầu lượt rồi mới bắt đầu trial).
 master() {
   cd /tmp
-  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.matched_services \
+  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.install_services \
     --config "$ROOT/CONFIG.json" --role traffic
-  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.matched_services \
+  as_root env PYTHONPATH="$SNAP" /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.install_services \
     --config "$ROOT/CONFIG.json" --role campaign --credential "$CREDENTIAL"
   events
 }

@@ -4,7 +4,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from sentinel_pulse.attack import preview_campaign as pc  # noqa: E402
+from sentinel_pulse.attack import campaign as pc  # noqa: E402
 
 ITEM = dict(seed=61501)
 
@@ -34,7 +34,7 @@ def test_new_admin_set_shares_no_tool_with_the_old_one():
 def test_live_analysis_labels_the_lotl_interval(tmp_path):
     import json
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'analysis'))
-    import pulse_live_v4 as live
+    import live_results as live
     rows = [dict(label='attack_lotl', start_at=1.0, pod_uid='p', container_name='c', trial_id='3:lotl', workload_key='w'),
             dict(label='attack', start_at=2.0, pod_uid='p', container_name='c', trial_id='3:attack', workload_key='w')]
     (tmp_path / 'INTERVALS.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows))
@@ -44,13 +44,13 @@ def test_live_analysis_labels_the_lotl_interval(tmp_path):
 
 def test_dilution_trials_are_extra_items_at_one_rate():
     import re
-    from sentinel_pulse.pipeline.plan_matched_run import WORKLOADS, SCENARIOS, trial_schedule
+    from sentinel_pulse.pipeline.plan_run import WORKLOADS, SCENARIOS, trial_schedule
     schedule = trial_schedule((6, 12), dilution_pads=(300,), dilution_rate=12, on_off=(10,), on_off_rate=12)
     assert len(schedule) == len(WORKLOADS) * len(SCENARIOS) * 4
     pads = [i for i in schedule if i.get('pad')]
     assert len(pads) == 105 and {i['rate_per_second'] for i in pads} == {12} and {i['pad'] for i in pads} == {300}
     assert schedule == trial_schedule((6, 12), dilution_pads=(300,), dilution_rate=12, on_off=(10,), on_off_rate=12)
-    campaign = (Path(__file__).resolve().parents[1] / 'sentinel_pulse/attack/preview_campaign.py').read_text()
+    campaign = (Path(__file__).resolve().parents[1] / 'sentinel_pulse/attack/campaign.py').read_text()
     # PAD 0 without on-off keeps the earlier argv; an on-off trial passes PAD (0) and its period (improvement-round-v1 D12)
     assert "*([str(item.get('pad') or 0)] if item.get('pad') or item.get('on_off') else [])" in campaign
     assert "*([str(item['on_off'])] if item.get('on_off') else [])" in campaign
@@ -59,7 +59,7 @@ def test_dilution_trials_are_extra_items_at_one_rate():
 
 
 def test_eventgen_step_and_outcome():
-    from sentinel_pulse.attack.preview_campaign import EVENTGEN_ACTIONS, eventgen_outcome, step_order
+    from sentinel_pulse.attack.campaign import EVENTGEN_ACTIONS, eventgen_outcome, step_order
     assert len(EVENTGEN_ACTIONS) == 14 and len(set(EVENTGEN_ACTIONS)) == 14
     assert eventgen_outcome(b'INFO action executed action=syscall.X') == 'executed'
     assert eventgen_outcome(b'ERRO action error error="permission denied"') == 'error'
@@ -69,7 +69,7 @@ def test_eventgen_step_and_outcome():
 
 
 def test_rehearsal_takes_one_trial_of_each_kind():
-    from sentinel_pulse.pipeline.plan_matched_run import REHEARSAL_TARGETS, rehearsal_schedule
+    from sentinel_pulse.pipeline.plan_run import REHEARSAL_TARGETS, rehearsal_schedule
     sched = [dict(workload_controller=c, rate_per_second=r, scenario='s', seed=1) for c in REHEARSAL_TARGETS for r in (0.1, 1, 6, 12, 24)]
     sched += [dict(workload_controller=c, rate_per_second=12, scenario='s', seed=1, pad=300) for c in REHEARSAL_TARGETS]
     sched += [dict(workload_controller=c, rate_per_second=12, scenario='s', seed=1, on_off=10) for c in REHEARSAL_TARGETS]
@@ -80,7 +80,7 @@ def test_rehearsal_takes_one_trial_of_each_kind():
 
 
 def test_b3_attack_steps_of_even_trials_use_the_leaked_identity():
-    from sentinel_pulse.attack.preview_campaign import attacker_identity
+    from sentinel_pulse.attack.campaign import attacker_identity
     assert attacker_identity({}, 2) == ('operator', ['kubectl'])
     cfg = {'attacker_kubeconfig': '/home/dat/.kube/b3.kubeconfig'}
     assert attacker_identity(cfg, 4) == ('leaked-token', ['kubectl', '--kubeconfig', '/home/dat/.kube/b3.kubeconfig'])

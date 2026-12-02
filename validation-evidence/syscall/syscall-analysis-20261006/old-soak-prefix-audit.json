@@ -1,8 +1,0 @@
-{
-  "errors": {
-    "10.1.16.237": "RuntimeError",
-    "10.1.16.238": "RuntimeError",
-    "10.1.16.239": "RuntimeError"
-  },
-  "workers": {}
-}

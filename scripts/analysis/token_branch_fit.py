@@ -2,7 +2,7 @@
 """Fit the lidds-ml-v3 token branch on a normal capture of the cluster (worker tokens.jsonl), for the worker's
 ``tokens.models``.
 
-Per workload: the token model (sentinel_pulse/detector/token_model.py, = lidds_ml_tokens.TokenLM) learns every window
+Per workload: the token model (sentinel_pulse/detector/token_model.py, = lidds_token_lm.TokenLM) learns every window
 of the training span; the threshold is the moment-Gumbel of lidds-ml-v3 fitted not on recording maxima (the cluster
 has no recordings) but on the maxima of fixed time blocks of each container over the validation span (design report
 section 3), at alpha / 3 (one of three branches). A workload with fewer than --minimum-blocks validation blocks gets no
@@ -11,7 +11,7 @@ model. The spans and alpha come from the run's registered protocol; this script 
 With --folds K the branch is lidds-ml-v4's (sentinel_pulse/protocol/pulse-live-v3-v1-amendment-2.json): the final model
 learns training + validation, the two spans together are cut into contiguous chunks of --fold-seconds dealt to K folds
 in turn, each chunk is scored by the model of the other folds, and the threshold is the moment-Gumbel of those held-out
-block maxima without their top 1 % (rule R4 of lidds_ml_v4.py), at alpha x --share.
+block maxima without their top 1 % (rule R4, lidds_scoring.trimmed_gumbel), at alpha x --share.
 
     python3 token_branch_fit.py --run-root ROOT --train START END --validation START END --alpha 0.0002 \
         --block 60 --output DIR [--jobs 8 --work /var/tmp/...] [--folds 5 --fold-seconds 1800 --share 0.9]
@@ -44,14 +44,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from sentinel_pulse.detector.token_model import TOP, CountTokenLM, has_execve, strip  # noqa: E402
-from lidds_ml_v2 import gumbel, threshold  # noqa: E402
+from lidds_scoring import gumbel, threshold  # noqa: E402
 
 TOP_DROP = 0.01
 
 
 # Gumbel theo moment (μ, β) trên các cực đại đã bỏ 1% lớn nhất (ít nhất 1 giá trị).
 def trimmed_gumbel(maxima, drop=TOP_DROP):
-    """Moment Gumbel without the top share of the maxima, at least one (rule R4, as lidds_ml_v4.trimmed_gumbel)."""
+    """Moment Gumbel without the top share of the maxima, at least one (rule R4, as lidds_scoring.trimmed_gumbel)."""
     x = np.sort(np.asarray(maxima, float))
     return gumbel(x[:max(2, len(x) - max(1, int(round(len(x) * drop))))])
 

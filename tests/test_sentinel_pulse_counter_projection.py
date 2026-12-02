@@ -2,13 +2,13 @@ import re
 from pathlib import Path
 
 
-from sentinel_pulse.collector.features import TRACKED_SYSCALLS
+from sentinel_pulse.collector.watched import TRACKED_SYSCALLS
 
 ROOT = Path(__file__).resolve().parents[1]
 EBPF = ROOT / "sentinel_pulse" / "ebpf"
 
 
-def test_projection_tracked_order_matches_249_feature_schema():
+def test_kernel_ids_match_the_tracked_syscalls():
     rows = re.findall(r"X\((\d+), (\d+)\)", (EBPF / "pulse_counter_ids.h").read_text())
     assert [(int(i), int(s)) for i, s in rows] == [
         (identifier, slot) for slot, identifier in enumerate(TRACKED_SYSCALLS)

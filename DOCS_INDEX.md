@@ -4,33 +4,19 @@
 
 1. [notes/STATE.md](notes/STATE.md) — trạng thái hiện tại (quyết định, kết quả mới nhất, dữ liệu, việc tiếp); [notes/WORKLOG.md](notes/WORKLOG.md) — nhật ký từng bước từ 07/11.
 2. Bốn file trạng thái cũ (Pulse, syscall, RCA, rule) (xoá ngày 07/11; toàn văn trong git: `git show 8b1bc44:<tên file>`).
-5. [TODO.md](TODO.md) — danh sách việc theo mức ưu tiên.
-6. [RESEARCH_IDEAS.md](RESEARCH_IDEAS.md) — đánh giá tổng thể (điểm mạnh, khoảng cách G1–G9, đề xuất, % tiến độ),
-   ý tưởng từ tài liệu (R1–R8, A1–D1), công trình liên quan và nguồn.
 7. [README.md](README.md) gốc — hướng dẫn đọc repo: thứ tự đọc, cách đánh số mục, từ con số trong báo cáo tới biên nhận, script và luật đăng ký trước; những gì không nằm trong git.
 7b. [notes/CODE_READING_GUIDE.md](notes/CODE_READING_GUIDE.md) — **đường đọc code** để hiểu hệ thống từ gốc: đọc file nào theo thứ tự nào (kernel→probe→mô hình→chọn offline→chạy online→validate live→luật/RCA), mỗi file làm gì và nối nhau ra sao, bản đồ thư mục, từ điển khái niệm.
 8. [references/README.md](references/README.md) — danh mục bài báo và nguồn đã trích (`catalog.json`, SHA-256 của bản PDF đã tải).
    [references/KNOWLEDGE_SYNTHESIS.md](references/KNOWLEDGE_SYNTHESIS.md) — tri thức tổng hợp từ 70 bài theo chủ đề luận văn (CUSUM, conformal, gộp p-value/FDR, HIDS syscall, mô hình, provenance/RCA, eBPF, phương pháp đánh giá): bảo đảm lý thuyết, số liệu tác giả báo cáo, chỗ đồ án dùng, câu được nói và giới hạn.
 9. README trong từng thư mục (`sentinel_pulse/`, `testbed/`, `validation-evidence/` và các thư mục `results-*`) — hướng dẫn code và nguồn gốc biên nhận, không phải báo cáo tiến độ.
-   `docs/figures/README.md` — hình cho luận văn và paper, sinh lại từ biên nhận.
 10. [docs/AUDIT.md](docs/AUDIT.md) — rà soát số liệu (25/10, mở rộng 29/10): số chủ chốt của báo cáo và luận văn tính lại từ biên nhận
    (`scripts/audit/headline_numbers.py`, chạy trong bộ test) và số trích từ tài liệu so với PDF (`scripts/audit/literature_numbers.py`).
 
 ## Luận văn
 
 - [thesis/](thesis/README.md) — luận văn bằng LaTeX (từ 29/10; build: `cd thesis && tectonic main.tex`, PDF không đưa vào git).
-  8 chương, tài liệu tham khảo sinh từ `references/catalog.json`, hình lấy từ `docs/figures/`. Số liệu lấy từ biên nhận.
+  8 chương, tài liệu tham khảo sinh từ `references/catalog.json`, hình lấy từ `docs/architecture/export/`. Số liệu lấy từ biên nhận.
   Bản nháp trên Claude Docs trước đó đã ngừng cập nhật.
-
-## Nghiên cứu theo chủ đề
-
-
-- [reports/Cải thiện Pulse trên LID DS.md](reports/Cải%20thiện%20Pulse%20trên%20LID%20DS.md) (29/10) — vì sao Pulse bỏ sót trên LID-DS 2021,
-  kết quả đã công bố, kỹ thuật cải thiện và lộ trình 4 bậc; là cơ sở của protocol `lidds-evaluation-v2` (Pulse 5.32).
-  Ghi chú nguồn từng phần: [research_notes/Cải thiện Pulse trên LID DS/](research_notes/Cải%20thiện%20Pulse%20trên%20LID%20DS/).
-- [reports/Giảm gắn cờ binary vô hại.md](reports/Giảm%20gắn%20cờ%20binary%20vô%20hại.md) (30/10) — hướng giảm việc Pulse gắn cờ process vô hại mới
-  (truy vết process, đặc trưng hành vi, thực hành của công cụ runtime, phương pháp học và đánh giá) và kế hoạch xếp hạng;
-  ghi chú nguồn: [research_notes/Giảm gắn cờ binary vô hại/](research_notes/Giảm%20gắn%20cờ%20binary%20vô%20hại/).
 
 ## Báo cáo buổi họp (bản chụp tại ngày họp, không cập nhật)
 
@@ -49,5 +35,5 @@
 ## Bằng chứng
 
 `validation-evidence/` chứa biên nhận, checksum và kết quả nhỏ của từng lượt chạy
-(`pulse/`, `syscall/`, `rca/`, `results-20261018/` … `results-20261029/`). Không sửa file đã niêm phong để chỉnh báo cáo;
+(`results-<ngày>/`; biên nhận tháng 10 của hệ thống cũ đã gỡ, xem `validation-evidence/REMOVED_CODE.md`). Không sửa file đã niêm phong để chỉnh báo cáo;
 dữ liệu lớn nằm trên NFS của cụm (`/mnt/sentinel-pulse-archive`).

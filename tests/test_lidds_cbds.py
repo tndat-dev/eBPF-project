@@ -1,10 +1,8 @@
-import gzip
-import json
 import zipfile
 
 import pytest
 
-from sentinel_pulse.lidds import cbds, convert
+from sentinel_pulse.lidds import cbds, recordings
 
 NAMES = ['read', 'write', 'close', 'epoll_wait', 'futex', 'openat']
 
@@ -75,14 +73,7 @@ def test_archive_has_the_lidds_layout_and_converts(tmp_path, release):
                            'test/normal_and_attack:recordings': 3}
     assert s['recordings_with_other_events'] == 3 and s['empty_recordings'] == []
     z = zipfile.ZipFile(out)
-    meta, sc = convert.recording(z.read('CB-DS/test/normal_and_attack/M-MKNOD_2.zip'))
+    meta, sc = recordings.recording(z.read('CB-DS/test/normal_and_attack/M-MKNOD_2.zip'))
     assert meta['exploit'] is True and meta['cbds'] == {'attack': 'M-MKNOD'}
-    assert convert.exploit_times(meta) == [int(sc[0].split(' ')[0]) / 1e9]          # exploit = first kept event
+    assert [e['absolute'] for e in meta['time']['exploit']] == [int(sc[0].split(' ')[0]) / 1e9]          # exploit = first kept event
     assert all(' dockerd ' not in l and ' sh ' not in l for l in sc)
-    header = tmp_path / 'unistd.h'
-    header.write_text('\n'.join(f'#define __NR_{n} {i}' for i, n in enumerate(NAMES + [f'x{j}' for j in range(320)])) + '\n')
-    doc = convert.convert_scenario(out, tmp_path / 'conv' / 'CB-DS', header=header)
-    assert doc['counts']['test-normal_and_attack:recordings'] == 3 and doc['unmapped_names'] == {}
-    with gzip.open(tmp_path / 'conv' / 'CB-DS' / 'test-normal_and_attack.jsonl.gz', 'rt') as f:
-        row = json.loads(f.readline())
-    assert row['workload_key'] == 'production/lid-ds-cb-ds:victim' and row['lidds']['exploit_at'] is not None

@@ -10,7 +10,7 @@ restart, probe and operator updates (not secret-store validation, policy reports
 import argparse, collections, datetime, json, sys
 from pathlib import Path
 sys.path.insert(0, '/home/dat/eBPF-project/scripts/analysis')
-import pulse_live_v4 as live
+import live_results as live
 import burden_context as bc
 
 OPS = {'ScalingReplicaSet', 'SuccessfulRescale', 'Killing', 'Scheduled', 'Pulled', 'Created', 'Started', 'Unhealthy',

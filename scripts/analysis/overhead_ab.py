@@ -6,7 +6,7 @@ Per node and syscall mode: median ns/op per condition over the rounds; overhead 
 95 % CI over rounds (rounds are the unit: conditions rotate within a round). With a second probe build
 (``monitored2``, exec-intent-v1 P1) also its overhead against ``off`` and against ``monitored`` (the extra cost of
 the second build on the same monitored path). With the token probe (tokB, tokC, tokD, tokD_filtered) also each
-token condition against ``monitored``, condition A of reports/Thiết kế probe token Pulse.md.
+token condition against ``monitored``, condition A of the probe design report (removed, see validation-evidence/REMOVED_CODE.md).
 """
 # Phân tích chi phí probe từ scripts/overhead_ab.sh: trung vị ns/thao tác theo điều kiện, tỉ lệ ghép theo vòng, bootstrap.
 import argparse

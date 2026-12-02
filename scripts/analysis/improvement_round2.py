@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lidds2019_dev as d19  # noqa: E402
 import lidds2019_token as l19  # noqa: E402
-import lidds_ml_v2 as m  # noqa: E402
+import lidds_scoring as scoring  # noqa: E402
 import lidds_token_study as st  # noqa: E402
 
 ALPHA, TRIM, TOP = 0.0003, 0.005, 3
@@ -54,7 +54,7 @@ def make(scores_dir, cls=st.TokenScenario):
 
 
 def lidds2021(out21, sid, alarms, cls=st.TokenScenario):
-    a = SimpleNamespace(out=str(out21), docs=(m.load(alarms[0]), m.load(alarms[1])))
+    a = SimpleNamespace(out=str(out21), docs=(scoring.load(alarms[0]), scoring.load(alarms[1])))
     s = st.Scored(a, sid, f'top{TOP}', TRIM)
     mk = make(Path(out21) / 'scores' / sid, cls)
     s.lid = {k: mk(k) for k in s.lid}

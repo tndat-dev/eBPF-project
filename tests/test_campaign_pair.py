@@ -8,7 +8,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import sentinel_pulse.attack.preview_campaign as pc  # noqa: E402
+import sentinel_pulse.attack.campaign as pc  # noqa: E402
 
 
 class FakeRuntime:

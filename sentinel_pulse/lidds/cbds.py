@@ -1,5 +1,5 @@
 """CB-DS (container breakout dataset, El Khairi et al., CCSW 2022) as one LID-DS 2021 scenario archive
-(protocol cbds-confirmation-v1), so convert.py and scripts/analysis/lidds_evaluate_v2.py run on it unchanged.
+(protocol cbds-confirmation-v1), so the token scripts (scripts/analysis/lidds_*.py) run on it unchanged.
 
 The release (``CB-DS/NORMAL/*.scap``: 1,700 recordings of an E-shop Apache container; ``CB-DS/<attack>/*.scap``:
 9 breakout scenarios x 99) has no split and no exploit time. The archive ``CB-DS.zip`` holds:

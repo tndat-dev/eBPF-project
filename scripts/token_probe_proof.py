@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collector proof of the token probe build (make tokens) on one worker, as root, in an isolated cgroup.
 
-The worker refuses a build without a valid proof bound to its kernel and artifact hashes (pipeline/matched_worker.py).
+The worker refuses a build without a valid proof bound to its kernel and artifact hashes (pipeline/live_worker.py).
 This proof repeats the matched build's checks and adds the token ones:
 
 - seccomp path (as the 15/10 matched proof): the visibility fixture's 20 setns and 20 seccomp calls are counted and

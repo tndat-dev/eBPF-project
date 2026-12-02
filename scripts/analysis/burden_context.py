@@ -2,7 +2,7 @@
 """improvement-round-v1 D10 (incident grouping) and D11 (replica consensus) on finished live runs, token arm T.
 
 Episodes are the alarms of one container on the normal span (outside the selection and the campaign) merged when less
-than 15 s apart, as pulse_live_v4.episodes_per_workload. Then:
+than 15 s apart, as live_results.episodes_per_workload. Then:
 
 - D11: an episode is "multi-replica" when another replica of the same workload alarms within DELTA seconds of it (the
   workload changed as a whole: an aged model, a rollout); otherwise "single-replica" (the attack-candidate channel). The
@@ -25,7 +25,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import pulse_live_v4 as live  # noqa: E402
+import live_results as live  # noqa: E402
 
 DELTA = 5.0
 GAP = 600.0

@@ -23,7 +23,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lidds_token_study as st  # noqa: E402
 
-m = st.m
+scoring = st.scoring
 COLUMNS = ['window_end', 'rate']
 KEEP = dict(detected=530, false_alarm_recordings=12, cb_detected=891, cb_false_alarm_recordings=3)
 SEEN_ONLY_MIN = 6
@@ -125,12 +125,12 @@ class Either:
 
 # amendment-3: split the total alpha between the two branches (v4-style 0.9/0.1) so the combined false-alarm budget
 # is the v4 total, not doubled. The model keeps its registered 0.00018; the rate branch gets the freed 0.1 share.
-A_MODEL = st.ALPHA                                           # 0.00018 = v4.ALPHA * SHARES['T']
-A_RATE = st.v4.ALPHA * (1.0 - st.v4.SHARES['T'])            # 0.00002, the 0.1 share
+A_MODEL = st.ALPHA                                           # 0.00018 = ALPHA * TOKEN_SHARE
+A_RATE = scoring.ALPHA * (1.0 - scoring.TOKEN_SHARE)            # 0.00002, the 0.1 share
 
 
 class EitherSplit:
-    """model-or-rate with a fixed per-branch alpha (ignores the alpha m.score passes)."""
+    """model-or-rate with a fixed per-branch alpha (ignores the alpha scoring.score passes)."""
 
     def __init__(self, rate, model, a_rate=A_RATE, a_model=A_MODEL):
         self.rate, self.model, self.a_rate, self.a_model = rate, model, a_rate, a_model
@@ -153,7 +153,7 @@ def evaluate(out_dir, docs):
         both = {s: Either(rate[s], model[s]) for s in names}
         both_split = {s: EitherSplit(rate[s], model[s]) for s in names}
         for arm, scns in (('rate', rate), ('model', model), ('model_or_rate', both), ('model_or_rate_split', both_split)):
-            pooled, per = m.score(scns, doc, ('T',), st.ALPHA, part)
+            pooled, per = scoring.score(scns, doc, ('T',), st.ALPHA, part)
             arms.setdefault(arm, {})['lidds' if doc is lidds else 'cbds'] = dict(
                 detected=pooled['detected'], attack_recordings=pooled['attack_recordings'],
                 false_alarm_recordings=pooled['false_alarm_recordings'], normal_recordings=pooled['normal_recordings'],
@@ -188,7 +188,7 @@ def main():
         for s in pool.imap_unordered(task, [(str(c), str(a.out)) for c in caches], chunksize=1):
             print('scored', s, flush=True)
     doc = dict(schema='ml-final-study-v1-rate-signal', protocol='sentinel_pulse/protocol/ml-final-study-v1.json',
-               **evaluate(a.out, (m.load(a.lidds_alarms), m.load(a.cbds_alarms))))
+               **evaluate(a.out, (scoring.load(a.lidds_alarms), scoring.load(a.cbds_alarms))))
     (a.out / 'rate-signal.json').write_text(json.dumps(doc, indent=1, default=float))
     print(json.dumps(dict(joins=doc['joins'], **{k: {p: (v[p]['detected'], v[p]['false_alarm_recordings']) for p in v}
                                                   for k, v in doc['arms'].items()})))

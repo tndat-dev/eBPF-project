@@ -74,5 +74,5 @@ class ResolverNamespaceListTests(unittest.TestCase):
         self.assertEqual(only, {'u1'})
 
     def test_collectors_watch_production(self):
-        from sentinel_pulse.collector.capture import WATCHED_NAMESPACES
+        from sentinel_pulse.collector.watched import WATCHED_NAMESPACES
         self.assertEqual(set(WATCHED_NAMESPACES), {'production'})

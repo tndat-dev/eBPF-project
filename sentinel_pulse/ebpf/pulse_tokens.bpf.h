@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-/* Token probe of lidds-ml-v3 (reports/Thiết kế probe token Pulse.md): per-thread select1f tokens and a per-cgroup,
+/* Token probe of lidds-ml-v3 (the probe design report (removed, see validation-evidence/REMOVED_CODE.md)): per-thread select1f tokens and a per-cgroup,
  * per-0.5 s window count of token 4-grams. Included by pulse_counter.bpf.c under PULSE_TOKENS, after the maps; the
  * thread history lives in pulse_task_state (pulse_last_syscall), which sys_enter already looks up. */
 /* ===================================================================================================================

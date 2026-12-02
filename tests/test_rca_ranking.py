@@ -1,7 +1,7 @@
 import pytest
 
 from sentinel_pulse.rca.ranking import ground_truth_rank, hit_rates, rank_suspects, workload_of
-from sentinel_pulse.rca.runtime_events import POLICY, normalize_runtime_event
+from sentinel_pulse.rca.runtime_events import normalize_runtime_event
 from sentinel_pulse.rca.runtime_tree import build_runtime_tree, render_runtime_markdown
 
 from test_rca_runtime_events import record, trigger

@@ -2,7 +2,7 @@
 """b3-audit-v1 (sentinel_pulse/protocol/b3-audit-v1.json): Kubernetes API audit rules beside the model.
 
 Systems on the trial intervals of one B3 run (an alarm counts when it falls in [start, start + 15 s] of the step):
-  M                 the model alone: live alarms of the alert path (arm T of pulse_live_v4)
+  M                 the model alone: live alarms of the alert path (arm T of live_results)
   R1                any exec into a production pod by an identity outside the operator allow-list
   M_or_R1           M or R1
   M_minus_R2        M with session-stream alarms dropped within 15 s after an operator exec whose command is exactly one
@@ -25,10 +25,10 @@ from urllib.parse import parse_qsl, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from sentinel_pulse.attack.preview_campaign import ADMIN_SETS  # noqa: E402
+from sentinel_pulse.attack.campaign import ADMIN_SETS  # noqa: E402
 from sentinel_pulse.common import open_sealed  # noqa: E402
 import burden_context as bc  # noqa: E402
-import pulse_live_v4 as live  # noqa: E402
+import live_results as live  # noqa: E402
 
 HORIZON = live.HORIZON
 SUPPRESS = 15.0

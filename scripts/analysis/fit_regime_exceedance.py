@@ -1,4 +1,4 @@
-import json, glob, hashlib, collections
+import json, hashlib, collections
 F='/mnt/sentinel-pulse-archive/pulse-live-diurnal-fit-1122'
 models=json.load(open(F+'/token/MODELS.json'))
 sched=json.load(open('/mnt/sentinel-pulse-archive/pulse-token-capture-diurnal-1121/CONFIG.json'))['traffic_schedule'][:-1]

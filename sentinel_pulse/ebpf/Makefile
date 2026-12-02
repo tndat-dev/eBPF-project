@@ -36,7 +36,7 @@ matched: check-deps
 	$(CC) -O2 -Wall -Wextra -Werror pulse_counter_loader.c -o "$(MATCHED_BUILD_DIR)/pulse_counter_extended_loader" -lbpf -lelf -lz
 	$(CC) -O2 -Wall -Wextra -Werror seccomp_fixture.c -o "$(MATCHED_BUILD_DIR)/seccomp_fixture" -lbpf -lelf -lz
 
-# Token probe of the lidds-ml token branch (reports/Thiết kế probe token Pulse.md): the matched observable plus the
+# Token probe of the lidds-ml token branch (the probe design report (removed, see validation-evidence/REMOVED_CODE.md)): the matched observable plus the
 # select1f tokens (one raw_tp/sys_exit program) and the per-window 4-gram map.
 .PHONY: tokens
 tokens: check-deps

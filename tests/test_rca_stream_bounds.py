@@ -23,7 +23,7 @@ def test_event_stream_is_bounded_inside_the_sensor_container(monkeypatch):
 
 
 def test_campaign_provenance_capture_has_an_in_container_timeout():
-    text = (Path(__file__).resolve().parents[1]/'sentinel_pulse/attack/preview_campaign.py').read_text()
+    text = (Path(__file__).resolve().parents[1]/'sentinel_pulse/attack/campaign.py').read_text()
     assert "'--','timeout','24','tetra','getevents'" in text
 
 

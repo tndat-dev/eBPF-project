@@ -5,7 +5,7 @@
 #   BENCH=/path/syscall_bench LOADER=.../pulse_counter_extended_loader OBJECT=.../pulse_counter_extended.bpf.o \
 #   OUT=/var/tmp/overhead-ab/<node>.jsonl [ROUNDS=5] [SECONDS_PER_MODE=10] bash overhead_ab.sh
 #   [TOKEN_LOADER=... TOKEN_OBJECT=...]  adds the token probe of lidds-ml-v3 (make tokens), conditions of
-#       reports/Thiết kế probe token Pulse.md section 5, all with the benchmark monitored unless said:
+#       the probe design report (removed, see validation-evidence/REMOVED_CODE.md) section 5, all with the benchmark monitored unless said:
 #       tokB (--tokens exit-nofutex), tokC (--tokens exit), tokD (--tokens grams, the live probe),
 #       tokD_filtered (grams, benchmark cgroup not monitored); "monitored" is condition A there.
 #       The conditions monitored2 (exec-intent build) and tokDfx (fexit token hooks) of earlier receipts are at tag

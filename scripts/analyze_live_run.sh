@@ -36,7 +36,7 @@ log "bridge, RCA, traffic and K8s events stopped"
 SINCE=$("$PY" -c "import json; print(json.load(open('$R/CONFIG.json'))['attack_not_before'])")
 SS=(scripts/analysis/session_stream.py --run-root $R --models $FIT/token/MODELS.json --fit $FIT/token/FIT.json
     --session-pooled $FIT/session-pooled/MODELS.json --branch-alpha 0.0003 --jobs 4)
-( run live 8G scripts/analysis/pulse_live_v4.py --run-root $R --output $D/pulse-live.json --protocol "$PROTOCOL"
+( run live 8G scripts/analysis/live_results.py --run-root $R --output $D/pulse-live.json --protocol "$PROTOCOL"
   run native 16G scripts/analysis/native_stream.py --run-root $R --models $FIT/token/MODELS.json --h0-pairs \
       --output $D/native-stream-h0pairs.json --jobs 4
   run burden 6G scripts/analysis/burden_context.py --run-root $R --output $D/burden-context.json

@@ -12,7 +12,7 @@ from sentinel_pulse.ops.alert_bridge import Bridge, serve
 from sentinel_pulse.rca.tree import case_id
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT/'validation-evidence'/'rca'/'examples-20261023'
+EXAMPLES = ROOT/'tests'/'fixtures'/'rca-cases'
 ATTACK = EXAMPLES/'attack-ptrace-api-gateway-2e6d889a740dd5b609786274.json'
 PROBE = EXAMPLES/'normal-probe-inventory-service-00a0b1e0f074049e0b62676c.json'
 CFG = dict(model_sha256='m' * 64, session_sha256='p' * 64, resolve_after_seconds=3, refresh_seconds=5)

@@ -54,7 +54,7 @@ def level(alpha, cand):
 
 def load_scenario_class():
     import lidds_token_study as st
-    import lidds_ml_v2 as m
+    import lidds_scoring as scoring
 
     class LoadScenario(st.TokenScenario):
         """A dataset scenario whose windows are compared with the threshold of their event-count bin."""
@@ -71,7 +71,7 @@ def load_scenario_class():
                     s = a[b == k, self.i]
                     if len(s):
                         per_bin[k].append(float(s.max()))
-            self.thr = np.asarray(lt.fit_bins(per_bin, m.threshold(self.fit, alpha), level(alpha, cand), trim))
+            self.thr = np.asarray(lt.fit_bins(per_bin, scoring.threshold(self.fit, alpha), level(alpha, cand), trim))
 
         def firings(self, branches, alpha, name):
             a = self.a.get(name)
@@ -84,9 +84,9 @@ def load_scenario_class():
 
 
 def scored2021(out, sid, alarms, cand, part='development'):
-    import lidds_ml_v2 as m
+    import lidds_scoring as scoring
     import lidds_token_study as st
-    a = SimpleNamespace(out=str(out), docs=(m.load(alarms[0]), m.load(alarms[1])))
+    a = SimpleNamespace(out=str(out), docs=(scoring.load(alarms[0]), scoring.load(alarms[1])))
     s = st.Scored(a, sid, f'top{TOP}', TRIM)
     if cand is not None:
         d = Path(out) / 'scores' / sid

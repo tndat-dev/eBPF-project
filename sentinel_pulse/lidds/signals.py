@@ -1,31 +1,14 @@
-"""Argument, return-value and sequence signals of LID-DS 2021 recordings (protocol lidds-evaluation-v2).
-
-Per 0.5 s window (window_end = floor(ts / 0.5) * 0.5 + 0.5, the grid of convert.py and of the v1 STIDE arm), from
-the syscall lines of one recording:
-
-- ``paths``:  every open / openat / openat2 / creat exit as (mode, prefix, path): path = the resolved path of a
-  successful open (``fd=N(<f>PATH)``), else the absolute form sysdig prints in ``name=x(/abs/x)``, else ``name=``;
-  normalised lexically; mode 'w' when the flags carry O_WRONLY, O_RDWR, O_CREAT, O_TRUNC or O_APPEND (creat: 'w');
-  prefix = the first PREFIX_LEVELS components of the path's directory (ReplicaWatcher uses directory prefixes);
-- ``errors``: every exit with a negative return value as (syscall, errno name);
-- ``bytes``:  every read-like / write-like exit with res > 0 as (direction, min(15, floor(log2(res))));
-- ``ngrams``: every completed per-thread n-gram of syscall entry names (STIDE, as the v1 arm).
-
-Nothing here is specific to a scenario: novelty and ranges are learnt from each workload's own normal recordings.
-"""
-# Các tín hiệu tham số / giá trị trả về / chuỗi của bản ghi LID-DS theo cửa sổ 0,5 s (đường dẫn mới, mã lỗi mới, cỡ đọc ghi,
-# chuỗi chưa thấy) — dùng trong nghiên cứu trước mô hình token và để đo "trần thông tin" (Juice-Shop).
+"""Arguments and return values of a syscall exit line: the open path and mode, the error name, the returned byte count and
+its log2 bucket, and the 0.5 s window of a timestamp. The token alphabets (scripts/analysis) are made of them."""
+# Đọc tham số và giá trị trả về từ một dòng trace: đường dẫn mở, mã lỗi, số byte, cửa sổ 0,5 s.
 from __future__ import annotations
 
-from collections import Counter, defaultdict, deque
 import math
 import posixpath
 import re
 
 WINDOW_NS = 500_000_000
-PREFIX_LEVELS = 3
 BYTE_BUCKETS = 16
-NGRAM_N = 7
 OPENS = {'open', 'openat', 'openat2', 'creat'}
 WRITE_FLAGS = ('O_WRONLY', 'O_RDWR', 'O_CREAT', 'O_TRUNC', 'O_APPEND')
 READS = {'read', 'pread', 'pread64', 'readv', 'preadv', 'recv', 'recvfrom', 'recvmsg', 'recvmmsg'}
@@ -47,13 +30,6 @@ def normal_path(raw: str) -> str:
     m = re.fullmatch(r'(.*)\((/.*)\)', raw)
     path = m.group(2) if m else raw
     return posixpath.normpath(path) if path else path
-
-
-def prefix(path: str, levels: int = PREFIX_LEVELS) -> str:
-    directory = posixpath.dirname(path)
-    parts = [p for p in directory.split('/') if p]
-    head = '/' if path.startswith('/') else 'rel:'
-    return head + '/'.join(parts[:levels])
 
 
 def open_path(args: str):
@@ -86,102 +62,3 @@ def byte_count(args: str):
 
 def bucket(n: int) -> int:
     return min(BYTE_BUCKETS - 1, int(math.log2(n)))
-
-
-def recording_signals(lines, n=NGRAM_N):
-    """{window_end: dict(paths=[(mode, prefix, path)], errors=Counter, bytes=Counter, ngrams=[tuple])}."""
-    out = defaultdict(lambda: dict(paths=[], errors=Counter(), bytes=Counter(), ngrams=[]))
-    threads = defaultdict(lambda: deque(maxlen=n))
-    for line in lines:
-        parts = line.split(' ', 7)
-        if len(parts) < 7:
-            continue
-        try:
-            ts = int(parts[0])
-        except ValueError:
-            continue
-        name, direction, args = parts[5], parts[6], parts[7] if len(parts) > 7 else ''
-        w = window_end(ts)
-        if direction == '>':
-            q = threads[parts[4]]; q.append(name)
-            if len(q) == n:
-                out[w]['ngrams'].append(tuple(q))
-            continue
-        if direction != '<':
-            continue
-        if name in OPENS:
-            got = open_path(args)
-            if got:
-                mode, path = got
-                out[w]['paths'].append(('w' if name == 'creat' else mode, prefix(path), path))
-        err = error_of(args)
-        if err is not None:
-            out[w]['errors'][(name, err)] += 1
-        elif name in READS or name in WRITES:
-            size = byte_count(args)
-            if size is not None:
-                out[w]['bytes'][('out' if name in WRITES else 'in', bucket(size))] += 1
-    return dict(out)
-
-
-class Reference:
-    """What the normal training recordings of one workload showed."""
-
-    def __init__(self):
-        self.prefixes, self.paths, self.errors, self.ngrams = set(), set(), set(), set()
-        self.error_max, self.byte_max = Counter(), Counter()
-
-    def learn(self, windows):
-        for s in windows.values():
-            for mode, pre, path in s['paths']:
-                self.prefixes.add((mode, pre)); self.paths.add((mode, path))
-            self.errors.update(s['errors']); self.ngrams.update(s['ngrams'])
-            self.widen(s)
-
-    def widen(self, s):
-        """Per-window maxima of error-pair and byte-bucket counts (normal ranges: training and validation)."""
-        for k, v in s['errors'].items():
-            self.error_max[k] = max(self.error_max[k], v)
-        for k, v in s['bytes'].items():
-            self.byte_max[k] = max(self.byte_max[k], v)
-
-    def novelty(self, s):
-        """Novelty counts of one window against the training reference."""
-        return dict(prefix_w=sum(m == 'w' and (m, p) not in self.prefixes for m, p, _ in s['paths']),
-                    prefix_r=sum(m == 'r' and (m, p) not in self.prefixes for m, p, _ in s['paths']),
-                    path_w=sum(m == 'w' and (m, q) not in self.paths for m, _, q in s['paths']),
-                    path_r=sum(m == 'r' and (m, q) not in self.paths for m, _, q in s['paths']),
-                    error_new=sum(v for k, v in s['errors'].items() if k not in self.errors),
-                    ngram_new=sum(g not in self.ngrams for g in s['ngrams']))
-
-    def over_range(self, s):
-        """Error pairs and byte buckets of one window above their normal per-window maximum (count of features)."""
-        return dict(error_over=sum(v > self.error_max[k] for k, v in s['errors'].items() if k in self.errors),
-                    bytes_over=sum(v > self.byte_max[k] for k, v in s['bytes'].items()))
-
-
-BRANCHES = dict(path=('prefix_w', 'prefix_r', 'path_w', 'path_r'), errno=('error_new', 'error_over'),
-                bytes=('bytes_over',), ngram=('ngram_new',))
-
-
-def scores(reference, s):
-    return {**reference.novelty(s), **reference.over_range(s)}
-
-
-def thresholds(reference, validation_windows):
-    """Max of every score over the validation windows (the LID-DS library's max-validation-score rule)."""
-    out = Counter()
-    for s in validation_windows:
-        for k, v in scores(reference, s).items():
-            out[k] = max(out[k], v)
-    return out
-
-
-def branch_alarms(reference, limits, windows):
-    """{branch: {window_end: alarm}} of one recording: a branch alarms when any of its scores exceeds its limit."""
-    out = {b: {} for b in BRANCHES}
-    for w, s in windows.items():
-        sc = scores(reference, s)
-        for b, keys in BRANCHES.items():
-            out[b][w] = any(sc[k] > limits[k] for k in keys)
-    return out
