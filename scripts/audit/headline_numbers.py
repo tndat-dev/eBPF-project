@@ -213,6 +213,18 @@ def claims():
     add('poison-gate', disc, f"tái lập đúng {lpt['k0-plain'][0]['detected']}/{lpt['k0-plain'][0]['attack_recordings']} và "
         f"{lpt['k0-plain'][0]['false_alarm_recordings']} báo nhầm", [], LP)
     add('poison-defence-d', disc, f"giữ recall {tex1(mean('k1-D'))} khi $k = 1$", [], LP)
+    RA = 'results-20261202/rca-attribution/rca-attribution-{}.json'; ra8, rab = receipt(RA.format('1128')), receipt(RA.format('b3'))
+    held = lambda d, c: f"{d['ranks'][c]['attack']['top1']}/{d['ranks'][c]['attack']['cases'] - d['ranks'][c]['attack']['absent']}"
+    whole = lambda d, c: tex1(d['ranks'][c]['attack']['top1'] / d['ranks'][c]['attack']['cases'])
+    add('rca-program-dev', thesis, f"hạng 1 ở {held(ra8, 'C1-program')} case có nó (xếp hạng cũ {held(ra8, 'C0')})", [], RA.format('1128'))
+    add('rca-program-confirm', thesis, f"{held(rab, 'C1-program')} (cũ {held(rab, 'C0')}), tính trên mọi case là {whole(rab, 'C1-program')} so với {whole(rab, 'C0')}", [], RA.format('b3'))
+    tr = rab['trees']
+    add('rca-focus', thesis, f"{tr['F1']['root_kept']}/{tr['F1']['root_in_whole']} case, còn trung vị {tr['F1']['median_processes']:.0f} process thay vì "
+        f"{tr['whole']['median_processes']:.0f}, tỉ lệ thực thể tấn công {tex1(tr['F1']['precision_process']['median'])} thay vì {tex1(tr['whole']['precision_process']['median'])}", [], RA.format('b3'))
+    SPH = 'results-20261202/session-phase/session-phase-1128.json'; sph = receipt(SPH)['candidates']; pc = lambda n, k: '/'.join(map(str, sph[n]['counts'][k]))
+    add('session-gate', disc, f"lệnh vận hành từ {pc('S1a', 'admin')} về {pc('K-2', 'admin')} và gánh từ {num(sph['S1a']['burden'], 2)} xuống {num(sph['K-2']['burden'], 2)}, "
+        f"vẫn giữ {pc('K-2', 'attack-primary')} tấn công fixture và {pc('K-2', 'lotl')} tấn công bằng tool của image", [], SPH)
+    add('session-gate-benign', disc, f"binary vô hại vẫn {pc('K-2', 'benign')} (nó chạy 15 s như tấn công) và event-generator chỉ còn {pc('K-2', 'eventgen')}", [], SPH)
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

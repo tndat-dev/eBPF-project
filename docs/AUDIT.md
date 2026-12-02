@@ -66,6 +66,11 @@
 | `poison-recall` | thesis/chapters/discussion.tex | từ 97,2\% xuống trung bình 20,0\%, ba bản ghi còn 9,4\%, mười bản ghi còn 1,8\% | `results-20261202/learning-poisoning/poisoning.json` | có |
 | `poison-gate` | thesis/chapters/discussion.tex | tái lập đúng 529/544 và 5 báo nhầm | `results-20261202/learning-poisoning/poisoning.json` | có |
 | `poison-defence-d` | thesis/chapters/discussion.tex | giữ recall 97,0\% khi $k = 1$ | `results-20261202/learning-poisoning/poisoning.json` | có |
+| `rca-program-dev` | thesis/chapters/evaluation.tex | hạng 1 ở 780/780 case có nó (xếp hạng cũ 550/780) | `results-20261202/rca-attribution/rca-attribution-1128.json` | có |
+| `rca-program-confirm` | thesis/chapters/evaluation.tex | 269/270 (cũ 195/270), tính trên mọi case là 92,8\% so với 67,2\% | `results-20261202/rca-attribution/rca-attribution-b3.json` | có |
+| `rca-focus` | thesis/chapters/evaluation.tex | 269/272 case, còn trung vị 3 process thay vì 18, tỉ lệ thực thể tấn công 33,3\% thay vì 6,7\% | `results-20261202/rca-attribution/rca-attribution-b3.json` | có |
+| `session-gate` | thesis/chapters/discussion.tex | lệnh vận hành từ 490/662 về 0/662 và gánh từ 0,35 xuống 0,24, vẫn giữ 310/311 tấn công fixture và 691/728 tấn công bằng tool của image | `results-20261202/session-phase/session-phase-1128.json` | có |
+| `session-gate-benign` | thesis/chapters/discussion.tex | binary vô hại vẫn 621/728 (nó chạy 15 s như tấn công) và event-generator chỉ còn 99/550 | `results-20261202/session-phase/session-phase-1128.json` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |

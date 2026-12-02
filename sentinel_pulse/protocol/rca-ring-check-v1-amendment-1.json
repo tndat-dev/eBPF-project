@@ -1,0 +1,18 @@
+{
+ "schema": "sentinel-pulse-rca-ring-check-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/rca-ring-check-v1.json",
+ "registered_at": "2026-12-02T14:57+07:00",
+ "registered_before": "the rehearsal and the run of this check; neither has started. Seen: rca-attribution-v1 on 1128 and on the B3 run, session-phase-v1 on both",
+ "owner_decision": "02/12: improve RCA offline first, then one live run",
+ "code": "commit of the snapshot that the run uses, after 6001660: renamed files of the codebase audit (pipeline/live_worker.py is the matched_worker.py named in the base protocol), and the RCA changes adopted by rca-attribution-v1: token_alert_program in the decision, program first in the suspect ranking, case page with the focused tree, follow-up case when another program makes an alarm of the container within the cooldown. The alert path is unchanged: the two alarm levels of session-phase-v1 amendment 1 are not used",
+ "added_must": {
+  "R_program": "attack binary at rank 1 in at least 95 % of the attack cases that hold it (1128 with the old ranking: 70.5 %)",
+  "P_named": "token_alert_program is present in at least 95 % of the session alarms that open an attack case"
+ },
+ "added_reported": [
+  "share of attack trials without a case of their own (1128: 89/935, 9.5 %; B3: 23/313, 7.3 %) and follow_up_allowed_by_program",
+  "size of the focused trees and the share that keep the truth process (rca-tree-quality-v1 measures and the focus of rca-attribution-v1)",
+  "harmless binary and event generator cases as in rca-attribution-v1"
+ ],
+ "unchanged": "every measure, must and rule of the base protocol"
+}
