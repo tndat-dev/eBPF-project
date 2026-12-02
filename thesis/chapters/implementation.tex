@@ -15,7 +15,7 @@ Thành phần & Cấu hình \\
 Node & 3 master (control plane), 3 worker; VM trên ESXi; mỗi worker 24 core \\
 Phần mềm & Kubernetes v1.34.10, Ubuntu 24.04, kernel 6.8.0, Cilium, Istio ambient \\
 Ứng dụng & AIMS (An Internet Media Store): frontend, API gateway, các service Python, PostgreSQL (CloudNativePG), Kafka, RabbitMQ, Redis, MinIO; 21 workload, khoảng 80 pod \\
-Tải normal & Bốn generator trong namespace \texttt{production}, chuyển qua các chế độ steady, toolmix, peak, burst, recovery theo lịch đăng ký \\
+Tải normal & Bốn generator trong namespace \texttt{production}, chuyển qua các chế độ steady, toolmix, peak, burst, recovery, night theo lịch đăng ký (theo giờ trong ngày, hoặc ngày sale) \\
 Công cụ runtime có sẵn & Tetragon, nguồn sự kiện cho RCA \\
 Lưu trữ & NFS riêng cho dữ liệu các lượt chạy \\
 \end{longtable}
@@ -42,7 +42,9 @@ Probe là một object eBPF (\texttt{make tokens}) và một loader C, cả hai 
 \item
   \textbf{Map 4-gram:} khoá là (cgroup, cửa sổ 0,5 s, 4 token), giá trị là số lần. Cứ 0,5 s, loader đọc map theo lô, lấy các cửa sổ đã đóng, xoá chúng và in một dòng JSON cho mỗi (cgroup, cửa sổ). Từng sự kiện không phải chuyển lên user space.
 \item
-  \textbf{Thẻ dòng dõi} (từ lượt v6, chỉ là telemetry): mỗi thread mang thẻ native (cây process của chính workload) hoặc session (vào qua runtime exec, và mọi process con của nó). Lúc fork, \texttt{raw\_\allowbreak{}tp/\allowbreak{}sched\_\allowbreak{}process\_\allowbreak{}fork} chép thẻ của cha sang con. Thread lần đầu gặp mà chưa có trạng thái thì lấy thẻ của thread-group leader; không có thì lấy của cha nếu cha cùng cgroup; không có nữa thì là native khi pid của nó trong pid namespace là 1 (entrypoint của container), còn lại là session. Thẻ nằm trong trường đệm của khoá 4-gram, nên một gram có ở cả hai dòng chiếm hai mục của map; loader cộng chúng lại thành cửa sổ như cũ và in thêm phần session. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ebpf/\allowbreak{}pulse\_\allowbreak{}tokens.bpf.h} (\texttt{pulse\_\allowbreak{}tok\_\allowbreak{}lineage}, \texttt{pulse\_\allowbreak{}tok\_\allowbreak{}fork}), \texttt{pulse\_\allowbreak{}counter\_\allowbreak{}loader.c}; proof \texttt{scripts/\allowbreak{}lineage\_\allowbreak{}probe\_\allowbreak{}proof.py}.
+  \textbf{Thẻ dòng dõi} (từ lượt v6; từ lượt cuối worker dùng để chấm riêng hai luồng): mỗi thread mang thẻ native (cây process của chính workload) hoặc session (vào qua runtime exec, và mọi process con của nó). Lúc fork, \texttt{raw\_\allowbreak{}tp/\allowbreak{}sched\_\allowbreak{}process\_\allowbreak{}fork} chép thẻ của cha sang con. Thread lần đầu gặp mà chưa có trạng thái thì lấy thẻ của thread-group leader; không có thì lấy của cha nếu cha cùng cgroup; không có nữa thì là native khi pid của nó trong pid namespace là 1 (entrypoint của container), còn lại là session. Thẻ nằm trong trường đệm của khoá 4-gram, nên một gram có ở cả hai dòng chiếm hai mục của map; loader cộng chúng lại thành cửa sổ như cũ và in thêm phần session. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ebpf/\allowbreak{}pulse\_\allowbreak{}tokens.bpf.h} (\texttt{pulse\_\allowbreak{}tok\_\allowbreak{}lineage}, \texttt{pulse\_\allowbreak{}tok\_\allowbreak{}fork}), \texttt{pulse\_\allowbreak{}counter\_\allowbreak{}loader.c}; proof \texttt{scripts/\allowbreak{}lineage\_\allowbreak{}probe\_\allowbreak{}proof.py}.
+\item
+  \textbf{Danh tính chương trình} (từ lượt cuối): khi một thread của luồng session \texttt{execve} thành công, probe băm tên lệnh (15 ký tự, FNV-1a 15 bit) và thread con thừa hưởng tên đó. Trường đệm của khoá 4-gram mang thêm mã băm; loader in phần session theo từng chương trình và một dòng \texttt{prog\_names} cho mỗi tên mới. Thêm phần này không có chi phí đo được.
 \item
   \textbf{Bộ đếm theo cgroup:} bản build còn giữ bộ đếm số lần gọi từng syscall theo cgroup. Bộ đếm này không dùng để báo; chi phí đo ở mục~\ref{sec:overhead} gồm cả phần này.
 \item
@@ -63,7 +65,9 @@ Worker (\texttt{pipeline/\allowbreak{}live\_worker.\allowbreak{}py}) chạy như
 \item
   gắn metadata của resolver: workload, Pod, container, phiên bản;
 \item
-  chấm cửa sổ bằng mô hình của workload (\texttt{detector/\allowbreak{}token\_\allowbreak{}model.\allowbreak{}py}), so với ngưỡng của workload, rồi ghi một dòng decision gồm điểm, ngưỡng, cờ báo và thời điểm chấm.
+  chấm cửa sổ (\texttt{detector/\allowbreak{}token\_\allowbreak{}model.py}): từ lượt cuối, phần native so với mô hình của workload ở ngưỡng $\alpha' = 0{,}0003$ nhân hệ số A6 của workload, và phần session so với một mô hình session gộp ở $\alpha' = 0{,}00015$; một trong hai vượt ngưỡng là báo. Worker ghi một dòng decision gồm điểm, ngưỡng, luồng gây báo, tên chương trình có sự kiện bất ngờ nhất (với cảnh báo session) và thời điểm chấm;
+\item
+  ghi một dòng \texttt{container-window} cho mỗi container được theo dõi trong mỗi 0,5 s (đầu vào là ảnh chụp bộ đếm của loader, đã kiểm khớp giữa tổng, các cột và ô băm), làm mẫu số replica-giờ của gánh cảnh báo.
 \end{enumerate}
 
 \textbf{Khoá mô hình.} \texttt{CONFIG.json} của lượt chạy ghi đường dẫn, SHA-256 và ngưỡng của mô hình từng workload. Worker kiểm hash trước khi nạp mô hình, nên mọi kết quả live gắn với đúng một bộ mô hình.
@@ -72,7 +76,7 @@ Worker (\texttt{pipeline/\allowbreak{}live\_worker.\allowbreak{}py}) chạy như
 
 \section{Ghi dữ liệu ngoài vòng chấm điểm}
 
-Feature, token và decision được ghi lên NFS để phân tích sau, nhưng NFS có lúc chậm nhiều giây. Vì vậy vòng chấm điểm không bao giờ chờ NFS:
+Token và decision được ghi lên NFS để phân tích sau, nhưng NFS có lúc chậm nhiều giây. Vì vậy vòng chấm điểm không bao giờ chờ NFS:
 
 \begin{itemize}
 \tightlist
@@ -105,16 +109,16 @@ Dữ liệu token để phân tích chiếm 16,7--22,6 GB mỗi worker mỗi ng�
   học mô hình cuối trên toàn bộ dữ liệu, ghi \texttt{MODELS.json} cùng SHA-256 của từng mô hình.
 \end{enumerate}
 
-Lần fit cho lượt v5 (12 giờ capture cộng normal của lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}v4-\allowbreak{}1109}) mất 5 giờ 35 phút CPU và đỉnh 36,0 GB bộ nhớ. Fit của lượt thứ tư (\texttt{pulse-\allowbreak{}live-\allowbreak{}v7-\allowbreak{}fit-\allowbreak{}1118}) dùng cùng script với \texttt{-\allowbreak{}-top 3 -\allowbreak{}-trim 0.005 -\allowbreak{}-alpha 0.0003}, trên 12 giờ normal của lượt thu v6 cộng normal của lượt v5 ngoài các trial; nó mất 3 giờ 39 phút CPU, đỉnh 14,4 GB.
+Lần fit cho lượt v5 (12 giờ capture cộng normal của lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}v4-\allowbreak{}1109}) mất 5 giờ 35 phút CPU và đỉnh 36,0 GB bộ nhớ. Fit của lượt thứ tư (\texttt{pulse-\allowbreak{}live-\allowbreak{}v7-\allowbreak{}fit-\allowbreak{}1118}) dùng cùng script với \texttt{-\allowbreak{}-top 3 -\allowbreak{}-trim 0.005 -\allowbreak{}-alpha 0.0003}, trên 12 giờ normal của lượt thu v6 cộng normal của lượt v5 ngoài các trial; nó mất 3 giờ 39 phút CPU, đỉnh 14,4 GB. Bộ mô hình của lượt cuối (\texttt{pulse-\allowbreak{}live-\allowbreak{}burst-\allowbreak{}fit-\allowbreak{}1128}) học từ hai ngày diurnal, một ngày diurnal trước đó, đuôi normal của lượt thứ tư và một capture ngày sale; \texttt{scripts/\allowbreak{}fit\_\allowbreak{}final\_\allowbreak{}models.sh} dựng lại toàn bộ.
 
 \section{Bridge và RCA}
 
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Bridge cảnh báo} chạy trên master, bám luồng decision trên đĩa local của ba worker qua SSH và đẩy đợt cảnh báo vào Alertmanager. Luồng được xoay vòng mỗi giờ.
+  \textbf{Bridge cảnh báo} chạy trên master, bám luồng decision trên đĩa local của ba worker qua SSH và đẩy đợt cảnh báo vào Alertmanager. Luồng được xoay vòng mỗi giờ. Đợt gửi thất bại được giữ trên đĩa và gửi lại. Mỗi đợt được gửi ở mức info; đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước đó, được gửi thêm ở mức critical (\texttt{ops/\allowbreak{}levels.py}, mục~\ref{sec:limits-novelty}; chưa chạy live).
 \item
-  \textbf{Subscriber RCA} đọc luồng sự kiện Tetragon của ba worker vào ring SQLite local, dựng case theo nhịp 0,25 s và giữ tối đa 20.000 case. Mỗi quyết định mở case tiếp nối được ghi vào một log kiểm toán, cùng lần exec mới nhất của container và thời điểm RCA nhận được nó.
+  \textbf{Subscriber RCA} đọc luồng sự kiện Tetragon của ba worker vào ring SQLite local, dựng case theo nhịp 0,25 s và giữ tối đa 20.000 case. Mỗi quyết định mở case tiếp nối được ghi vào một log kiểm toán, cùng lần exec mới nhất của container và thời điểm RCA nhận được nó. Khi ring chạm mức chặn 120.000 sự kiện, sự kiện mạng cũ nhất bị xoá trước. Nghi phạm cùng tên với chương trình gây ra cảnh báo đứng trước mọi process khác, và cảnh báo của một chương trình khác trong thời gian gộp mở case tiếp nối (mục~\ref{sec:alert-rca}).
 
   \begin{itemize}
   \tightlist
