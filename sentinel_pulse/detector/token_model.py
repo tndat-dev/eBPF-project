@@ -63,7 +63,7 @@ def strip(gram) -> tuple:
 # ---------------------------------------------------------------------------------------------------------------
 class CountTokenLM:
     def __init__(self, n: int = N):
-        self.n = n
+        self.n = n #Độ dài tối đa của gram (mặc định là 4)
         self.count = [defaultdict(Counter) for _ in range(n)]
         self.names = Counter()
         self.given = defaultdict(Counter)
@@ -218,9 +218,6 @@ class TokenBranch:
     def __init__(self, spec: dict, sha256_file, session: dict | None = None):
         self.models, self.thresholds = {}, {}
         self.persist, self.previous = set(), {}              # improvement-round-2 A4: workloads, container -> (end, score)
-        # session-stream-v1 (optional, worker cfg tokens.session): the native part of each window against
-        # "native_thresholds" (the workload model at the branch level) OR the session part against a session model:
-        # the workload's own ("per", when the fit gave one) or the pooled one ("pooled"). Absent = the whole window.
         self.session = None
         if session:
             def load(item):

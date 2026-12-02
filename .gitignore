@@ -40,3 +40,6 @@ validation-evidence/**/WORKLOAD_FINGERPRINT_OBSERVED.json
 references/pdf/
 # LibreOffice lock files of an open document
 .~lock.*#
+
+# draw.io editor temp files
+docs/architecture/.$*

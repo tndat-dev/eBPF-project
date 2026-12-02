@@ -12,7 +12,7 @@ Sentinel Pulse phát hiện hành vi bất thường của container Kubernetes 
 \item
   \textbf{Thu thập:} probe eBPF móc \texttt{sys\_\allowbreak{}enter}, \texttt{sys\_\allowbreak{}exit} và seccomp, biến mỗi syscall thành một token 32 bit: tên, cộng mã lỗi, chế độ mở và thư mục đầu của file, hoặc cỡ đọc ghi lúc trả về. Kernel đếm chuỗi 4 token theo từng thread trong cửa sổ 0,5 s.
 \item
-  \textbf{Mô hình:} mỗi workload có một mô hình ngôn ngữ 4-gram làm mượt Witten--Bell. Điểm của cửa sổ là trung bình 3 độ bất ngờ lớn nhất. Ngưỡng là phân vị của phân bố Gumbel khớp trên cực đại của điểm giữ ra (cross-fit 5 fold), chỉ dùng normal. Một cửa sổ vượt ngưỡng là báo.
+  \textbf{Mô hình:} mỗi workload có một mô hình ngôn ngữ 4-gram làm mượt Witten--Bell. Điểm của cửa sổ là trung bình 3 độ bất ngờ lớn nhất. Ngưỡng là phân vị của phân bố Gumbel khớp trên cực đại của điểm giữ ra (cross-fit 5 fold), chỉ dùng normal. Một cửa sổ vượt ngưỡng là báo. Từ lượt cuối, phần native của cửa sổ được chấm bằng mô hình của workload và phần vào qua runtime exec bằng một mô hình session gộp; một trong hai vượt là báo.
 \item
   \textbf{Đường cảnh báo và RCA:} bridge đẩy cảnh báo thẳng vào Alertmanager; RCA dựng cây bằng chứng process từ sự kiện Tetragon cho mỗi cảnh báo đã gửi.
 \end{itemize}
@@ -46,7 +46,7 @@ p95 kernel → Alertmanager & & 0,75 s (3,04 s) \\
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Gánh cảnh báo:} 0,35 đợt/replica-giờ trên đuôi normal ở lượt thứ tư, không chế độ tải nào quá 2,1 lần mức gộp; t3 cả cửa sổ trên cùng cửa sổ là 0,47 và burst 3,4 lần. Lượt thứ tư (t3): 0,36; với cấu hình v5 là 0,17, và 0,41 khi mô hình học ít normal hơn. Phần lớn đợt có cửa sổ chứa lệnh của exec probe; sự kiện Kubernetes chỉ giải thích 5/223 đợt.
+  \textbf{Gánh cảnh báo:} 0,35 đợt/replica-giờ trên đuôi normal ở lượt cuối, không chế độ tải nào quá 2,1 lần mức gộp; t3 cả cửa sổ trên cùng cửa sổ là 0,47 và burst 3,4 lần. Lượt thứ tư (t3): 0,36; với cấu hình v5 là 0,17, và 0,41 khi mô hình học ít normal hơn. Phần lớn đợt có cửa sổ chứa lệnh của exec probe; sự kiện Kubernetes chỉ giải thích 5/223 đợt.
 \item
   \textbf{RCA:} 467/522 tấn công có case riêng ở lượt thứ hai, 711/735 ở lượt thứ ba sau bản sửa điều kiện đua, 766/809 ở lượt thứ tư, 846/935 ở lượt cuối; với thứ tự bước xáo ngẫu nhiên, hạng 1 của binary tấn công không phụ thuộc thứ tự (lượt thứ ba 75,5\% và 76,4\%, lượt thứ tư 68,4\% và 69,2\%).
 \item
