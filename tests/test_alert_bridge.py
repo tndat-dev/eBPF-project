@@ -17,8 +17,8 @@ def row(t, preview=True, pod='pod-a', **extra):
                      policy_evaluated=True, candidate_alert_preview=preview, alert=False, run_id='run',
                      capture_segment='s00001', node_name='k8s-worker1.local', pod_uid=pod, container_name='postgres',
                      cgroup_id=7, workload_key='production/aims-postgres-cnpg:postgres', window_start=t - .5,
-                     window_end=t, preview_emitted_at=t + .1, joint_p=1e-5, model_sha256='m' * 64,
-                     session_sha256='p' * 64), **extra)
+                     window_end=t, preview_emitted_at=t + .1, token_alert_stream='session', token_session_score=20.0, token_session_threshold=13.1,
+                     model_sha256='m' * 64, session_sha256='p' * 64), **extra)
 
 
 def test_episode_starts_on_first_preview_continues_and_resolves_after_the_gap(tmp_path):
@@ -31,20 +31,22 @@ def test_episode_starts_on_first_preview_continues_and_resolves_after_the_gap(tm
     other = bridge.ingest(row(100.5, pod='pod-b'), 100.8)
     assert other is not ep and len(bridge.active) == 2
     _, (first,) = bridge.pushes.get_nowait()
-    assert first['labels'] == dict(alertname='SentinelPulseAnomaly', namespace='sentinel-pulse', severity='warning', stream='unknown',
+    assert first['labels'] == dict(alertname='SentinelPulseAnomaly', namespace='sentinel-pulse', severity='info', stream='unknown',
                                    path='push', node='k8s-worker1.local', target_namespace='production',
                                    workload='aims-postgres-cnpg:postgres', pod_uid='pod-a', container='postgres',
                                    episode=ep['episode'])
     assert first['startsAt'] == '1970-01-01T00:01:40Z' and first['annotations']['rca_case'] == ep['episode']
+    _, (critical,) = bridge.pushes.get_nowait()                                  # pod-a: second session alarm window in 5 s
+    assert critical['labels']['alertname'] == 'SentinelPulseCritical' and critical['labels']['episode'] == ep['episode']
     bridge.pushes.get_nowait()                                                   # pod-b start
     bridge.tick(103.0)                                                           # 2.2 s gap: still active
     assert len(bridge.active) == 2 and bridge.pushes.empty()
     bridge.tick(105.9)                                                           # > 3 s gap: both resolve
     assert not bridge.active
-    ends = sorted(alerts[0]['endsAt'] for _, alerts in (bridge.pushes.get_nowait(), bridge.pushes.get_nowait()))
-    assert ends == ['1970-01-01T00:01:45.900000Z'] * 2
+    ends = [a['endsAt'] for _ in range(2) for a in bridge.pushes.get_nowait()[1]]       # pod-a resolves both its alerts
+    assert ends == ['1970-01-01T00:01:45.900000Z'] * 3
     events = [json.loads(l)['event'] for l in (tmp_path/'episodes.jsonl').read_text().splitlines()]
-    assert events == ['start', 'start', 'end', 'end']
+    assert events == ['start', 'critical', 'start', 'end', 'end']
 
 
 def test_long_episode_is_refreshed_before_alertmanager_would_resolve_it():
@@ -55,7 +57,9 @@ def test_long_episode_is_refreshed_before_alertmanager_would_resolve_it():
     alerts = []
     while not bridge.pushes.empty():
         alerts += bridge.pushes.get_nowait()[1]
-    assert len(alerts) == 3                                                     # start + refresh every 5 s
+    critical = [a for a in alerts if a['labels']['alertname'] == 'SentinelPulseCritical']
+    alerts = [a for a in alerts if a not in critical]
+    assert len(critical) == 3 and len(alerts) == 3                              # each: start (critical from the second window) + refresh every 5 s
     assert all(a['endsAt'] > '1970-01-01T00:01:54Z' for a in alerts[1:])        # ends after the next refresh
     assert len(bridge.active) == 1
 
@@ -283,3 +287,41 @@ def test_alert_carries_the_lineage_stream_label():
     r.update(session_events=90, events=100)
     ep = bridge.ingest(r, 100.3)
     assert bridge.alert(ep, 200.0)['labels']['stream'] == 'session'
+
+
+def test_two_levels_deliver_every_alarm_and_mark_what_keeps_going(tmp_path):
+    """session-phase-v1 amendment 2: one-shot session alarms stay info; a repeat within 5 s, a native alarm or a full gram
+    map is critical."""
+    bridge = Bridge(CFG, tmp_path)
+    names = lambda: [a['labels']['alertname'] for _ in range(bridge.pushes.qsize()) for a in bridge.pushes.get_nowait()[1]]
+    bridge.ingest(row(100.0), 100.3)
+    assert names() == ['SentinelPulseAnomaly'] and bridge.counters['episodes_critical'] == 0
+    bridge.tick(104.0)                                                            # the episode ends
+    names()
+    bridge.ingest(row(104.5), 104.8)                                              # another episode, 4.5 s after: still 'keeps going'
+    assert names() == ['SentinelPulseAnomaly', 'SentinelPulseCritical']
+    bridge.ingest(row(200.0, pod='b', token_alert_stream='native', token_session_score=0.0), 200.3)
+    bridge.ingest(row(300.0, pod='c', token_alert_stream=None), 300.3)            # gram_map_overflow names no stream
+    assert bridge.counters['episodes_critical'] == 3 and bridge.counters['episodes_started'] == 4
+    bridge.ingest(row(400.0, pod='d'), 400.3); bridge.ingest(row(406.0, pod='d'), 406.3)      # 6 s apart
+    assert bridge.counters['episodes_critical'] == 3
+    record = bridge.notification(dict(alerts=[dict(status='firing', labels=dict(alertname='SentinelPulseCritical', episode='e', workload='w'))]), 1.0)
+    assert record is None and bridge.counters['critical_notified'] == 1
+
+
+def test_bridge_levels_equal_the_offline_levels():
+    import random
+    import sys as _sys
+    from pathlib import Path as _P
+    _sys.path.insert(0, str(_P(__file__).resolve().parents[1]/'scripts'/'analysis'))
+    import session_phase as sp
+    rng, t, rows, live = random.Random(7), 0.0, [], []
+    bridge = Bridge(CFG)
+    for _ in range(400):
+        t += rng.choice((.5, .5, 1, 3, 6, 9))
+        native, pooled = rng.random() < .1, rng.random() < .7
+        rows.append(dict(end=t, native=native, pooled=pooled, top=[[9.0, rng.choice((1, 2)), 3]] if pooled else [], prog={}, t=False))
+        if native or pooled:
+            r = row(t, token_alert_stream='native' if native else 'session', token_session_score=20.0 if pooled else 1.0)
+            live.append((t, bridge.levels.observe_row('k', r)))
+    assert sp.levels({'k': rows})['L-box']['k'] == live

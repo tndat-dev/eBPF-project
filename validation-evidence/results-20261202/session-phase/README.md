@@ -21,4 +21,5 @@ Amendment 1, two alarm levels (nothing dropped; 'critical' = native, or the seco
 confirmation, container variant L-box: fixture 313/313, living off the land 298/313 (95.2 %), control 2/313, operator commands
 46/279 (S1a 208/279), burden 0.328 (0.468), p95 to critical 1.23 s for the fixture (+0.50 s) and 1.75 s for living off the land
 (+1.02 s). The registered limit was at most 1 s more: **missed by 0.02 s on living off the land**, met everywhere else. The
-harmless binary stays critical (313/313) and the event generator is critical in 65/239 and info in 171 (3 have no alarm). The owner decides whether to use it.
+harmless binary stays critical (313/313) and the event generator is critical in 65/239 and info in 171 (3 have no alarm). The owner adopted the two levels on
+02/12 knowing this miss (amendment 2, variant L-box, in `sentinel_pulse/ops/levels.py` and the alert bridge); not deployed live yet.

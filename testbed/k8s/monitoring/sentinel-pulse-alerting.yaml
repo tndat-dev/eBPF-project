@@ -91,6 +91,13 @@ spec:
     groupInterval: 1m
     repeatInterval: 4h
     routes:
+      # session-phase-v1 amendment 2: the critical level, beside SentinelPulseAnomaly (severity info, every alarm)
+      - matchers: [{name: alertname, value: SentinelPulseCritical}]
+        receiver: pulse-immediate
+        groupBy: [alertname, episode]
+        groupWait: 0s
+        groupInterval: 1m
+        repeatInterval: 12h
       - matchers: [{name: alertname, value: SentinelPulseTriage}, {name: notify, value: immediate}]
         receiver: pulse-immediate
         groupBy: [alertname, episode]

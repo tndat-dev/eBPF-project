@@ -45,7 +45,9 @@ def build(bridge):
         'windows of one container, ended by a gap of more than 3 s (the bridge\'s delivery unit); the thesis burden merges '
         'alarms less than 15 s apart and counts normal time only, per replica-hour, so the two counts differ. *Immediate* '
         'alerts are RCA cases with a credential, namespace, mount or ptrace operation; the others stay here. '
-        'Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could '
+        '**Info / critical:** every alert is delivered at *info*; it is also *critical* when it is not a session alarm, or when the '
+        'container had another session alarm within 5 s. Critical means that it keeps going, not that it is malicious; one-shot '
+        'commands and one-shot attacks stay at info. Counts include attack-campaign trials and Kubernetes exec probes. **RCA evidence health** shows when the RCA could '
         'not keep the process events of an alert (its event ring full at high load): such a case is marked *incomplete* '
         'and its short suspect list does not mean that nothing ran. Click a case to open its evidence (association by '
         'identity and time, not proven causality).'))))
@@ -109,7 +111,9 @@ def build(bridge):
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="rca_cases_{c}"}}[1h]))', c, chr(65 + i))
                     for i, c in enumerate(CLASSES)]))
     p.append(panel(11, 'timeseries', 'Alert episodes per hour (whole cluster)', 0, 36, 12, 8,
-                   [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_started"}}[1h]))', 'episodes/hour')]))
+                   [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_started"}}[1h]))', 'all episodes (info)'),
+                    prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="episodes_critical"}}[1h]))', 'of which critical', 'B')],
+                   description='Every alarm is delivered at info; an episode is critical when its alarm is native, or session alarms of the container came within 5 s (it keeps going).'))
     p.append(panel(12, 'timeseries', 'Immediate notifications per hour, by class', 12, 36, 12, 8,
                    [prom(f'sum(increase(sentinel_pulse_bridge_events_total{{{F},event="notifications_{c}"}}[1h]))', c, chr(65 + i))
                     for i, c in enumerate(('security_operation',))]))

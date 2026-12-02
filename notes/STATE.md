@@ -6,7 +6,7 @@ git: `git show 8b1bc44:SENTINEL_PULSE_STATUS.md` (tương tự với ba file kia
 
 ## Mục tiêu và quyết định đang áp dụng
 
-- **02/12 18:30: lượt kiểm RCA `pulse-live-rca-ring-1202` đang chạy tới 03/12 00:37 (+07). Sau đó: `scripts/analyze_live_run.sh` (RUN, FIT `pulse-live-burst-fit-1128`, PROTOCOL `rca-ring-check-v1.json`), `session_extract.py` + `rca_attribution.py` trên lượt này, so với 54/145 và 70,5%. Chờ chủ đồ án: dùng hai mức cảnh báo hay không (`session-phase-v1` amendment 1, trượt p95 lotl 0,02 s).**
+- **02/12 18:30: lượt kiểm RCA `pulse-live-rca-ring-1202` đang chạy tới 03/12 00:37 (+07). Sau đó: `scripts/analyze_live_run.sh` (RUN, FIT `pulse-live-burst-fit-1128`, PROTOCOL `rca-ring-check-v1.json`), `session_extract.py` + `rca_attribution.py` trên lượt này, so với 54/145 và 70,5%. Hai mức cảnh báo info/critical: chủ đồ án đã nhận (amendment 2, biết p95 lotl trượt 0,02 s), code ở bridge, chưa áp lên cụm (áp `testbed/k8s/monitoring/` và đổi bridge sau lượt này).**
 - **02/12: mô hình đếm (cây + support) đã gỡ khỏi HEAD theo yêu cầu chủ đồ án; code t3 đã đổi tên (bảng trong `validation-evidence/REMOVED_CODE.md`). Mọi lệnh khởi chạy cũ trong file này (CANDIDATE, POLICY, V3_COUNTS…) không còn dùng được; lệnh hiện tại: đầu file `scripts/launch_run.sh`.**
 - Mục tiêu: ML học từ normal phát hiện blind attack; recall ≥ 95%, precision ≥ 95%, p95 ≤ 3 s; binary vô hại và gánh cảnh
   báo càng thấp càng tốt. Luật (tripwire, novelty, bỏ phiếu) chỉ thêm sau khi ML chốt, để so sánh có/không có luật (01/11).

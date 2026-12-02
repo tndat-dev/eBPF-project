@@ -1,0 +1,10 @@
+{
+ "schema": "sentinel-pulse-session-phase-v1-amendment-2",
+ "amends": "sentinel_pulse/protocol/session-phase-v1-amendment-1.json",
+ "registered_at": "2026-12-02T18:34+07:00",
+ "owner_decision": "02/12: 'ok chia hai mức cảnh báo critical và info, không bỏ cảnh báo nào', taken after the B3 confirmation was reported, including that the p95 limit for living off the land was missed by 0.02 s (1.02 s against 1 s) and every other condition was met",
+ "status": "adopted by the owner although one registered condition was missed; documents must say so and must not present the two levels as having passed amendment 1",
+ "variant": "L-box (container, no program needed): an alarm is critical when it is not a session alarm, or when a session alarm window of the same container ended in the 5 s before it",
+ "implementation": "alert bridge only: SentinelPulseAnomaly (severity info) for every episode, unchanged otherwise; SentinelPulseCritical (severity critical) added when the episode reaches the critical level. Worker, models, thresholds, decisions and RCA triggers are unchanged",
+ "check": "the levels that the bridge computes from the live decisions must equal session_phase.py on the same run; the run of rca-ring-check-v1 (started before this change, old bridge) is replayed offline for that"
+}

@@ -225,6 +225,11 @@ def claims():
     add('session-gate', disc, f"lệnh vận hành từ {pc('S1a', 'admin')} về {pc('K-2', 'admin')} và gánh từ {num(sph['S1a']['burden'], 2)} xuống {num(sph['K-2']['burden'], 2)}, "
         f"vẫn giữ {pc('K-2', 'attack-primary')} tấn công fixture và {pc('K-2', 'lotl')} tấn công bằng tool của image", [], SPH)
     add('session-gate-benign', disc, f"binary vô hại vẫn {pc('K-2', 'benign')} (nó chạy 15 s như tấn công) và event-generator chỉ còn {pc('K-2', 'eventgen')}", [], SPH)
+    LV = 'results-20261202/session-phase/session-phase-b3.json'; lv = receipt(LV)['levels']['L-box']; lc = lambda lev, k: '/'.join(map(str, lv[lev]['counts'][k]))
+    add('levels-b3', disc, f"lệnh vận hành ở mức critical {lc('critical', 'admin')} (mọi cảnh báo {lc('all', 'admin')}), gánh critical {num(lv['critical']['burden'], 2)} "
+        f"đợt/replica-giờ (mọi cảnh báo {num(lv['all']['burden'], 2)}), tấn công fixture {lc('critical', 'attack-primary')}, tấn công bằng tool của image {lc('critical', 'lotl')}", [], LV)
+    add('levels-b3-eventgen', disc, f"Event-generator chỉ đạt critical {lc('critical', 'eventgen')} (phần còn lại ở mức info), binary vô hại vẫn {lc('critical', 'benign')}", [], LV)
+    add('levels-b3-latency', disc, f"chậm hơn {num(lv['critical']['latency_p95']['lotl'] - lv['all']['latency_p95']['lotl'], 2)} s so với mức cho phép 1 s", [], LV)
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

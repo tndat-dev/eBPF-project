@@ -89,6 +89,8 @@ def test_episode_alert_is_enriched_when_its_case_appears_and_triage_alert_routes
     bridge = Bridge(dict(CFG, rca_cases_dir=str(cases), case_base_url='http://h:9478'), tmp_path)
     ep = bridge.ingest(row(100.0), 100.3)
     bridge.pushes.get_nowait()                                          # the start push, before any case
+    _, (critical,) = bridge.pushes.get_nowait()                         # not a session alarm: critical at once
+    assert critical['labels']['severity'] == 'critical'
     bridge.tick(100.4)
     assert bridge.pushes.empty()                                        # the old case is never pushed
     cid = ep['episode']
@@ -101,7 +103,7 @@ def test_episode_alert_is_enriched_when_its_case_appears_and_triage_alert_routes
     assert triage['labels']['alertname'] == 'SentinelPulseTriage' and triage['labels']['notify'] == 'immediate'
     assert triage['labels']['rca_class'] == 'security_operation' and triage['labels']['severity'] == 'critical'
     bridge.tick(105.5)                                                  # refresh keeps the RCA annotations
-    _, (refresh,) = bridge.pushes.get_nowait()
+    _, (refresh, _) = bridge.pushes.get_nowait()                        # the anomaly and its critical level
     assert refresh['annotations']['rca_class'] == 'security_operation'
     assert json.loads((tmp_path/'rca.jsonl').read_text())['rca_class'] == 'security_operation'
 

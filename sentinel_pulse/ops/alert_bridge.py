@@ -64,6 +64,7 @@ import urllib.request
 
 from ..rca.tree import case_id, identity, trigger_kind
 from . import rca_view
+from .levels import Levels
 
 NEEDLE = '"candidate_alert_preview":true'
 NEEDLES = (NEEDLE,)
@@ -162,6 +163,7 @@ class Bridge:
         self.refresh = float(cfg.get('refresh_seconds', 5.0))
         self.active, self.episodes, self.delivered = {}, {}, set()
         self.counters = defaultdict(int)
+        self.levels = Levels()
         self.stream_up = {}
         self.lock = threading.Lock()
         self.pushes = queue.Queue()
@@ -204,12 +206,17 @@ class Bridge:
                           container=row['container_name'], workload_key=row['workload_key'],
                           window_end=float(row['window_end']), preview_emitted_at=float(row['preview_emitted_at']),
                           token_score=row.get('token_score'), bridge_received_at=received_at, rows=0, first_push_at=None,
-                          last_push=received_at, ended_at=None, row=row, triggered=False, first_kind=kind)
+                          last_push=received_at, ended_at=None, row=row, triggered=False, first_kind=kind, critical_at=None)
                 self.active[key] = ep; self.episodes[ep['episode']] = ep
                 self.count('episodes_started')
                 self.lag.observe({}, received_at - ep['preview_emitted_at'])
                 self.log('episodes', dict(event='start', **{k: v for k, v in ep.items() if k != 'row'}))
                 self.pushes.put((ep['episode'], [self.alert(ep, received_at + 3 * self.refresh)]))
+            if self.levels.observe_row(key, row) and ep['critical_at'] is None:        # session-phase-v1 amendment 2
+                ep['critical_at'] = float(row['window_end'])
+                self.count('episodes_critical')
+                self.log('episodes', dict(event='critical', episode=ep['episode'], window_end=ep['critical_at'], at=received_at))
+                self.pushes.put((ep['episode'], [self.critical_alert(ep, received_at + 3 * self.refresh)]))
             ep['rows'] += 1; ep['last_seen'] = received_at; ep['last_window_end'] = float(row['window_end'])
             return ep
 
@@ -220,12 +227,13 @@ class Bridge:
                 if now - ep['last_seen'] > self.resolve_after:
                     ep['ended_at'] = now
                     del self.active[key]
-                    self.pushes.put((None, [self.alert(ep, now)]))
+                    self.pushes.put((None, [self.alert(ep, now)] + ([self.critical_alert(ep, now)] if ep['critical_at'] else [])))
                     self.log('episodes', dict(event='end', episode=ep['episode'], ended_at=now, rows=ep['rows'],
                                               last_window_end=ep['last_window_end']))
                 elif now - ep['last_push'] >= self.refresh:
                     ep['last_push'] = now           # a refresh also counts as the first push if the start push failed
-                    self.pushes.put((ep['episode'], [self.alert(ep, ep['last_seen'] + 3 * self.refresh)]))
+                    ends = ep['last_seen'] + 3 * self.refresh
+                    self.pushes.put((ep['episode'], [self.alert(ep, ends)] + ([self.critical_alert(ep, ends)] if ep['critical_at'] else [])))
             if self.cases is not None and now >= self.case_scan_at:
                 self.case_scan_at = now + 1.0
                 self.attach_cases(now)
@@ -271,7 +279,7 @@ class Bridge:
 
     def alert(self, ep, ends_at):
         labels = dict(alertname='SentinelPulseAnomaly', namespace=self.cfg.get('alert_namespace', 'sentinel-pulse'),
-                      severity='warning', path='push', stream=stream_of(ep['row']), **self.labels(ep))
+                      severity='info', path='push', stream=stream_of(ep['row']), **self.labels(ep))
         return dict(labels=labels, startsAt=iso(ep['window_end']), endsAt=iso(ends_at),
                     annotations=dict(summary=f"Pulse preview on {labels['workload']} ({ep['node']})",
                                      window_end=str(ep['window_end']), preview_emitted_at=str(ep['preview_emitted_at']),
@@ -279,6 +287,15 @@ class Bridge:
                                      trigger=ep.get('first_kind', 'candidate_alert_preview'),
                                      stage='alert of the registered token models; not an automatic response',
                                      **(rca_view.alert_annotations(ep['rca']) if ep.get('rca') else {})))
+
+    def critical_alert(self, ep, ends_at):
+        """The second level: pushed beside SentinelPulseAnomaly (which stays, at info) once the episode is critical."""
+        labels = dict(alertname='SentinelPulseCritical', namespace=self.cfg.get('alert_namespace', 'sentinel-pulse'),
+                      severity='critical', path='push', stream=stream_of(ep['row']), **self.labels(ep))
+        return dict(labels=labels, startsAt=iso(ep['critical_at']), endsAt=iso(ends_at),
+                    annotations=dict(summary=f"Pulse critical: activity keeps going on {labels['workload']} ({ep['node']})",
+                                     window_end=str(ep['critical_at']), rca_case=ep['episode'],
+                                     stage='level for the operator (native alarm, or session alarms within 5 s); not a verdict of malice'))
 
     def pushed(self, episode, at):
         with self.lock:
@@ -323,7 +340,12 @@ class Bridge:
         with self.lock:
             for alert in payload.get('alerts', []):
                 labels = alert.get('labels', {})
-                if alert.get('status') != 'firing' or labels.get('alertname') != 'SentinelPulseTriage':
+                if alert.get('status') != 'firing' or labels.get('alertname') not in ('SentinelPulseTriage', 'SentinelPulseCritical'):
+                    continue
+                if labels['alertname'] == 'SentinelPulseCritical':
+                    self.count('critical_notified')
+                    self.log('notifications', dict(received_at=received_at, episode=labels.get('episode'), level='critical',
+                                                   workload=labels.get('workload')))
                     continue
                 self.count(f"notifications_{labels.get('rca_class', 'unknown')}")
                 self.log('notifications', dict(received_at=received_at, episode=labels.get('episode'),

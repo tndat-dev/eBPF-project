@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import burden_context as bc  # noqa: E402
 import live_attribution as la  # noqa: E402
+from sentinel_pulse.ops.levels import Levels  # noqa: E402
 
 live = la.live
 INTENT = {101, 308, 272, 165, 155, 322, 90}       # ptrace, setns, unshare, mount, pivot_root, execveat, chmod
@@ -67,17 +68,16 @@ def levels(rows):
     alarm of the same program (L-prog) / of the container (L-box) lies in the 5 s before it; a native alarm always is."""
     out = {'L-prog': {}, 'L-box': {}}
     for key, v in rows.items():
-        seen, box = defaultdict(list), []
+        seen, box = defaultdict(list), Levels()
         prog_rows, box_rows = [], []
         for r in sorted(v, key=lambda r: r['end']):
-            critical_prog = critical_box = r['native']
+            critical_prog = r['native']
             if r['pooled']:
                 p = r['top'][0][1] if r['top'] else 0
                 critical_prog = critical_prog or any(r['end'] - REPEAT <= e for e in seen[p])
-                critical_box = critical_box or any(r['end'] - REPEAT <= e for e in box)
-                seen[p].append(r['end']); box.append(r['end'])
+                seen[p].append(r['end'])
             if r['native'] or r['pooled']:
-                prog_rows.append((r['end'], critical_prog)); box_rows.append((r['end'], critical_box))
+                prog_rows.append((r['end'], critical_prog)); box_rows.append((r['end'], box.observe(key, r['end'], r['pooled'], r['native'])))
         out['L-prog'][key], out['L-box'][key] = prog_rows, box_rows
     return out
 

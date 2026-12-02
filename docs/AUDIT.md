@@ -71,6 +71,9 @@
 | `rca-focus` | thesis/chapters/evaluation.tex | 269/272 case, còn trung vị 3 process thay vì 18, tỉ lệ thực thể tấn công 33,3\% thay vì 6,7\% | `results-20261202/rca-attribution/rca-attribution-b3.json` | có |
 | `session-gate` | thesis/chapters/discussion.tex | lệnh vận hành từ 490/662 về 0/662 và gánh từ 0,35 xuống 0,24, vẫn giữ 310/311 tấn công fixture và 691/728 tấn công bằng tool của image | `results-20261202/session-phase/session-phase-1128.json` | có |
 | `session-gate-benign` | thesis/chapters/discussion.tex | binary vô hại vẫn 621/728 (nó chạy 15 s như tấn công) và event-generator chỉ còn 99/550 | `results-20261202/session-phase/session-phase-1128.json` | có |
+| `levels-b3` | thesis/chapters/discussion.tex | lệnh vận hành ở mức critical 46/279 (mọi cảnh báo 208/279), gánh critical 0,33 đợt/replica-giờ (mọi cảnh báo 0,47), tấn công fixture 313/313, tấn công bằng tool của image 298/313 | `results-20261202/session-phase/session-phase-b3.json` | có |
+| `levels-b3-eventgen` | thesis/chapters/discussion.tex | Event-generator chỉ đạt critical 65/239 (phần còn lại ở mức info), binary vô hại vẫn 313/313 | `results-20261202/session-phase/session-phase-b3.json` | có |
+| `levels-b3-latency` | thesis/chapters/discussion.tex | chậm hơn 1,02 s so với mức cho phép 1 s | `results-20261202/session-phase/session-phase-b3.json` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
