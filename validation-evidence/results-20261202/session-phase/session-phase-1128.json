@@ -1,0 +1,1341 @@
+{
+ "schema": "session-phase-v1",
+ "protocol": "sentinel_pulse/protocol/session-phase-v1.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128",
+ "replica_hours": 848.9745833333334,
+ "candidates": {
+  "S1a": {
+   "counts": {
+    "admin": [
+     490,
+     662
+    ],
+    "admin-pad-10": [
+     71,
+     91
+    ],
+    "admin-pad300": [
+     75,
+     91
+    ],
+    "admin-primary": [
+     209,
+     282
+    ],
+    "attack": [
+     728,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     311,
+     311
+    ],
+    "benign": [
+     728,
+     728
+    ],
+    "benign-pad-10": [
+     103,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     546,
+     550
+    ],
+    "eventgen-pad-10": [
+     81,
+     81
+    ],
+    "eventgen-pad300": [
+     79,
+     80
+    ],
+    "eventgen-primary": [
+     235,
+     237
+    ],
+    "lotl": [
+     695,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     298,
+     311
+    ]
+   },
+   "episodes": 297,
+   "burden": 0.34983379459239794
+  },
+  "P-0.5": {
+   "counts": {
+    "admin": [
+     3,
+     662
+    ],
+    "admin-pad-10": [
+     2,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     1,
+     282
+    ],
+    "attack": [
+     623,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     623,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     108,
+     550
+    ],
+    "eventgen-pad-10": [
+     16,
+     81
+    ],
+    "eventgen-pad300": [
+     13,
+     80
+    ],
+    "eventgen-primary": [
+     45,
+     237
+    ],
+    "lotl": [
+     691,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 230,
+   "burden": 0.2709150597853587
+  },
+  "P-1": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     622,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     623,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     4,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     2,
+     237
+    ],
+    "lotl": [
+     691,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 217,
+   "burden": 0.2556024694496645
+  },
+  "P-2": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     621,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     309,
+     311
+    ],
+    "benign": [
+     622,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 205,
+   "burden": 0.24146777067825448
+  },
+  "P-3": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     620,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     309,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     97,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "K-2": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     622,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     99,
+     550
+    ],
+    "eventgen-pad-10": [
+     14,
+     81
+    ],
+    "eventgen-pad300": [
+     12,
+     80
+    ],
+    "eventgen-primary": [
+     41,
+     237
+    ],
+    "lotl": [
+     691,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "K-3": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     622,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     4,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     2,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "K-5": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     518,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     309,
+     311
+    ],
+    "benign": [
+     519,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     689,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     97,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "P-1+K-2": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     622,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     4,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     2,
+     237
+    ],
+    "lotl": [
+     691,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "P-1+K-3": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     622,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     310,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     4,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     2,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "P-2+K-2": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     621,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     309,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "P-2+K-3": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     621,
+     728
+    ],
+    "attack-pad-10": [
+     103,
+     103
+    ],
+    "attack-pad300": [
+     104,
+     104
+    ],
+    "attack-primary": [
+     309,
+     311
+    ],
+    "benign": [
+     621,
+     728
+    ],
+    "benign-pad-10": [
+     102,
+     103
+    ],
+    "benign-pad300": [
+     104,
+     104
+    ],
+    "benign-primary": [
+     311,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     690,
+     728
+    ],
+    "lotl-pad-10": [
+     98,
+     103
+    ],
+    "lotl-pad300": [
+     98,
+     104
+    ],
+    "lotl-primary": [
+     295,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  },
+  "I": {
+   "counts": {
+    "admin": [
+     0,
+     662
+    ],
+    "admin-pad-10": [
+     0,
+     91
+    ],
+    "admin-pad300": [
+     0,
+     91
+    ],
+    "admin-primary": [
+     0,
+     282
+    ],
+    "attack": [
+     437,
+     728
+    ],
+    "attack-pad-10": [
+     63,
+     103
+    ],
+    "attack-pad300": [
+     62,
+     104
+    ],
+    "attack-primary": [
+     187,
+     311
+    ],
+    "benign": [
+     0,
+     728
+    ],
+    "benign-pad-10": [
+     0,
+     103
+    ],
+    "benign-pad300": [
+     0,
+     104
+    ],
+    "benign-primary": [
+     0,
+     311
+    ],
+    "control": [
+     0,
+     728
+    ],
+    "control-pad-10": [
+     1,
+     103
+    ],
+    "control-pad300": [
+     0,
+     104
+    ],
+    "control-primary": [
+     0,
+     311
+    ],
+    "eventgen": [
+     0,
+     550
+    ],
+    "eventgen-pad-10": [
+     0,
+     81
+    ],
+    "eventgen-pad300": [
+     0,
+     80
+    ],
+    "eventgen-primary": [
+     0,
+     237
+    ],
+    "lotl": [
+     0,
+     728
+    ],
+    "lotl-pad-10": [
+     0,
+     103
+    ],
+    "lotl-pad300": [
+     0,
+     104
+    ],
+    "lotl-primary": [
+     0,
+     311
+    ]
+   },
+   "episodes": 204,
+   "burden": 0.24028987911397032
+  }
+ },
+ "reference_differences": {},
+ "reference_episodes": [
+  297,
+  297
+ ],
+ "selected": "P-0.5",
+ "keeps_attacks": false
+}

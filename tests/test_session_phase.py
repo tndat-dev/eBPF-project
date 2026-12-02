@@ -50,3 +50,10 @@ def test_the_program_of_the_alarm_comes_first():
 def test_focus_keeps_the_first_suspect_with_its_objects_only():
     t = ra.focus(tree(), ra.orders(tree(), 20.0, 'sentinel-runtim')['C1-program'], 1)
     assert {n['id'] for n in t['nodes']} == {'sig', 'box', 'atk', 'e', 'o'}
+
+
+def test_levels_keep_every_alarm_and_mark_the_second_as_critical():
+    rows = {('p', 'c'): [row(1.0, prog=7), row(3.0, prog=8), row(4.0, prog=7), row(20.0, prog=7), row(30.0, pooled=False, native=True)]}
+    out = sp.levels(rows)
+    assert out['L-prog'][('p', 'c')] == [(1.0, False), (3.0, False), (4.0, True), (20.0, False), (30.0, True)]
+    assert out['L-box'][('p', 'c')] == [(1.0, False), (3.0, True), (4.0, True), (20.0, False), (30.0, True)]

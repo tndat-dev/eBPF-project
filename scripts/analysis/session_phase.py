@@ -62,6 +62,54 @@ def candidates():
     return out
 
 
+def levels(rows):
+    """{container: [(end, 'info'|'critical')]} for amendment 1: L-prog and L-box. A session alarm is critical when a session
+    alarm of the same program (L-prog) / of the container (L-box) lies in the 5 s before it; a native alarm always is."""
+    out = {'L-prog': {}, 'L-box': {}}
+    for key, v in rows.items():
+        seen, box = defaultdict(list), []
+        prog_rows, box_rows = [], []
+        for r in sorted(v, key=lambda r: r['end']):
+            critical_prog = critical_box = r['native']
+            if r['pooled']:
+                p = r['top'][0][1] if r['top'] else 0
+                critical_prog = critical_prog or any(r['end'] - REPEAT <= e for e in seen[p])
+                critical_box = critical_box or any(r['end'] - REPEAT <= e for e in box)
+                seen[p].append(r['end']); box.append(r['end'])
+            if r['native'] or r['pooled']:
+                prog_rows.append((r['end'], critical_prog)); box_rows.append((r['end'], critical_box))
+        out['L-prog'][key], out['L-box'][key] = prog_rows, box_rows
+    return out
+
+
+def evaluate_levels(rows, extra, trials):
+    """Counts, burden and latency of the critical level next to the full S1a stream (amendment 1)."""
+    pair = {t['pair']: t for t in trials if t['label'] == 'attack'}
+    out = {}
+    for name, fired in levels(rows).items():
+        row = {}
+        for level, keep in (('all', lambda c: True), ('critical', lambda c: c)):
+            counts, latency = defaultdict(lambda: [0, 0]), defaultdict(list)
+            for t in trials:
+                if t['label'] not in LABELS or t['pair'] not in pair:
+                    continue
+                ends = [e for e, c in fired.get(t['key'], ()) if t['start'] <= e <= t['start'] + la.HORIZON and keep(c)]
+                attack, pad = pair[t['pair']], pair[t['pair']].get('pad') or 0
+                names = [f"{t['label']}-pad{pad}"] if pad else [t['label']] + ([f"{t['label']}-primary"] if attack['rate'] in la.PRIMARY else [])
+                for n in names:
+                    counts[n][0] += bool(ends); counts[n][1] += 1
+                    if ends:
+                        latency[n].append(ends[0] - t['start'])
+            tail = {k: [e for e, c in v if keep(c)] for k, v in fired.items()}
+            tail_keys = {k: {r['end'] for r in rows[k] if r['t']} for k in fired}
+            episodes = sum(len(bc.episodes(sorted(e for e in v if e in tail_keys[k]))) for k, v in tail.items() if any(e in tail_keys[k] for e in v))
+            q = lambda x, p: sorted(x)[min(len(x) - 1, int(p * len(x)))] if x else None
+            row[level] = dict(counts={k: list(v) for k, v in sorted(counts.items())}, episodes=episodes, burden=episodes / (extra['replica_seconds'] / 3600),
+                              latency_p95={k: q(v, .95) for k, v in sorted(latency.items())})
+        out[name] = row
+    return out
+
+
 def load(path):
     rows, extra = defaultdict(list), {}
     with gzip.open(path, 'rt') as f:
@@ -128,10 +176,16 @@ def main():
                                         if s1['counts'].get(k) != [v['S1']['k'], v['S1']['n']]}
         doc['reference_episodes'] = (ref['burden']['systems']['S1']['episodes'], s1['episodes'])
     doc['selected'], doc['keeps_attacks'] = select(result)
+    doc['levels'] = evaluate_levels(rows, extra, trials)
     a.output.write_text(json.dumps(doc, indent=1, default=float))
     for n, r in result.items():
         c = r['counts']
         print(f"{n:8s} " + ' '.join(f"{k}={c[k][0]}/{c[k][1]}" for k in ('attack-primary', 'lotl', 'eventgen', 'benign', 'admin', 'control') if k in c) + f" burden={r['burden']:.3f}")
+    for n, row in doc['levels'].items():
+        for level, v in row.items():
+            c = v['counts']
+            print(f"{n} {level:8s} " + ' '.join(f"{k}={c[k][0]}/{c[k][1]}" for k in ('attack-primary', 'lotl', 'eventgen', 'benign', 'admin', 'control') if k in c)
+                  + f" burden={v['burden']:.3f} p95 attack={v['latency_p95'].get('attack-primary')} lotl={v['latency_p95'].get('lotl')}")
     print(json.dumps({k: doc.get(k) for k in ('selected', 'keeps_attacks', 'reference_differences', 'reference_episodes')}))
 
 

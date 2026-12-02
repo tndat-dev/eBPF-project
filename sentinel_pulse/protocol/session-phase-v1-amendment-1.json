@@ -1,0 +1,19 @@
+{
+ "schema": "sentinel-pulse-session-phase-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/session-phase-v1.json",
+ "registered_at": "2026-12-02T14:50+07:00",
+ "seen_before": "session-phase-v1 on pulse-live-diurnal-final-1128 (S1a reproduced exactly; K-2: fixture 310/311, lotl 691/728, event generator 99/550, operator commands 0/662, harmless binary 621/728, burden 0.240 against 0.350). No candidate keeps the event generator at 95 %, so nothing is adopted by the base protocol. Nothing of pulse-live-b3-audit-1201 was computed with these gates",
+ "idea": "nothing is dropped. Every S1a alarm is still delivered; its level is 'critical' when it is native or when it is the second session alarm window within 5 s, otherwise 'info'. One-shot commands and one-shot attacks stay visible as info, the page an operator is woken by is the critical level",
+ "candidates": {
+  "L-prog": "second session alarm window of the same program (K-2) in the container",
+  "L-box": "second session alarm window of any program in the container within 5 s: needs only the decisions, not the program"
+ },
+ "confirmation": "pulse-live-b3-audit-1201, once, both candidates",
+ "must": {
+  "all_alarms": "unchanged (S1a) by construction: event generator and all other families keep S1a's numbers",
+  "critical": "fixture attack >= 95 % and living off the land >= 95 % at the critical level, idle control <= 5 %, p95 from the step start to the critical alarm window end at most 1 s above S1a's and <= 3 s",
+  "less_noise": "operator commands at the critical level <= 20 % and critical burden not above S1a's"
+ },
+ "choice": "L-box if it meets the musts, else L-prog (fewer parts to change)",
+ "not_claimed": "the harmless binary (it runs 15 s) stays critical most of the time; the critical level says 'it keeps going', not 'it is malicious'. One-shot attacks are at info"
+}
