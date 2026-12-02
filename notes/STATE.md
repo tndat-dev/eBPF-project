@@ -13,7 +13,7 @@ git: `git show 8b1bc44:SENTINEL_PULSE_STATUS.md` (tương tự với ba file kia
 - 09/11: chủ đồ án chốt `lidds-ml-v4` và yêu cầu tài liệu không cần ghi số lần chấm trên LID-DS 2021. Protocol đã đăng ký và lịch
   sử git giữ nguyên; không viết câu nào khẳng định ngược lại (ví dụ "chỉ chấm một lần").
 - Bỏ cổng chiết khấu theo replica khỏi ML (01/11). Nới giới hạn overhead cho probe token (06/11): đo và báo, không còn đạt/trượt.
-- Baseline học sâu và baseline cùng protocol: không làm (chủ đồ án, 02/12), ghi là giới hạn (kết quả từng phần cũ ở `results-20261102/dl-baseline-partial/`). Tạm dừng: exec-intent P2, P3 (chờ số binary
+- Baseline học sâu và baseline cùng protocol: không làm (chủ đồ án, 02/12), ghi là giới hạn (biên nhận cũ đã gỡ, xem `validation-evidence/REMOVED_CODE.md`). Tạm dừng: exec-intent P2, P3 (chờ số binary
   vô hại của lượt live ML mới).
 - Tài liệu họp (docx, pptx): không CI, không biểu đồ phức tạp, không chữ "luận văn"; chủ đồ án tự sửa deck, nên chèn vào bản
   của họ, không dựng lại.

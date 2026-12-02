@@ -163,8 +163,8 @@ removed: `tests/fixtures/sentinel_pulse_v3_normal_alerts.json`, `tests/c/pulse_c
 
 `reports/`, `research_notes/`, `notes/CODE_AUDIT.md`, `requirements.txt` and the draw.io backup in
 `docs/architecture/`. Notes, protocols and the reference synthesis may still name them.
-`TODO.md` and `RESEARCH_IDEAS.md` were removed and restored on 02/12 to review their open items (`notes/PAPER_PLAN.md`), and so were
-the deep-learning baseline receipts, which `notes/STATE.md` keeps for the paused baseline.
+All of them, `TODO.md`, `RESEARCH_IDEAS.md` and the receipts of the dropped deep-learning baseline (`results-20261031/`,
+`results-20261102/`) were restored on 02/12, reviewed item by item (`notes/PAPER_PLAN.md`) and removed with the owner's approval.
 
 ## Renamed files, 02/12/2026
 
