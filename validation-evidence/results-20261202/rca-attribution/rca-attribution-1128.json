@@ -1,0 +1,179 @@
+{
+ "schema": "rca-attribution-v1",
+ "protocol": "sentinel_pulse/protocol/rca-attribution-v1.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128",
+ "focus_ranking": "C1-program",
+ "coverage": {
+  "attack": {
+   "cases": 846,
+   "window_found": 846,
+   "program_known": 839
+  },
+  "benign": {
+   "cases": 853,
+   "window_found": 853,
+   "program_known": 847
+  },
+  "eventgen": {
+   "cases": 734,
+   "window_found": 652,
+   "program_known": 651
+  }
+ },
+ "ranks": {
+  "C0": {
+   "attack": {
+    "cases": 846,
+    "absent": 66,
+    "top1": 550,
+    "top5": 731,
+    "top1_of_held": 0.7051282051282052
+   },
+   "benign": {
+    "cases": 853,
+    "absent": 91,
+    "top1": 538,
+    "top5": 677,
+    "top1_of_held": 0.7060367454068242
+   },
+   "eventgen": {
+    "cases": 734,
+    "absent": 64,
+    "top1": 572,
+    "top5": 641,
+    "top1_of_held": 0.8537313432835821
+   }
+  },
+  "C1-program": {
+   "attack": {
+    "cases": 846,
+    "absent": 66,
+    "top1": 780,
+    "top5": 780,
+    "top1_of_held": 1.0
+   },
+   "benign": {
+    "cases": 853,
+    "absent": 91,
+    "top1": 761,
+    "top5": 761,
+    "top1_of_held": 0.9986876640419947
+   },
+   "eventgen": {
+    "cases": 734,
+    "absent": 64,
+    "top1": 605,
+    "top5": 667,
+    "top1_of_held": 0.9029850746268657
+   }
+  },
+  "C2-window": {
+   "attack": {
+    "cases": 846,
+    "absent": 66,
+    "top1": 779,
+    "top5": 780,
+    "top1_of_held": 0.9987179487179487
+   },
+   "benign": {
+    "cases": 853,
+    "absent": 91,
+    "top1": 759,
+    "top5": 761,
+    "top1_of_held": 0.9960629921259843
+   },
+   "eventgen": {
+    "cases": 734,
+    "absent": 64,
+    "top1": 635,
+    "top5": 670,
+    "top1_of_held": 0.9477611940298507
+   }
+  },
+  "C3-program-window": {
+   "attack": {
+    "cases": 846,
+    "absent": 66,
+    "top1": 779,
+    "top5": 780,
+    "top1_of_held": 0.9987179487179487
+   },
+   "benign": {
+    "cases": 853,
+    "absent": 91,
+    "top1": 760,
+    "top5": 761,
+    "top1_of_held": 0.9973753280839895
+   },
+   "eventgen": {
+    "cases": 734,
+    "absent": 64,
+    "top1": 616,
+    "top5": 670,
+    "top1_of_held": 0.9194029850746268
+   }
+  }
+ },
+ "trees": {
+  "whole": {
+   "cases": 846,
+   "root_in_whole": 786,
+   "root_kept": 786,
+   "kept_share": 1.0,
+   "median_processes": 17.0,
+   "median_nodes": 136.5,
+   "precision_process": {
+    "n": 786,
+    "median": 0.06666666666666667,
+    "mean": 0.10011223325993321,
+    "pooled": 0.03458599452554745
+   },
+   "precision_event": {
+    "n": 786,
+    "median": 0.01718233349078885,
+    "mean": 0.08068690071805106,
+    "pooled": 0.013659713574097137
+   }
+  },
+  "F1": {
+   "cases": 846,
+   "root_in_whole": 786,
+   "root_kept": 780,
+   "kept_share": 0.9923664122137404,
+   "median_processes": 3.0,
+   "median_nodes": 7.0,
+   "precision_process": {
+    "n": 780,
+    "median": 0.3333333333333333,
+    "mean": 0.40196682946682943,
+    "pooled": 0.41025641025641024
+   },
+   "precision_event": {
+    "n": 780,
+    "median": 1.0,
+    "mean": 1.0,
+    "pooled": 1.0
+   }
+  },
+  "F3": {
+   "cases": 846,
+   "root_in_whole": 786,
+   "root_kept": 780,
+   "kept_share": 0.9923664122137404,
+   "median_processes": 7.0,
+   "median_nodes": 42.0,
+   "precision_process": {
+    "n": 780,
+    "median": 0.16666666666666666,
+    "mean": 0.17316982984679036,
+    "pooled": 0.0503005530175523
+   },
+   "precision_event": {
+    "n": 780,
+    "median": 0.0625,
+    "mean": 0.14594835947094734,
+    "pooled": 0.020085861073967204
+   }
+  }
+ }
+}

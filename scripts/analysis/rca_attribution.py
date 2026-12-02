@@ -15,23 +15,18 @@ import glob
 import json
 import os
 from pathlib import Path
-import re
 import statistics
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sentinel_pulse.rca.focus import command, focus  # noqa: E402
 from sentinel_pulse.rca.ranking import started  # noqa: E402
 import rca_tree_quality as quality  # noqa: E402
 import session_phase as phase  # noqa: E402
 
 STARTED_WITHIN, MATCH = 3.0, 20.0
 CANDIDATES = ('C0', 'C1-program', 'C2-window', 'C3-program-window')
-
-
-def command(binary):
-    """The kernel's 15-character command name of an executed path, as the loader prints program names."""
-    return re.sub(r'[^A-Za-z0-9._+:@-]', '_', os.path.basename(binary or '')[:15])
 
 
 def orders(tree, window_end, program):
@@ -48,41 +43,6 @@ def orders(tree, window_end, program):
 
 def rank_of(rows, binary):
     return next((i for i, s in enumerate(rows, 1) if s.get('binary') == binary), None)
-
-
-def focus(tree, rows, k):
-    """The part of the tree around the best-ranked process of the first k suspect binaries."""
-    chosen, seen = [], set()
-    for s in rows:
-        if s.get('binary') not in seen:
-            seen.add(s.get('binary')); chosen.append(s.get('process'))
-        if len(seen) == k:
-            break
-    parents, children, out, objects = defaultdict(set), defaultdict(set), defaultdict(set), defaultdict(set)
-    for e in tree['edges']:
-        if e['relation'] == 'parent_of':
-            parents[e['target']].add(e['source']); children[e['source']].add(e['target'])
-        elif e['relation'].startswith(('performed_', 'called_', 'sent_')):
-            out[e['source']].add(e['target'])
-        elif e['relation'] in ('target_object', 'flow_destination', 'attempted_destination'):
-            objects[e['source']].add(e['target'])
-    def reach(start, step):
-        found, stack = set(), [start]
-        while stack:
-            x = stack.pop()
-            if x not in found:
-                found.add(x); stack += step[x]
-        return found
-    procs = set()
-    for p in chosen:
-        procs |= reach(p, parents) | reach(p, children)
-    keep = set(procs)
-    for p in procs:
-        for act in out[p]:
-            keep |= {act} | objects[act]
-    keep |= {n['id'] for n in tree['nodes'] if n['kind'] in ('signal', 'container')}
-    return dict(tree, nodes=[n for n in tree['nodes'] if n['id'] in keep],
-                edges=[e for e in tree['edges'] if e['source'] in keep and e['target'] in keep])
 
 
 def steps_of(run_root):
@@ -125,7 +85,8 @@ def main():
             continue
         tree = json.load(open(path))
         row = at.get((key, round(end, 3)))
-        program = names.get(str(row['top'][0][1])) if row and row['top'] else None
+        # the protocol: a native alarm leaves C0
+        program = names.get(str(row['top'][0][1])) if row and row['top'] and row['pooled'] and not row['native'] else None
         info[label][0] += 1; info[label][1] += row is not None; info[label][2] += bool(program)
         ordered = orders(tree, end, program)
         for c, rows in ordered.items():

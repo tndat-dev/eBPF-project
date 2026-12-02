@@ -62,6 +62,18 @@ def test_new_exec_inside_cooldown_opens_a_bounded_follow_up_case():
     assert svc.counts['positive_decisions_grouped_by_cooldown'] == 2
 
 
+def test_an_alarm_of_another_program_opens_a_follow_up_without_a_new_exec():
+    svc = _service(follow_up_on_new_exec=True, follow_up_max_per_cooldown=5)
+    row = lambda end, program: dict(_row(end), token_alert_program=program)
+    svc.observe_trigger(row(100.0, 'sentinel-benign'), now=101.0)
+    svc.observe_trigger(row(112.0, 'sentinel-benign'), now=113.0)      # same program, no exec: grouped
+    svc.observe_trigger(row(114.0, None), now=115.0)                   # native alarm: judged by exec as before
+    svc.observe_trigger(row(116.0, 'sentinel-runtim'), now=117.0)
+    cases = [json.loads(t) for (t,) in svc.db.execute('select trigger from cases order by created')]
+    assert [c.get('token_alert_program') for c in cases] == ['sentinel-benign', 'sentinel-runtim']
+    assert 'follow_up_of' in cases[1] and svc.counts['follow_up_allowed_by_program'] == 1
+
+
 def test_follow_up_is_off_unless_registered():
     svc = _service()
     svc.observe_trigger(_row(100.0), now=101.0)

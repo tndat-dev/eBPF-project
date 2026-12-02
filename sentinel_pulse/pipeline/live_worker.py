@@ -45,7 +45,8 @@ from .async_sink import AsyncSink, AsyncState
 
 SNAPSHOT_CONTRACT = 'pulse-entered-plus-seccomp-skip-v1'     # the loader's count snapshot (cgroup_snapshot_extended)
 TOKEN_FIELDS = ('token_alert_whole', 'token_native_score', 'token_native_threshold', 'token_session_score',
-                'token_session_threshold', 'token_alert_stream', 'token_alert_reason', 'token_incomplete', 'session_events')
+                'token_session_threshold', 'token_alert_stream', 'token_alert_program', 'token_alert_reason', 'token_incomplete',
+                'session_events')
 
 
 class NullSink:
@@ -175,6 +176,7 @@ def run(config_path):
         segment.mkdir(parents=True)
         local_segment = stream_root / 'segments' / segment.name; local_segment.mkdir(parents=True, exist_ok=True)
         previous, metadata, mtime, pending, token_pending, buffer, last = {}, {}, None, [], [], b'', None
+        programs = {}                 # exec-identity-v1: program hash -> command name (the loader prints every new hash)
         overflow = MapOverflow()      # D1: gram map full -> alert on the heaviest window (loader counters reset per segment)
         segment_begin = time.monotonic(); last_data = segment_begin; checkpoint = segment_begin
         child = None
@@ -214,7 +216,7 @@ def run(config_path):
                             if kind == 'token_grams':
                                 token_pending.append(row); continue
                             if kind == 'prog_names':                          # exec-identity-v1
-                                tokens.write(line.decode() + '\n'); continue
+                                programs.update(row['names']); tokens.write(line.decode() + '\n'); continue
                             if kind == 'token_drain':
                                 state['token_drain'] = {k: row[k] for k in ('drain_seconds', 'entries_cumulative',
                                     'grams_cumulative', 'insert_fail_cumulative', 'dir_fail_cumulative')}; continue
@@ -257,6 +259,8 @@ def run(config_path):
                                         scored['token_incomplete'] = True
                                     if index == heavy:
                                         scored.update(token_alert=True, token_alert_reason='gram_map_overflow')
+                                    if 'token_alert_program' in scored:            # the name, not the hash, joins RCA's processes
+                                        scored['token_alert_program'] = programs.get(str(scored['token_alert_program']))
                                     window.update(scored, token_scored_at=time.time())
                                     out = json.dumps(token_decision(window, scored, binding), separators=(',', ':'),
                                                      allow_nan=False) + '\n'

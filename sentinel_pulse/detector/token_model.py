@@ -287,7 +287,20 @@ class TokenBranch:
         out.update(token_alert=alert, token_alert_whole=out['token_alert'], token_native_score=native_score,
                    token_native_threshold=native_thr, token_session_score=session_score, token_session_threshold=sthr,
                    token_alert_stream=('native' if native_score > native_thr else 'session') if alert else None)
+        if out['token_alert_stream'] == 'session' and window.get('session_prog'):
+            out['token_alert_program'] = alarm_program(window['session_prog'], slm)
         return out
+
+
+def alarm_program(session_prog, lm):
+    """rca-attribution-v1: program hash of the most surprising session event of a window (rows [t0, t1, t2, t3, count, prog];
+    ties: the larger count, then the smaller hash), or None."""
+    best = None
+    for g in session_prog or ():
+        key = (math.log(lm.prob(strip(g[:4]))), -int(g[4]), int(g[5]))
+        if best is None or key < best:
+            best = key
+    return best[2] if best else None
 
 
 def native_part(grams, session):

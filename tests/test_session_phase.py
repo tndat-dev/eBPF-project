@@ -32,7 +32,8 @@ def tree():
     p = lambda i, b, at: dict(id=i, kind='process', binary=b, pid=ord(i[0]), start_time=at)
     return dict(nodes=[dict(id='sig', kind='signal'), dict(id='box', kind='container'), p('sh', '/usr/bin/sh', '1970-01-01T00:00:10Z'),
                        p('atk', '/tmp/sentinel-runtime-attack-blind', '1970-01-01T00:00:19Z'), p('old', '/usr/bin/cat', '1970-01-01T00:00:11Z'),
-                       dict(id='e', kind='runtime_event'), dict(id='o', kind='file_object'), dict(id='e2', kind='runtime_event')],
+                       dict(id='e', kind='runtime_event', operation='open', category='file'), dict(id='o', kind='file_object'),
+                       dict(id='e2', kind='runtime_event', operation='open', category='file')],
                 edges=[dict(source='atk', target='e', relation='performed_open'), dict(source='e', target='o', relation='target_object'),
                        dict(source='old', target='e2', relation='performed_open')],
                 suspects=[dict(process='sh', binary='/usr/bin/sh', rank=1), dict(process='old', binary='/usr/bin/cat', rank=2),
@@ -57,3 +58,18 @@ def test_levels_keep_every_alarm_and_mark_the_second_as_critical():
     out = sp.levels(rows)
     assert out['L-prog'][('p', 'c')] == [(1.0, False), (3.0, False), (4.0, True), (20.0, False), (30.0, True)]
     assert out['L-box'][('p', 'c')] == [(1.0, False), (3.0, True), (4.0, True), (20.0, False), (30.0, True)]
+
+
+def test_the_worker_and_the_rca_use_the_same_program():
+    from sentinel_pulse.detector.token_model import alarm_program
+    from sentinel_pulse.rca.ranking import rank_suspects
+
+    class LM:
+        def prob(self, gram):
+            return {1: .5, 2: .01}[gram[-1] >> 23]
+    g = lambda call, count, prog: [0, 0, 0, call << 23, count, prog]
+    assert alarm_program([g(1, 50, 5), g(2, 1, 7), g(2, 1, 6)], LM()) == 6 and alarm_program([], LM()) is None
+    t = tree()
+    ranked = rank_suspects(t, program='sentinel-runtim')
+    assert ranked[0]['binary'].endswith('attack-blind') and 'alarm_program' in ranked[0]['reasons'] and ranked[0]['rank'] == 1
+    assert 'alarm_program' not in rank_suspects(t)[0]['reasons']

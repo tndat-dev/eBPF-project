@@ -340,7 +340,7 @@ class Service:
         safe = {k: row.get(k) for k in ('schema', 'status', 'run_id', 'capture_segment', 'node_name',
             'workload_key', 'pod_uid', 'container_name', 'cgroup_id', 'window_start', 'window_end',
             'preview_emitted_at', 'model_sha256', 'session_sha256', 'candidate_alert_preview', 'branch', 'container_id',
-            'token_score', 'token_threshold', 'token_alert_stream', 'trigger_source', 'alert_delivered_at', 'alert_path')}
+            'token_score', 'token_threshold', 'token_alert_stream', 'token_alert_program', 'trigger_source', 'alert_delivered_at', 'alert_path')}
         if follow_up_of:
             safe['follow_up_of'] = follow_up_of
         self.db.execute('insert or ignore into cases values(?,?,?,?,?)',
@@ -401,7 +401,11 @@ class Service:
                                     (key, now - self.cfg['case_cooldown_seconds'])).fetchone()[0]
         if followups >= self.cfg.get('follow_up_max_per_cooldown', 5):
             self.count('follow_up_refused_cap'); return 'cap'
-        since = event_time(json.loads(recent[1])['window_end'])
+        program, before = row.get('token_alert_program'), json.loads(recent[1])
+        if program and before.get('token_alert_program') not in (None, program):
+            self.count('follow_up_allowed_by_program')       # rca-attribution-v1: another program made this alarm
+            return 'allowed'
+        since = event_time(before['window_end'])
         window_start = since - self.cfg.get('before_seconds', 30)
         lookback = self.cfg.get('follow_up_novelty_seconds', 300)
         # The exec log must cover the whole novelty lookback before a follow-up can be judged.
@@ -575,7 +579,7 @@ class Service:
                 baseline = dict(self.db.execute('select binary, first_seen from binaries where workload=?',
                                                 (row['workload_key'],)).fetchall())
                 frozen = self.cfg.get('binary_baseline_frozen_at')
-                tree['suspects'] = rank_suspects(tree, baseline, frozen)[:20]
+                tree['suspects'] = rank_suspects(tree, baseline, frozen, program=row.get('token_alert_program'))[:20]
                 tree['suspect_ranking'] = dict(method='heuristic_triage_order_not_probability',
                     binary_baseline_frozen_at=frozen, baseline_binaries=len(baseline))
                 # Pulse 5.18: label only; the preview and the case stay as they are

@@ -1,0 +1,995 @@
+{
+ "schema": "session-phase-v1",
+ "protocol": "sentinel_pulse/protocol/session-phase-v1.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-b3-audit-1201",
+ "replica_hours": 85.41458333333334,
+ "candidates": {
+  "S1a": {
+   "counts": {
+    "admin": [
+     208,
+     279
+    ],
+    "admin-primary": [
+     208,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     236,
+     239
+    ],
+    "eventgen-primary": [
+     236,
+     239
+    ],
+    "lotl": [
+     299,
+     313
+    ],
+    "lotl-primary": [
+     299,
+     313
+    ]
+   },
+   "episodes": 40,
+   "burden": 0.46830410497817015
+  },
+  "P-0.5": {
+   "counts": {
+    "admin": [
+     4,
+     279
+    ],
+    "admin-primary": [
+     4,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     54,
+     239
+    ],
+    "eventgen-primary": [
+     54,
+     239
+    ],
+    "lotl": [
+     298,
+     313
+    ],
+    "lotl-primary": [
+     298,
+     313
+    ]
+   },
+   "episodes": 31,
+   "burden": 0.36293568135808185
+  },
+  "P-1": {
+   "counts": {
+    "admin": [
+     3,
+     279
+    ],
+    "admin-primary": [
+     3,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     298,
+     313
+    ],
+    "lotl-primary": [
+     298,
+     313
+    ]
+   },
+   "episodes": 30,
+   "burden": 0.3512280787336276
+  },
+  "P-2": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "P-3": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "K-2": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     50,
+     239
+    ],
+    "eventgen-primary": [
+     50,
+     239
+    ],
+    "lotl": [
+     298,
+     313
+    ],
+    "lotl-primary": [
+     298,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "K-3": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "K-5": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "P-1+K-2": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     298,
+     313
+    ],
+    "lotl-primary": [
+     298,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "P-1+K-3": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "P-2+K-2": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "P-2+K-3": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     313,
+     313
+    ],
+    "attack-primary": [
+     313,
+     313
+    ],
+    "benign": [
+     313,
+     313
+    ],
+    "benign-primary": [
+     313,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     297,
+     313
+    ],
+    "lotl-primary": [
+     297,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  },
+  "I": {
+   "counts": {
+    "admin": [
+     1,
+     279
+    ],
+    "admin-primary": [
+     1,
+     279
+    ],
+    "attack": [
+     187,
+     313
+    ],
+    "attack-primary": [
+     187,
+     313
+    ],
+    "benign": [
+     0,
+     313
+    ],
+    "benign-primary": [
+     0,
+     313
+    ],
+    "control": [
+     2,
+     313
+    ],
+    "control-primary": [
+     2,
+     313
+    ],
+    "eventgen": [
+     0,
+     239
+    ],
+    "eventgen-primary": [
+     0,
+     239
+    ],
+    "lotl": [
+     1,
+     313
+    ],
+    "lotl-primary": [
+     1,
+     313
+    ]
+   },
+   "episodes": 28,
+   "burden": 0.3278128734847191
+  }
+ },
+ "reference_differences": {},
+ "reference_episodes": [
+  40,
+  40
+ ],
+ "selected": "P-0.5",
+ "keeps_attacks": false,
+ "levels": {
+  "L-prog": {
+   "all": {
+    "counts": {
+     "admin": [
+      208,
+      279
+     ],
+     "admin-primary": [
+      208,
+      279
+     ],
+     "attack": [
+      313,
+      313
+     ],
+     "attack-primary": [
+      313,
+      313
+     ],
+     "benign": [
+      313,
+      313
+     ],
+     "benign-primary": [
+      313,
+      313
+     ],
+     "control": [
+      2,
+      313
+     ],
+     "control-primary": [
+      2,
+      313
+     ],
+     "eventgen": [
+      236,
+      239
+     ],
+     "eventgen-primary": [
+      236,
+      239
+     ],
+     "lotl": [
+      299,
+      313
+     ],
+     "lotl-primary": [
+      299,
+      313
+     ]
+    },
+    "episodes": 40,
+    "burden": 0.46830410497817015,
+    "latency_p95": {
+     "admin": 0.7273995876312256,
+     "admin-primary": 0.7273995876312256,
+     "attack": 0.7266831398010254,
+     "attack-primary": 0.7266831398010254,
+     "benign": 0.717461109161377,
+     "benign-primary": 0.717461109161377,
+     "control": 11.973694324493408,
+     "control-primary": 11.973694324493408,
+     "eventgen": 0.7275650501251221,
+     "eventgen-primary": 0.7275650501251221,
+     "lotl": 0.7325887680053711,
+     "lotl-primary": 0.7325887680053711
+    }
+   },
+   "critical": {
+    "counts": {
+     "admin": [
+      1,
+      279
+     ],
+     "admin-primary": [
+      1,
+      279
+     ],
+     "attack": [
+      313,
+      313
+     ],
+     "attack-primary": [
+      313,
+      313
+     ],
+     "benign": [
+      313,
+      313
+     ],
+     "benign-primary": [
+      313,
+      313
+     ],
+     "control": [
+      2,
+      313
+     ],
+     "control-primary": [
+      2,
+      313
+     ],
+     "eventgen": [
+      50,
+      239
+     ],
+     "eventgen-primary": [
+      50,
+      239
+     ],
+     "lotl": [
+      298,
+      313
+     ],
+     "lotl-primary": [
+      298,
+      313
+     ]
+    },
+    "episodes": 28,
+    "burden": 0.3278128734847191,
+    "latency_p95": {
+     "admin": 5.311568021774292,
+     "admin-primary": 5.311568021774292,
+     "attack": 1.2321150302886963,
+     "attack-primary": 1.2321150302886963,
+     "benign": 1.217461109161377,
+     "benign-primary": 1.217461109161377,
+     "control": 11.973694324493408,
+     "control-primary": 11.973694324493408,
+     "eventgen": 1.049346923828125,
+     "eventgen-primary": 1.049346923828125,
+     "lotl": 2.732588768005371,
+     "lotl-primary": 2.732588768005371
+    }
+   }
+  },
+  "L-box": {
+   "all": {
+    "counts": {
+     "admin": [
+      208,
+      279
+     ],
+     "admin-primary": [
+      208,
+      279
+     ],
+     "attack": [
+      313,
+      313
+     ],
+     "attack-primary": [
+      313,
+      313
+     ],
+     "benign": [
+      313,
+      313
+     ],
+     "benign-primary": [
+      313,
+      313
+     ],
+     "control": [
+      2,
+      313
+     ],
+     "control-primary": [
+      2,
+      313
+     ],
+     "eventgen": [
+      236,
+      239
+     ],
+     "eventgen-primary": [
+      236,
+      239
+     ],
+     "lotl": [
+      299,
+      313
+     ],
+     "lotl-primary": [
+      299,
+      313
+     ]
+    },
+    "episodes": 40,
+    "burden": 0.46830410497817015,
+    "latency_p95": {
+     "admin": 0.7273995876312256,
+     "admin-primary": 0.7273995876312256,
+     "attack": 0.7266831398010254,
+     "attack-primary": 0.7266831398010254,
+     "benign": 0.717461109161377,
+     "benign-primary": 0.717461109161377,
+     "control": 11.973694324493408,
+     "control-primary": 11.973694324493408,
+     "eventgen": 0.7275650501251221,
+     "eventgen-primary": 0.7275650501251221,
+     "lotl": 0.7325887680053711,
+     "lotl-primary": 0.7325887680053711
+    }
+   },
+   "critical": {
+    "counts": {
+     "admin": [
+      46,
+      279
+     ],
+     "admin-primary": [
+      46,
+      279
+     ],
+     "attack": [
+      313,
+      313
+     ],
+     "attack-primary": [
+      313,
+      313
+     ],
+     "benign": [
+      313,
+      313
+     ],
+     "benign-primary": [
+      313,
+      313
+     ],
+     "control": [
+      2,
+      313
+     ],
+     "control-primary": [
+      2,
+      313
+     ],
+     "eventgen": [
+      65,
+      239
+     ],
+     "eventgen-primary": [
+      65,
+      239
+     ],
+     "lotl": [
+      298,
+      313
+     ],
+     "lotl-primary": [
+      298,
+      313
+     ]
+    },
+    "episodes": 28,
+    "burden": 0.3278128734847191,
+    "latency_p95": {
+     "admin": 0.7174148559570312,
+     "admin-primary": 0.7174148559570312,
+     "attack": 1.2266831398010254,
+     "attack-primary": 1.2266831398010254,
+     "benign": 1.2167017459869385,
+     "benign-primary": 1.2167017459869385,
+     "control": 11.973694324493408,
+     "control-primary": 11.973694324493408,
+     "eventgen": 1.152484655380249,
+     "eventgen-primary": 1.152484655380249,
+     "lotl": 1.7530732154846191,
+     "lotl-primary": 1.7530732154846191
+    }
+   }
+  }
+ }
+}

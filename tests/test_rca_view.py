@@ -122,7 +122,7 @@ def test_http_serves_case_list_page_files_and_refuses_other_paths(tmp_path):
         assert [r['case_id'] for r in rows] == [cid]
         page = urllib.request.urlopen(base + f'/cases/{cid}').read().decode()
         assert page.startswith('<!doctype html>') and 'RCA case:' in page and '/tmp/sentinel-runtime-attack-blind' in page
-        assert 'Alert window ended' in page and '(+07)' in page and 'tree at full size' in page
+        assert 'Alert window ended' in page and '(+07)' in page and 'whole tree' in page and 'focused tree' in page
         assert 'No file content' in page or '<ul></ul>' in page                   # limitations as sentences
         rows_w = json.loads(urllib.request.urlopen(base + '/cases.json?hours=1&workload=no-such-workload').read())
         assert rows_w == [] and json.loads(urllib.request.urlopen(base + '/cases.json?hours=1&workload=All').read())
@@ -137,6 +137,9 @@ def test_http_serves_case_list_page_files_and_refuses_other_paths(tmp_path):
             assert err.value.code == 404
         try:
             svg = urllib.request.urlopen(base + f'/cases/{cid}.svg')
+            small = urllib.request.urlopen(base + f'/cases/{cid}.focus.svg')
+            whole = urllib.request.urlopen(base + f'/cases/{cid}.svg')
+            assert len(small.read()) < len(whole.read())
             assert shutil.which('dot') and svg.headers['Content-Type'] == 'image/svg+xml'
         except urllib.error.HTTPError as err:
             assert err.code == 503 and not shutil.which('dot')

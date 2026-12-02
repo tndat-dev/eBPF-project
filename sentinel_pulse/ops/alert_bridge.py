@@ -503,7 +503,7 @@ def serve(bridge: Bridge, host, port):
                 self.reply(200, json.dumps(rows), 'application/json'); return
             name = route[len('/cases/'):]
             cid, dot, suffix = name.partition('.')
-            if suffix not in ('', 'json', 'md', 'svg'):
+            if suffix not in ('', 'json', 'md', 'svg', 'focus.svg'):
                 self.reply(404, 'not found\n'); return
             source = bridge.cases.path(cid, '.json')
             if source is None:
@@ -514,10 +514,10 @@ def serve(bridge: Bridge, host, port):
                 md = bridge.cases.path(cid, '.md')
                 self.reply(200, md.read_bytes() if md else b'', 'text/markdown; charset=utf-8'); return
             try:
-                svg = rca_view.case_svg(source, bridge.svg_cache)
+                svg = rca_view.case_svg(source, bridge.svg_cache, focused=suffix != 'svg')
             except (OSError, ValueError, subprocess.SubprocessError):
                 svg = None
-            if suffix == 'svg':
+            if suffix in ('svg', 'focus.svg'):
                 if svg is None:
                     self.reply(503, 'Graphviz dot is not installed on the bridge host\n')
                 else:

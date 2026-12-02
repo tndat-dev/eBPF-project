@@ -1337,5 +1337,507 @@
   297
  ],
  "selected": "P-0.5",
- "keeps_attacks": false
+ "keeps_attacks": false,
+ "levels": {
+  "L-prog": {
+   "all": {
+    "counts": {
+     "admin": [
+      490,
+      662
+     ],
+     "admin-pad-10": [
+      71,
+      91
+     ],
+     "admin-pad300": [
+      75,
+      91
+     ],
+     "admin-primary": [
+      209,
+      282
+     ],
+     "attack": [
+      728,
+      728
+     ],
+     "attack-pad-10": [
+      103,
+      103
+     ],
+     "attack-pad300": [
+      104,
+      104
+     ],
+     "attack-primary": [
+      311,
+      311
+     ],
+     "benign": [
+      728,
+      728
+     ],
+     "benign-pad-10": [
+      103,
+      103
+     ],
+     "benign-pad300": [
+      104,
+      104
+     ],
+     "benign-primary": [
+      311,
+      311
+     ],
+     "control": [
+      0,
+      728
+     ],
+     "control-pad-10": [
+      1,
+      103
+     ],
+     "control-pad300": [
+      0,
+      104
+     ],
+     "control-primary": [
+      0,
+      311
+     ],
+     "eventgen": [
+      546,
+      550
+     ],
+     "eventgen-pad-10": [
+      81,
+      81
+     ],
+     "eventgen-pad300": [
+      79,
+      80
+     ],
+     "eventgen-primary": [
+      235,
+      237
+     ],
+     "lotl": [
+      695,
+      728
+     ],
+     "lotl-pad-10": [
+      98,
+      103
+     ],
+     "lotl-pad300": [
+      98,
+      104
+     ],
+     "lotl-primary": [
+      298,
+      311
+     ]
+    },
+    "episodes": 297,
+    "burden": 0.34983379459239794,
+    "latency_p95": {
+     "admin": 0.7323293685913086,
+     "admin-pad-10": 0.7460534572601318,
+     "admin-pad300": 0.6982948780059814,
+     "admin-primary": 0.7064614295959473,
+     "attack": 0.7289063930511475,
+     "attack-pad-10": 0.7688465118408203,
+     "attack-pad300": 0.65812087059021,
+     "attack-primary": 0.747901439666748,
+     "benign": 0.719963550567627,
+     "benign-pad-10": 0.7448973655700684,
+     "benign-pad300": 0.7413578033447266,
+     "benign-primary": 0.7256908416748047,
+     "control-pad-10": 13.415544271469116,
+     "eventgen": 0.7205188274383545,
+     "eventgen-pad-10": 0.7483522891998291,
+     "eventgen-pad300": 0.7605757713317871,
+     "eventgen-primary": 0.7339611053466797,
+     "lotl": 0.7317287921905518,
+     "lotl-pad-10": 0.7318799495697021,
+     "lotl-pad300": 0.7115769386291504,
+     "lotl-primary": 0.7337253093719482
+    }
+   },
+   "critical": {
+    "counts": {
+     "admin": [
+      0,
+      662
+     ],
+     "admin-pad-10": [
+      0,
+      91
+     ],
+     "admin-pad300": [
+      0,
+      91
+     ],
+     "admin-primary": [
+      0,
+      282
+     ],
+     "attack": [
+      622,
+      728
+     ],
+     "attack-pad-10": [
+      103,
+      103
+     ],
+     "attack-pad300": [
+      104,
+      104
+     ],
+     "attack-primary": [
+      310,
+      311
+     ],
+     "benign": [
+      621,
+      728
+     ],
+     "benign-pad-10": [
+      102,
+      103
+     ],
+     "benign-pad300": [
+      104,
+      104
+     ],
+     "benign-primary": [
+      311,
+      311
+     ],
+     "control": [
+      0,
+      728
+     ],
+     "control-pad-10": [
+      1,
+      103
+     ],
+     "control-pad300": [
+      0,
+      104
+     ],
+     "control-primary": [
+      0,
+      311
+     ],
+     "eventgen": [
+      99,
+      550
+     ],
+     "eventgen-pad-10": [
+      14,
+      81
+     ],
+     "eventgen-pad300": [
+      12,
+      80
+     ],
+     "eventgen-primary": [
+      41,
+      237
+     ],
+     "lotl": [
+      691,
+      728
+     ],
+     "lotl-pad-10": [
+      98,
+      103
+     ],
+     "lotl-pad300": [
+      98,
+      104
+     ],
+     "lotl-primary": [
+      295,
+      311
+     ]
+    },
+    "episodes": 204,
+    "burden": 0.24028987911397032,
+    "latency_p95": {
+     "attack": 2.629969596862793,
+     "attack-pad-10": 1.2688465118408203,
+     "attack-pad300": 1.15812087059021,
+     "attack-primary": 1.2486732006072998,
+     "benign": 2.6039319038391113,
+     "benign-pad-10": 1.2448973655700684,
+     "benign-pad300": 1.252242088317871,
+     "benign-primary": 1.2256908416748047,
+     "control-pad-10": 13.415544271469116,
+     "eventgen": 1.1543900966644287,
+     "eventgen-pad-10": 1.071983814239502,
+     "eventgen-pad300": 0.985698938369751,
+     "eventgen-primary": 1.147695541381836,
+     "lotl": 2.7195217609405518,
+     "lotl-pad-10": 2.7520055770874023,
+     "lotl-pad300": 2.6981585025787354,
+     "lotl-primary": 2.7317287921905518
+    }
+   }
+  },
+  "L-box": {
+   "all": {
+    "counts": {
+     "admin": [
+      490,
+      662
+     ],
+     "admin-pad-10": [
+      71,
+      91
+     ],
+     "admin-pad300": [
+      75,
+      91
+     ],
+     "admin-primary": [
+      209,
+      282
+     ],
+     "attack": [
+      728,
+      728
+     ],
+     "attack-pad-10": [
+      103,
+      103
+     ],
+     "attack-pad300": [
+      104,
+      104
+     ],
+     "attack-primary": [
+      311,
+      311
+     ],
+     "benign": [
+      728,
+      728
+     ],
+     "benign-pad-10": [
+      103,
+      103
+     ],
+     "benign-pad300": [
+      104,
+      104
+     ],
+     "benign-primary": [
+      311,
+      311
+     ],
+     "control": [
+      0,
+      728
+     ],
+     "control-pad-10": [
+      1,
+      103
+     ],
+     "control-pad300": [
+      0,
+      104
+     ],
+     "control-primary": [
+      0,
+      311
+     ],
+     "eventgen": [
+      546,
+      550
+     ],
+     "eventgen-pad-10": [
+      81,
+      81
+     ],
+     "eventgen-pad300": [
+      79,
+      80
+     ],
+     "eventgen-primary": [
+      235,
+      237
+     ],
+     "lotl": [
+      695,
+      728
+     ],
+     "lotl-pad-10": [
+      98,
+      103
+     ],
+     "lotl-pad300": [
+      98,
+      104
+     ],
+     "lotl-primary": [
+      298,
+      311
+     ]
+    },
+    "episodes": 297,
+    "burden": 0.34983379459239794,
+    "latency_p95": {
+     "admin": 0.7323293685913086,
+     "admin-pad-10": 0.7460534572601318,
+     "admin-pad300": 0.6982948780059814,
+     "admin-primary": 0.7064614295959473,
+     "attack": 0.7289063930511475,
+     "attack-pad-10": 0.7688465118408203,
+     "attack-pad300": 0.65812087059021,
+     "attack-primary": 0.747901439666748,
+     "benign": 0.719963550567627,
+     "benign-pad-10": 0.7448973655700684,
+     "benign-pad300": 0.7413578033447266,
+     "benign-primary": 0.7256908416748047,
+     "control-pad-10": 13.415544271469116,
+     "eventgen": 0.7205188274383545,
+     "eventgen-pad-10": 0.7483522891998291,
+     "eventgen-pad300": 0.7605757713317871,
+     "eventgen-primary": 0.7339611053466797,
+     "lotl": 0.7317287921905518,
+     "lotl-pad-10": 0.7318799495697021,
+     "lotl-pad300": 0.7115769386291504,
+     "lotl-primary": 0.7337253093719482
+    }
+   },
+   "critical": {
+    "counts": {
+     "admin": [
+      123,
+      662
+     ],
+     "admin-pad-10": [
+      18,
+      91
+     ],
+     "admin-pad300": [
+      19,
+      91
+     ],
+     "admin-primary": [
+      41,
+      282
+     ],
+     "attack": [
+      629,
+      728
+     ],
+     "attack-pad-10": [
+      103,
+      103
+     ],
+     "attack-pad300": [
+      104,
+      104
+     ],
+     "attack-primary": [
+      310,
+      311
+     ],
+     "benign": [
+      644,
+      728
+     ],
+     "benign-pad-10": [
+      102,
+      103
+     ],
+     "benign-pad300": [
+      104,
+      104
+     ],
+     "benign-primary": [
+      311,
+      311
+     ],
+     "control": [
+      0,
+      728
+     ],
+     "control-pad-10": [
+      1,
+      103
+     ],
+     "control-pad300": [
+      0,
+      104
+     ],
+     "control-primary": [
+      0,
+      311
+     ],
+     "eventgen": [
+      124,
+      550
+     ],
+     "eventgen-pad-10": [
+      18,
+      81
+     ],
+     "eventgen-pad300": [
+      19,
+      80
+     ],
+     "eventgen-primary": [
+      54,
+      237
+     ],
+     "lotl": [
+      691,
+      728
+     ],
+     "lotl-pad-10": [
+      98,
+      103
+     ],
+     "lotl-pad300": [
+      98,
+      104
+     ],
+     "lotl-primary": [
+      295,
+      311
+     ]
+    },
+    "episodes": 204,
+    "burden": 0.24028987911397032,
+    "latency_p95": {
+     "admin": 0.7176330089569092,
+     "admin-pad-10": 0.7272677421569824,
+     "admin-pad300": 0.6783092021942139,
+     "admin-primary": 0.6999151706695557,
+     "attack": 2.6529159545898438,
+     "attack-pad-10": 1.2688465118408203,
+     "attack-pad300": 1.1526446342468262,
+     "attack-primary": 1.228853702545166,
+     "benign": 2.5712080001831055,
+     "benign-pad-10": 1.1962642669677734,
+     "benign-pad300": 1.238142967224121,
+     "benign-primary": 1.219963550567627,
+     "control-pad-10": 13.415544271469116,
+     "eventgen": 1.147695541381836,
+     "eventgen-pad-10": 1.071983814239502,
+     "eventgen-pad300": 0.985698938369751,
+     "eventgen-primary": 1.147695541381836,
+     "lotl": 1.7339873313903809,
+     "lotl-pad-10": 1.7763919830322266,
+     "lotl-pad300": 1.7115769386291504,
+     "lotl-primary": 1.7412376403808594
+    }
+   }
+  }
+ }
 }

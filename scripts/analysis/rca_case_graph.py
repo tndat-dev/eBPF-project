@@ -37,11 +37,11 @@ REASONS = {
     'en': dict(novel_binary='new binary in this workload', unknown_binary='binary not in the image baseline',
                started_in_window='started in the alert window', spawned_children='spawned child processes',
                failed_syscall='failed system calls', security_operation='credential / namespace / mount / ptrace operation',
-               privilege_drop_at_start='dropped privileges at start'),
+               privilege_drop_at_start='dropped privileges at start', alarm_program='made the alert (program of its window)'),
     'vi': dict(novel_binary='binary mới trong workload', unknown_binary='binary ngoài baseline của image',
                started_in_window='bắt đầu trong cửa sổ báo', spawned_children='sinh tiến trình con',
                failed_syscall='syscall thất bại', security_operation='thao tác credential / namespace / mount / ptrace',
-               privilege_drop_at_start='hạ quyền khi bắt đầu'),
+               privilege_drop_at_start='hạ quyền khi bắt đầu', alarm_program='chương trình gây ra cảnh báo'),
 }
 
 

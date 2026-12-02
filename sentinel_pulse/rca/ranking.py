@@ -16,6 +16,7 @@ Reasons and weights:
   the injected binary in 21 of 273 cases). Raising to uid/gid 0, or a change later in life, still counts.
 - failed syscalls (``failed_syscall``, 1 each, max 3)
 - parent of another suspect process in the window (``spawned_children``, 1)
+- command name of the program that made the alarm (``alarm_program``): placed before every other process
 
 Container-runtime processes (containerd shim, runc, crun, conmon) are host-side
 context for every ``kubectl exec`` and container start; they are never
@@ -38,6 +39,7 @@ from __future__ import annotations
 from collections import defaultdict
 import re
 
+from .focus import command
 from .tree import event_time
 
 SECURITY = {'credential', 'namespace', 'mount', 'ptrace'}
@@ -107,8 +109,9 @@ def started(node) -> float:
 
 
 def rank_suspects(tree: dict, baseline: dict | None = None, frozen_at: float | None = None,
-                  tie_break: str = 'recency') -> list[dict]:
-    """``baseline`` maps binary path -> first time seen in this workload."""
+                  tie_break: str = 'recency', program: str | None = None) -> list[dict]:
+    """``baseline`` maps binary path -> first time seen in this workload. ``program``: command name that made the alarm
+    (token_alert_program of the decision, rca-attribution-v1); its processes come before all others, in score order."""
     if tie_break not in ('name', 'recency'):
         raise ValueError('tie_break is name or recency')
     nodes = {n['id']: n for n in tree['nodes']}
@@ -157,6 +160,11 @@ def rank_suspects(tree: dict, baseline: dict | None = None, frozen_at: float | N
         ranked.sort(key=lambda r: (-r['score'], -start[r['process']], str(r['binary']), str(r['exec_id'])))
     else:
         ranked.sort(key=lambda r: (-r['score'], str(r['binary']), str(r['exec_id'])))
+    if program:
+        named = [r for r in ranked if command(r['binary']) == program]
+        for r in named:
+            r['reasons'] = sorted(r['reasons'] + ['alarm_program'])
+        ranked = named + [r for r in ranked if command(r['binary']) != program]
     for i, row in enumerate(ranked, 1):
         row['rank'] = i
     return ranked

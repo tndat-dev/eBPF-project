@@ -30,6 +30,8 @@ import shutil
 import subprocess
 import threading
 
+from ..rca.focus import focus
+
 CASE_ID = re.compile(r'^[0-9a-f]{24}$')
 NOTIFY = {'security_operation': 'immediate', 'probe_only': 'dashboard',
           'new_binary': 'dashboard', 'other': 'dashboard'}
@@ -206,14 +208,18 @@ def suspect_rows(case):
     return out
 
 
-def case_svg(case_path: Path, cache_dir: Path):
-    """SVG drawing of one case, cached next to the bridge's output; None when Graphviz is not installed."""
+def case_svg(case_path: Path, cache_dir: Path, focused: bool = False):
+    """SVG drawing of one case, cached next to the bridge's output; None when Graphviz is not installed. focused: only the
+    part around the first suspect (rca/focus.py), the whole tree when the case has no suspect."""
     if shutil.which('dot') is None:
         return None
     cache_dir.mkdir(parents=True, exist_ok=True)
-    out = cache_dir/(case_path.stem + '.svg')
+    out = cache_dir/(case_path.stem + ('.focus.svg' if focused else '.svg'))
     if not out.exists() or out.stat().st_mtime < case_path.stat().st_mtime:
-        dot = _graph_module().to_dot(json.loads(case_path.read_text()))
+        case = json.loads(case_path.read_text())
+        if focused and case.get('suspects'):
+            case = focus(case, case['suspects'])
+        dot = _graph_module().to_dot(case)
         tmp = out.with_suffix('.svg.tmp')
         subprocess.run(['dot', '-Tsvg', '-o', str(tmp)], input=dot.encode(), check=True, timeout=30)
         os.replace(tmp, out)
@@ -259,11 +265,12 @@ def render_html(summary, case, svg=None):
 <style>{STYLE}</style></head><body>
 <h1>RCA case: {e(summary['workload'] or '')} on {e(summary['node'] or '')}</h1>
 <p>Evidence for one alert: association by identity and time, not proven causality; no automatic response was taken.
-Raw files: <a href="{cid}.json">JSON (evidence)</a> · <a href="{cid}.md">Markdown</a> · <a href="{cid}.svg">tree at full size</a> ·
+Raw files: <a href="{cid}.json">JSON (evidence)</a> · <a href="{cid}.md">Markdown</a> · <a href="{cid}.svg">whole tree</a> · <a href="{cid}.focus.svg">focused tree</a> ·
 <a href="../cases">recent cases</a></p>{warning}
 <table>{facts}</table><h2>Suspects (triage order, not probability)</h2>
 <table><tr><th>Rank</th><th>Binary</th><th>Processes (PIDs)</th><th>Started</th><th>Score</th><th>Reasons</th></tr>{rows}</table>
-<h2>Evidence tree</h2><p>Scaled to the page; open <a href="{cid}.svg">the tree at full size</a> to read every label.</p>
+<h2>Evidence tree around the first suspect</h2><p>Its ancestors, descendants, events and objects only. The
+<a href="{cid}.svg">whole tree</a> holds everything the container did in the 30 s before the alert.</p>
 <div class="svg">{drawing}</div><h2>Limitations recorded in the case</h2><ul>{limits}</ul></body></html>"""
 
 
