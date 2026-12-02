@@ -1,0 +1,26 @@
+{
+ "schema": "sentinel-pulse-rca-tree-quality-v1",
+ "registered_at": "2026-12-02T13:30+07:00",
+ "registered_before": "any value of these measures on any run. Seen before: the structure of two example cases (tests/fixtures/rca-cases) and one trial directory, and the earlier RCA results (rank 1 and top 5 of the attack binary, coverage, rca-rank)",
+ "owner_decision": "02/12: measure the quality of the RCA tree (condensation, precision and recall per entity); poisoning of the learning data is not studied",
+ "data": "RCA cases of pulse-live-diurnal-final-1128 (and, unchanged, of the run of rca-ring-check-v1): the attack case of a trial as scripts/analysis/rca_rank_diff.py matches it",
+ "ground_truth": "the process that the trial launched: binary path of the fixture and host PID from the trial's KERNEL_EVENT.json (Tetragon). It is the only entity whose truth is recorded apart from RCA; its descendants in the tree are attack entities by the process parent links. The other steps of the trial (operator command, harmless binary, living off the land, event generator), exec probes and the service are not attack entities",
+ "measures": {
+  "recall_root": "share of attack cases whose tree holds the truth process (same binary path and PID)",
+  "chain": "share of those whose truth process reaches a container runtime process (containerd-shim or runc) through parent_of links",
+  "child_recall": "child_ptrace_handshake only: share of cases with the truth process whose tree also shows a child of it (fork_child or process)",
+  "precision_process": "attack process entities / all process entities of the tree, per case; median, mean and pooled over the cases that hold the truth process",
+  "precision_event": "runtime events, connects and flows performed by attack processes / all of them in the tree, per case and pooled",
+  "condensation": "events that the tree matched in its 30 s window (matched_runtime_events) per process entity, per suspect row (grouped by binary) and per node; and the share of events kept (retained / matched)",
+  "by": "regime of the traffic profile and scenario"
+ },
+ "limits": [
+  "condensation is measured inside the case's window and container, not against the node's whole event stream, which is not kept",
+  "no comparison with DepImpact or ATLAS: their ground truth and graphs are of another kind",
+  "a process entity that Tetragon did not report cannot be counted as missed, except the truth process and the ptrace child"
+ ],
+ "acceptance": "descriptive, no threshold; the result is written to the thesis as it is",
+ "analysis": [
+  "scripts/analysis/rca_tree_quality.py"
+ ]
+}
