@@ -263,7 +263,7 @@ token + số đếm > 0, ô trống chỉ ở đầu, tổng = `events`), `check
 ### Metadata resolver
 
 `/run/sentinel-pulse/cgroups.json`; worker nạp lại khi file đổi mtime (`live_worker.py` `run`, biến `metadata`).
-`workload_key` = `namespace/controller:container`: `sentinel_pulse/collector/capture.py` `workload_key`.
+`workload_key` = `namespace/controller:container`: `sentinel_pulse/collector/watched.py` `workload_key`.
 
 ### CountTokenLM của workload
 

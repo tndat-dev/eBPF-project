@@ -57,3 +57,40 @@ Kubernetes, với mọi lựa chọn thiết kế được kiểm bằng protoco
 - Wagner, Soto, Mimicry attacks on host-based intrusion detection systems (CCS 2002): https://www.cs.purdue.edu/homes/ninghui/readings/AccessControl/wagner_soto_ccs02.pdf
 - Kruegel et al., Anomalous system call detection (TISSEC 2006): https://www.auto.tuwien.ac.at/~chris/research/doc/tissec06_syscall.pdf
 - LID-DS, mã nguồn kịch bản: https://github.com/LID-DS/LID-DS
+
+## Rà soát `RESEARCH_IDEAS.md` và `TODO.md` (02/12/2026 13:21)
+
+Mỗi ý tưởng được đối chiếu với đồ án, `notes/WORKLOG.md` và biên nhận hiện có. Hai file gốc đã khôi phục từ commit `455fdd3`.
+
+**Đã làm (trong t3, hoặc kết quả đã vào đồ án)**
+
+| Ý tưởng | Kết quả |
+|---|---|
+| R7a tham số syscall, B5 mô hình ngôn ngữ trên chuỗi | mô hình token t3 (mã lỗi, thư mục, cỡ đọc ghi; 4-gram Witten–Bell); LSTM lớn không hơn (`teacher-big-compare.txt`) |
+| R8, D1, G3 dataset công khai | LID-DS 2021, CB-DS, LID-DS 2019 |
+| G4 tấn công chậm, pha loãng, bật-tắt | H3, H7, H8 của lượt cuối; chưa có tấn công chỉ dùng 4-gram đã thấy |
+| G7 overhead | `token-probe-overhead`, `lineage-overhead`, độ trễ request ở 8 request/s |
+| Tải thay đổi suốt lượt | `load-diurnal-v1`, H9, H10 |
+| Ablation syscall | trên t3: `token-design-study-v1` (bỏ từng syscall trong 39 syscall có hook) |
+| RCA qua Alertmanager/Grafana, đo exec log | lượt cuối, `rca-follow-up.json` |
+
+**Đã thử và loại, hoặc chỉ làm trên mô hình đếm cũ**
+
+| Ý tưởng | Lý do |
+|---|---|
+| A1 tripwire, `exec-intent-v1`, luật ý định, R1/R2 image-tool và drift | luật không được nhận (`rule-intent-v1`, `rule-e-benefit`) |
+| R1, R2, R3, B1, B2 (calibration tự làm mới, theo node, so với replica), R4, R5, A2 (gộp Cauchy, CUSUM) | chỉ làm cho mô hình đếm cũ; code đã gỡ, chưa thử với t3 |
+| R6, C2 (FDR trên cụm) | loại từ 22/10, có lý do trong `RESEARCH_IDEAS.md` mục 6 |
+| A3 cửa sổ 250 ms, A4 biên dịch rừng cây | không cần: p95 0,48 s; t3 không dùng rừng cây |
+| G2 exploit thật, G8 review nhãn độc lập, kernel khác | chủ đồ án quyết định không làm; ghi là giới hạn |
+
+**Chưa làm và còn giá trị**
+
+| Ý tưởng | Trạng thái | Cần cho |
+|---|---|---|
+| W4, G1 baseline cùng protocol với t3 (STIDE theo thread, LSTM/MLP của thư viện LID-DS, CHIDS) | tạm dừng 02/11, hẹn làm khi ML chốt; ML đã chốt. Kết quả từng phần: `results-20261102/dl-baseline-partial/`; runner ở commit `119fe2a` | paper (câu hỏi đầu tiên của reviewer) |
+| G5 binary vô hại mới | chưa giải: lượt cuối và B3 vẫn gắn cờ gần hết; ghi trong hướng phát triển | paper top-4 |
+| B4 mô hình cho workload mới (chưa có mô hình thì không được chấm) | chưa làm, **đồ án chưa nhắc** | đồ án (giới hạn), paper |
+| G9 gói tái lập, dữ liệu ẩn danh | có repo, biên nhận, audit số; chưa có gói | paper |
+| Tấn công chỉ dùng 4-gram đã thấy, `io_uring` | trong hướng phát triển của đồ án | paper |
+| Học lại định kỳ (R1, B1 cho t3) | mới đo lão hoá (`model-aging`); trong hướng phát triển | vận hành |

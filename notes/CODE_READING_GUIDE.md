@@ -99,7 +99,7 @@ syscall ─► pulse_counter.bpf.c ─► pulse_tokens.bpf.h ─► map pulse_gr
 
 ## 4. Nhánh offline — chọn & chốt mô hình trên dataset
 
-1. **Chuyển dataset:** `sentinel_pulse/lidds/convert.py` (LID-DS 2021), `cbds.py`, `lidds2019.py`.
+1. **Chuyển dataset:** `sentinel_pulse/lidds/recordings.py` (LID-DS 2021), `cbds.py`, `lidds2019.py`.
 2. **Ma trận điểm cross-fit (đường của con số official):** `scripts/analysis/lidds_token_crossfit.py` — mỗi kịch
    bản: học training+validation, chia 5 fold theo sha256(tên), mỗi bản ghi giữ ra được chấm bằng mô hình 4 fold kia
    (`val/<tên>`), bản ghi test chấm bằng mô hình học hết. Token và điểm dùng `lidds_token_alphabets.py` /
