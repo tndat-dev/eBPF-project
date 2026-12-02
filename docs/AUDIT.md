@@ -53,6 +53,16 @@
 | `rca-tree-recall` | thesis/chapters/evaluation.tex | ở 786/846 case (92,9\%); ngoài peak và burst là 695/701. Khi có mặt, process đó luôn nối được tới container runtime (786/786) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
 | `rca-tree-precision` | thesis/chapters/evaluation.tex | 6,7\% theo trung vị, 3,5\% khi gộp; tính theo sự kiện và kết nối là 1,7\% và 1,4\% | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
 | `rca-tree-condense` | thesis/chapters/evaluation.tex | (0,60 sự kiện mỗi node) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
+| `b3-lotl-leaked-token` | thesis/chapters/evaluation.tex | Tool của image, token bị lộ & 148/155 & 155/155 & 155/155 & 148/155 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-lotl-operator` | thesis/chapters/evaluation.tex | Tool của image, credential vận hành & 151/158 & 0/158 & 151/158 & 151/158 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-attack-leaked-token` | thesis/chapters/evaluation.tex | Tấn công fixture, token bị lộ & 155/155 & 155/155 & 155/155 & 155/155 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-attack-operator` | thesis/chapters/evaluation.tex | Tấn công fixture, credential vận hành & 158/158 & 0/158 & 158/158 & 158/158 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-eventgen` | thesis/chapters/evaluation.tex | Event-generator & 236/239 & 108/239 & 238/239 & 236/239 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-control` | thesis/chapters/evaluation.tex | Control idle & 2/315 & 0/315 & 2/315 & 2/315 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-benign` | thesis/chapters/evaluation.tex | Binary vô hại & 313/313 & 0/313 & 313/313 & 313/313 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-admin-routine` | thesis/chapters/evaluation.tex | Lệnh vận hành quen (5 lệnh cho phép) & 77/141 & 0/141 & 77/141 & 1/141 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-admin-held-out` | thesis/chapters/evaluation.tex | Lệnh vận hành khác & 131/138 & 0/138 & 131/138 & 131/138 \\ | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
+| `b3-coverage` | thesis/chapters/evaluation.tex | 1.457/1.457 bước exec có bản ghi, trễ trung vị 0,12 s, p95 0,16 s | `results-20261202/pulse-live-b3-audit-1201/b3-audit.json` | có |
 | `final-diurnal-burden` | thesis/chapters/evaluation.tex | 297 đợt trên 850,2 replica-giờ | `results-20261201/pulse-live-diurnal-final-1128/pulse-live-final.json` | có |
 | `live-admin-all` | thesis/chapters/evaluation.tex | 255/261 ở tập chính, 419/436 ở mọi tốc độ (96,1\%) | `results-20261112/pulse-live-v5-1110/arms.json` | có |
 | `token-live-hard-precision` | thesis/chapters/evaluation.tex | 50,0\% (314/(314 + 0 + 314)) | `results-20261112/pulse-live-v5-1110/arms.json` | có |

@@ -1,0 +1,23 @@
+{
+ "schema": "bridge-delivery-v1",
+ "episodes": 1715,
+ "stalled_spans": [],
+ "outside_stall": {
+  "episodes": 1715,
+  "delivered": 1715,
+  "not_delivered": 0,
+  "decision_to_receipt_seconds": {
+   "n": 1715,
+   "p50": 0.04153871536254883,
+   "p95": 0.09939765930175781,
+   "p99": 0.13088297843933105,
+   "max": 0.3044760227203369
+  }
+ },
+ "inside_stall": {
+  "episodes": 0,
+  "delivered": 0,
+  "not_delivered": 0,
+  "decision_to_receipt_seconds": null
+ }
+}

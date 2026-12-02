@@ -1,0 +1,34 @@
+{
+  "schema": "rca-campaign-coverage-v1",
+  "cases_dir": "/var/lib/sentinel-pulse-rca/rca-pulse-live-b3-audit-1201/cases",
+  "campaign": "/mnt/sentinel-pulse-archive/pulse-live-b3-audit-1201/pulse-development-matrix",
+  "since_unix": 0.0,
+  "trials": 313,
+  "classes": {
+    "attack_case": 290,
+    "grouped_after_other_case": 11,
+    "grouped_after_benign_case": 12
+  },
+  "attack_cases": 290,
+  "follow_up_attack_cases": 225,
+  "stored_rank_top1": 0.6724137931034483,
+  "stored_rank_top5": 0.8724137931034482,
+  "cases_with_flow": 208,
+  "rank_top1_by_order": {
+    "attack_after_benign": {
+      "cases": 157,
+      "top1": 102,
+      "share": 0.6496815286624203
+    },
+    "attack_before_benign": {
+      "cases": 133,
+      "top1": 93,
+      "share": 0.6992481203007519
+    }
+  },
+  "preview_to_case_seconds": {
+    "p50": 2.338696837425232,
+    "p95": 2.7125961780548096
+  },
+  "computed_at_unix": 1796193350.410991
+}

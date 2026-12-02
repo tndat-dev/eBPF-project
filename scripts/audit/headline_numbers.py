@@ -197,6 +197,15 @@ def claims():
     add('rca-tree-precision', thesis, f"{tex1(qa['precision_process']['median'])} theo trung vị, {tex1(qa['precision_process']['pooled'])} khi gộp; tính theo "
         f"sự kiện và kết nối là {tex1(qa['precision_event']['median'])} và {tex1(qa['precision_event']['pooled'])}", [], QP)
     add('rca-tree-condense', thesis, f"({num(qa['events_per_node']['median'], 2)} sự kiện mỗi node)", [], QP)
+    B3P = 'results-20261202/pulse-live-b3-audit-1201/b3-audit.json'; b3 = receipt(B3P); bi = b3['intervals']
+    cell = lambda step, s: f'{bi[step][s][0]}/{bi[step][s][1]}'
+    for step, label in (('lotl-leaked-token', 'Tool của image, token bị lộ'), ('lotl-operator', 'Tool của image, credential vận hành'),
+                        ('attack-leaked-token', 'Tấn công fixture, token bị lộ'), ('attack-operator', 'Tấn công fixture, credential vận hành'),
+                        ('eventgen', 'Event-generator'), ('control', 'Control idle'), ('benign', 'Binary vô hại'),
+                        ('admin-routine', 'Lệnh vận hành quen (5 lệnh cho phép)'), ('admin-held-out', 'Lệnh vận hành khác')):
+        add(f'b3-{step}', thesis, ' & '.join([label] + [cell(step, s) for s in ('M', 'R1', 'M_or_R1', 'M_minus_R2')]) + ' \\\\', [], B3P)
+    add('b3-coverage', thesis, f"{thousands(b3['coverage']['with_record'])}/{thousands(b3['coverage']['steps'])} bước exec có bản ghi, trễ trung vị "
+        f"{num(b3['coverage']['p50_delay'], 2)} s, p95 {num(b3['coverage']['p95_delay'], 2)} s", [], B3P)
     add('final-diurnal-burden', thesis, f"{receipt(f'{DIU}/pulse-live-final.json')['arms']['T']['burden']['episodes']} đợt trên "
         f"{num(TD['burden']['replica_hours'], 1)} replica-giờ", [], f'{DIU}/pulse-live-final.json')
     add('live-admin-all', thesis, tex(f"{frac(p5['admin'])} ở tập chính, {frac(a5['admin'])} ở mọi tốc độ ({pct(a5['admin']['rate'])})"), [], LIVE5)

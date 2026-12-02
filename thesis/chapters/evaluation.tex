@@ -750,6 +750,41 @@ Gánh (đợt/replica-giờ) & 0,36 & 6,40 & 6,44 \\
   \textbf{Không nhận:} mức control và mức gánh đều hỏng. Danh mục ý đồ theo tên syscall không phân biệt được lần dựng process hợp lệ với hành vi của tấn công trên cụm có exec probe; trùng với kết luận của đồ án rằng tín hiệu ``có process mới'' tự nó không phải ác ý. Năm fixture dùng chính các syscall trong danh mục, nên recall của luật trên fixture là vòng tròn và không được tính là kết quả.
 \end{itemize}
 
+\subsection{Luật theo audit của Kubernetes, có và không có luật}\label{sec:rule-audit}
+
+Protocol \texttt{b3-\allowbreak{}audit-\allowbreak{}v1} (đăng ký 01/12, trước khi có code và dữ liệu) đo hai luật dùng bản ghi audit \texttt{pods/exec} của API server: ai chạy lệnh gì, thông tin mà mô hình trên syscall không có. Lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}b3-\allowbreak{}audit-\allowbreak{}1201} (01--02/12, 14,7 giờ, 315 trial ở 6, 12, 24 lần/s) giữ nguyên hệ thống của lượt cuối. Bước tấn công của trial lẻ chạy bằng danh tính người vận hành (mô phỏng credential bị đánh cắp), của trial chẵn bằng một ServiceAccount bị lộ chỉ có quyền exec trong namespace \texttt{production}. \textbf{R1:} exec bằng danh tính ngoài danh sách người vận hành là cảnh báo. \textbf{R2:} cảnh báo của luồng session bị bỏ nếu trong 15 s trước đó người vận hành chạy đúng một trong năm lệnh vận hành cho phép (\texttt{find}, \texttt{grep}, \texttt{sleep}, \texttt{stat}, \texttt{wc}) vào container đó.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.34\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}@{}}
+\caption{B3: mô hình (M) một mình và với luật audit.}\label{tab:b3-audit}\\
+\toprule\noalign{}
+Khoảng & M & R1 & M hoặc R1 & M trừ R2 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tấn công fixture, token bị lộ & 155/155 & 155/155 & 155/155 & 155/155 \\
+Tấn công fixture, credential vận hành & 158/158 & 0/158 & 158/158 & 158/158 \\
+Tool của image, token bị lộ & 148/155 & 155/155 & 155/155 & 148/155 \\
+Tool của image, credential vận hành & 151/158 & 0/158 & 151/158 & 151/158 \\
+Event-generator & 236/239 & 108/239 & 238/239 & 236/239 \\
+Control idle & 2/315 & 0/315 & 2/315 & 2/315 \\
+Binary vô hại & 313/313 & 0/313 & 313/313 & 313/313 \\
+Lệnh vận hành quen (5 lệnh cho phép) & 77/141 & 0/141 & 77/141 & 1/141 \\
+Lệnh vận hành khác & 131/138 & 0/138 & 131/138 & 131/138 \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Audit phủ đủ và nhanh:} 1.457/1.457 bước exec có bản ghi, trễ trung vị 0,12 s, p95 0,16 s.
+\item
+  \textbf{Theo tiêu chí đã đăng ký, cả ba tổ hợp đều đạt} (M hoặc R1, M trừ R2, và cả hai): recall từng nhóm không giảm ở cả hai danh tính, control idle, binary vô hại, lệnh vận hành và gánh không tăng. R1 thêm 7 trial tấn công bằng tool của image và 2 trial event-generator mà mô hình bỏ lỡ; R2 hạ lệnh vận hành quen từ 77 xuống 1. R1 một mình không đạt, vì không thấy credential vận hành bị đánh cắp.
+\item
+  \textbf{Điều các số này không chứng minh.} R1 gần như đúng theo thiết kế: danh tính bị lộ trong campaign chỉ tấn công, còn thực tế phải đưa mọi danh tính hợp lệ khác (CI, tự động hoá) vào danh sách. R2 làm im lặng năm lệnh kể cả khi kẻ tấn công có credential vận hành chạy chúng, và lượt này không có trial nào như vậy. Không luật nào bớt cờ ở binary vô hại (313/313). Đoạn normal cuối lượt không có exec của người vận hành, nên gánh không đổi.
+\item
+  \textbf{Trạng thái:} đây là kết quả đo offline trên bản ghi của lượt, không phải một phần của đường cảnh báo đã chạy live. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}b3\_\allowbreak{}audit.py}.
+\end{itemize}
+
 \section{RQ5: chi phí}\label{sec:overhead}
 
 \textbf{Microbenchmark syscall.} Protocol \texttt{token-\allowbreak{}probe-\allowbreak{}overhead-\allowbreak{}v1} (amendment 2) chạy benchmark cùng lúc trên ba worker, 5 vòng, xoay thứ tự điều kiện mỗi vòng, và lấy trung vị ns mỗi thao tác. Bảng so probe đang dùng với lúc không có probe:

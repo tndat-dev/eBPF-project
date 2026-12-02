@@ -1,0 +1,386 @@
+{
+ "schema": "b3-audit-v1",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-b3-audit-1201",
+ "operators": [
+  "kubernetes-admin"
+ ],
+ "allow_list": [
+  [
+   "find",
+   "/etc",
+   "-maxdepth",
+   "1",
+   "-name",
+   "hosts"
+  ],
+  [
+   "grep",
+   "-c",
+   "root",
+   "/etc/group"
+  ],
+  [
+   "sleep",
+   "1"
+  ],
+  [
+   "stat",
+   "/"
+  ],
+  [
+   "wc",
+   "-l",
+   "/etc/hostname"
+  ]
+ ],
+ "audit_records": 1520,
+ "audit_users": [
+  "kubernetes-admin",
+  "system:serviceaccount:production:b3-leaked"
+ ],
+ "coverage": {
+  "steps": 1457,
+  "with_record": 1457,
+  "p50_delay": 0.12318634986877441,
+  "p95_delay": 0.15902233123779297
+ },
+ "intervals": {
+  "admin": {
+   "M": [
+    208,
+    279
+   ],
+   "R1": [
+    0,
+    279
+   ],
+   "M_or_R1": [
+    208,
+    279
+   ],
+   "M_minus_R2": [
+    132,
+    279
+   ],
+   "M_or_R1_minus_R2": [
+    132,
+    279
+   ]
+  },
+  "admin-held-out": {
+   "M": [
+    131,
+    138
+   ],
+   "R1": [
+    0,
+    138
+   ],
+   "M_or_R1": [
+    131,
+    138
+   ],
+   "M_minus_R2": [
+    131,
+    138
+   ],
+   "M_or_R1_minus_R2": [
+    131,
+    138
+   ]
+  },
+  "admin-routine": {
+   "M": [
+    77,
+    141
+   ],
+   "R1": [
+    0,
+    141
+   ],
+   "M_or_R1": [
+    77,
+    141
+   ],
+   "M_minus_R2": [
+    1,
+    141
+   ],
+   "M_or_R1_minus_R2": [
+    1,
+    141
+   ]
+  },
+  "attack": {
+   "M": [
+    313,
+    313
+   ],
+   "R1": [
+    155,
+    313
+   ],
+   "M_or_R1": [
+    313,
+    313
+   ],
+   "M_minus_R2": [
+    313,
+    313
+   ],
+   "M_or_R1_minus_R2": [
+    313,
+    313
+   ]
+  },
+  "attack-leaked-token": {
+   "M": [
+    155,
+    155
+   ],
+   "R1": [
+    155,
+    155
+   ],
+   "M_or_R1": [
+    155,
+    155
+   ],
+   "M_minus_R2": [
+    155,
+    155
+   ],
+   "M_or_R1_minus_R2": [
+    155,
+    155
+   ]
+  },
+  "attack-operator": {
+   "M": [
+    158,
+    158
+   ],
+   "R1": [
+    0,
+    158
+   ],
+   "M_or_R1": [
+    158,
+    158
+   ],
+   "M_minus_R2": [
+    158,
+    158
+   ],
+   "M_or_R1_minus_R2": [
+    158,
+    158
+   ]
+  },
+  "benign": {
+   "M": [
+    313,
+    313
+   ],
+   "R1": [
+    0,
+    313
+   ],
+   "M_or_R1": [
+    313,
+    313
+   ],
+   "M_minus_R2": [
+    313,
+    313
+   ],
+   "M_or_R1_minus_R2": [
+    313,
+    313
+   ]
+  },
+  "control": {
+   "M": [
+    2,
+    315
+   ],
+   "R1": [
+    0,
+    315
+   ],
+   "M_or_R1": [
+    2,
+    315
+   ],
+   "M_minus_R2": [
+    2,
+    315
+   ],
+   "M_or_R1_minus_R2": [
+    2,
+    315
+   ]
+  },
+  "eventgen": {
+   "M": [
+    236,
+    239
+   ],
+   "R1": [
+    108,
+    239
+   ],
+   "M_or_R1": [
+    238,
+    239
+   ],
+   "M_minus_R2": [
+    236,
+    239
+   ],
+   "M_or_R1_minus_R2": [
+    238,
+    239
+   ]
+  },
+  "eventgen-leaked-token": {
+   "M": [
+    106,
+    108
+   ],
+   "R1": [
+    108,
+    108
+   ],
+   "M_or_R1": [
+    108,
+    108
+   ],
+   "M_minus_R2": [
+    106,
+    108
+   ],
+   "M_or_R1_minus_R2": [
+    108,
+    108
+   ]
+  },
+  "eventgen-operator": {
+   "M": [
+    130,
+    131
+   ],
+   "R1": [
+    0,
+    131
+   ],
+   "M_or_R1": [
+    130,
+    131
+   ],
+   "M_minus_R2": [
+    130,
+    131
+   ],
+   "M_or_R1_minus_R2": [
+    130,
+    131
+   ]
+  },
+  "lotl": {
+   "M": [
+    299,
+    313
+   ],
+   "R1": [
+    155,
+    313
+   ],
+   "M_or_R1": [
+    306,
+    313
+   ],
+   "M_minus_R2": [
+    299,
+    313
+   ],
+   "M_or_R1_minus_R2": [
+    306,
+    313
+   ]
+  },
+  "lotl-leaked-token": {
+   "M": [
+    148,
+    155
+   ],
+   "R1": [
+    155,
+    155
+   ],
+   "M_or_R1": [
+    155,
+    155
+   ],
+   "M_minus_R2": [
+    148,
+    155
+   ],
+   "M_or_R1_minus_R2": [
+    155,
+    155
+   ]
+  },
+  "lotl-operator": {
+   "M": [
+    151,
+    158
+   ],
+   "R1": [
+    0,
+    158
+   ],
+   "M_or_R1": [
+    151,
+    158
+   ],
+   "M_minus_R2": [
+    151,
+    158
+   ],
+   "M_or_R1_minus_R2": [
+    151,
+    158
+   ]
+  }
+ },
+ "burden": {
+  "replica_hours": 85.41458333333334,
+  "systems": {
+   "M": {
+    "episodes": 40,
+    "per_replica_hour": 0.46830410497817015
+   },
+   "R1": {
+    "episodes": 0,
+    "per_replica_hour": 0.0
+   },
+   "M_or_R1": {
+    "episodes": 40,
+    "per_replica_hour": 0.46830410497817015
+   },
+   "M_minus_R2": {
+    "episodes": 40,
+    "per_replica_hour": 0.46830410497817015
+   },
+   "M_or_R1_minus_R2": {
+    "episodes": 40,
+    "per_replica_hour": 0.46830410497817015
+   }
+  }
+ },
+ "tail": [
+  1796185171.7638357,
+  1796189842.3781927
+ ]
+}

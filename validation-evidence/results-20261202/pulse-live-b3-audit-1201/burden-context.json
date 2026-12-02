@@ -1,0 +1,106 @@
+{
+ "pulse-live-b3-audit-1201": {
+  "schema": "improvement-round-v1-burden-context",
+  "run": "pulse-live-b3-audit-1201",
+  "protocol": "sentinel_pulse/protocol/improvement-round-v1-amendment-1.json (D10, D11)",
+  "delta_seconds": 5.0,
+  "incident_gap_seconds": 600.0,
+  "replica_hours": 86.57875,
+  "normal_hours": 1.314983349641164,
+  "episodes": {
+   "all": 41,
+   "single_replica": 41,
+   "multi_replica": 0,
+   "per_replica_hour": {
+    "all": 0.4735573105409815,
+    "single_replica": 0.4735573105409815
+   }
+  },
+  "by_workload": {
+   "production/aims-kafka-dual-role:kafka": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/aims-kafka-entity-operator:topic-operator": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-minio-pool-0:sidecar": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-postgres-cnpg:postgres": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-rabbitmq-server:rabbitmq": {
+    "single": 4,
+    "multi": 0,
+    "incidents": 4
+   },
+   "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/auth-service:app": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/cart-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/catalog-service:app": {
+    "single": 4,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/inventory-service:app": {
+    "single": 9,
+    "multi": 0,
+    "incidents": 3
+   },
+   "production/notification-service:app": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 3
+   },
+   "production/order-service:app": {
+    "single": 4,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/payment-service:app": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 3
+   },
+   "production/search-recommendation-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/security-telemetry-service:app": {
+    "single": 4,
+    "multi": 0,
+    "incidents": 3
+   }
+  },
+  "incidents": {
+   "total": 30,
+   "per_day": 547.5354499328645
+  },
+  "attack_harm": {
+   "detected": 612,
+   "multi_replica": 1,
+   "share": 0.0016339869281045752
+  }
+ }
+}
