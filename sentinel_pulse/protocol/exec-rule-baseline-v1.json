@@ -1,0 +1,21 @@
+{
+ "schema": "sentinel-pulse-exec-rule-baseline-v1",
+ "registered_at": "2026-12-03T17:23+07:00",
+ "owner_decision": "03/12: 'ok process all' to the list of missing paper evidence; the withdrawal of baselines of 02/12 (token-baseline-v1-amendment-2) is lifted for this list",
+ "registered_before": "any number of the rule on any run",
+ "question": "does a rule without a model, 'a program that this workload never ran in an exec session', reach the live results of the alert path (S1a + A6) on the same trials? All live attacks enter through kubectl exec, so it may",
+ "run": "pulse-live-diurnal-final-1128, same trials, H0 sets, windows and scoring functions as pulse-live-final.json (scripts/analysis/live_results.py)",
+ "learning": "program names (comm) of the session events in pulse-token-capture-diurnal2-1124 [1795521400.1, 1795694200.1] and pulse-token-capture-sale-1127 [1795783458.1, 1795812258.1], the two captures of the session model's data that carry program names. The session model also learnt from 1121 and 1119, which carry none: the rule sees less data",
+ "rules": {
+  "E1": "a window fires when one of its session programs is not in the learnt set of its workload",
+  "E2": "the same with one learnt set for the cluster",
+  "E0": "a window fires when it holds any session event (no learning); a floor for how little is needed"
+ },
+ "measures": "attack, control, benign, admin (by command), LOTL, event generator on the primary and on all rates, dilution and on-off sets; p50 and p95 from kernel event to end of the first window; episodes per replica-hour on the normal tail with the bootstrap of live_results.py; the same numbers of the alert path beside them from the run's stored receipts",
+ "reported_besides": "number of (workload, binary) pairs first seen by the RCA in the normal tail and not in its baseline: an alert-once exec rule on the whole container, native processes included, would raise at least these",
+ "reading": {
+  "rule_equals_system": "if E1 or E2 has attack recall within 1 point of the alert path on the primary set, control <= 5 % and a burden not above the alert path's, the live recall is not evidence for the model, and the paper says so; the model's evidence is then the public datasets, where attacks run inside existing processes",
+  "otherwise": "each difference is reported as measured"
+ },
+ "no_change": "no rule is added to the system"
+}
