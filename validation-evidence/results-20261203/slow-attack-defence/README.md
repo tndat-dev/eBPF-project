@@ -1,5 +1,12 @@
 # Accumulated statistic against slow attacks, offline (03/12)
 
+> **Error found 03/12 22:04 (+07): the I columns below are not valid.** A is defined on distinct grams, but the script added the four grams of
+> every inserted operation without removing repeats, and operations with the same last token take the same context. The I-random and
+> I-best cells of every A row can therefore be too high (the t3 row is not affected). The unchanged, T and control-of-T numbers use
+> distinct grams and stand, and so do the selection and the live burden, which used only those. Corrected I numbers for H = 30 s:
+> protocol `sentinel_pulse/protocol/slow-attack-defence-v2.json`; those of H5 and H15 are withdrawn.
+> Result: `validation-evidence/results-20261203/slow-attack-defence-units/README.md` (H30-K5, I-best G4: 52.9 %, not 66.7 %).
+
 Protocol `sentinel_pulse/protocol/slow-attack-defence-v1.json`, registered before any score. `scripts/analysis/lidds_slow_defence.py`
 at `398d75e` on .234, LID-DS 2021 development, caches of token-design-study, t3 models unchanged. Official was not touched and the live
 system was not changed. `slow-defence.json` holds every number below and the 15 scenarios.

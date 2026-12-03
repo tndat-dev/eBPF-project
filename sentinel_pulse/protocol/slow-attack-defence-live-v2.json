@@ -1,0 +1,25 @@
+{
+ "schema": "sentinel-pulse-slow-attack-defence-live-v2",
+ "registered_at": "2026-12-03T22:14+07:00",
+ "registered_before": "any value of a window-unit statistic on a live capture. Already seen: the burden of A(30, 5) on the same tail (174 episodes, 47 A-only = 0.055 per replica-hour, 17 of them in aims-waypoint:istio-proxy) and slow-attack-defence-v2 on LID-DS (not accepted; window-K5 and window-K10 named after the numbers)",
+ "owner_decision": "03/12: 'tạm thời chưa thêm A vào hệ thống, cứ cải thiện thêm'. slow-attack-defence-v2 registered a burden run only for an accepted statistic, and none was accepted. This is a new exploratory study of two statistics named after the numbers, not the continuation of v2",
+ "question": "on live normal traffic, which did not choose them, do window-K5 and window-K10 raise fewer alarms than A(30, 5)?",
+ "data_model_threshold_measures": "exactly slow-attack-defence-live-v1 (normal tail of pulse-live-diurnal-final-1128, native stream, models of pulse-live-burst-fit-1128, two halves)",
+ "statistics": {
+  "gram-K5": "A(30, 5), recomputed",
+  "window-K5, window-K10": "every distinct gram belongs to the window where it first appears in (t - 30 s, t]; a window counts with its highest surprisal; the K highest windows summed and divided by K"
+ },
+ "gate": "the alert path 297 episodes and 850.16 replica-hours; gram-K5 174 episodes and 47 A-only",
+ "criteria": {
+  "window-K5 replaces A(30, 5) as the offline candidate": "its A-only episodes are at most those of gram-K5 (47) and at most 0.10 per replica-hour",
+  "window-K10": "reported beside it as the low-false-alarm point, no decision",
+  "otherwise": "A(30, 5) stays the offline candidate"
+ },
+ "reading": "the live system does not change in any case. The tail gives burden only, not recall",
+ "limits_known_before": [
+  "one tail of 12.8 h, already used for A(30, 5)",
+  "halves of one run are not two runs",
+  "window-K5 was named after 12 results on LID-DS development"
+ ],
+ "code": "scripts/analysis/slow_units_burden.py"
+}
