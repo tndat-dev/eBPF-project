@@ -1,0 +1,8 @@
+{
+ "schema": "sentinel-pulse-slow-attack-v1-amendment-2",
+ "amends": "sentinel_pulse/protocol/slow-attack-v1-amendment-1.json",
+ "registered_at": "2026-12-03T16:35+07:00",
+ "registered_before": "any score on LID-DS; found by tightening a unit test",
+ "correction": "the cut of amendment 1 left out windows whose own grams are higher than the drawn one. A gram is drawn when, for some j in 1..min(m, k), j * s + (top k - j surprisals of the background window) > k * threshold, for at least one background window",
+ "unchanged": "everything else"
+}

@@ -1,0 +1,8 @@
+{
+ "schema": "sentinel-pulse-slow-attack-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/slow-attack-v1.json",
+ "registered_at": "2026-12-03T16:34+07:00",
+ "registered_before": "any score of a spread or interleaved attack; found while the code was written",
+ "correction": "T-m said that only grams with a surprisal above the threshold can make a window fire. That is wrong: a background window that nearly fires can be lifted by a lower gram. The cut is now exact: a gram is drawn when it can fire as the highest of its m grams in at least one background window, i.e. m * s + (top k - m surprisals of that window) > k * threshold with k = min(3, events of the union)",
+ "unchanged": "everything else"
+}
