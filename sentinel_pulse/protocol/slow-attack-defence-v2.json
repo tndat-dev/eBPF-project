@@ -1,0 +1,41 @@
+{
+ "schema": "sentinel-pulse-slow-attack-defence-v2",
+ "registered_at": "2026-12-03T22:03+07:00",
+ "owner_decision": "03/12: 'tạm thời chưa thêm A vào hệ thống, cứ cải thiện thêm'. Offline only, the live system is not changed",
+ "registered_before": "any score of the new statistics. Already seen on the same development recordings: all nine A(H, K) of slow-attack-defence-v1 (H30-K5 selected: 529/544, 10 false alarms, T 84.4 % at 2 s and 43.8 % at 10 s) and the live burden of A(30, 5) on run 1128 (A-only 0.055 episodes per replica-hour)",
+ "error_found_in_v1": "A is the mean over DISTINCT grams, but the insertion arms of v1 (I-random, I-best) add the four grams of every operation without removing repeats. Operations with the same last token take the same best context, so the same four grams were counted several times. The I columns of v1 can therefore be too high. The T arm uses distinct grams by construction, the unchanged recordings use distinct grams, and the live burden too; the selection of v1 used only those. This study removes repeats (also against the background) and replaces the I numbers of H30-K3, K5 and K10; the I numbers of H5 and H15 are withdrawn",
+ "question": "does another way of counting the surprising grams of 30 s give fewer false alarms than A(30, 5) and a higher price for the slow attacker?",
+ "data": "LID-DS 2021 development, caches and t3 models of slow-attack-v1. Official is not touched",
+ "why_no_longer_horizon": "the recordings last about 44 s (median), so a horizon above 30 s cannot be calibrated here",
+ "statistic": {
+  "horizon": "30 s, only value",
+  "units": {
+   "gram": "every distinct 4-gram is one item (A of v1)",
+   "token": "the distinct grams are grouped by their last token and a group counts with its highest surprisal",
+   "window": "every distinct gram belongs to the 0.5 s window where it first appears in the horizon and a window counts with its highest surprisal, so one burst counts once (t3 sees bursts)"
+  },
+  "values": "K highest items divided by K, missing ones 0: K = 3, 5, 10; and scan = fires when any of the three exceeds its own threshold at alpha' 0.0003 / 3",
+  "candidates": "3 units x (K3, K5, K10, scan) = 12, no other; gram-K3, K5 and K10 are the H30 ones already seen"
+ },
+ "threshold": "as v1: moment Gumbel on the held-out (5 folds) maxima of the learning recordings without the top 0.5 %, alpha' 0.0003 (scan: 0.0001 each)",
+ "system": "D = t3 fires or the statistic fires",
+ "gate": "t3 alone 529/544 and 5 false alarms; gram-K3, K5, K10 unchanged 529 with 9, 10, 6 false alarms (v1); T at G = 4 and 20 of gram-K5 within 2 points of v1",
+ "arms": {
+  "unchanged, T, I-random, background, draws, control": "as v1, G = 1, 4, 20; the background keeps the window of each gram, and an operation joins the window at its own place in the horizon",
+  "I-sum": "the informed attacker of v1: the context with the lowest sum of the four surprisals",
+  "I-max": "the context with the lowest highest surprisal",
+  "I-best": "the lower pooled detection of I-sum and I-max for that statistic"
+ },
+ "selection": "eligible: unchanged detection >= 529, false-alarm recordings <= 7, pooled control of T at G = 4 <= 1 %. Then the highest score = mean of T-G4, T-G20, I-best-G4, I-best-G20; ties to the earlier in the order gram, token, window and K3, K5, K10, scan",
+ "criteria": {
+  "accept": "the chosen one has T-G4 >= 50 % and a score at least 5 points above gram-K5, and leave-one-scenario-out selection (choose on 14 scenarios with a false-alarm limit of 7, score the 15th) gives a score not below gram-K5 and at most 10 false alarms",
+  "otherwise": "A(30, 5) stays the offline candidate"
+ },
+ "next_if_accepted": "its burden on the normal tail of run 1128 under a separate protocol, then the owner's decision",
+ "limits_known_before": [
+  "same simulation limits as v1",
+  "the same development recordings were used to choose v1, so this is a second look; leave-one-scenario-out measures the choice among the 12 only",
+  "the attacker does not optimise against each statistic beyond I-sum and I-max"
+ ],
+ "code": "scripts/analysis/lidds_slow_units.py"
+}
