@@ -34,11 +34,13 @@ PY
 }
 
 install() {
-  local snap; snap=$(python3 -c "import json;print(json.load(open('$ROOT/CONFIG.json'))['source'])")
+  local snap module; snap=$(python3 -c "import json;print(json.load(open('$ROOT/CONFIG.json'))['source'])")
+  module=install_services   # the 1128 snapshot predates the renaming (matched_services -> install_services)
+  [ -e "$snap/sentinel_pulse/pipeline/install_services.py" ] || module=matched_services
   for host in "${WORKERS[@]}"; do
     on "$host" "sudo -S -p '' install -d -o root -g dat -m 2750 $STREAM_ROOT/$RUN"
     on "$host" "cd /tmp && sudo -S -p '' env PYTHONPATH=$snap /opt/sentinel-pulse/runtime-venv/bin/python \
-      -m sentinel_pulse.pipeline.install_services --config $ROOT/CONFIG.json --role worker"
+      -m sentinel_pulse.pipeline.$module --config $ROOT/CONFIG.json --role worker"
   done
   for host in "${WORKERS[@]}"; do   # install starts the unit: stop it until the first pulse block
     on "$host" "sudo -S -p '' sh -c 'systemctl stop $UNIT; systemctl reset-failed $UNIT 2>/dev/null; systemctl is-active $UNIT || true'"

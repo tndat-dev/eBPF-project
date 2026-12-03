@@ -46,6 +46,7 @@ def data(tmp_path):
 
 @pytest.mark.parametrize('arm', lb.ARMS)
 def test_arm_ranks_the_attack_above_the_normal(data, arm, monkeypatch):
+    monkeypatch.setattr(lb, 'MAX_STEPS', 2000)
     monkeypatch.setattr(lb, 'EPOCHS_AE', 1000)               # one batch per epoch here; the registered 20 are for the dataset
     if arm in lb.HELD_OUT:
         pytest.importorskip('torch')
@@ -70,3 +71,17 @@ def test_rows_use_the_rule_of_the_recording_metric():
     alarms = dict(a=dict(split='test-normal_and_attack', exploit=1.0, subset='x'), n=dict(split='test-normal', exploit=None, subset='x'))
     got = lb.rows(dict(a=np.array([[0.5, 9.0], [1.5, 9.0]]), n=np.array([[0.5, 1.0]])), alarms, 5.0)
     assert got[0][1:4] == (True, 0.5, True) and got[1][1:4] == (False, None, False)
+
+
+def test_choice_takes_the_most_detections_within_the_false_alarms():
+    run = dict(maxima=[1.0, 1.1, 1.2, 1.3, 1.4, 1.5], att=[50.0, 1.9], nor=[0.5, 1.45])
+    c = lb.choose([run], 0)
+    assert c['false_alarm_recordings'] == 0 and c['detected'] >= 1
+    assert lb.choose([dict(run, nor=[1e9])], 0) is None
+
+
+def test_converged_lstm_learns_the_order_of_the_calls(data):
+    """The registered three epochs stay near a uniform guess (amendment 1); the early-stopped model does not."""
+    pytest.importorskip('torch')
+    worst = lambda arm: lb.run_arm(data, arm, ['normal'])[1]['normal'][1:, 1].max()      # the first window holds the short grams
+    assert worst('LSTM-names-conv') < 0.5 < worst('LSTM-names')
