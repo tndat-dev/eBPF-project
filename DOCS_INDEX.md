@@ -5,7 +5,7 @@
 1. [notes/STATE.md](notes/STATE.md) — trạng thái hiện tại (quyết định, kết quả mới nhất, dữ liệu, việc tiếp); [notes/WORKLOG.md](notes/WORKLOG.md) — nhật ký từng bước từ 07/11.
 2. Bốn file trạng thái cũ (Pulse, syscall, RCA, rule) (xoá ngày 07/11; toàn văn trong git: `git show 8b1bc44:<tên file>`).
 7. [README.md](README.md) gốc — hướng dẫn đọc repo: thứ tự đọc, cách đánh số mục, từ con số trong báo cáo tới biên nhận, script và luật đăng ký trước; những gì không nằm trong git.
-7b. [notes/CODE_READING_GUIDE.md](notes/CODE_READING_GUIDE.md) — **đường đọc code** (viết lại 02/12, thêm luồng gọi từng hàm 03/12): theo một syscall từ kernel tới người trực, khái niệm then chốt, bản đồ thư mục, script theo câu hỏi, cách đọc kết quả, và bài thực hành truy một cảnh báo.
+7b. [notes/CODE_READING_GUIDE.md](notes/CODE_READING_GUIDE.md) — **đường đọc code** (viết lại 02/12, thêm luồng gọi và bảng mô tả từng hàm 03/12): theo một syscall từ kernel tới người trực, khái niệm then chốt, bản đồ thư mục, script theo câu hỏi, cách đọc kết quả, và bài thực hành truy một cảnh báo.
 8. [references/README.md](references/README.md) — danh mục bài báo và nguồn đã trích (`catalog.json`, SHA-256 của bản PDF đã tải).
    [references/KNOWLEDGE_SYNTHESIS.md](references/KNOWLEDGE_SYNTHESIS.md) — tri thức tổng hợp từ 70 bài theo chủ đề luận văn (CUSUM, conformal, gộp p-value/FDR, HIDS syscall, mô hình, provenance/RCA, eBPF, phương pháp đánh giá): bảo đảm lý thuyết, số liệu tác giả báo cáo, chỗ đồ án dùng, câu được nói và giới hạn.
 9. README trong từng thư mục (`sentinel_pulse/`, `testbed/`, `validation-evidence/` và các thư mục `results-*`) — hướng dẫn code và nguồn gốc biên nhận, không phải báo cáo tiến độ.

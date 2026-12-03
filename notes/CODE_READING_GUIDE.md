@@ -210,9 +210,12 @@ Nếu đọc được bốn bước này thì đã hiểu toàn bộ đường �
 
 ## 11. Luồng gọi từng hàm (hệ thống chạy thật)
 
-Cách đọc: thụt vào = được hàm phía trên gọi; `→` = kết quả hoặc nơi dữ liệu đi tiếp. Không ghi số dòng vì sẽ lệch khi sửa code;
-tìm bằng `rg -n "def ten_ham" sentinel_pulse` hoặc `rg -n "ten_ham\(" sentinel_pulse/ebpf`. Phần này nêu mọi hàm của `sentinel_pulse/`, trừ vài hàm phụ rất ngắn;
-hàm của `scripts/` chỉ nêu hàm chính (§11.10, §12).
+Mỗi mục có hai phần: **cây gọi** (hàm nào gọi hàm nào) và **bảng hàm** (mỗi hàm làm gì, trả về hoặc ghi ra gì).
+
+Cách đọc cây: thụt vào = được hàm phía trên gọi; `→` = kết quả hoặc nơi dữ liệu đi tiếp. Trong bảng, `Lớp.hàm` là phương thức của lớp,
+`hàm.hàm_con` là hàm định nghĩa bên trong; ô `—` là không trả gì đáng kể. Không ghi số dòng vì sẽ lệch khi sửa code; tìm bằng
+`rg -n "def ten_ham" sentinel_pulse` hoặc `rg -n "ten_ham\(" sentinel_pulse/ebpf`. Bảng có mọi hàm của `sentinel_pulse/` (trừ `__init__`,
+`main` chỉ đọc tham số và vài hàm con một dòng); hàm của `scripts/` chỉ có ở những file của §11.10.
 
 ### 11.1 Kernel: `sentinel_pulse/ebpf/pulse_counter.bpf.c` + `pulse_tokens.bpf.h`
 
@@ -243,6 +246,32 @@ pulse_tok_emit      khoá {cgroup, cửa sổ 0,5 s, 3 token trước + token n�
 pulse_tok_lineage   dòng dõi của thread đầu nhóm → của cha cùng cgroup → pulse_tok_ns_pid == 1 là native, còn lại là session
 ```
 
+**Hàm kernel**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `pulse_sys_enter` | chạy ở mọi lần vào syscall của node; lấy số syscall từ tham số tracepoint | gọi `pulse_record_call(nr, 0)` |
+| `pulse_seccomp_skip` | chạy khi `__seccomp_filter` trả về; chỉ lấy trường hợp −1 (syscall bị bỏ qua) và không phải lần kiểm lại. Cần vì syscall bị bỏ qua không tới `sys_enter` | gọi `pulse_record_call(nr, 1)` |
+| `pulse_record_call` | cửa chung: lọc theo cgroup và `nr < 1024`, đếm, tra trạng thái của thread, đếm cặp (trước, này) khi cùng cgroup và cách nhau ≤ 5 s, rồi phát token ngay hoặc đặt `tok_pending` chờ giá trị trả về | `pulse_cgroups`, `pulse_last_syscall`; không tạo được trạng thái thì đếm ở `pulse_stats` |
+| `syscall_bin` | băm số syscall vào 64 ô | chỉ số ô |
+| `transition_bin` | băm cặp (syscall trước, syscall này) vào 64 ô | chỉ số ô |
+| `pulse_tok_stat` | +1 một bộ đếm sức khoẻ: 0 = chèn gram thất bại, 1 = đường dẫn sâu hơn 64 bước, 2 = số gram đã đếm | map đếm theo CPU |
+| `pulse_tok_reset` | xoá lịch sử thread: 3 ô = `NONE` | trạng thái của thread |
+| `pulse_tok_ns_pid` | đọc pid mà process thấy bên trong pid namespace của nó | pid trong container; 0 nếu ở host hoặc đọc lỗi |
+| `pulse_tok_lineage` | dòng dõi của thread gặp lần đầu: theo thread chính; không có thì theo cha cùng cgroup (cha chưa có trạng thái thì native); không có nữa thì pid 1 là native, còn lại là session | `NATIVE` hoặc `SESSION` |
+| `pulse_tok_plain` | token chỉ có tên | `nr << 23` |
+| `pulse_tok_hooked` | syscall này có phải chờ giá trị trả về không (39 syscall; futex tuỳ cấu hình) | 1 hoặc 0 |
+| `pulse_tok_flags` | loại chi tiết cần lấy của syscall có hook: lỗi, đọc/ghi, mở file | cờ `ERR`, `RW`, `OPEN` |
+| `pulse_tok_emit` | cộng 1 cho 4-gram (3 token trước + token này) của cửa sổ 0,5 s; hai CPU cùng chèn thì tra lại rồi cộng; map đầy thì đếm thất bại | `pulse_grams`; lịch sử thread dịch một ô |
+| `pulse_tok_log2` | phần nguyên của log2, chặn ở 15 | nhóm cỡ đọc/ghi (4096 → 12) |
+| `pulse_tok_dir_hash` | băm FNV-1a một thành phần đường dẫn, chừa hai mã đặc biệt | mã 20 bit, hoặc `UNKNOWN` khi đọc lỗi |
+| `pulse_tok_walk_step` | một bước đi ngược cây thư mục: tới gốc của container thì lấy kết quả; ở gốc một filesystem thì nhảy sang điểm mount; còn lại thì lên thư mục cha | 1 = dừng, 0 = đi tiếp |
+| `pulse_tok_dir_of_fd` | từ fd vừa mở lấy `struct file`, rồi đi ngược tối đa 64 bước | mã của thư mục đầu (`/etc/passwd` → `etc`), hoặc `ROOT`, `REL`, `UNKNOWN` |
+| `pulse_tok_prog` | băm 15 bit tên lệnh (`comm`) của thread, ghi tên một lần | mã băm; `pulse_prog_names` |
+| `pulse_tok_return` | dựng token lúc syscall trả về: errno nếu lỗi; nhóm cỡ nếu đọc/ghi được; chế độ mở và thư mục đầu nếu mở được file; `execve` thành công của thread session thì gán chương trình mới | gọi `pulse_tok_emit` |
+| `pulse_tok_sys_exit` | chạy ở mọi lần ra khỏi syscall; chỉ xử lý thread có `tok_pending` và vẫn ở cgroup cũ | gọi `pulse_tok_return` |
+| `pulse_tok_fork` | tạo trạng thái cho thread con: dòng dõi và chương trình của cha, lịch sử trống | `pulse_last_syscall` |
+
 ### 11.2 Loader: `sentinel_pulse/ebpf/pulse_counter_loader.c` + `pulse_counter_projection.h`
 
 ```
@@ -264,6 +293,41 @@ main
 `visibility_probe.bpf.c` (`slot`, `owned`, `increment`, `visibility_enter`, `visibility_seccomp_exit`), `visibility_probe.c`
 (`self_cgroup`, `snapshot`, `fixture`) và `seccomp_fixture.c` chỉ để kiểm probe nhìn thấy gì, không chạy trong hệ thống.
 
+**Hàm loader**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `main` | đọc tham số, mở object, đặt cấu hình, nạp vào kernel, kiểm bố cục map, điền allow-list (không có cgroup nào thì từ chối chạy), gắn hook, rồi lặp 0,5 s | các dòng JSON trên stdout |
+| `stop` | nhận SIGINT/SIGTERM | cờ `exiting` |
+| `wall_time` | giờ thực | giây (`CLOCK_REALTIME`) |
+| `mono_ns` | đồng hồ cùng loại với `bpf_ktime_get_ns` của kernel, để biết cửa sổ nào đã đóng | ns (`CLOCK_MONOTONIC`) |
+| `contains` | tìm một cgroup id trong danh sách (tìm tuần tự) | 1 hoặc 0 |
+| `remember_targets` | giữ bản sao allow-list trong RAM cho `is_target` | `token_targets` |
+| `refresh_targets` | đọc file allow-list, thêm cgroup mới với bộ đếm 0, xoá cgroup không còn | số cgroup, hoặc mã lỗi âm; map `pulse_cgroups` |
+| `refresh_targets_bounded` | gọi hàm trên, gặp `ENOMEM`/`EAGAIN` thì thử tối đa 5 lần, chờ 50, 100, 200… ms | như `refresh_targets` |
+| `pulse_add_u64` | cộng hai số 64 bit và kiểm tràn | 0, hoặc −1 khi tràn |
+| `pulse_project_cpu` | cộng bộ đếm của một CPU vào tổng của cgroup (theo số syscall, 64 ô băm, 29 syscall theo dõi riêng) | 0, hoặc −1 khi tràn |
+| `print_snapshots` | với mỗi cgroup: cộng các CPU rồi in; số cộng dồn, không xoá | dòng `cgroup_snapshot_extended` |
+| `by_cgroup_window` | hàm so sánh của `qsort`: cgroup, cửa sổ, 4 token, dòng dõi và chương trình | âm, 0, dương |
+| `same_gram` | hai khoá có cùng 4 token không (khác dòng dõi hay chương trình vẫn là một gram) | 1 hoặc 0 |
+| `is_target` | cgroup còn trong allow-list không | 1 hoặc 0 |
+| `print_prog_names` | in các cặp mã băm → tên lệnh chưa in; ký tự lạ thành `_` | dòng `prog_names` |
+| `drain_grams` | đọc `pulse_grams` theo lô tối đa 8.192 mục, chỉ lấy cửa sổ đã đóng, sắp, gộp, in, rồi xoá khỏi map | dòng `token_grams` (`grams`, `session`, `session_prog`); trả số dòng |
+| `tok_stat_sum` | cộng một bộ đếm sức khoẻ trên mọi CPU | tổng |
+
+**Chương trình kiểm probe, không chạy trong hệ thống**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `self_cgroup` | tìm cgroup id của chính process qua `/proc/self/cgroup` | inode của thư mục cgroup |
+| `snapshot` | đọc 6 bộ đếm và cộng các CPU | mảng 6 số |
+| `fixture` | process con tự đặt bộ lọc seccomp, gọi 20 lần `setns` và 20 lần `seccomp` (bị từ chối), 40 lần `mprotect` (được) | 0 khi đúng như dự kiến; một dòng JSON |
+| `slot` | ánh xạ `mprotect`, `setns`, `seccomp` vào 3 ô | 0, 1, 2 hoặc −1 |
+| `owned` | thread hiện tại có thuộc cgroup đang kiểm không | đúng/sai |
+| `increment` | +1 ô của syscall nếu thuộc cgroup đang kiểm | map `visibility_counts` |
+| `visibility_enter` | đếm ở `sys_enter` | 3 ô đầu |
+| `visibility_seccomp_exit` | đếm ở `__seccomp_filter` khi syscall bị bỏ qua | 3 ô sau |
+
 ### 11.3 Resolver: `sentinel_pulse/collector/cgroup_resolver.py` (root, trên mỗi node, 15 s/lần)
 
 ```
@@ -273,6 +337,20 @@ main → refresh
   resolve_cgroups           ưu tiên cgroup của container; không có mới lấy cgroup sâu nhất của pod
   atomic_write × 2          /run/sentinel-pulse/allowed-cgroups (loader đọc) và cgroups.json (worker đọc)
 ```
+
+**Hàm resolver**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `main` | đọc tham số, lặp `refresh` mỗi 15 s, hoặc một lần với `--once` | — |
+| `refresh` | một vòng: pod → container → cgroup → metadata | hai file trong `/run/sentinel-pulse/` |
+| `infer_role` | đoán vai trò từ tên pod; chỉ là thông tin kèm theo | chuỗi |
+| `infer_workload_name` | bỏ mã băm của Deployment hoặc số thứ tự của StatefulSet khỏi tên pod | tên controller, vd. `payment-service` |
+| `workload_revision` | phiên bản của workload: nhãn mã băm template, rồi chú thích Strimzi, rồi mã băm podSpec của CNPG | chuỗi; không có thì `unknown` |
+| `cri_pods` | gọi `crictl pods`, lọc namespace, bỏ pod của loadgen, attack-runner và sentinel-pulse | danh sách pod |
+| `cri_containers` | gọi `crictl ps -a` | id container → tên, pod UID |
+| `resolve_cgroups` | duyệt cây cgroup v2, khớp pod UID và id container; id cgroup = inode của thư mục. Ưu tiên cgroup của container, không có thì lấy cgroup sâu nhất của pod | cgroup id → metadata |
+| `atomic_write` | ghi file tạm, fsync, đổi tên, để người đọc không gặp file dở | file đích |
 
 ### 11.4 Worker: `sentinel_pulse/pipeline/live_worker.py`
 
@@ -286,7 +364,7 @@ run(config)
         container_identity (→ watched.workload_key), full_delta
       MapOverflow.frame               map đầy → báo cửa sổ nhiều gram nhất của frame
       với mỗi token_grams:
-        token_capture.token_window    kiểm dòng, gắn danh tính pod
+        token_capture.token_window    kiểm dòng, gắn danh tính pod (chi tiết: 11.4.1)
           check_grams, check_session, watched.workload_key
         TokenBranch.score             §11.5
         token_decision                dòng token-score
@@ -298,6 +376,101 @@ run(config)
 `stopped` bắt SIGTERM/SIGINT; `issue` ghi issues.jsonl. `NullSink` (chỗ ghi rỗng) nay chỉ còn test dùng.
 `pipeline/async_sink.py`: `AsyncSink.write` chỉ bỏ vào hàng đợi, luồng `AsyncSink._run` ghi và `_drop_cache`; `AsyncState` giữ bản mới nhất,
 luồng `AsyncState._run` ghi. Nhờ vậy vòng chấm không chờ NFS, trừ khi hàng đợi đầy (200.000 dòng).
+
+#### 11.4.1 `sentinel_pulse/collector/token_capture.py`: kiểm dòng của loader và gắn danh tính
+
+Nằm giữa loader và mô hình. Loader chỉ biết cgroup id; mô hình cần biết workload nào. Đây cũng là chỗ duy nhất kiểm nội dung của
+`token_grams` trước khi nó được chấm hoặc ghi lại để học. File này không chấm điểm và không có ngưỡng.
+
+```
+live_worker.run, khi nhận snapshot_end:
+  MapOverflow.frame(token_drain, các dòng token_grams của frame)    → (chỉ số cửa sổ phải báo, cờ thiếu dữ liệu)
+  với mỗi dòng: token_window(row, metadata)
+    type và contract đúng? window_end hữu hạn? window ≥ 0?          sai → ValueError
+    check_grams(grams, events)                                      sai → ValueError
+    check_session(session, session_events, grams)                   khi dòng có thẻ dòng dõi; sai → ValueError
+    tổng session_prog == session_events?                            khi dòng có chương trình; sai → ValueError
+    metadata[cgroup_id]: ngoài namespace production, hoặc thiếu node, pod UID, container, phiên bản → None
+    watched.workload_key(item)                                      "production/payment-service:app"
+    → token_window   → TokenBranch.score (§11.5) và tokens.jsonl
+```
+
+Ví dụ một dòng (rút gọn). Mỗi gram là 4 token và số lần; `4294967295` (`NONE`) là ô trống lúc thread mới bắt đầu:
+
+```
+vào:  {"type":"token_grams","contract":"pulse-token-select1f-v1","cgroup_id":"81234","window":3591200,"window_end":…,
+       "events":5,"grams":[[4294967295,A,B,C,1],[A,B,C,D,4]],"session_events":1,"session":[[A,B,C,D,1]],
+       "session_prog":[[A,B,C,D,1,mã_băm]]}
+ra:   thêm workload_key, node_name, pod_name, pod_uid, container_name, workload_revision; type = "token_window"
+```
+
+**Hàm của token_capture.py và watched.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `check_grams` | mỗi gram đúng 4 token + 1 số đếm > 0; token trong 32 bit; token cuối không trống; ô trống chỉ ở đầu; tổng số đếm = `events` | không trả gì; sai thì `ValueError` |
+| `check_session` | phần session phải là tập con của cửa sổ: gram nào cũng có trong `grams` với số đếm không lớn hơn; tổng = `session_events` | không trả gì; sai thì `ValueError` |
+| `token_window` | chạy các kiểm trên, tra cgroup id trong `cgroups.json`, ghép danh tính. `grams` vẫn là cả cửa sổ; phần native được tính sau bằng `native_part` (§11.5) | dict cửa sổ; `None` khi không theo dõi hoặc thiếu danh tính |
+| `MapOverflow` | biến việc map gram đầy thành cảnh báo, vì lúc đó kernel bỏ gram và mô hình có thể không thấy hành vi. Nhớ giá trị `insert_fail_cumulative` trước đó; mỗi segment tạo một đối tượng mới | `seen`, `pending` |
+| `MapOverflow.frame` | bộ đếm tăng → chọn cửa sổ có nhiều gram khác nhau nhất của frame (container làm đầy map); frame không có cửa sổ thì chờ frame sau; bộ đếm giảm chỉ đặt lại mốc | (chỉ số cửa sổ hoặc `None`, cờ thiếu dữ liệu) |
+| `workload_key` | ghép khoá chọn mô hình | `namespace/workload:container` |
+
+Điều cần biết khi đọc:
+
+- **`ValueError` khác `None`.** `None` là chuyện thường (container không theo dõi), cửa sổ bị bỏ qua. `ValueError` là dữ liệu hỏng:
+  worker ghi issue, bỏ **phần còn lại của frame** và xoá lịch sử bộ đếm. Các cửa sổ đứng trước dòng hỏng trong frame đã được chấm và ghi.
+- **Cửa sổ bị chọn vì map đầy chỉ thành cảnh báo khi nó có danh tính và workload có mô hình.** Nếu không, frame vẫn có issue
+  `gram_map_overflow` và cờ `token_incomplete` nhưng không có cảnh báo map đầy.
+- Lần đọc đầu của một segment chỉ lấy mốc, nên không báo.
+- Lượt thu normal dùng cùng hàm này, không có `TokenBranch`: cửa sổ đi thẳng vào `tokens.jsonl`. Dữ liệu học và dữ liệu chấm vì vậy qua
+  cùng một bộ kiểm.
+- Test: `tests/test_token_model.py` (`test_token_window_identity_and_checks`), `tests/test_token_capture.py` (`MapOverflow`).
+
+#### 11.4.2 Worker, chỗ ghi và tiện ích chung
+
+**Hàm của live_worker.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `run` | vòng đời của worker: khoá, kiểm phần đã đăng ký, nạp mô hình, chạy loader theo segment, xử lý từng frame. Nhịp giữa hai frame ngoài 0,35–0,8 s là `cadence_gap`; loader im 30 s thì mở segment mới | `decisions.jsonl`, `tokens.jsonl`, `issues.jsonl`, `STATUS.json`, `TERMINAL.json` |
+| `run.stopped` | nhận SIGTERM/SIGINT | cờ `stop`; worker thoát mã 1 để phân biệt với chạy hết giờ |
+| `run.issue` | ghi một sự cố và tăng bộ đếm | `issues.jsonl` |
+| `check_binding` | kernel, SHA-256 của probe và loader, và kết quả proof phải đúng bản đã đăng ký | sai thì dừng |
+| `full_delta` | kiểm một ảnh chụp bộ đếm (tổng, 29 syscall riêng, 64 ô băm khớp nhau) rồi trừ ảnh trước | (số hiện tại, hiệu); hiệu là `None` ở ảnh đầu hoặc khi bộ đếm giảm |
+| `container_identity` | danh tính container từ metadata | dict, hoặc `None` khi không theo dõi hay thiếu |
+| `container_windows` | mỗi container được theo dõi có hiệu hợp lệ cho một dòng; đây là mẫu số replica-giờ, không dùng để báo | dòng `container-window` |
+| `token_decision` | dựng dòng quyết định từ cửa sổ đã chấm, kèm SHA-256 của mô hình và cấu hình session | dòng `token-score` |
+| `NullSink` | chỗ ghi rỗng (`write`, `flush` không làm gì), chỉ test dùng | — |
+
+**Hàm của async_sink.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `AsyncSink` | ghi file trên NFS bằng luồng riêng để vòng chấm không chờ | file và `stats` |
+| `AsyncSink.write` | bỏ dòng vào hàng đợi; đầy (200.000 dòng) thì chờ và đếm `waits`; luồng ghi đã hỏng thì ném `OSError` | hàng đợi |
+| `AsyncSink.flush` | không làm gì; luồng nền tự flush mỗi 0,5 s | — |
+| `AsyncSink.fileno` | mô tả file của file thật | số |
+| `AsyncSink._run` | luồng nền: gom tối đa 4.096 dòng một lần rồi ghi | file; lỗi thì lưu ở `error` |
+| `AsyncSink._drop_cache` | 30 s/lần đẩy dữ liệu xuống và bỏ page cache của file | — |
+| `AsyncSink.close` | ghi hết hàng đợi, fsync, đóng | ném lỗi nếu luồng ghi từng hỏng |
+| `AsyncState` | ghi `STATUS.json` bằng luồng riêng, chỉ giữ bản mới nhất | file JSON |
+| `AsyncState.put` | thay bản đang chờ bằng bản mới | — |
+| `AsyncState._run` | luồng nền: ghi bản đang chờ; lỗi NFS thì bỏ qua, bản sau ghi lại | file JSON |
+| `AsyncState.close` | ghi nốt bản cuối rồi dừng luồng | — |
+
+**Hàm dùng chung: sentinel_pulse/common.py, sentinel_pulse/integrity.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `atomic_json` | ghi JSON qua file tạm, fsync, đổi tên | file |
+| `append_jsonl` | nối một dòng và fsync | file |
+| `compression_receipt` | biên nhận của file đã bị thay bằng bản nén | mục biên nhận, hoặc `None` |
+| `sealed_path` | file gốc nếu còn, không thì bản `.gz` | đường dẫn |
+| `open_sealed` | mở file segment, tự nhận bản thường hay `.gz` | luồng đọc |
+| `sealed_sha256` | SHA-256 của nội dung gốc, kể cả khi chỉ còn bản nén (kiểm bản nén theo biên nhận) | chuỗi hex |
+| `sha256_file` | SHA-256 của một file, đọc từng MB | chuỗi hex |
+| `verify_sha256` | so với giá trị đã ghi | sai thì `ValueError` |
+| `contained_artifact` | chỉ nhận tên file trơn nằm trong thư mục mô hình | đường dẫn; sai thì `ValueError` |
 
 ### 11.5 Mô hình: `sentinel_pulse/detector/token_model.py`
 
@@ -322,6 +495,43 @@ Chấm một cửa sổ (live)
 `has_execve` chỉ `token_branch_fit.py` dùng, không nằm trên đường chấm. `persist`, `mask`, `distinct` là lựa chọn của nghiên cứu, hệ thống không bật.
 `detector/load_threshold.py` (`snap`, `edges_of`, `bin_of`, `gumbel`, `trimmed_gumbel`, `threshold`, `fit_bins`, `LoadThreshold`)
 chỉ phục vụ nghiên cứu ngưỡng theo tải.
+
+**Hàm mô hình**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `call_of` | lấy số syscall từ token | `tok >> 23` |
+| `strip` | bỏ các ô trống ở đầu gram | tuple 1–4 token |
+| `CountTokenLM` | mô hình ngôn ngữ 4-gram: chỉ gồm các bảng đếm | — |
+| `CountTokenLM.learn` | cộng một gram với trọng số: ngữ cảnh 1, 2, 3 token, tên syscall, biến thể của tên, tổng | bảng đếm |
+| `CountTokenLM.learn_window` | gọi `learn` cho mọi gram của cửa sổ | bảng đếm |
+| `CountTokenLM.finalize` | tính sẵn c(h), T(h) và xác suất trung bình của biến thể chưa thấy; xoá memo | chính mô hình |
+| `CountTokenLM.base` | mức nền P(tên) × P(token theo tên), làm mượt cộng ½ | xác suất |
+| `CountTokenLM.prob` | nội suy Witten–Bell từ mức nền lên ngữ cảnh 1, 2, 3; nhớ tối đa 2 triệu gram | xác suất của token cuối |
+| `CountTokenLM.window_score` | trung bình `top` giá trị −ln p cao nhất, gram thấy c lần chiếm c chỗ | điểm; cửa sổ rỗng cho 0 |
+| `CountTokenLM.to_json` | chuyển bảng đếm thành dict | dict |
+| `CountTokenLM.from_json` | dựng lại mô hình từ dict rồi `finalize` | mô hình |
+| `CountTokenLM.save` | ghi JSON nén gzip | file `.lm.json.gz` |
+| `CountTokenLM.load` | đọc file đó | mô hình |
+| `has_execve` | cửa sổ có sự kiện `execve` không | đúng/sai |
+| `TokenBranch` | nạp mọi mô hình và ngưỡng; SHA-256 sai hoặc ngưỡng không hữu hạn thì từ chối chạy (`load` bên trong nạp mô hình session) | — |
+| `TokenBranch.score` | chấm một cửa sổ bằng mô hình của workload; có cấu hình session thì chuyển cho `_session_score` | dict điểm, ngưỡng, có báo không; `None` khi workload không có mô hình |
+| `TokenBranch._session_score` | quyết định của hệ thống cuối: chấm phần native và phần session riêng, vượt một ngưỡng là báo | thêm điểm và ngưỡng từng phần, `token_alert_stream`, `token_alert_program` |
+| `alarm_program` | chương trình có sự kiện session lạ nhất (hoà: số đếm lớn hơn, rồi mã băm nhỏ hơn) | mã băm, hoặc `None` |
+| `native_part` | cửa sổ trừ phần session, từng gram | danh sách gram; số âm thì `ValueError` |
+
+**Hàm của load_threshold.py (chỉ nghiên cứu)**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `snap` | luỹ thừa 2 gần nhất | số ≥ 1 |
+| `edges_of` | biên các khoảng tải theo phân vị số sự kiện, đã làm tròn và bỏ trùng | danh sách biên |
+| `bin_of` | khoảng chứa một số sự kiện | chỉ số |
+| `gumbel` | khớp Gumbel bằng mô-men | (μ, β) |
+| `trimmed_gumbel` | như trên sau khi bỏ phần cực đại cao nhất | (μ, β) |
+| `threshold` | phân vị 1 − α của Gumbel | μ − β·ln(−ln(1 − α)) |
+| `fit_bins` | một ngưỡng cho mỗi khoảng tải; khoảng dưới 30 đơn vị dùng ngưỡng chung | danh sách ngưỡng |
+| `LoadThreshold` | giữ biên và ngưỡng; gọi với số sự kiện thì trả ngưỡng của khoảng đó; `to_json` để lưu | ngưỡng |
 
 ### 11.6 Cảnh báo: `sentinel_pulse/ops/alert_bridge.py`, `levels.py`, `rca_view.py` (trên .234)
 
@@ -351,6 +561,81 @@ Alert dựng từ `labels`, `stream_of`, `iso`, `rca_view.alert_annotations`. `B
 thuộc HTTP.
 `rca_view.py`: `summarize` → `signal`, `classify`, `evidence_status`, `_graph_module` (nạp `scripts/analysis/rca_case_graph.py`);
 `render_html` → `suspect_rows`, `_svg_fit`; `case_svg` → `focus.focus` + Graphviz; `CaseIndex.get`, `recent`, `path` cho trang xem.
+
+**Hàm của alert_bridge.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `main` | đọc cấu hình, tạo `Bridge`, mở HTTP, luồng đẩy và các luồng ssh, rồi lặp `drain` và `tick` | `START.json`, `STATUS.json` |
+| `Streams` | một kết nối ssh tới mỗi worker để theo dõi `decisions.jsonl` local | — |
+| `Streams.start` | mở ssh chạy đoạn `FOLLOWER`: theo segment mới nhất từ cuối file, chỉ in dòng đang báo | process con; dòng ghi lúc mất kết nối không được đọc lại |
+| `Streams.drain` | kết nối chết thì mở lại; đọc các dòng có sẵn, kiểm đúng node, chuyển cho `Bridge.ingest` | đếm `invalid_rows` |
+| `Streams.stop` | dừng các process ssh | — |
+| `Bridge` | trạng thái của bridge: các đợt đang mở, bộ đếm, biểu đồ độ trễ, chỉ mục case | — |
+| `Bridge.ingest` | nhận một quyết định báo: mở đợt mới hoặc kéo dài đợt của container; xét mức critical | hàng đợi `pushes`, `episodes.jsonl` |
+| `Bridge.tick` | đóng đợt im quá 3 s, làm mới alert mỗi 5 s, quét case mỗi 1 s, quên đợt đã đóng quá 1 giờ | hàng đợi `pushes` |
+| `Bridge.attach_cases` | case RCA mới của một đợt đã biết: đẩy lại alert có chú thích RCA và đẩy `SentinelPulseTriage` | `rca.jsonl` |
+| `Bridge.alert` | dựng alert `SentinelPulseAnomaly`, mức info | dict cho Alertmanager |
+| `Bridge.critical_alert` | dựng alert `SentinelPulseCritical`, đẩy thêm bên cạnh alert trên | dict |
+| `Bridge.triage_alert` | dựng alert định tuyến theo lớp của case | dict |
+| `Bridge.labels` | nhãn chung: node, namespace, workload, pod UID, container, đợt | dict |
+| `Bridge.pushed` | ghi thời điểm đẩy thành công đầu tiên của đợt | `pushes.jsonl` |
+| `Bridge.webhook` | Alertmanager gọi vào: ghi lần giao đầu của mỗi (đường, đợt) và độ trễ; lần đầu của đợt thì ghi trigger cho RCA | `deliveries.jsonl`, `triggers.jsonl` |
+| `Bridge.notification` | nơi nhận của tuyến báo ngay, thay cho một người nhận thật | `notifications.jsonl` |
+| `Bridge.metrics` | toàn bộ số liệu cho Prometheus | văn bản `/metrics` |
+| `Bridge.status` | tóm tắt trạng thái | dict |
+| `Bridge.log` | nối một dòng vào `<tên>.jsonl` | file |
+| `Bridge.count` | cộng bộ đếm | — |
+| `stream_of` | ít nhất nửa số sự kiện của cửa sổ là của session thì `session`; chỉ là nhãn cho người vận hành | `session`, `native`, `unknown` |
+| `iso` | giây Unix → chuỗi ISO UTC | chuỗi |
+| `escape` | thoát ký tự trong nhãn Prometheus | chuỗi |
+| `series` | một dòng số liệu Prometheus | chuỗi |
+| `Histogram` | biểu đồ độ trễ kiểu Prometheus: `observe` cộng vào các ngăn, `render` in ra | các dòng `_bucket`, `_sum`, `_count` |
+| `rca_health` | đọc `STATUS.json` của RCA thành số liệu, để thấy khi mất bằng chứng | các dòng; không đọc được thì rỗng |
+| `PushQueue` | hàng đợi alert chưa giao, nằm trên đĩa | `push-queue.jsonl` |
+| `PushQueue.load` | đọc lại file khi khởi động | `pending` |
+| `PushQueue._write` | nối một bản ghi và fsync | file |
+| `PushQueue.add` | thêm một lần đẩy hỏng | id |
+| `PushQueue.done` | đánh dấu đã giao hoặc bỏ; hết việc thì làm rỗng file | file |
+| `backoff` | thời gian chờ lần thử sau: 0,5 s nhân đôi, tối đa 30 s | giây |
+| `push_worker` | luồng POST alert tới Alertmanager; alert của đợt bị hỏng thì thử lại tới 1 giờ | `pushed`, bộ đếm, `issues.jsonl` |
+| `serve` | mở máy chủ HTTP nhiều luồng | server |
+| `Handler.do_GET` | `/metrics`, `/healthz`, `/cases…` | phản hồi HTTP |
+| `Handler.case_view` | trang case: danh sách, JSON cho Grafana, JSON, Markdown, SVG cả cây hoặc cây rút gọn, HTML | phản hồi HTTP |
+| `Handler.do_POST` | chuyển webhook cho `Bridge.webhook` hoặc `Bridge.notification` | 200, hoặc 400 khi JSON hỏng |
+| `Handler.reply` | gửi mã, kiểu nội dung và thân | — |
+| `Handler.log_message` | tắt log truy cập mặc định | — |
+| `atomic` | ghi JSON qua file tạm rồi đổi tên | file |
+
+**Hàm của levels.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `Levels` | nhớ cuối các cửa sổ báo session trong 5 s gần nhất của mỗi container | — |
+| `Levels.observe` | critical khi báo không phải vì session, hoặc báo session mà container vừa có cửa sổ báo session trong 5 s trước | đúng/sai |
+| `Levels.observe_row` | lấy các giá trị đó từ dòng `token-score` rồi gọi `observe` | đúng/sai |
+
+**Hàm của rca_view.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `signal` | lấy trigger trong cây của case | dict |
+| `classify` | lớp của case: có thao tác bảo mật; chỉ là exec probe; nghi phạm đầu là binary mới; còn lại | `security_operation`, `probe_only`, `new_binary`, `other` |
+| `summarize` | tóm tắt những gì người vận hành cần trước | dict |
+| `evidence_status` | case thiếu gì: không có nghi phạm, không có sự kiện, chạm giới hạn truy vấn | `complete` hoặc lý do |
+| `alert_annotations` | chú thích RCA gắn vào alert | dict chuỗi |
+| `CaseIndex` | chỉ mục các case, mỗi file chỉ đọc một lần | — |
+| `CaseIndex.refresh` | quét thư mục, đọc file mới hoặc đã đổi, giữ tối đa 2.000 tóm tắt | tóm tắt của các case mới |
+| `CaseIndex.get` | tóm tắt của một case | dict hoặc `None` |
+| `CaseIndex.recent` | các case gần nhất, mới trước | danh sách |
+| `CaseIndex.path` | đường dẫn file của case; id phải đúng 24 ký tự hex | đường dẫn hoặc `None` |
+| `_graph_module` | nạp `scripts/analysis/rca_case_graph.py` một lần | module |
+| `_svg_fit` | cho hình vẽ co theo bề rộng trang | SVG |
+| `suspect_rows` | gộp nghi phạm theo binary: hạng tốt nhất, các pid, điểm, lý do, lúc bắt đầu | danh sách |
+| `case_svg` | vẽ cây bằng Graphviz, có bộ nhớ đệm; `focused` thì chỉ phần quanh nghi phạm đầu | SVG, hoặc `None` khi không có `dot` |
+| `render_html` | trang của một case, có cảnh báo khi bằng chứng thiếu | HTML |
+| `filter_rows` | lọc theo workload, node, lớp | danh sách |
+| `render_index` | trang danh sách case | HTML |
 
 ### 11.7 RCA: `sentinel_pulse/rca/` (trên .234)
 
@@ -386,6 +671,115 @@ Công cụ ngoài dịch vụ: `baseline_seed.py` (`campaign_span`, `build`), `a
 (`normalize_connect_event`, `_labeled_integer`, `materialize_connect_edges`, `_atomic_new_jsonl`, `_collection`), `ranking.py`
 (`ground_truth_rank`, `hit_rates`), `focus.py` (`focus` → `reach`).
 
+**Hàm của service.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `main` | đọc `--config`, tạo `Service`, chạy | — |
+| `Service` | khoá, kiểm cấu hình và SHA-256 mã nguồn, mở CSDL, nạp baseline binary | `START.json` |
+| `Service.run` | vòng chính: cập nhật danh sách, giữ các luồng Tetragon, đọc trigger, phát case, bảo trì (`stopped` nhận tín hiệu dừng) | — |
+| `Service.count` | cộng bộ đếm | — |
+| `Service.issue` | ghi sự cố, xoay file ở 4 MB | `issues.jsonl` |
+| `Service.kubectl` | gọi kubectl lấy JSON, chờ tối đa 5 s | dict |
+| `Service.collect_inventory` | pod Tetragon của mỗi node, pod production kèm exec probe, chỉ mục IP | 4 giá trị cho vòng chính |
+| `Service.start_stream` | mở `kubectl exec tetra getevents` nối với `event_reader`; kênh policy hoặc lifecycle; xoay sau 900 s | hai process con |
+| `Service.stop_stream` | dừng hai process đó | — |
+| `Service.drain_streams` | đọc các ống có sẵn, mỗi lần tối đa 1 MB; ghi độ trễ của luồng | gọi `store_line` |
+| `Service.store_line` | tách phần đầu và tài liệu của một dòng | gọi `store` |
+| `Service.store` | cất sự kiện vào vòng đệm; exec thì thêm vào `binaries` và `exec_log` | CSDL; trả thời điểm sự kiện |
+| `Service.ingest_event` | cùng đường trong một process, cho test | như trên |
+| `Service.resolve` | điền tên đối tượng Kubernetes của đích kết nối | sự kiện |
+| `Service.tail_alert_triggers` | đọc dòng mới của `triggers.jsonl` từ vị trí đã nhớ | gọi `observe_trigger` |
+| `Service.observe_trigger` | kiểm trigger; container còn cool-down thì xét case tiếp nối hoặc gộp; còn lại mở case | bảng `cases` (chưa phát) |
+| `Service.follow_up_allowed` | trong cool-down có được mở case tiếp nối không; bị từ chối vì chưa thấy exec mới thì hẹn xét lại | đúng/sai |
+| `Service._follow_up_verdict` | phán quyết và lý do; `execs` lấy các binary đã chạy trong một khoảng | `allowed`, `too_soon` (< 10 s), `cap` (5), `warming_up`, `no_exec`, `binary_not_new` |
+| `Service.recheck_follow_ups` | xét lại một lần các trigger đã hẹn (2 s) | gọi `observe_trigger` |
+| `Service.audit_follow_up` | ghi lại phán quyết và exec mới nhất lúc đó | `follow_up_audit.jsonl` |
+| `Service.emit_cases` | mỗi lượt tối đa 20 case đã đủ giờ: lấy sự kiện, dựng cây, xếp hạng (20 nghi phạm), dán nhãn, ghi | `cases/<id>.json`, `.md` |
+| `Service.maintenance` | xoá sự kiện cũ, `exec_log` quá 900 s, case quá giới hạn; vòng đệm quá lớn thì cắt | `STATUS.json` |
+| `Service.start_decision_stream` | (không dùng ở lượt live hiện tại) theo dõi quyết định của worker qua ssh | process con |
+| `Service.ingest_decision_line` | (không dùng) một dòng quyết định → `observe_trigger` | — |
+| `Service.drain_decision_streams` | (không dùng) đọc các luồng đó | — |
+| `Service.tail_decisions` | (không dùng) đọc `decisions.jsonl` trên NFS | — |
+| `atomic` | ghi JSON qua file tạm | file |
+| `database` | mở SQLite: vòng đệm sự kiện trong bộ nhớ; cases, binaries, exec_log trên đĩa | kết nối |
+| `prune_ring` | bỏ bớt sự kiện khi quá giới hạn: sự kiện mạng cũ trước | số bị bỏ theo nhóm |
+| `read_complete` | đọc các dòng đã trọn từ một vị trí | dòng và vị trí mới |
+| `initial_offset` | vị trí sau dòng trọn cuối cùng của file | số byte |
+| `reader_config` | phần cấu hình gửi cho `event_reader` | dict |
+
+**Hàm của event_reader.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `main` | đọc JSON của tetra từ stdin, xử lý từng khối, ghi stdout; bản ghi quá 2 MB thì thoát để service mở lại luồng | dòng rút gọn |
+| `convert` | một dòng tetra → một dòng rút gọn; lỗi thì thành bộ đếm | bytes |
+| `parse` | kiểm node, chuẩn hoá, chỉ giữ namespace production và sự kiện đủ danh tính | (phần đầu, tài liệu), bộ đếm, sự cố hoặc `None` |
+| `encode` | ghép phần đầu, tab, tài liệu | bytes |
+
+**Hàm của runtime_events.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `normalize_runtime_event` | một sự kiện Tetragon → dạng gọn; không giữ argv, nội dung file hay mạng | dict hoặc `None` |
+| `integer` | giá trị số của một tham số | số hoặc `None` |
+| `text` | chuỗi cắt ở 1.024 ký tự | chuỗi hoặc `None` |
+| `credentials` | chỉ uid, gid và tên capability | dict |
+| `process` | danh tính process, pod, container | dict |
+| `outcome` | kết quả của syscall từ giá trị trả về | `success`, `failure`, `in_progress`, `unknown` và errno |
+
+**Hàm của tree.py và runtime_tree.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `event_time` | chuỗi ISO hoặc số → giây Unix | số; sai thì `ValueError` |
+| `trigger_kind` | dòng này có phải cảnh báo của đúng mô hình đã đăng ký không | `candidate_alert_preview` hoặc `None` |
+| `identity` | khoá container | (node, pod UID, container) |
+| `case_id` | băm các trường định danh của dòng báo; cũng là id đợt ở bridge | 24 ký tự hex |
+| `build_tree` | cây gốc: tín hiệu → container → process → connect → đích; chỉ ghép khi khớp đúng danh tính và thời gian, không bao giờ chỉ theo PID | dict cây |
+| `render_markdown` | phần đầu của bản Markdown | chuỗi |
+| `build_runtime_tree` | thêm fork, exec, file, credential, namespace, mount, ptrace, luồng mạng; quá giới hạn thì giữ bằng chứng bảo mật trước | dict cây |
+| `build_runtime_tree.proc` | thêm hoặc bổ sung nút process theo `exec_id` | id nút |
+| `build_runtime_tree.object_node` | thêm nút đối tượng, phạm vi trong container | id nút |
+| `render_runtime_markdown` | Markdown đầy đủ: sự kiện, 5 nghi phạm đầu, đích mạng | chuỗi |
+
+**Hàm của ranking.py, focus.py, triage.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `rank_suspects` | cho điểm mỗi process theo lý do, sắp giảm dần, hoà thì process mới chạy hơn đứng trước; chương trình của cảnh báo lên đầu | danh sách có hạng |
+| `is_privilege_drop_at_start` | gọi setuid/setgid về id khác 0 trong 1 s đầu, tức hạ quyền lúc khởi động; không tính điểm | đúng/sai |
+| `is_container_runtime` | binary là shim, runc, crun, conmon thì không phải nghi phạm | đúng/sai |
+| `workload_of` | tên pod → khoá workload của Pulse | `namespace/workload:container` |
+| `started` | lúc process bắt đầu; không biết thì xếp cuối | giây |
+| `_seconds` | chuỗi ISO có phần nano giây → giây | số hoặc `None` |
+| `ground_truth_rank` | hạng của process đã biết là tấn công; dùng để đánh giá | số hoặc `None` |
+| `hit_rates` | tỉ lệ nằm trong hạng 1, 3, 5 | dict |
+| `command` | tên lệnh 15 ký tự như loader in ra | chuỗi |
+| `focus` | cắt cây còn phần quanh nghi phạm đầu: tổ tiên, con cháu, sự kiện, đối tượng | dict cây |
+| `focus.reach` | mọi nút tới được theo một chiều | tập id |
+| `triage` | mọi exec của case có phải exec probe không | nhãn, không bỏ case |
+| `probe_entries` | tên lệnh của các exec probe trong pod spec | container → tập tên |
+| `_execs` | liệt kê các exec trong cây | (thời điểm, process) |
+| `iso_seconds` | chuỗi ISO → giây | số |
+
+**Hàm của connect.py, baseline_seed.py, audit_cases.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `_socket_address` | địa chỉ, cổng, họ địa chỉ từ mọi dạng tham số của Tetragon | bộ ba |
+| `_labeled_integer` | tham số số theo nhãn | số hoặc `None` |
+| `kubernetes_target_index` | IP → Pod, Service, Endpoint; IP của host thì là Node vì không phân biệt được pod | dict |
+| `normalize_connect_event` | một sự kiện connect → một cạnh | dict hoặc `None` |
+| `materialize_connect_edges` | công cụ: file sự kiện → file cạnh (`edges` sinh từng cạnh) | JSONL |
+| `_atomic_new_jsonl` | ghi file mới, không bao giờ ghi đè | số dòng, SHA-256 |
+| `_collection` | đọc một danh sách Kubernetes từ file | dict |
+| `campaign_span` | khoảng thời gian của một campaign, nới 60 s | (đầu, cuối) |
+| `build` | binary mỗi workload đã chạy, thấy lần đầu ngoài campaign | workload → binary |
+| `seed` | đưa chúng vào CSDL của lượt mới như đã biết từ trước | số dòng thêm |
+| `validate` | lỗi cấu trúc của một case | danh sách lỗi |
+| `audit` | kiểm mọi case còn giữ (`percentile` nội suy phân vị độ trễ) | báo cáo |
+
 ### 11.8 Dựng và chạy một lượt: `scripts/launch_run.sh`
 
 ```
@@ -403,6 +797,28 @@ master  → install(role=traffic) → pipeline/traffic.run              mỗi đ
 
 `traffic_profile.coverage` (giây của mỗi chế độ) chỉ test dùng. Dùng chung: `sentinel_pulse/common.py` (`atomic_json`, `append_jsonl`; `sealed_path`, `open_sealed`, `sealed_sha256`,
 `compression_receipt` đọc segment đã nén) và `integrity.py` (`sha256_file`, `verify_sha256`, `contained_artifact`).
+
+**Hàm của plan_run.py và install_services.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `plan` | dựng thư mục lượt chạy: biên dịch fixture, ghim SHA-256 mô hình, probe, policy, lập lịch trial và lịch tải | `CONFIG.json` chỉ đọc |
+| `trial_schedule` | workload × kịch bản × tốc độ, thêm trial pha loãng và bật–tắt, seed cố định | danh sách trial |
+| `rehearsal_schedule` | mỗi loại trial một lần trên sáu workload đặc biệt | danh sách trial |
+| `traffic_schedule` | theo giờ trong ngày, ngày sale, hoặc năm chế độ hai vòng rồi steady | danh sách đoạn |
+| `pinned` | đường dẫn và SHA-256 | dict |
+| `number` | `6` → 6, `0.5` → 0,5 | số |
+| `install` | cần root; ghi cấu hình worker và unit systemd, không ghi đè. Worker 3 core/3 GB, unit khác 2 core/4 GB | unit systemd |
+
+**Hàm của traffic.py và traffic_profile.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `run` | đặt chế độ tải của từng đoạn đúng giờ; đoạn lỡ thì ghi lại, không chạy bù | `PHASES.jsonl` |
+| `day_phases` | các đoạn tải của một ngày, lệch ngẫu nhiên ±10 phút | danh sách đoạn |
+| `diurnal_schedule` | ghép các ngày cho hết lượt chạy | danh sách đoạn |
+| `sale_schedule` | ngày sale có các đợt burst 10–15 phút | danh sách đoạn |
+| `coverage` | số giây của mỗi chế độ | dict |
 
 ### 11.9 Campaign: `sentinel_pulse/attack/`
 
@@ -422,6 +838,41 @@ campaign.run
 
 `Runtime` (`run`, `kubectl_json`, `remote_sudo`) và lớp con `PreviewRuntime` là lớp gọi kubectl và ssh. `find_exec_event`
 (→ `_candidate`) tìm sự kiện exec kiểu `process_exec`; `one_pair` không dùng.
+
+**Hàm của campaign.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `run` | kiểm SHA-256, chờ hết đoạn normal đầu lượt, chạy lần lượt các trial; trial bị ngắt thì ghi unknown và không chạy lại | `ATTEMPTS.jsonl`, `RESULTS.json`, `STATUS.json`, `TERMINAL.json` |
+| `one_pair` | một trial đầy đủ: chọn container, control 17 s, đặt binary, các bước, luôn dọn ở cuối | `INTERVALS.jsonl`, `trials/NNNN/` |
+| `target_identity` | danh tính đầy đủ của container được nhắm; pod đổi giữa chừng thì dừng | dict |
+| `attacker_identity` | trial chẵn dùng token ServiceAccount bị lộ (nếu lượt có đăng ký), trial lẻ dùng người vận hành | (nhãn, lệnh kubectl) |
+| `step_order` | thứ tự các bước; xáo theo seed nếu đăng ký, nên chạy lại cho đúng thứ tự | danh sách |
+| `one_pair.admin_step` | một lệnh quản trị thật của image | `ADMIN.json` |
+| `one_pair.benign_step` | binary vô hại 15 s qua cùng đường exec | `benign.stderr` |
+| `one_pair.attack_step` | chạy fixture tấn công 15 s, đồng thời thu sự kiện exec của Tetragon | `kernel.jsonl`, `KERNEL_EVENT.json` |
+| `one_pair.lotl_step` | tấn công chỉ bằng công cụ sẵn có của image | `LOTL.json` |
+| `one_pair.eventgen_step` | một hành động của Falco event-generator; không đặt được binary thì bỏ bước này | `EVENTGEN.json`, `EVENTGEN.jsonl` |
+| `eventgen_outcome` | đọc stderr của event-generator | `executed`, `error`, `skipped`, `unknown` |
+| `summarize` | đếm bước tấn công, bước có mốc kernel, sự cố hạ tầng | dict cho `STATUS.json` |
+| `PreviewRuntime` | như `Runtime`, `remote_sudo` dùng file known_hosts cố định | — |
+
+**Hàm của cluster.py, targets.py, tetragon_evidence.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `select_target` | container đúng controller, tên và cgroup; xoay vòng theo chỉ số trial, không nhìn kết quả phát hiện | (pod, worker, container, cgroup) |
+| `ready_pods` | pod Running, mọi container sẵn sàng | danh sách đã sắp |
+| `select_cgroup` | cgroup sâu nhất của container; hai cgroup cùng độ sâu thì lỗi | (cgroup id, metadata) |
+| `binary_path_for_controller` | đường dẫn ghi được của image đó | đường dẫn |
+| `benign_path_for` | đường dẫn của binary vô hại, cạnh binary tấn công | đường dẫn |
+| `Runtime` | `run` gọi lệnh, `kubectl_json` lấy JSON, `remote_sudo` chạy lệnh root qua ssh (mật khẩu qua stdin) | kết quả lệnh |
+| `target` | `crictl inspect` phải khớp namespace, pod UID, tên và đang chạy | pid của container |
+| `targets.main` | `stage`: chép binary vào container và kiểm SHA-256; `cleanup`: gỡ, từ chối nếu file đã đổi | file trong container |
+| `find_execve_kprobe_event` | đúng một sự kiện `execve` của binary tấn công, đúng node và container, trong 10 s | mốc kernel để đo độ trễ; không đúng một thì `ValueError` |
+| `find_exec_event` | như trên nhưng từ `process_exec`; `one_pair` không dùng | như trên |
+| `_candidate` | kiểm một bản ghi `process_exec` (binary, pod, tham số, thời gian) | dict hoặc `None` |
+| `timestamp` | RFC 3339 có nano giây → giây | số |
 
 ### 11.10 Học mô hình và chấm offline
 
@@ -446,6 +897,101 @@ LID-DS: sentinel_pulse/lidds/
 Sau một lượt: scripts/analyze_live_run.sh → live_results.analyse
   load_trials, read_decisions → trial_table, trial_metrics; episodes_per_workload, burden
 ```
+
+**Hàm của token_branch_fit.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `trial_spans` | khoảng phải bỏ quanh mỗi bước của campaign: từ 5 s trước tới 25 s sau lúc bắt đầu | container → các khoảng |
+| `split` | đọc mỗi lượt thu một lần, tách cửa sổ theo workload (hoặc gộp, hoặc theo chương trình) | workload → file tạm |
+| `part_of` | phần cả cửa sổ, session hoặc native | danh sách gram; rỗng thì `None` |
+| `by_program` | phần session theo từng chương trình | mã băm → gram |
+| `crossfit_span` | nới khoảng cross-fit để gồm normal bổ sung | hai khoảng |
+| `fold_of` | số thứ tự đoạn 30 phút, lấy dư cho số fold | fold |
+| `crossfit_one` | chấm mỗi fold bằng mô hình học từ các fold kia, lấy cực đại mỗi container mỗi 60 s; rồi học lại trên mọi cửa sổ | (mô hình cuối, cực đại, số cửa sổ) |
+| `fit_crossfit` | một workload trọn vẹn: cross-fit, Gumbel, ngưỡng, lưu mô hình | dòng `FIT.json`, mục `MODELS.json` |
+| `trimmed_gumbel` | khớp Gumbel sau khi bỏ phần cực đại cao nhất (t3: 0,5 %) | (μ, β) |
+| `sha` | SHA-256 của file | chuỗi hex |
+| `_open` | mở file tạm, `.gz` nếu cần | luồng |
+| `_part` | tên file tạm của một fold | đường dẫn |
+| `merge_models` | (cũ) cộng mô hình mọi workload | mô hình |
+| `fit_pool_threshold` | (cũ) ngưỡng của mô hình gộp, cho gate đã loại | kết quả khớp |
+| `fit_one` | (cũ) học trên đoạn training, ngưỡng trên đoạn validation | như `fit_crossfit` |
+
+**Hàm của improvement_round2.py và session_branch_config.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `a6` | tỉ lệ khối giữ ra vượt ngưỡng của mỗi workload; hệ số = min(1, tỉ lệ gộp / tỉ lệ workload), nên chỉ siết chứ không nới | `a6.json` |
+| `session_branch_config.build` | ngưỡng native ở α nhánh × hệ số A6, và đúng một mô hình session gộp | nội dung `SESSION-S1a-A6.json` |
+
+**Hàm của sentinel_pulse/lidds/**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `recording` | đọc một bản ghi zip | (metadata, dòng syscall) |
+| `window_end` | cuối cửa sổ 0,5 s của một thời điểm | giây |
+| `normal_path` | chuẩn hoá đường dẫn | chuỗi |
+| `open_path` | chế độ mở và đường dẫn của một lần mở file | (chế độ, đường dẫn) |
+| `error_of` | mã lỗi trong dòng trả về | tên lỗi hoặc không có |
+| `byte_count` | số byte đọc/ghi được | số hoặc `None` |
+| `bucket` | nhóm log2 chặn ở 15, như `pulse_tok_log2` | số |
+| `parse_runs` | đọc `runs.csv` của một kịch bản: tên bản ghi, có tấn công không, các mốc giây | danh sách theo thứ tự file |
+| `splits` | chia 200 training, 50 validation, còn lại test | bản ghi → phần |
+| `clock_ns` | giờ dạng chữ → ns | số |
+| `to_2021` | đổi dòng 2019 sang định dạng 2021, xử lý lúc qua nửa đêm, đếm dòng hỏng | các dòng |
+| `lidds2019.inner_zip` | đóng một bản ghi theo cấu trúc 2021 | bytes |
+| `build_scenario` | đọc hai lượt theo dòng chảy để dựng archive của một kịch bản | zip |
+| `build_release` | làm cho mọi kịch bản | archive |
+| `release_recordings` | tên các bản ghi trong bản phát hành CB-DS | (nhóm, số) → file |
+| `normal_split` | chia normal có seed: 210 training, 60 validation, còn lại test | bản ghi → phần |
+| `main_container` | giữ container có nhiều sự kiện nhất | (dòng, số đếm, id) |
+| `cbds.inner_zip` | đóng một bản ghi theo cấu trúc LID-DS 2021 | bytes |
+| `DockerSysdig` | giải mã `.scap` bằng sysdig trong container không có mạng; `digest` trả mã của image | các dòng |
+| `build_archive` | CB-DS → archive theo cấu trúc 2021 (`decode` xử lý một lô) | zip và `SUMMARY.json` |
+| `sha256` | SHA-256 của file | chuỗi hex |
+
+**Hàm của lidds_token_crossfit.py và lidds_scoring.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `evaluate` | chấm training và validation bằng cross-fit, chấm test bằng mô hình học hết | điểm từng cửa sổ, metadata |
+| `WeightedLM` | mô hình học từ số đếm gram (`learn_counts`), kết quả như học từng lần | — |
+| `lidds_token_crossfit.build` | mô hình từ mọi bản ghi trừ fold đang chấm | mô hình |
+| `lidds_token_crossfit.fold_of` | fold theo SHA-256 của tên bản ghi | fold |
+| `windows` | bản ghi → 4-gram theo cửa sổ, cùng token như probe | cửa sổ → gram |
+| `split_recordings` | chỉ đọc bản ghi của các phần được hỏi | (phần, tên, bytes) |
+| `normal_dev` | 30 % bản ghi normal dành cho development, seed cố định | tập tên |
+| `part_filter` | chọn bản ghi development hoặc official; phần kia không được chấm | hàm lọc |
+| `rows` | mỗi bản ghi: có phát hiện, độ trễ, có báo nhầm | dict |
+| `score` | chấm mọi kịch bản | (kết quả gộp, từng kịch bản) |
+| `metrics` | recall, tỉ lệ báo nhầm, precision, độ trễ, kèm khoảng Wilson | dict |
+| `wilson` | khoảng tin cậy 95 % của một tỉ lệ | [thấp, cao] |
+| `lidds_scoring.threshold` | ngưỡng Gumbel ở mức α (cùng công thức với `load_threshold.threshold`) | số |
+| `write_once` | ghi kết quả, từ chối ghi đè | file |
+| `load` | đọc JSON nén | dict |
+
+**Hàm của live_results.py**
+
+| Hàm | Làm gì | Trả về hoặc ghi ra |
+|---|---|---|
+| `analyse` | ghép tất cả thành báo cáo của một lượt live | dict, rồi JSON |
+| `load_trials` | đọc `INTERVALS.jsonl` và mốc kernel; bỏ lệnh quản trị image không có và hành động event-generator không chạy | danh sách trial |
+| `admin_failed` | lệnh quản trị có chạy được không | đúng/sai |
+| `read_decisions` | đọc mọi `decisions.jsonl` một lượt | thời điểm báo, replica-giây, độ trễ chấm |
+| `arms_of` | một dòng quyết định tính là báo của những arm nào | tuple |
+| `in_spans` | thời điểm có nằm trong khoảng bị loại không | đúng/sai |
+| `first_alarm` | cảnh báo sớm nhất trong 15 s từ lúc trial bắt đầu | thời điểm hoặc `None` |
+| `trial_table` | làm việc đó cho mọi arm và trial | bảng |
+| `trial_metrics` | recall, control, precision, độ trễ của một tập trial | dict |
+| `rate_row` | số trúng, tổng, tỉ lệ, khoảng tin cậy | dict |
+| `by_field` | recall theo tốc độ, kịch bản hoặc lệnh | dict |
+| `episodes_per_workload` | gộp cửa sổ báo cách nhau dưới 15 s thành đợt, chỉ trên normal | workload → số đợt |
+| `burden` | đợt trên replica-giờ, bootstrap theo workload | dict |
+| `quantiles` | p50, p95, p99, max | dict |
+| `expectations` | so với bốn kỳ vọng đã đăng ký | đúng/sai từng mục |
+| `worker_report` | issue, segment, số cửa sổ của mỗi worker | dict |
+| `drop_stalled` | bỏ cặp trùng khoảng hạ tầng bị đứng | trial còn lại, cặp bị bỏ |
 
 ---
 
