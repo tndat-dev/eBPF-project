@@ -348,7 +348,7 @@ main → refresh
 | `infer_workload_name` | bỏ mã băm của Deployment hoặc số thứ tự của StatefulSet khỏi tên pod | tên controller, vd. `payment-service` |
 | `workload_revision` | phiên bản của workload: nhãn mã băm template, rồi chú thích Strimzi, rồi mã băm podSpec của CNPG | chuỗi; không có thì `unknown` |
 | `cri_pods` | gọi `crictl pods`, lọc namespace, bỏ pod của loadgen, attack-runner và sentinel-pulse | danh sách pod |
-| `cri_containers` | gọi `crictl ps -a` | id container → tên, pod UID |
+| `cri_containers` | gọi `crictl ps -a`, bỏ container thiếu id hoặc pod UID | danh sách {id container, tên, pod UID} |
 | `resolve_cgroups` | duyệt cây cgroup v2, khớp pod UID và id container; id cgroup = inode của thư mục. Ưu tiên cgroup của container, không có thì lấy cgroup sâu nhất của pod | cgroup id → metadata |
 | `atomic_write` | ghi file tạm, fsync, đổi tên, để người đọc không gặp file dở | file đích |
 

@@ -243,7 +243,7 @@ def read_tail_regime_seconds(job):
             if not any(f'"status":"{s}"' in line for s in live.REPLICA_STATUSES):
                 continue
             end = la._field(line, 'window_end')
-            if end is None:
+            if end is None or f'"container_name":"{live.POD_SLICE}"' in line:
                 continue
             end = float(end)
             if lo <= end < hi and not live.in_spans(end, spans):

@@ -30,4 +30,10 @@ Reported, not judged:
   8.7 s at peak (n = 40); worker1 at most 1.3 s; worker4 at most 0.4 s. Cause and fix: `../rca-policy-stream/README.md`.
 - Burden 0.159 per replica-hour (15 episodes, 94.6 replica-hours): a short sale-profile run, not comparable with diurnal.
 
+> **Correction 04/12: the burden above is about 3 times too low.** 62.1 of the 94.6 replica-hours are rows of
+> `pod-slice` cgroups (a pod's parent cgroup, kept by the resolver deployed until 04/12; never scored, no model). Containers
+> only: 32.5 replica-hours, 15 episodes, **0.462 per replica-hour** (not 0.159). `pulse-live.json` and `burden-context.json`
+> were not recomputed; `scripts/analysis/live_results.py` counts only containers from 04/12 (`is_replica_row`). The
+> criteria of this run do not use the burden. The final run 1128 and B3 are not affected.
+
 Files: `tools/stream_lag_and_levels.py` and `tools/kernel_time.py` are the scripts that read the case store and the campaign on .234.

@@ -175,7 +175,7 @@ def main():
                 key = (row['pod_uid'], row['container_name'])
                 if 'T' in live.arms_of(row):
                     alarms[key].append((end, row.get('token_alert_stream')))
-                if row.get('status') in live.REPLICA_STATUSES and tail[0] <= end < tail[1]:
+                if live.is_replica_row(row) and tail[0] <= end < tail[1]:
                     seconds[row['workload_key']] += live.WINDOW_SECONDS
     # audit coverage of the campaign's exec steps (every step but the idle control runs kubectl exec)
     by_key = defaultdict(list)

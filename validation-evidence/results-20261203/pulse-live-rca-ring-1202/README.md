@@ -21,4 +21,10 @@ Reported beside the musts: overall rank 1 in 49 % of cases; every evaluated atta
 process in the tree 50/100, median process precision 6.1 % (whole tree). Burden 0.171 per replica-hour, under repeated flash
 sales, not comparable with the diurnal burden.
 
+> **Correction 04/12: the burden above is about 3 times too low.** 95.8 of the 145.9 replica-hours are rows of
+> `pod-slice` cgroups (a pod's parent cgroup, kept by the resolver deployed until 04/12; never scored, no model). Containers
+> only: 50.1 replica-hours, 25 episodes, **0.499 per replica-hour** (not 0.171). `pulse-live.json` and `burden-context.json`
+> were not recomputed; `scripts/analysis/live_results.py` counts only containers from 04/12 (`is_replica_row`). The
+> criteria of this run do not use the burden. The final run 1128 and B3 are not affected.
+
 Cause and fix: `../rca-stream-throughput/README.md`.

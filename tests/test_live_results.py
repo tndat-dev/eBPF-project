@@ -147,3 +147,16 @@ def test_dilution_pairs_stay_out_of_the_base_sets_and_lotl_is_counted(tmp_path):
     assert t['dilution']['pad300']['control']['n'] == 1
     assert (t['primary']['lotl']['hits'], t['primary']['lotl']['n']) == (1, 1)
     assert t['recall_by_rate']['12']['n'] == 1
+
+
+def test_pod_slice_rows_are_not_replica_time(tmp_path):
+    """replica-time-pod-slice (04/12): a pod's parent cgroup is never scored, so its rows add no replica time."""
+    row = dict(P, status='container-window', window_end=T0 + 200)
+    assert m.is_replica_row(row) and m.is_replica_row(dict(row, status='candidate-raw-score-only'))
+    assert not m.is_replica_row(dict(row, container_name=m.POD_SLICE))
+    assert not m.is_replica_row(dict(row, status='token-score'))
+    rows = [dict(row, window_end=T0 + 200 + i / 2) for i in range(4)]
+    rows += [dict(row, container_name=m.POD_SLICE, workload_key='w-slice', window_end=T0 + 200 + i / 2) for i in range(4)]
+    write_run(tmp_path, rows)
+    _, seconds, _, _ = m.read_decisions(tmp_path, (T0 + 100, T0 + 10000), [])
+    assert dict(seconds) == {'w': 2.0}

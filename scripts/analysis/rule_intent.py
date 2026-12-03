@@ -119,7 +119,7 @@ def read_tail_decisions(job):
             workload_of[key] = row['workload_key']
             if 'T' in live.arms_of(row):
                 alarms[key].append(end)
-            if row.get('status') in live.REPLICA_STATUSES:
+            if live.is_replica_row(row):
                 seconds[row['workload_key']] += live.WINDOW_SECONDS
     return dict(alarms), dict(seconds), workload_of
 

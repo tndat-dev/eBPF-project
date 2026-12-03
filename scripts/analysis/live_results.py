@@ -54,6 +54,15 @@ CAMPAIGN = 'pulse-development-matrix'
 # rows that mark a watched container's 0.5 s window, the replica time of burden: container-window (token-only workers,
 # from 02/12/2026), candidate-raw-score-only (earlier runs, whose workers also scored the count model in shadow)
 REPLICA_STATUSES = ('container-window', 'candidate-raw-score-only')
+# 04/12 (replica-time-pod-slice): a cgroup the resolver names "pod-slice" is the pod's parent cgroup, not a container (the
+# resolver deployed until 04/12 kept them beside each container; the worker since 01/12 writes container-window rows for
+# them). No model exists for a pod-slice workload, so it is never scored: it is not replica time. Runs 1202-1203 counted it.
+POD_SLICE = 'pod-slice'
+
+
+def is_replica_row(row):
+    """A row that counts one watched container's 0.5 s window in replica time."""
+    return row.get('status') in REPLICA_STATUSES and row.get('container_name') != POD_SLICE
 
 
 # Khoảng tin cậy Wilson 95% cho tỉ lệ k/n (dùng cho mọi tỉ lệ trong đồ án).
@@ -150,7 +159,7 @@ def read_decisions(root, normal, spans):
                 emitted = row.get('preview_emitted_at')
                 if emitted is not None:
                     latency['token' if status == 'token-score' else 'counts'].append(emitted - end)
-                if status in REPLICA_STATUSES and normal[0] <= end < normal[1] and not in_spans(end, spans):
+                if is_replica_row(row) and normal[0] <= end < normal[1] and not in_spans(end, spans):
                     seconds[row['workload_key']] += WINDOW_SECONDS
     return alarms, seconds, workload_of, latency
 
