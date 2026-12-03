@@ -1,0 +1,34 @@
+{
+ "schema": "sentinel-pulse-slow-attack-defence-v1",
+ "registered_at": "2026-12-03T17:48+07:00",
+ "owner_decision": "03/12: 'ok process all' (paper evidence list, item 4). On 03/12 17:46 the owner put the baselines (items 1-3) aside; this item waited for them in the list and goes on without them, which is our reading of that message",
+ "registered_before": "any score of an accumulated statistic",
+ "question": "does a second statistic that accumulates surprising 4-grams of one container over several seconds detect the slow attacks that t3 misses (slow-attack-v1: T-1 5.5 %, I-random 19.8 %, I-best 0), without more than a few more false alarms?",
+ "data": "LID-DS 2021 development, the fact-gram caches and t3 settings of slow-attack-v1. Official is not touched. No model is changed: the surprisals are those of t3",
+ "statistic": "A(H, K) at a window end t: the K highest surprisals among the DISTINCT 4-grams of the windows that end in (t - H, t], summed and divided by K (missing ones count 0). Candidates H = 5, 15, 30 s and K = 3, 5, 10: nine, no other",
+ "threshold": "as t3: moment Gumbel on the held-out (5 folds) maxima of the learning recordings without the top 0.5 %, alpha' 0.0003, per scenario",
+ "system": "D = t3 fires or A fires",
+ "gate": "t3 alone must give 529/544 and 5 false alarms",
+ "arms": {
+  "unchanged": "the recordings as they are: detected, false-alarm recordings, p95 latency of D",
+  "T (time spreading)": "the distinct post-exploit 4-grams that are unseen at their own length or hold an unseen token, and that do not occur before the exploit, at most 200, in window order, one per G windows (G = 1, 4, 20: 0.5, 2, 10 s)",
+  "I-random": "the same operations (last tokens of those grams), each inserted into a 6-gram context of a normal thread (as slow-attack-v1), one per G windows; its four 4-grams join",
+  "I-best": "as I-random, but the attacker takes the context with the lowest sum of the four surprisals (5,000 most frequent and up to 2,000 near ones)",
+  "background": "a background horizon is the top 10 distinct grams of the (t - H, t] of the recording's own windows that end at or before the exploit and do not fire t3; a horizon is drawn at random for each operation. When the recording has none, that of a learning recording"
+ },
+ "draws": "5, seeded as slow-attack-v1",
+ "control": "the normal recordings with a pseudo exploit time (median offset of the attacks) go through the same arms",
+ "selection": "of the nine: unchanged detection >= 529 and false-alarm recordings <= 10, and pooled control <= 1 % in T at G = 4; then the highest detection of T at G = 4; ties to the smaller H, then the smaller K",
+ "criteria": {
+  "accept": "the chosen statistic has T at G = 4 >= 50 % and every condition above",
+  "otherwise": "reported as not enough, and t3 stays alone; the slow attack stays a limitation"
+ },
+ "next_if_accepted": "a separate protocol for the burden on the live captures and the owner's decision; the system is not changed by this study",
+ "limits_known_before": [
+  "a simulation on recorded traces; whether an exploit still works when spread is not checked",
+  "LID-DS recordings last tens of seconds: the benign accumulation of hours is not in the data, so false alarms per hour are not estimated here",
+  "horizons are drawn independently and grams dedup only within a horizon",
+  "the attack's own grams before the exploit are excluded, so an attack that only uses grams of the recording's normal part is not counted"
+ ],
+ "code": "scripts/analysis/lidds_slow_defence.py"
+}
