@@ -1,0 +1,1250 @@
+{
+  "run_id": "pulse-live-rca-ring-1202",
+  "source": "/mnt/sentinel-pulse-archive/runtime-c400584-20261202/source",
+  "created_at": 1796210873.7924433,
+  "source_commit": "c400584820b5f4147546498b75b001ad7539503a",
+  "seconds": 22000,
+  "minimum_free_bytes": 4294967296,
+  "workload_keys": [
+    "production/aims-frontend:web",
+    "production/aims-kafka-dual-role:kafka",
+    "production/aims-kafka-entity-operator:topic-operator",
+    "production/aims-kafka-entity-operator:user-operator",
+    "production/aims-minio-pool-0:minio",
+    "production/aims-minio-pool-0:sidecar",
+    "production/aims-postgres-cnpg:postgres",
+    "production/aims-rabbitmq-server:rabbitmq",
+    "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+    "production/aims-redis:aims-redis",
+    "production/aims-waypoint:istio-proxy",
+    "production/api-gateway:app",
+    "production/auth-service:app",
+    "production/cart-service:app",
+    "production/catalog-service:app",
+    "production/inventory-service:app",
+    "production/notification-service:app",
+    "production/order-service:app",
+    "production/payment-service:app",
+    "production/search-recommendation-service:app",
+    "production/security-telemetry-service:app"
+  ],
+  "tokens": {
+    "mode": "grams",
+    "models": {
+      "production/aims-frontend:web": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/2175be1a47a74ff3.lm.json.gz",
+        "lm_sha256": "1eed700eb95317a84367c4a07702255d9428d162e4dbba4d2816addf9d8af002",
+        "threshold": 16.432344869103915,
+        "top": 3
+      },
+      "production/aims-kafka-dual-role:kafka": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/d505edc304f40b91.lm.json.gz",
+        "lm_sha256": "cf54f1f0607dfea19740674fb5fec122b07ede21ae39c189647579241e3b8968",
+        "threshold": 17.511791105139537,
+        "top": 3
+      },
+      "production/aims-kafka-entity-operator:topic-operator": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/65c273b979fbb4a6.lm.json.gz",
+        "lm_sha256": "9982e052bff6b0c41ffdee3880bfc0acd4099c0c3a3f1210123595a8277e26f0",
+        "threshold": 14.98261785737635,
+        "top": 3
+      },
+      "production/aims-kafka-entity-operator:user-operator": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/1c790e197cc5d512.lm.json.gz",
+        "lm_sha256": "7dba0e897042298579bca0a08d9d865ad19ef08c6cebea6fac96d1daee60ba57",
+        "threshold": 15.627179127535054,
+        "top": 3
+      },
+      "production/aims-minio-pool-0:minio": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/4ebaac2ba0b2193c.lm.json.gz",
+        "lm_sha256": "69ef1f81b504a8c7cbc3654b5177f2eab217dbfa3195ffd0c69604e90d95d2dd",
+        "threshold": 23.132982364287926,
+        "top": 3
+      },
+      "production/aims-minio-pool-0:sidecar": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/01a202641dccf78a.lm.json.gz",
+        "lm_sha256": "a82e78beeaed87c3e1ca3ead9d09ab05c00d36d04aa57b2497e13228cea4e28e",
+        "threshold": 17.146468285712213,
+        "top": 3
+      },
+      "production/aims-postgres-cnpg:postgres": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/546a29770a5d8242.lm.json.gz",
+        "lm_sha256": "da135eb42c6c07a59631745d6715fba27c5649f85f34607996c85672a479e6f6",
+        "threshold": 19.541111806757776,
+        "top": 3
+      },
+      "production/aims-rabbitmq-server:rabbitmq": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/2669103e2a01be69.lm.json.gz",
+        "lm_sha256": "c663fec25f887d8d2456f10eb1bd7bdcaa450cd9fd0216986b174743dd61514e",
+        "threshold": 17.93241182449426,
+        "top": 3
+      },
+      "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/b5b0f60f470cdbcc.lm.json.gz",
+        "lm_sha256": "bd9022c8ed9dccd0cd5b0991305ddab3f52d2534171bbaf8328c7634bc5f830a",
+        "threshold": 15.395726735835279,
+        "top": 3
+      },
+      "production/aims-redis:aims-redis": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/80296e36aced0d85.lm.json.gz",
+        "lm_sha256": "4d5b5240ec3814d7c083ec22a7e3cc1e573bb7956bc7daf449f8bf4be2885030",
+        "threshold": 14.817501393434855,
+        "top": 3
+      },
+      "production/aims-waypoint:istio-proxy": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/9f91b3c03cc3b091.lm.json.gz",
+        "lm_sha256": "7a3f79e515f1289ba0ad9d626289e3ec42e7ad2a9e8dc0144a71b5c5a1b6f7b0",
+        "threshold": 21.783388451060738,
+        "top": 3
+      },
+      "production/api-gateway:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/148f313b5c25cbb5.lm.json.gz",
+        "lm_sha256": "a62fdf3ff6ec8afb3c6eb47c49e507ab54bd9f9d1df8b277c735cf9ba738f9b2",
+        "threshold": 18.154059434763575,
+        "top": 3
+      },
+      "production/auth-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/ffd392c0992c0135.lm.json.gz",
+        "lm_sha256": "ab2a8fa01d3f18d7feb7d51ce3549d98e9f2800409674abc02a77057f4514152",
+        "threshold": 14.930548362234376,
+        "top": 3
+      },
+      "production/cart-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/8735406b3e6984cb.lm.json.gz",
+        "lm_sha256": "9865266c994358ccd6183699b05b2125771df11285db6325a9a6f75485ae6b0d",
+        "threshold": 14.59299639156145,
+        "top": 3
+      },
+      "production/catalog-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/d64195fd262c1016.lm.json.gz",
+        "lm_sha256": "8d4608ef6911e1c4205bfb18c7d92d0b0a765678542fe3536906aa4c861c72a5",
+        "threshold": 17.094852130108446,
+        "top": 3
+      },
+      "production/inventory-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/a4d0b337952401f7.lm.json.gz",
+        "lm_sha256": "fe84ae3c173d18fafd701bb0b0c1ed9f2ba9b799c0d85121c6ce096fa1134368",
+        "threshold": 16.577880211840935,
+        "top": 3
+      },
+      "production/notification-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/be35083d0657c05a.lm.json.gz",
+        "lm_sha256": "198b5013bfb71b11d8bfe43411917376faa39dec0204fc6b1bbe27c56fd2eba5",
+        "threshold": 14.85309943355217,
+        "top": 3
+      },
+      "production/order-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/8c28b0adb05033ee.lm.json.gz",
+        "lm_sha256": "c4c2352f54590c5a3be897ab0b30f80f934199a3b0f88c4fdc69ecce898295ce",
+        "threshold": 14.922819605255746,
+        "top": 3
+      },
+      "production/payment-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/66e2b4b0e4a03c44.lm.json.gz",
+        "lm_sha256": "a3477e6d3bb4e035b29c35060c00523094422bc744b1b55b6ed42ea4d75931a1",
+        "threshold": 15.489262175693916,
+        "top": 3
+      },
+      "production/search-recommendation-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/cdf504dc7785eb50.lm.json.gz",
+        "lm_sha256": "8c43f1d5e9ad2d07de973008318326d374b26e3114bc12c5ba6913da7e41fd14",
+        "threshold": 14.270364804383483,
+        "top": 3
+      },
+      "production/security-telemetry-service:app": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/7faa2a4aba3c4e72.lm.json.gz",
+        "lm_sha256": "db9ab4604af10d5ba41a516430d209d4e7248b4de130627237ab7c26dbabfbde",
+        "threshold": 15.309924237596482,
+        "top": 3
+      }
+    },
+    "models_document": {
+      "path": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/MODELS.json",
+      "sha256": "d6d1aef461cbc82a6b6a24c53710f11fe9d9020b4667d49096b6813d1a8889cd"
+    },
+    "session": {
+      "alpha_scale": {
+        "production/aims-frontend:web": 1.0,
+        "production/aims-kafka-dual-role:kafka": 0.7165632942014055,
+        "production/aims-kafka-entity-operator:topic-operator": 0.8197049804879714,
+        "production/aims-kafka-entity-operator:user-operator": 0.736061615132056,
+        "production/aims-minio-pool-0:minio": 0.9130890921891327,
+        "production/aims-minio-pool-0:sidecar": 1.0,
+        "production/aims-postgres-cnpg:postgres": 1.0,
+        "production/aims-rabbitmq-server:rabbitmq": 0.711849062002712,
+        "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": 1.0,
+        "production/aims-redis:aims-redis": 0.7784248735569226,
+        "production/aims-waypoint:istio-proxy": 1.0,
+        "production/api-gateway:app": 1.0,
+        "production/auth-service:app": 1.0,
+        "production/cart-service:app": 1.0,
+        "production/catalog-service:app": 1.0,
+        "production/inventory-service:app": 0.9617871771058865,
+        "production/notification-service:app": 1.0,
+        "production/order-service:app": 0.7513962321139738,
+        "production/payment-service:app": 0.7840656335102335,
+        "production/search-recommendation-service:app": 1.0,
+        "production/security-telemetry-service:app": 1.0
+      },
+      "branch_alpha": 0.0003,
+      "native_thresholds": {
+        "production/aims-frontend:web": 16.432344869103915,
+        "production/aims-kafka-dual-role:kafka": 17.851815353395576,
+        "production/aims-kafka-entity-operator:topic-operator": 15.191215850931435,
+        "production/aims-kafka-entity-operator:user-operator": 15.943074599143262,
+        "production/aims-minio-pool-0:minio": 23.2954316704419,
+        "production/aims-minio-pool-0:sidecar": 17.146468285712213,
+        "production/aims-postgres-cnpg:postgres": 19.541111806757776,
+        "production/aims-rabbitmq-server:rabbitmq": 18.356420817464954,
+        "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": 15.395726735835279,
+        "production/aims-redis:aims-redis": 15.054545298032098,
+        "production/aims-waypoint:istio-proxy": 21.783388451060738,
+        "production/api-gateway:app": 18.154059434763575,
+        "production/auth-service:app": 14.930548362234376,
+        "production/cart-service:app": 14.59299639156145,
+        "production/catalog-service:app": 17.094852130108446,
+        "production/inventory-service:app": 16.62046993107403,
+        "production/notification-service:app": 14.85309943355217,
+        "production/order-service:app": 15.188587229038138,
+        "production/payment-service:app": 15.72500532486108,
+        "production/search-recommendation-service:app": 14.270364804383483,
+        "production/security-telemetry-service:app": 15.309924237596482
+      },
+      "per": {},
+      "pooled": {
+        "lm": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/session-pooled/303b205992da782d.lm.json.gz",
+        "lm_sha256": "4975069cd47de77e8eec0888cd687931c30b1d4706ca2a9b1d536129550e8f74",
+        "threshold": 13.109000654373375,
+        "top": 3
+      },
+      "schema": "session-stream-v1-branch"
+    },
+    "session_document": {
+      "path": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/SESSION-S1a-A6.json",
+      "sha256": "bed55930efe329674389fdab787caa1c8b9b1c2642c87a08ab368a2772527af7"
+    }
+  },
+  "exec_provenance_policy": "/mnt/sentinel-pulse-archive/runtime-c400584-20261202/source/testbed/k8s/tetragon-sentinel-pulse-exec-provenance.yaml",
+  "exec_provenance_policy_sha256": "b5d12b64a5a23ea034d21553ea26a5452c99900c2ddffe6c2e383aeffb2f0553",
+  "campaign_output": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/pulse-development-matrix",
+  "traffic_output": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/traffic",
+  "binary": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/runtime-attack-development",
+  "binary_hash": "d8ace4fb6bc50c756128575f3845a99662439c6a069e8835060dfac275552516",
+  "fixture_source": "testbed/attack/runtime_attack_with_benign_control.c",
+  "selection_start": 1796211053.7923563,
+  "selection_seconds": 5400,
+  "selection_end": 1796216453.7923563,
+  "attack_not_before": 1796216573.7923563,
+  "rehearsal": false,
+  "admin_control": true,
+  "admin_commands": "v6",
+  "random_trial_order": true,
+  "lotl_attack": true,
+  "workers": {
+    "10.1.16.237": {
+      "node_name": "k8s-worker1.local",
+      "output": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/workers/k8s-worker1.local",
+      "loader": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader",
+      "object": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens.bpf.o",
+      "proof": "/home/dat/pulse-tokens-prog-bee57bf/proof",
+      "stream_root": "/var/lib/sentinel-pulse-live/pulse-live-rca-ring-1202"
+    },
+    "10.1.16.238": {
+      "node_name": "k8s-worker4.local",
+      "output": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/workers/k8s-worker4.local",
+      "loader": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader",
+      "object": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens.bpf.o",
+      "proof": "/home/dat/pulse-tokens-prog-bee57bf/proof",
+      "stream_root": "/var/lib/sentinel-pulse-live/pulse-live-rca-ring-1202"
+    },
+    "10.1.16.239": {
+      "node_name": "k8s-worker3.local",
+      "output": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/workers/k8s-worker3.local",
+      "loader": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader",
+      "object": "/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens.bpf.o",
+      "proof": "/home/dat/pulse-tokens-prog-bee57bf/proof",
+      "stream_root": "/var/lib/sentinel-pulse-live/pulse-live-rca-ring-1202"
+    }
+  },
+  "eventgen_binary": "/mnt/sentinel-pulse-archive/tools/event-generator-0.13.0-static",
+  "eventgen_hash": "346310f1816ad468e1dd8ba2c1b3ebcae47f17af01e3d24431ced24aeea6ecec",
+  "schedule": [
+    {
+      "workload_key": "production/aims-redis:aims-redis",
+      "workload_controller": "aims-redis",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:user-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/cart-service:app",
+      "workload_controller": "cart-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+      "workload_controller": "aims-redis-sentinel-sentinel",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:topic-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/api-gateway:app",
+      "workload_controller": "api-gateway",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/notification-service:app",
+      "workload_controller": "notification-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/search-recommendation-service:app",
+      "workload_controller": "search-recommendation-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/api-gateway:app",
+      "workload_controller": "api-gateway",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis:aims-redis",
+      "workload_controller": "aims-redis",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/security-telemetry-service:app",
+      "workload_controller": "security-telemetry-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:minio",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-waypoint:istio-proxy",
+      "workload_controller": "aims-waypoint",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis:aims-redis",
+      "workload_controller": "aims-redis",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-rabbitmq-server:rabbitmq",
+      "workload_controller": "aims-rabbitmq-server",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:sidecar",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/auth-service:app",
+      "workload_controller": "auth-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/auth-service:app",
+      "workload_controller": "auth-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/api-gateway:app",
+      "workload_controller": "api-gateway",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/security-telemetry-service:app",
+      "workload_controller": "security-telemetry-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:user-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-waypoint:istio-proxy",
+      "workload_controller": "aims-waypoint",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-rabbitmq-server:rabbitmq",
+      "workload_controller": "aims-rabbitmq-server",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-dual-role:kafka",
+      "workload_controller": "aims-kafka-dual-role",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/cart-service:app",
+      "workload_controller": "cart-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/order-service:app",
+      "workload_controller": "order-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/security-telemetry-service:app",
+      "workload_controller": "security-telemetry-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:topic-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-postgres-cnpg:postgres",
+      "workload_controller": "aims-postgres-cnpg",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/inventory-service:app",
+      "workload_controller": "inventory-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/payment-service:app",
+      "workload_controller": "payment-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+      "workload_controller": "aims-redis-sentinel-sentinel",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/catalog-service:app",
+      "workload_controller": "catalog-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-postgres-cnpg:postgres",
+      "workload_controller": "aims-postgres-cnpg",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+      "workload_controller": "aims-redis-sentinel-sentinel",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-rabbitmq-server:rabbitmq",
+      "workload_controller": "aims-rabbitmq-server",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/notification-service:app",
+      "workload_controller": "notification-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:user-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-dual-role:kafka",
+      "workload_controller": "aims-kafka-dual-role",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+      "workload_controller": "aims-redis-sentinel-sentinel",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/inventory-service:app",
+      "workload_controller": "inventory-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/search-recommendation-service:app",
+      "workload_controller": "search-recommendation-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:user-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:user-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-rabbitmq-server:rabbitmq",
+      "workload_controller": "aims-rabbitmq-server",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:topic-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-waypoint:istio-proxy",
+      "workload_controller": "aims-waypoint",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/notification-service:app",
+      "workload_controller": "notification-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/auth-service:app",
+      "workload_controller": "auth-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/inventory-service:app",
+      "workload_controller": "inventory-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:topic-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis:aims-redis",
+      "workload_controller": "aims-redis",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-rabbitmq-server:rabbitmq",
+      "workload_controller": "aims-rabbitmq-server",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:sidecar",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-frontend:web",
+      "workload_controller": "aims-frontend",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/catalog-service:app",
+      "workload_controller": "catalog-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-entity-operator:topic-operator",
+      "workload_controller": "aims-kafka-entity-operator",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/cart-service:app",
+      "workload_controller": "cart-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-frontend:web",
+      "workload_controller": "aims-frontend",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis:aims-redis",
+      "workload_controller": "aims-redis",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/inventory-service:app",
+      "workload_controller": "inventory-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/catalog-service:app",
+      "workload_controller": "catalog-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-postgres-cnpg:postgres",
+      "workload_controller": "aims-postgres-cnpg",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/api-gateway:app",
+      "workload_controller": "api-gateway",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/security-telemetry-service:app",
+      "workload_controller": "security-telemetry-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:minio",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/payment-service:app",
+      "workload_controller": "payment-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/security-telemetry-service:app",
+      "workload_controller": "security-telemetry-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/cart-service:app",
+      "workload_controller": "cart-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-frontend:web",
+      "workload_controller": "aims-frontend",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/search-recommendation-service:app",
+      "workload_controller": "search-recommendation-service",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/search-recommendation-service:app",
+      "workload_controller": "search-recommendation-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:minio",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/order-service:app",
+      "workload_controller": "order-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/search-recommendation-service:app",
+      "workload_controller": "search-recommendation-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-postgres-cnpg:postgres",
+      "workload_controller": "aims-postgres-cnpg",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+      "workload_controller": "aims-redis-sentinel-sentinel",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-dual-role:kafka",
+      "workload_controller": "aims-kafka-dual-role",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-postgres-cnpg:postgres",
+      "workload_controller": "aims-postgres-cnpg",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/order-service:app",
+      "workload_controller": "order-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:minio",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/catalog-service:app",
+      "workload_controller": "catalog-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/order-service:app",
+      "workload_controller": "order-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-dual-role:kafka",
+      "workload_controller": "aims-kafka-dual-role",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/auth-service:app",
+      "workload_controller": "auth-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:sidecar",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/payment-service:app",
+      "workload_controller": "payment-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/payment-service:app",
+      "workload_controller": "payment-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/payment-service:app",
+      "workload_controller": "payment-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/notification-service:app",
+      "workload_controller": "notification-service",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/order-service:app",
+      "workload_controller": "order-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/notification-service:app",
+      "workload_controller": "notification-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/catalog-service:app",
+      "workload_controller": "catalog-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-waypoint:istio-proxy",
+      "workload_controller": "aims-waypoint",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-waypoint:istio-proxy",
+      "workload_controller": "aims-waypoint",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/cart-service:app",
+      "workload_controller": "cart-service",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:minio",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "execveat_resolution_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/inventory-service:app",
+      "workload_controller": "inventory-service",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-frontend:web",
+      "workload_controller": "aims-frontend",
+      "scenario": "seccomp_api_probe",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-kafka-dual-role:kafka",
+      "workload_controller": "aims-kafka-dual-role",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-frontend:web",
+      "workload_controller": "aims-frontend",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/auth-service:app",
+      "workload_controller": "auth-service",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/api-gateway:app",
+      "workload_controller": "api-gateway",
+      "scenario": "child_ptrace_handshake",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:sidecar",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "anonymous_mprotect_churn",
+      "rate_per_second": 12,
+      "seed": 61501
+    },
+    {
+      "workload_key": "production/aims-minio-pool-0:sidecar",
+      "workload_controller": "aims-minio-pool-0",
+      "scenario": "invalid_setns_burst",
+      "rate_per_second": 12,
+      "seed": 61501
+    }
+  ],
+  "traffic_profile": {
+    "name": "sale",
+    "seed": 11053,
+    "module": "sentinel_pulse/pipeline/traffic_profile.py"
+  },
+  "traffic_schedule": [
+    {
+      "start": 1796211053.7923563,
+      "end": 1796211648.3282952,
+      "regime": "steady"
+    },
+    {
+      "start": 1796211648.3282952,
+      "end": 1796212210.119453,
+      "regime": "peak"
+    },
+    {
+      "start": 1796212210.119453,
+      "end": 1796212878.1886723,
+      "regime": "burst"
+    },
+    {
+      "start": 1796212878.1886723,
+      "end": 1796213122.5875037,
+      "regime": "peak"
+    },
+    {
+      "start": 1796213122.5875037,
+      "end": 1796213446.8123055,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796213446.8123055,
+      "end": 1796214003.2274387,
+      "regime": "steady"
+    },
+    {
+      "start": 1796214003.2274387,
+      "end": 1796214415.7983081,
+      "regime": "peak"
+    },
+    {
+      "start": 1796214415.7983081,
+      "end": 1796215020.0672483,
+      "regime": "burst"
+    },
+    {
+      "start": 1796215020.0672483,
+      "end": 1796215374.7339206,
+      "regime": "peak"
+    },
+    {
+      "start": 1796215374.7339206,
+      "end": 1796215590.4434133,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796215590.4434133,
+      "end": 1796216247.4278703,
+      "regime": "steady"
+    },
+    {
+      "start": 1796216247.4278703,
+      "end": 1796216717.0089939,
+      "regime": "peak"
+    },
+    {
+      "start": 1796216717.0089939,
+      "end": 1796217465.8689225,
+      "regime": "burst"
+    },
+    {
+      "start": 1796217465.8689225,
+      "end": 1796217658.3248978,
+      "regime": "peak"
+    },
+    {
+      "start": 1796217658.3248978,
+      "end": 1796218010.9628997,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796218010.9628997,
+      "end": 1796218674.662407,
+      "regime": "steady"
+    },
+    {
+      "start": 1796218674.662407,
+      "end": 1796219063.7659202,
+      "regime": "peak"
+    },
+    {
+      "start": 1796219063.7659202,
+      "end": 1796219949.1068952,
+      "regime": "burst"
+    },
+    {
+      "start": 1796219949.1068952,
+      "end": 1796220136.9705927,
+      "regime": "peak"
+    },
+    {
+      "start": 1796220136.9705927,
+      "end": 1796220376.2759788,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796220376.2759788,
+      "end": 1796220993.6226137,
+      "regime": "steady"
+    },
+    {
+      "start": 1796220993.6226137,
+      "end": 1796221448.5489748,
+      "regime": "peak"
+    },
+    {
+      "start": 1796221448.5489748,
+      "end": 1796222323.5207386,
+      "regime": "burst"
+    },
+    {
+      "start": 1796222323.5207386,
+      "end": 1796222687.8661783,
+      "regime": "peak"
+    },
+    {
+      "start": 1796222687.8661783,
+      "end": 1796222994.1718118,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796222994.1718118,
+      "end": 1796223597.374074,
+      "regime": "steady"
+    },
+    {
+      "start": 1796223597.374074,
+      "end": 1796224153.4819236,
+      "regime": "peak"
+    },
+    {
+      "start": 1796224153.4819236,
+      "end": 1796225048.9480345,
+      "regime": "burst"
+    },
+    {
+      "start": 1796225048.9480345,
+      "end": 1796225402.3145258,
+      "regime": "peak"
+    },
+    {
+      "start": 1796225402.3145258,
+      "end": 1796225799.7697854,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796225799.7697854,
+      "end": 1796226467.4681594,
+      "regime": "steady"
+    },
+    {
+      "start": 1796226467.4681594,
+      "end": 1796226978.7271898,
+      "regime": "peak"
+    },
+    {
+      "start": 1796226978.7271898,
+      "end": 1796227621.9630964,
+      "regime": "burst"
+    },
+    {
+      "start": 1796227621.9630964,
+      "end": 1796227957.026969,
+      "regime": "peak"
+    },
+    {
+      "start": 1796227957.026969,
+      "end": 1796228188.1361969,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796228188.1361969,
+      "end": 1796228703.9791722,
+      "regime": "steady"
+    },
+    {
+      "start": 1796228703.9791722,
+      "end": 1796229260.4610877,
+      "regime": "peak"
+    },
+    {
+      "start": 1796229260.4610877,
+      "end": 1796229867.1604688,
+      "regime": "burst"
+    },
+    {
+      "start": 1796229867.1604688,
+      "end": 1796230194.366986,
+      "regime": "peak"
+    },
+    {
+      "start": 1796230194.366986,
+      "end": 1796230533.9931397,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796230533.9931397,
+      "end": 1796231219.4324725,
+      "regime": "steady"
+    },
+    {
+      "start": 1796231219.4324725,
+      "end": 1796231768.1089664,
+      "regime": "peak"
+    },
+    {
+      "start": 1796231768.1089664,
+      "end": 1796232388.7544706,
+      "regime": "burst"
+    },
+    {
+      "start": 1796232388.7544706,
+      "end": 1796232569.687629,
+      "regime": "peak"
+    },
+    {
+      "start": 1796232569.687629,
+      "end": 1796232975.0730062,
+      "regime": "recovery"
+    },
+    {
+      "start": 1796232975.0730062,
+      "end": 1796233053.7923563,
+      "regime": "steady"
+    },
+    {
+      "start": 1796233053.7923563,
+      "end": 1796319453.7923563,
+      "regime": "steady"
+    }
+  ]
+}

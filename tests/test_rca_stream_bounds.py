@@ -1,7 +1,12 @@
+import fcntl
 import json
+import os
 from pathlib import Path
+import subprocess
+import sys
+import types
 
-from sentinel_pulse.rca import service
+from sentinel_pulse.rca import event_reader, service
 
 
 class FakeChild:
@@ -17,9 +22,9 @@ def test_event_stream_is_bounded_inside_the_sensor_container(monkeypatch):
     svc.issue = lambda *a, **k: None
     svc.start_stream('n1', 'tetragon-x', 'policy')
     svc.start_stream('n1', 'tetragon-x', 'lifecycle')
-    for args in seen:
+    for args in (a for a in seen if a[0] == 'kubectl'):
         tail = args[args.index('--')+1:]
-        assert tail[:3] == ['timeout', '600', 'tetra']
+        assert tail[:5] == ['timeout', '-k', '5', '600', 'tetra']
 
 
 def test_campaign_provenance_capture_has_an_in_container_timeout():
@@ -222,12 +227,92 @@ def test_ring_count_cap_drops_network_events_first_and_keeps_process_events(tmp_
     assert db.execute('select min(at) from events').fetchone()[0] == 8.0
 
 
-def test_old_ring_database_gets_the_category_column(tmp_path):
-    import sqlite3
-    from sentinel_pulse.rca.service import database
-    path = str(tmp_path / 'old.sqlite3')
-    old = sqlite3.connect(path)
-    old.execute('create table events(hash text primary key, at real, node text, pod text, container text, document text)')
-    old.commit(); old.close()
-    db = database(path)
-    assert 'category' in {c[1] for c in db.execute('pragma table_info(events)')}
+def test_the_ring_lives_in_memory_and_cases_and_exec_log_on_disk(tmp_path):
+    """Burst check 03/12: scans, deletes and the fsync of a durable ring blocked the reading loop 2.6 s every cycle."""
+    svc = _service(); path = str(tmp_path/'context.sqlite3'); svc.db = service.database(path)
+    _exec_event(svc, 99.0)
+    svc.observe_trigger(_row(100.0), now=101.0)
+    svc.db.commit(); svc.db.close()
+    db = service.database(path)
+    count = lambda table: db.execute(f'select count(*) from {table}').fetchone()[0]
+    assert (count('events'), count('exec_log'), count('cases')) == (0, 1, 1)
+    assert db.execute("select count(*) from main.sqlite_master where name='events'").fetchone()[0] == 0
+
+
+def _row_line(i, pad=''):
+    return event_reader.encode(dict(hash=f'h{i}', at=1.0, pod='u1', container='app', category='process', operation='exit',
+                                    binary=None, workload='w'), json.dumps(dict(i=i, pad=pad)))
+
+
+def _pipe_stream(svc, lines):
+    """A stream whose pipe (1 MB, as start_stream asks for) already holds the given lines."""
+    r, w = os.pipe()
+    fcntl.fcntl(w, fcntl.F_SETPIPE_SZ, service.STREAM_PIPE_BYTES)
+    data = b''.join(lines)
+    assert os.write(w, data) == len(data)
+    svc.streams = {'n1': dict(reader=types.SimpleNamespace(stdout=os.fdopen(r, 'rb', buffering=0)), buffer=b'',
+                              started_at=0, last_event_at=None, normalized_events=0, node_name='n1', channel='policy')}
+    return w
+
+
+def test_one_drain_empties_a_full_pipe():
+    """pulse-live-rca-ring-1202: one 64 KB read per 50 ms iteration left the subscriber minutes behind at peak."""
+    svc = _service()
+    last = _row_line(300)
+    w = _pipe_stream(svc, [_row_line(i, 'x'*3000) for i in range(300)] + [last[:40]])
+    svc.drain_streams()
+    assert svc.db.execute('select count(*) from events').fetchone()[0] == 300
+    os.write(w, last[40:])                                 # the rest of a split line
+    svc.drain_streams()
+    assert svc.counts['runtime_events'] == svc.db.execute('select count(*) from events').fetchone()[0] == 301
+    assert svc.streams['n1']['lag_seconds'] > 0            # arrival minus event time
+
+
+def test_a_stream_is_kubectl_and_its_own_parser_with_large_pipes(monkeypatch):
+    seen = []
+    monkeypatch.setattr(service.subprocess, 'Popen', lambda args, **kw: seen.append((args, kw)) or FakeChild())
+    svc = service.Service.__new__(service.Service)
+    svc.cfg = dict(kubeconfig='/dev/null', runtime_events=True, connect_policy='p'); svc.streams = {}
+    svc.issue = lambda *a, **k: None
+    svc.start_stream('n1', 'tetragon-x', 'policy')
+    (kubectl, kw), (reader, reader_kw) = seen
+    assert kw['pipesize'] == reader_kw['pipesize'] == service.STREAM_PIPE_BYTES == 1024**2
+    assert kubectl[kubectl.index('--namespace')+1] == 'production' and 'PROCESS_KPROBE,PROCESS_TRACEPOINT' in kubectl
+    assert reader[1:4] == ['-u', '-m', 'sentinel_pulse.rca.event_reader'] and reader[4] == 'n1'
+
+
+def test_the_parser_process_gives_the_service_the_rows_of_ingest_event():
+    from test_rca_runtime_events import process, record
+    from sentinel_pulse.rca.runtime_events import POLICY
+    other = record('sys_setuid'); other['process_kprobe']['process'] = dict(process(), pod=dict(process()['pod'], namespace='x'))
+    nameless = record('sys_setgid'); nameless['process_kprobe']['process'] = dict(process(), pod=dict(namespace='production'))
+    raw = [record('sys_openat', at=99.), record('sys_connect', ret=-115, at=99.5), other, nameless,
+           dict(node_name='worker1', time=98., process_exec=dict(process=process())),
+           dict(record('sys_mount'), node_name='elsewhere'), dict(node_name='worker1', time=97., rate_limit_info={})]
+    direct, parsed = _service(runtime_events=True, connect_policy=POLICY), _service(runtime_events=True, connect_policy=POLICY)
+    issues = []
+    for svc in (direct, parsed):
+        svc.issue = lambda reason, **k: issues.append(reason)
+    for r in raw:
+        try: direct.ingest_event(r, 'worker1')
+        except ValueError: direct.count('invalid_or_unjoinable_events')
+    direct.count('invalid_or_unjoinable_events')           # the broken line below
+    child = subprocess.run([sys.executable, '-u', '-m', 'sentinel_pulse.rca.event_reader', 'worker1',
+                            json.dumps(service.reader_config(parsed.cfg))],
+                           input=b''.join(json.dumps(r).encode()+b'\n' for r in raw)+b'{broken\n', stdout=subprocess.PIPE,
+                           check=True, cwd=Path(__file__).resolve().parents[1])
+    for line in child.stdout.splitlines():
+        parsed.store_line(line, 'worker1')
+    tables = lambda svc: [svc.db.execute(q).fetchall() for q in (
+        'select * from events order by hash', 'select * from binaries', 'select node,pod,container,binary,at from exec_log')]
+    assert tables(parsed) == tables(direct) and len(tables(direct)[0]) == 3
+    assert parsed.counts == direct.counts and direct.counts['runtime_missing_identity'] == 1
+    assert issues == ['tetragon_rate_limit_or_throttle']*2
+
+
+def test_a_destination_gets_its_kubernetes_name_when_the_case_is_built():
+    svc = _service(); svc.index = {'10.0.0.1': dict(kind='Pod', name='db')}
+    event = dict(destination=dict(address='10.0.0.1', port=5432, kubernetes=None))
+    assert svc.resolve(event)['destination']['kubernetes']['name'] == 'db'
+    assert svc.resolve(dict(destination=dict(address='10.9.9.9', kubernetes=None)))['destination']['kubernetes'] is None
+    assert svc.resolve(dict(operation='exec')) == dict(operation='exec')

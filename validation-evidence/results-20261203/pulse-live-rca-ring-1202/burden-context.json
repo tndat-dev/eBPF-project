@@ -1,0 +1,96 @@
+{
+ "pulse-live-rca-ring-1202": {
+  "schema": "improvement-round-v1-burden-context",
+  "run": "pulse-live-rca-ring-1202",
+  "protocol": "sentinel_pulse/protocol/improvement-round-v1-amendment-1.json (D10, D11)",
+  "delta_seconds": 5.0,
+  "incident_gap_seconds": 600.0,
+  "replica_hours": 145.94569444444446,
+  "normal_hours": 0.7568270358774397,
+  "episodes": {
+   "all": 25,
+   "single_replica": 23,
+   "multi_replica": 2,
+   "per_replica_hour": {
+    "all": 0.1712965914833238,
+    "single_replica": 0.1575928641646579
+   }
+  },
+  "by_workload": {
+   "production/aims-kafka-entity-operator:user-operator": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-minio-pool-0:sidecar": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-redis:aims-redis": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-waypoint:istio-proxy": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/api-gateway:app": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/auth-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/catalog-service:app": {
+    "single": 1,
+    "multi": 2,
+    "incidents": 2
+   },
+   "production/inventory-service:app": {
+    "single": 4,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/notification-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/order-service:app": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/payment-service:app": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/security-telemetry-service:app": {
+    "single": 3,
+    "multi": 0,
+    "incidents": 2
+   }
+  },
+  "incidents": {
+   "total": 17,
+   "per_day": 539.0927922216449
+  },
+  "attack_harm": {
+   "detected": 203,
+   "multi_replica": 1,
+   "share": 0.0049261083743842365
+  }
+ }
+}

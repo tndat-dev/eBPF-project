@@ -96,7 +96,7 @@ def pinned(path):
 def plan(source, root, run_id, *, fixture, seconds, token_build, stream_root, token_models=None, token_session=None,
          rates=(6, 12, 24), dilution_pads=(), dilution_rate=12, on_off=(), on_off_rate: float = 12, admin_commands=None,
          random_trial_order=False, lotl_attack=False, eventgen=None, attacker_kubeconfig=None, traffic_profile=None,
-         rehearsal=False, smoke=False):
+         rehearsal=False, smoke=False, max_trials=None, selection_seconds=5400):
     if not re.fullmatch('[a-z0-9-]{3,60}', run_id):
         raise ValueError('unsafe run id')
     if token_session and not token_models:
@@ -118,7 +118,7 @@ def plan(source, root, run_id, *, fixture, seconds, token_build, stream_root, to
     binary.chmod(0o555)
     exec_policy = source / 'testbed/k8s/tetragon-sentinel-pulse-exec-provenance.yaml'
     start = time.time() + 180
-    selection = 120 if rehearsal else 5400          # rehearsal: a two-minute selection span
+    selection = 120 if rehearsal else selection_seconds          # rehearsal: a two-minute selection span
     seconds = 90 if smoke else seconds
     build = Path(token_build)
     cfg = dict(run_id=run_id, source=str(source), created_at=time.time(),
@@ -142,7 +142,7 @@ def plan(source, root, run_id, *, fixture, seconds, token_build, stream_root, to
     if attacker_kubeconfig:                              # b3-audit-v1: leaked identity for the attack steps of even trials
         cfg['attacker_kubeconfig'] = str(attacker_kubeconfig)
     schedule = trial_schedule(rates, dilution_pads, dilution_rate, on_off, on_off_rate)
-    cfg['schedule'] = rehearsal_schedule(schedule) if rehearsal else schedule
+    cfg['schedule'] = rehearsal_schedule(schedule) if rehearsal else schedule[:max_trials]
     seed = int(start) % 100000
     if traffic_profile:
         cfg['traffic_profile'] = dict(name=traffic_profile, seed=seed, module='sentinel_pulse/pipeline/traffic_profile.py')
@@ -184,6 +184,8 @@ if __name__ == '__main__':
                    help='diurnal: load-diurnal-v1 day plan; sale: burst-round-v1 flash sales; none: five regimes then steady')
     p.add_argument('--rehearsal', action='store_true', help='pre-flight: 2-minute selection, one trial of each kind')
     p.add_argument('--smoke', action='store_true')
+    p.add_argument('--max-trials', type=int, help='only the first N trials of the shuffled schedule (short check run)')
+    p.add_argument('--selection-seconds', type=int, default=5400, help='span before the first trial')
     a = p.parse_args()
     rates = tuple(number(x) for x in a.attack_rates.split(','))
     if not rates or not all(0.05 <= r <= 100 for r in rates):
@@ -199,4 +201,4 @@ if __name__ == '__main__':
                dilution_pads=pads, dilution_rate=a.dilution_rate, on_off=onoff, on_off_rate=number(a.on_off_rate),
                admin_commands=a.admin_commands, random_trial_order=a.random_trial_order, lotl_attack=a.lotl_attack,
                eventgen=a.eventgen, attacker_kubeconfig=a.attacker_kubeconfig, traffic_profile=a.traffic_profile,
-               rehearsal=a.rehearsal, smoke=a.smoke))
+               rehearsal=a.rehearsal, smoke=a.smoke, max_trials=a.max_trials, selection_seconds=a.selection_seconds))

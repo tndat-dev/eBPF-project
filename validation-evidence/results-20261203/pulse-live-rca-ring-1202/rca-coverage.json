@@ -1,0 +1,32 @@
+{
+  "schema": "rca-campaign-coverage-v1",
+  "cases_dir": "/var/lib/sentinel-pulse-rca/rca-pulse-live-rca-ring-1202/cases",
+  "campaign": "/mnt/sentinel-pulse-archive/pulse-live-rca-ring-1202/pulse-development-matrix",
+  "since_unix": 0.0,
+  "trials": 104,
+  "classes": {
+    "attack_case": 104
+  },
+  "attack_cases": 104,
+  "follow_up_attack_cases": 83,
+  "stored_rank_top1": 0.49038461538461536,
+  "stored_rank_top5": 0.49038461538461536,
+  "cases_with_flow": 19,
+  "rank_top1_by_order": {
+    "attack_after_benign": {
+      "cases": 56,
+      "top1": 30,
+      "share": 0.5357142857142857
+    },
+    "attack_before_benign": {
+      "cases": 48,
+      "top1": 21,
+      "share": 0.4375
+    }
+  },
+  "preview_to_case_seconds": {
+    "p50": 2.390388250350952,
+    "p95": 3.030738353729248
+  },
+  "computed_at_unix": 1796234360.3354828
+}

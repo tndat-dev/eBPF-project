@@ -1,0 +1,109 @@
+AIMS traffic regime=burst east_west_replicas=6 ingress_replicas=6 readmix_replicas=2 dependency_replicas=3 sleep=0s ingress_interval=0.04s frontend_interval=0.06s
+overflow before 10.1.16.237 1.67056815e+08
+overflow before 10.1.16.238 1.02309555e+08
+overflow before 10.1.16.239 1.5571674e+08
+cgroup MB 190 anon MB 181
+cgroup MB 262 anon MB 251
+cgroup MB 338 anon MB 327
+cgroup MB 409 anon MB 398
+cgroup MB 479 anon MB 468
+cgroup MB 553 anon MB 540
+--- t+30 maintenance s: median 0.03 max 0.06
+   worker1 credential 7792 p50 0.07 p95 0.20 p99 0.26 max 0.4
+   worker1 exec 4013 p50 0.04 p95 0.09 p99 0.12 max 0.2
+   worker1 exit 4836 p50 0.04 p95 0.09 p99 0.12 max 0.2
+   worker1 file 97 p50 0.07 p95 0.17 p99 0.19 max 0.2
+   worker1 fork 4753 p50 0.07 p95 0.20 p99 0.26 max 0.4
+   worker1 network 32889 p50 0.07 p95 0.20 p99 0.26 max 0.4
+   worker3 credential 5658 p50 0.77 p95 1.24 p99 1.32 max 1.4
+   worker3 exec 3002 p50 0.05 p95 0.18 p99 0.29 max 0.5
+   worker3 exit 4409 p50 0.05 p95 0.19 p99 0.30 max 0.5
+   worker3 file 45 p50 0.65 p95 1.21 p99 1.28 max 1.3
+   worker3 fork 4234 p50 0.77 p95 1.25 p99 1.32 max 1.4
+   worker3 network 27403 p50 0.77 p95 1.24 p99 1.33 max 1.4
+   worker4 credential 9120 p50 0.04 p95 0.09 p99 0.11 max 0.2
+   worker4 exec 4723 p50 0.03 p95 0.08 p99 0.09 max 0.1
+   worker4 exit 5703 p50 0.03 p95 0.07 p99 0.09 max 0.1
+   worker4 file 96 p50 0.05 p95 0.09 p99 0.11 max 0.1
+   worker4 fork 5580 p50 0.04 p95 0.09 p99 0.11 max 0.2
+   worker4 network 33318 p50 0.04 p95 0.09 p99 0.11 max 0.2
+cgroup MB 613 anon MB 602
+cgroup MB 688 anon MB 675
+cgroup MB 765 anon MB 750
+cgroup MB 827 anon MB 813
+cgroup MB 894 anon MB 878
+cgroup MB 967 anon MB 951
+--- t+60 maintenance s: median 0.05 max 0.06
+   worker1 credential 8832 p50 0.08 p95 0.27 p99 0.36 max 0.4
+   worker1 exec 4585 p50 0.05 p95 0.10 p99 0.16 max 0.3
+   worker1 exit 5458 p50 0.05 p95 0.10 p99 0.15 max 0.3
+   worker1 file 52 p50 0.09 p95 0.25 p99 0.29 max 0.3
+   worker1 fork 5335 p50 0.08 p95 0.27 p99 0.36 max 0.4
+   worker1 network 37774 p50 0.08 p95 0.27 p99 0.36 max 0.4
+   worker3 credential 5549 p50 2.36 p95 3.95 p99 4.09 max 4.2
+   worker3 exec 3185 p50 0.06 p95 0.19 p99 0.29 max 0.4
+   worker3 exit 4603 p50 0.06 p95 0.19 p99 0.29 max 0.4
+   worker3 file 48 p50 2.64 p95 4.04 p99 4.06 max 4.1
+   worker3 fork 4126 p50 2.36 p95 3.95 p99 4.09 max 4.2
+   worker3 network 26739 p50 2.38 p95 3.95 p99 4.10 max 4.2
+   worker4 credential 9694 p50 0.04 p95 0.09 p99 0.12 max 0.2
+   worker4 exec 5011 p50 0.04 p95 0.08 p99 0.11 max 0.2
+   worker4 exit 6068 p50 0.04 p95 0.08 p99 0.11 max 0.2
+   worker4 file 53 p50 0.04 p95 0.10 p99 0.16 max 0.2
+   worker4 fork 5944 p50 0.04 p95 0.09 p99 0.12 max 0.2
+   worker4 network 35353 p50 0.05 p95 0.09 p99 0.12 max 0.2
+cgroup MB 1025 anon MB 1009
+cgroup MB 1066 anon MB 1049
+cgroup MB 1074 anon MB 1058
+cgroup MB 1077 anon MB 1060
+cgroup MB 1078 anon MB 1060
+cgroup MB 1081 anon MB 1062
+--- t+91 maintenance s: median 0.41 max 0.64
+   worker1 credential 8302 p50 0.08 p95 0.29 p99 0.52 max 0.7
+   worker1 exec 4328 p50 0.05 p95 0.21 p99 0.50 max 0.8
+   worker1 exit 5221 p50 0.05 p95 0.21 p99 0.49 max 0.8
+   worker1 file 100 p50 0.08 p95 0.22 p99 0.31 max 0.3
+   worker1 fork 5083 p50 0.08 p95 0.30 p99 0.52 max 0.7
+   worker1 network 35202 p50 0.08 p95 0.29 p99 0.52 max 0.7
+   worker3 credential 6235 p50 4.01 p95 4.63 p99 4.75 max 5.0
+   worker3 exec 3291 p50 0.06 p95 0.27 p99 0.56 max 0.8
+   worker3 exit 4828 p50 0.06 p95 0.27 p99 0.56 max 0.8
+   worker3 file 50 p50 4.03 p95 4.61 p99 4.82 max 4.8
+   worker3 fork 4676 p50 4.01 p95 4.63 p99 4.75 max 4.9
+   worker3 network 30129 p50 4.02 p95 4.63 p99 4.75 max 5.0
+   worker4 credential 9552 p50 0.05 p95 0.27 p99 0.56 max 0.8
+   worker4 exec 4934 p50 0.04 p95 0.22 p99 0.51 max 0.7
+   worker4 exit 5993 p50 0.04 p95 0.23 p99 0.52 max 0.8
+   worker4 file 99 p50 0.04 p95 0.12 p99 0.39 max 0.4
+   worker4 fork 5879 p50 0.05 p95 0.27 p99 0.57 max 0.8
+   worker4 network 35104 p50 0.05 p95 0.28 p99 0.57 max 0.8
+cgroup MB 1079 anon MB 1059
+cgroup MB 1076 anon MB 1058
+cgroup MB 1077 anon MB 1059
+cgroup MB 1077 anon MB 1058
+cgroup MB 1080 anon MB 1060
+--- t+121 maintenance s: median 0.49 max 0.57
+   worker1 credential 8400 p50 0.09 p95 0.48 p99 0.61 max 0.8
+   worker1 exec 4369 p50 0.05 p95 0.33 p99 0.58 max 0.7
+   worker1 exit 5260 p50 0.04 p95 0.32 p99 0.56 max 0.7
+   worker1 file 51 p50 0.09 p95 0.44 p99 0.56 max 0.6
+   worker1 fork 5132 p50 0.09 p95 0.48 p99 0.61 max 0.8
+   worker1 network 35802 p50 0.09 p95 0.49 p99 0.61 max 0.8
+   worker3 credential 4854 p50 4.65 p95 6.89 p99 7.03 max 7.1
+   worker3 exec 2860 p50 0.07 p95 0.44 p99 0.67 max 0.8
+   worker3 exit 4195 p50 0.07 p95 0.42 p99 0.66 max 0.8
+   worker3 file 45 p50 4.88 p95 6.87 p99 7.00 max 7.0
+   worker3 fork 3676 p50 4.65 p95 6.89 p99 7.03 max 7.1
+   worker3 network 23707 p50 4.64 p95 6.90 p99 7.03 max 7.1
+   worker4 credential 9188 p50 0.05 p95 0.41 p99 0.58 max 0.7
+   worker4 exec 4758 p50 0.04 p95 0.36 p99 0.59 max 0.7
+   worker4 exit 5794 p50 0.04 p95 0.37 p99 0.60 max 0.7
+   worker4 file 52 p50 0.07 p95 0.38 p99 0.45 max 0.4
+   worker4 fork 5674 p50 0.05 p95 0.41 p99 0.58 max 0.7
+   worker4 network 33669 p50 0.05 p95 0.42 p99 0.58 max 0.7
+overflow after 10.1.16.237 1.6779809e+08
+overflow after 10.1.16.238 1.02955639e+08
+overflow after 10.1.16.239 1.5623027e+08
+peak MB 1211
+AIMS traffic regime=steady east_west_replicas=1 ingress_replicas=1 readmix_replicas=0 dependency_replicas=1 sleep=1s ingress_interval=0.22s frontend_interval=0.30s
+END

@@ -1,0 +1,13 @@
+{
+ "live": 8389,
+ "offline": 8157,
+ "both": 8157,
+ "only_live": 232,
+ "only_offline": 0,
+ "levels": {
+  "critical": 7742,
+  "info": 415
+ },
+ "different_level": 0,
+ "examples": []
+}

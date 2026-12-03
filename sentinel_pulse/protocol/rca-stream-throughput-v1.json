@@ -1,0 +1,34 @@
+{
+ "schema": "sentinel-pulse-rca-stream-throughput-v1",
+ "registered_at": "2026-12-03T09:50+07:00",
+ "registered_before": "the change of the RCA event reader and every measurement of it. Seen: the whole run pulse-live-rca-ring-1202 (R_ring missed, 53/69), and the benchmark of the OLD reader on 18,126 raw Tetragon events sampled on 03/12 (60,000 lines replayed through 6 pipes: 1,006 runtime events/s, 28.6 of 41.1 s in time.sleep, 59 KB read per pipe per iteration)",
+ "cause": {
+  "statement": "the RCA subscriber reads each Tetragon stream once per loop iteration, at most one 64 KB pipe, then sleeps 50 ms; above about 1.3 MB/s per stream it falls behind, the event a case needs arrives after the case is built, and Tetragon drops events for the slow client",
+  "evidence": [
+   "53 of 104 attack cases without the attack binary, all at peak and burst; their median number of matched events is 0 and no case reached the query cap",
+   "cases of all three nodes are empty for minutes at a time (13:08-13:21 on 02/12) and hold events 0.1-0.3 s old again at 13:22; exec_log of the recovery period: arrival lag p50 0.00-0.03 s",
+   "the ring cap dropped only network events (764,219), so the category-aware pruning worked as designed and was not the cause that remained"
+  ],
+  "not_shown": "the arrival lag at peak was not recorded (exec_log keeps about 15 min); the tetragon_notify_overflowed_events_total counters of the workers (92-161 million) are cumulative since 13/11 over all clients and cannot be assigned to this run"
+ },
+ "change": "sentinel_pulse/rca/service.py: pipe of 1 MB per stream (Popen pipesize), reads of up to 1 MB, lines split once per read; per-stream arrival lag in STATUS.json and in the coverage of each case. Nothing else: alert path, ranking, ring, case timing unchanged",
+ "offline_must": {
+  "O_rate": "the same benchmark (same raw sample, same machine) handles at least 3 times the runtime events/s of the old reader",
+  "O_same": "the new reader stores the same set of events (hash) as the old one on the same input",
+  "O_tests": "all tests pass"
+ },
+ "live_check": {
+  "name": "pulse-live-rca-stream-<MMDD>",
+  "traffic": "sale profile",
+  "note": "short run, size fixed by an amendment before it starts; at least 25 attack trials at peak or burst"
+ },
+ "live_must": {
+  "L_ring": "attack cases at peak or burst without the attack binary <= 10 % and lower than 53/69 by Fisher's exact test, one-sided, p < 0.01",
+  "L_lag": "p95 over cases of the arrival lag of the node's lifecycle stream <= 2 s",
+  "W_alerts": "fixture attack recall >= 95 %, idle control positives <= 5 %, p95 kernel -> end of alarm window <= 3 s"
+ },
+ "rules": [
+  "the result is reported whether or not the musts are met",
+  "if L_ring is missed again, the RCA coverage at peak is recorded as a limitation and no further fix is tried without the owner"
+ ]
+}

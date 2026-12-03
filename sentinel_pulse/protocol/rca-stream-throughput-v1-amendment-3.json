@@ -1,0 +1,37 @@
+{
+ "schema": "sentinel-pulse-rca-stream-throughput-v1-amendment-3",
+ "amends": "sentinel_pulse/protocol/rca-stream-throughput-v1-amendment-2.json",
+ "registered_at": "2026-12-03T10:47+07:00",
+ "registered_before": "the rehearsal and the live check; neither has started",
+ "owner_decision": "03/12: 'ok chon B' (rehearsal, then a short check run with attack trials at peak and burst)",
+ "burst_check_of_amendment_2": {
+  "B_lag": "met: exec arrival lag p95 0.07-0.57 s per node in all eleven 30 s intervals of 335 s, 03/12 10:31-10:37",
+  "B_ring": "met: no event dropped by the cap, 1,652,748 stored",
+  "B_lag_all": "MISSED: policy stream of worker1 p95 about 8.8-12.3 s in every interval after the first (worker3 and worker4 at most 0.47 s). Floor of the same node just before, a client that only reads the clock: p95 4.51 s; in a second burst of 125 s (10:38-10:41) the same stream had p95 0.20-0.48 s. The lag is intermittent and its cause not shown",
+  "B_memory": "met, in the second, shorter burst (125 s, not the registered 300 s; the first unit kept no peak): peak 1,211 MB, level at about 1,080 MB once the ring is full",
+  "confound": "subscribers of the earlier checks of the morning left event clients in the sensor containers (the remote timeout sends SIGTERM, which a client blocked in write ignores); they were alive during the checks of 10:29 and 10:38 and were killed before this registration"
+ },
+ "levels_check": "session-phase-v1 amendment 2: the bridge levels replayed on the live decisions of pulse-live-rca-ring-1202 equal session_phase.py on all 8,157 common windows; 232 more live windows lie outside the span of session_extract.py (selection span, between trials)",
+ "additional_change": "timeout -k 5 for the remote event client (hygiene; does not touch the reader)",
+ "live_check": {
+  "name": "pulse-live-rca-stream-1203",
+  "snapshot": "the commit of this registration or a later one with notes only",
+  "traffic": "sale profile",
+  "trials": "the first 45 of the 105 seeded, shuffled trials at 12 per s (MAX_TRIALS=45), steps and options as pulse-live-rca-ring-1202",
+  "selection_seconds": 900,
+  "seconds_total": 8700,
+  "minimum": "25 attack cases at peak or burst; with fewer, L_ring is reported as not decided",
+  "not_comparable": "the 900 s selection span is shorter than the 5,400 s of earlier runs: the binary baseline of the novelty ranking holds less; rank numbers are reported, not judged"
+ },
+ "live_must": {
+  "L_ring": "unchanged: <= 10 % and lower than 53/69, Fisher one-sided p < 0.01",
+  "L_lag": "unchanged: p95 over cases of lifecycle_stream_lag_seconds <= 2 s",
+  "W_alerts": "unchanged"
+ },
+ "live_reported": [
+  "policy_stream_lag_seconds per node and regime",
+  "critical and info episodes of the bridge with the two levels, delivered or not",
+  "ring drops per category",
+  "detection of every step kind"
+ ]
+}

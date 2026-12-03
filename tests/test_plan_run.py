@@ -50,3 +50,16 @@ def test_default_traffic_is_five_regimes_then_steady_and_profiles_cover_the_run(
     for name in ('diurnal', 'sale'):
         sched = traffic_schedule(name, 1795000000.0, 1795000000.0 + 8 * 3600, 5)
         assert sched[0]['start'] == 1795000000.0 and all(a['end'] == b['start'] for a, b in zip(sched, sched[1:]))
+
+
+def test_a_short_check_run_takes_a_prefix_of_the_same_schedule(tmp_path, monkeypatch):
+    import json
+    from sentinel_pulse.pipeline import plan_run
+    real = subprocess.run
+    monkeypatch.setattr(plan_run.subprocess, 'run', lambda args, *a, **kw: Path(args[-1]).write_bytes(b'x')
+                        if args[0] == 'gcc' else real(args, *a, **kw))
+    make = lambda name, **kw: json.loads(plan(ROOT, tmp_path / name, name, fixture='f.c', seconds=9000, token_build='/b',
+                                              stream_root='/s', rates=(12,), traffic_profile='sale', **kw).read_text())
+    full, short = make('full'), make('short', max_trials=45, selection_seconds=900)
+    assert len(full['schedule']) == 105 and short['schedule'] == full['schedule'][:45]
+    assert full['selection_seconds'] == 5400 and short['attack_not_before'] - short['selection_start'] == 900 + 120

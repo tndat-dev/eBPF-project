@@ -1,0 +1,22 @@
+{
+ "schema": "sentinel-pulse-rca-stream-throughput-v1-amendment-2",
+ "amends": "sentinel_pulse/protocol/rca-stream-throughput-v1-amendment-1.json",
+ "registered_at": "2026-12-03T10:27+07:00",
+ "registered_before": "the in-memory ring and any measurement of it; no live check has started",
+ "seen": {
+  "B_lag_of_amendment_1": "MISSED (burst check 03/12 10:12-10:20, parallel parsers): exec arrival lag p95 0.36 s after 30 s, then 2.47-2.71 s in all nine later intervals up to 301 s (limit 2 s); stable, not growing",
+  "B_rows": "met (test)",
+  "policy_streams": "not covered by B_lag: p95 10-12 s on the policy streams of the three nodes after 124 s and still growing on two of them (diagnostic run 10:22-10:27). Floor, a client that only reads the clock: p95 0.00-0.45 s, except the policy stream of worker3 1.63 s",
+  "ring": "at 4,800 stored events/s the cap of 120,000 holds about 25 s, less than the 30 s a case needs: 359,779 process and 175,944 credential events dropped in 5 min. The slow old reader hid this",
+  "cause": "service.maintenance() blocks the reading loop for a median of 2.6 s every cycle (full scan by event time, deletes by hash, commit with fsync of the 5 s of events)"
+ },
+ "change": "the events table becomes an in-memory table of the same SQLite connection, with an index on the event time; cases, binaries, exec log, cursors stay durable on disk. Run config: ring_seconds 180 -> 60, max_ring_events 120,000 -> 400,000. A restart of the service loses the ring, which the issue log already reports as unknown stream continuity",
+ "must": {
+  "B_lag": "unchanged: burst check of 300 s, exec arrival lag p95 <= 2 s in every 30 s interval after the first",
+  "B_lag_all": "same check: arrival lag p95 <= 2 s for process, credential and file events of every node in every 30 s interval after the first; a miss that the floor of the same node explains is reported as a miss with the floor beside it",
+  "B_ring": "same check: no process, credential or file event younger than 35 s is dropped by the cap",
+  "B_memory": "service memory peak <= 1.5 GB (MemoryMax 2 GB)"
+ },
+ "stop_rule": "third change of the reader. If B_lag or B_ring is missed again, no further change: the RCA coverage at burst is recorded as a limitation",
+ "unchanged": "live_check and live_must; the owner decides whether the live check runs"
+}

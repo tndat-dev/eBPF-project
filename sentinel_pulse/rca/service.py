@@ -33,16 +33,20 @@ import shlex
 import signal
 import sqlite3
 import subprocess
+import sys
 import time
 
-from .connect import kubernetes_target_index, normalize_connect_event
+from . import event_reader
+from .connect import kubernetes_target_index
 from .tree import build_tree, case_id, event_time, identity, render_markdown, trigger_kind
-from .runtime_events import normalize_runtime_event
 from .runtime_tree import build_runtime_tree, render_runtime_markdown
 from .ranking import rank_suspects, workload_of
 from .triage import probe_entries, triage
 
 STREAM_ROTATE_SECONDS = 900  # upper bound on any orphaned in-container event client
+# A 64 KB pipe read once per 50 ms iteration caps a stream at about 1.3 MB/s, some 350 events/s; at peak the subscriber
+# fell minutes behind and cases were built without their events (pulse-live-rca-ring-1202).
+STREAM_PIPE_BYTES = 1024**2
 EXEC_LOG_SECONDS = 900       # exec history kept for follow-up novelty (longer than the 180 s ring)
 
 # Runs on a worker (system python3) and prints new decision lines of the newest segment as the
@@ -109,10 +113,16 @@ def database(path):
     db = sqlite3.connect(path)
     db.execute('pragma journal_mode=WAL')
     db.execute('pragma synchronous=FULL')
+    # The event ring is a temporary table in memory: a restart loses it (the issue log reports the stream continuity as
+    # unknown then anyway), and expiring it never blocks the reading loop with disk writes.
+    db.execute('pragma temp_store=MEMORY')
     db.executescript('''
-      create table if not exists events(hash text primary key, at real, node text,
+      drop table if exists main.events;
+      create temp table events(hash text primary key, at real, node text,
         pod text, container text, document text, category text);
-      create index if not exists event_identity_time on events(node,pod,container,at);
+      create index temp.event_identity_time on events(node,pod,container,at);
+      create index temp.event_time on events(at);
+      create index temp.event_category_time on events(category,at);
       create table if not exists cursors(path text primary key, offset integer, inode integer);
       create table if not exists cases(id text primary key, created real, emitted integer,
         identity text, trigger text);
@@ -126,10 +136,6 @@ def database(path):
     # received (arrival at the subscriber) came later: a database created before it gets the column
     if 'received' not in {c[1] for c in db.execute('pragma table_info(exec_log)')}:
         db.execute('alter table exec_log add column received real')
-    # category came later (01/12, the count cap prunes network events first): an older database gets the column
-    if 'category' not in {c[1] for c in db.execute('pragma table_info(events)')}:
-        db.execute('alter table events add column category text')
-    db.execute('create index if not exists event_category_time on events(category,at)')
     return db
 
 
@@ -154,6 +160,13 @@ def initial_offset(path):
     return size-len(data)+last+1
 
 
+def reader_config(cfg):
+    """What event_reader needs of the service's config."""
+    return dict(runtime_events=bool(cfg.get('runtime_events')),
+                policies=cfg.get('runtime_policies', [cfg['connect_policy']]) if cfg.get('runtime_events')
+                else [cfg['connect_policy']])
+
+
 # Toàn bộ trạng thái và vòng lặp của dịch vụ RCA.
 class Service:
     def __init__(self, config):
@@ -164,7 +177,7 @@ class Service:
         self.db = database(self.root/'context.sqlite3')
         binding = dict(config_sha256=hashlib.sha256(config.read_bytes()).hexdigest(),
             source_sha256={name: hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                           for name in ('service.py', 'tree.py', 'connect.py',
+                           for name in ('service.py', 'event_reader.py', 'tree.py', 'connect.py',
                                         'runtime_events.py', 'runtime_tree.py')})
         old = self.db.execute("select value from metadata where key='binding'").fetchone()
         if old and json.loads(old[0]) != binding:
@@ -237,87 +250,91 @@ class Service:
         # client (hundreds per node, several cores of Tetragon CPU). The remote
         # side now exits on its own and the stream is rotated.
         args = ['kubectl', 'exec', '-n', 'kube-system', sensor, '-c', 'tetragon', '--',
-            'timeout', str(int(self.cfg.get('stream_rotate_seconds', STREAM_ROTATE_SECONDS))),
+            # -k: a client whose reader is gone blocks in write and ignores SIGTERM (20 min old ones, 03/12)
+            'timeout', '-k', '5', str(int(self.cfg.get('stream_rotate_seconds', STREAM_ROTATE_SECONDS))),
             'tetra', 'getevents', '-o', 'json']
+        if self.cfg.get('runtime_events'):
+            # the service keeps production events only; the sensor drops the others before they cost a transfer
+            args += ['--namespace', 'production']
         if self.cfg.get('runtime_events') and channel == 'lifecycle':
-            args += ['--namespace', 'production', '--event-types', 'PROCESS_EXEC,PROCESS_EXIT']
+            args += ['--event-types', 'PROCESS_EXEC,PROCESS_EXIT']
         else:
             policies = self.cfg.get('runtime_policies', [self.cfg['connect_policy']])
             args += ['--policy-names', ','.join(policies), '--event-types',
                      'PROCESS_KPROBE,PROCESS_TRACEPOINT' if self.cfg.get('runtime_events') else 'PROCESS_KPROBE']
         child = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            env=dict(os.environ, KUBECONFIG=self.cfg['kubeconfig']), start_new_session=True)
+            env=dict(os.environ, KUBECONFIG=self.cfg['kubeconfig']), start_new_session=True, pipesize=STREAM_PIPE_BYTES)
+        reader = subprocess.Popen([sys.executable, '-u', '-m', 'sentinel_pulse.rca.event_reader', node,
+            json.dumps(reader_config(self.cfg))], stdin=child.stdout, stdout=subprocess.PIPE,
+            start_new_session=True, pipesize=STREAM_PIPE_BYTES)
+        if child.stdout: child.stdout.close()               # only the reader holds it: kubectl ends when the reader does
         key = node if channel == 'policy' else node+'/lifecycle'
-        self.streams[key] = dict(child=child, buffer=b'', started_at=now, last_event_at=None,
+        self.streams[key] = dict(child=child, reader=reader, buffer=b'', started_at=now, last_event_at=None,
             normalized_events=0, sensor=sensor, node_name=node, channel=channel)
         self.issue('tetragon_subscription_started', node=node, sensor=sensor, channel=channel,
                    readiness='unconfirmed_until_event_received')
 
     # Nhận một sự kiện Tetragon thô → chuẩn hoá (bỏ argv và nội dung file/mạng) → lưu vòng đệm; exec mới → bảng binary.
+    # Lượt live phân tích trong event_reader; hàm này là cùng đường đi trong một tiến trình (test).
     def ingest_event(self, raw, node):
-        if raw.get('node_name') != node:
-            raise ValueError('sensor node identity mismatch')
-        if raw.get('rate_limit_info') is not None or raw.get('process_throttle') is not None:
-            self.issue('tetragon_rate_limit_or_throttle', node=node)
+        row = event_reader.parse(raw, node, reader_config(self.cfg))
+        if row is not None:
+            self.store(*(row if isinstance(row, tuple) else (row, None)), node)
+
+    def store_line(self, line, node):
+        header, _, document = line.partition(b'\t')
+        return self.store(json.loads(header), document.decode(), node)
+
+    def store(self, row, document, node):
+        """Store one row of event_reader; its event time, or None for a notice."""
+        if 'issue' in row:
+            self.issue(row['issue'], node=node)
             return None
-        if self.cfg.get('runtime_events'):
-            edge = normalize_runtime_event(raw, self.index,
-                policy_names=self.cfg.get('runtime_policies', [self.cfg['connect_policy']]))
-        else:
-            edge = normalize_connect_event(raw, self.index, policy_name=self.cfg['connect_policy'])
-        if edge is None or edge['source']['namespace'] != 'production':
+        if 'count' in row:
+            self.count(row['count'])
             return None
-        if not edge['source']['pod_uid'] or not edge['source']['container_name']:
-            self.count('runtime_missing_identity')
-            return None
-        at = event_time(edge['observed_at'])
         self.db.execute('insert or ignore into events(hash,at,node,pod,container,document,category) values(?,?,?,?,?,?,?)',
-            (edge['raw_event_sha256'], at, node, edge['source']['pod_uid'],
-             edge['source']['container_name'], json.dumps(edge, separators=(',', ':')), edge.get('category', 'network')))
-        if edge.get('operation') == 'exec' and edge['source'].get('binary'):
+            (row['hash'], row['at'], node, row['pod'], row['container'], document, row['category']))
+        if row['operation'] == 'exec' and row['binary']:
             # Never expires with the ring: first sighting per workload feeds suspect ranking.
-            self.db.execute('insert or ignore into binaries values(?,?,?)', (workload_of(
-                edge['source']['namespace'], edge['source'].get('pod_name'), edge['source']['container_name']),
-                edge['source']['binary'], at))
+            self.db.execute('insert or ignore into binaries values(?,?,?)', (row['workload'], row['binary'], row['at']))
             # Longer than the ring: follow-up cases compare against execs up to ~6 min old.
-            self.db.execute('insert into exec_log values(?,?,?,?,?,?)', (node, edge['source']['pod_uid'],
-                edge['source']['container_name'], edge['source']['binary'], at, time.time()))
-        if edge.get('operation', 'connect') == 'connect':
+            self.db.execute('insert into exec_log values(?,?,?,?,?,?)', (node, row['pod'], row['container'],
+                row['binary'], row['at'], time.time()))
+        if row['operation'] == 'connect':
             self.count('connect_events')
         self.count('runtime_events')
-        self.count('runtime_category_'+edge.get('category', 'network'))
-        return edge
+        self.count('runtime_category_'+row['category'])
+        return row['at']
+
+    def resolve(self, event):
+        """Name the Kubernetes object behind the event's destination address."""
+        destination = event.get('destination')
+        if destination and destination.get('kubernetes') is None:
+            destination['kubernetes'] = self.index.get(destination.get('address')) or None
+        return event
 
     def stop_stream(self, stream):
-        child = stream['child']
-        if child.poll() is None:
-            child.terminate()
-            try: child.wait(timeout=2)
-            except subprocess.TimeoutExpired: child.kill(); child.wait()
-        child.stdout.close()
+        for child in filter(None, (stream['child'], stream.get('reader'))):
+            if child.poll() is None:
+                child.terminate()
+                try: child.wait(timeout=2)
+                except subprocess.TimeoutExpired: child.kill(); child.wait()
+            if child.stdout: child.stdout.close()
 
     def drain_streams(self):
-        lookup = {s['child'].stdout: (n, s) for n, s in self.streams.items()}
+        lookup = {s['reader'].stdout: (n, s) for n, s in self.streams.items()}
         readable = select.select(list(lookup), [], [], .1)[0] if lookup else []
         for pipe in readable:
-            key, stream = lookup[pipe]
-            node = stream['node_name']
-            chunk = os.read(pipe.fileno(), 256*1024)
+            _, stream = lookup[pipe]
+            chunk = os.read(pipe.fileno(), STREAM_PIPE_BYTES)
             if not chunk: continue
-            stream['buffer'] += chunk
-            if len(stream['buffer']) > 2*1024**2:
-                self.issue('oversized_tetragon_record', node=node)
-                self.stop_stream(stream); del self.streams[key]; continue
-            while b'\n' in stream['buffer']:
-                line, stream['buffer'] = stream['buffer'].split(b'\n', 1)
-                try:
-                    raw = json.loads(line)
-                    edge = self.ingest_event(raw, node)
-                    if edge is None:
-                        continue
+            *lines, stream['buffer'] = (stream['buffer']+chunk).split(b'\n')
+            for line in lines:
+                at = self.store_line(line, stream['node_name'])
+                if at is not None:
                     stream['last_event_at'] = time.time(); stream['normalized_events'] += 1
-                except (ValueError, TypeError, KeyError):
-                    self.count('invalid_or_unjoinable_events')
+                    stream['lag_seconds'] = stream['last_event_at']-at
 
     # Nhận một trigger (cảnh báo đã giao): quyết định mở case mới, follow-up, hay gộp vào case đang cool-down.
     def observe_trigger(self, row, now, recheck=False):
@@ -569,10 +586,13 @@ class Service:
                 case_ready_grace_seconds=self.cfg.get('case_ready_grace_seconds', 2),
                 target_preview_to_case_seconds=ready_after,
                     lifecycle_subscription_started_at=self.streams.get(row['node_name']+'/lifecycle', {}).get('started_at'),
-                    last_runtime_event_received_at=stream.get('last_event_at'))
+                    last_runtime_event_received_at=stream.get('last_event_at'),
+                    # arrival minus event time of the newest event read: above the grace the case misses its events
+                    policy_stream_lag_seconds=stream.get('lag_seconds'),
+                    lifecycle_stream_lag_seconds=self.streams.get(row['node_name']+'/lifecycle', {}).get('lag_seconds'))
                 coverage.pop('last_connect_received_at', None)
             builder = build_runtime_tree if self.cfg.get('runtime_events') else build_tree
-            tree = builder(row, [json.loads(e[0]) for e in source],
+            tree = builder(row, [self.resolve(json.loads(e[0])) for e in source],
                 before_seconds=self.cfg['before_seconds'], after_seconds=self.cfg['after_seconds'], coverage=coverage)
             tree['created_at'] = now
             if self.cfg.get('runtime_events'):
@@ -626,7 +646,7 @@ class Service:
             pending_cases=self.db.execute('select count(*) from cases where emitted=0').fetchone()[0],
             retained_cases=self.db.execute('select count(*) from cases where emitted=1').fetchone()[0],
             automatic_response=False, trigger='candidate_alert_preview', causal_root_confirmed=False,
-            streams={n:{k:v for k,v in s.items() if k not in ('child', 'buffer')} for n,s in self.streams.items()}))
+            streams={n:{k:v for k,v in s.items() if k not in ('child', 'reader', 'buffer')} for n,s in self.streams.items()}))
 
     # Vòng lặp chính: đọc stream Tetragon, đọc trigger, phát case, bảo trì — cho tới khi bị dừng.
     def run(self):
@@ -649,7 +669,7 @@ class Service:
                     for channel in (('policy', 'lifecycle') if self.cfg.get('runtime_events') else ('policy',)):
                         key = node if channel == 'policy' else node+'/lifecycle'
                         stream = self.streams.get(key)
-                        if stream and (stream['child'].poll() is not None or sensor and stream['sensor']!=sensor):
+                        if stream and (stream['child'].poll() is not None or stream['reader'].poll() is not None or sensor and stream['sensor']!=sensor):
                             # kubectl does not always relay the remote `timeout` exit code (124):
                             # an exit at the rotation age is a rotation, reconnect without the 5 s pause.
                             rotate = self.cfg.get('stream_rotate_seconds', STREAM_ROTATE_SECONDS)

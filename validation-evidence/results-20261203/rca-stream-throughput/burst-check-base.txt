@@ -1,0 +1,37 @@
+regime before: steady
+deployment "aims-sentinel-loadgen" successfully rolled out
+deployment "aims-sentinel-ingress-loadgen" successfully rolled out
+deployment "aims-sentinel-readmix-loadgen" successfully rolled out
+deployment "aims-sentinel-dependency-loadgen" successfully rolled out
+AIMS traffic regime=burst east_west_replicas=6 ingress_replicas=6 readmix_replicas=2 dependency_replicas=3 sleep=0s ingress_interval=0.04s frontend_interval=0.06s
+03:00:22
+th29h lifecycle   11141 42097172
+th29h policy   53988 215407374
+zj9sp lifecycle    9464 35441862
+zj9sp policy   50929 196995992
+wx6db lifecycle    8547 32117871
+wx6db policy   42548 166013611
+^ lines and bytes in 30 s at burst
+old t+30 events 24048 exec lag last 30 s: n 5525 p50 5.44 p95 10.85 max 12.24
+old t+60 events 54739 exec lag last 30 s: n 6031 p50 20.24 p95 27.39 max 29.02
+old t+90 events 85485 exec lag last 30 s: n 6038 p50 33.58 p95 41.14 max 42.50
+old t+120 events 114496 exec lag last 30 s: n 5807 p50 35.88 p95 44.92 max 45.55
+old t+151 events 142488 exec lag last 30 s: n 5575 p50 36.95 p95 46.56 max 47.46
+old t+181 events 169865 exec lag last 30 s: n 5618 p50 38.86 p95 49.06 max 49.88
+old t+211 events 196778 exec lag last 30 s: n 5538 p50 39.26 p95 50.14 max 51.54
+old done
+new t+30 events 58886 exec lag last 30 s: n 10926 p50 0.29 p95 0.63 max 0.88
+new t+60 events 130804 exec lag last 30 s: n 12865 p50 0.36 p95 0.78 max 1.27
+new t+90 events 178006 exec lag last 30 s: n 10685 p50 1.44 p95 4.47 max 5.10
+new t+120 events 238072 exec lag last 30 s: n 11332 p50 5.31 p95 10.68 max 11.18
+new t+150 events 289770 exec lag last 30 s: n 13246 p50 7.61 p95 15.10 max 15.88
+new t+180 events 347180 exec lag last 30 s: n 11055 p50 12.57 p95 21.25 max 21.85
+new t+211 events 410106 exec lag last 30 s: n 12249 p50 15.97 p95 23.49 max 24.39
+new t+241 events 472267 exec lag last 30 s: n 13399 p50 20.69 p95 24.36 max 25.16
+new done
+deployment "aims-sentinel-loadgen" successfully rolled out
+deployment "aims-sentinel-ingress-loadgen" successfully rolled out
+deployment "aims-sentinel-dependency-loadgen" successfully rolled out
+AIMS traffic regime=steady east_west_replicas=1 ingress_replicas=1 readmix_replicas=0 dependency_replicas=1 sleep=1s ingress_interval=0.22s frontend_interval=0.30s
+restored steady 03:10:59
+END

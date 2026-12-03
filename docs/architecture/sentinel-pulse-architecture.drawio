@@ -1,6 +1,6 @@
-<mxfile host="Electron" agent="make_architecture_drawio.py" pages="4">
+<mxfile host="Electron" agent="make_architecture_drawio.py" pages="5">
   <diagram id="page-1" name="1. Tổng quan hệ thống">
-    <mxGraphModel dx="678" dy="435" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1260" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="814" dy="523" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1260" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -235,6 +235,247 @@
           </mxGeometry>
         </mxCell>
         <mxCell id="1.-75" parent="1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" value="&lt;b&gt;Đường dữ liệu chính:&lt;/b&gt; syscall của container → probe eBPF dựng token, đếm 4-gram theo thread → loader đọc map mỗi 0,5 s → worker chấm mô hình token của workload → decision ghi local và NFS → phân tích sau lượt.&lt;br&gt;&lt;b&gt;Mục tiêu:&lt;/b&gt; recall ≥ 95%, precision ≥ 95%, p95 kernel → cảnh báo ≤ 3 s; gánh cảnh báo và binary vô hại bị gắn cờ càng thấp càng tốt. Kết quả (lidds-ml-v5-t3): LID-DS 2021 official 97,25% / 0,19% báo nhầm, p95 1,54 s; LID-DS 2019 holdout 97,15%, p95 10,95 s. Live v6 (lidds-ml-v5): tốc độ chính 315/315, precision 99,68%, p95 0,45 s. Lượt cuối pulse-live-final-1119 chạy 19/11–21/11." vertex="1">
+          <mxGeometry height="100" width="1235" x="20" y="1035" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Copy of 1. Tổng quan hệ thống" id="F5QyLsMSVhF9DpHdezRI">
+    <mxGraphModel dx="977" dy="627" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1260" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-0" />
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-1" parent="WqT3vvchyFGKrjx4cMl4-0" />
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-2" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=20;" value="&lt;b&gt;Sentinel Pulse: kiến trúc tổng thể&amp;nbsp;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="30" width="1680" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-3" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;fontColor=#555555;" value="Phát hiện runtime trên Kubernetes bằng mô hình ngôn ngữ trên token syscall do eBPF dựng trong kernel (lidds-ml-v5-t3), chạy live và đánh giá trên cụm. Khung tím đứt nét chỉ dùng khi đánh giá." vertex="1">
+          <mxGeometry height="22" width="1680" x="20" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-4" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#326CE5;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;fontColor=#326CE5;container=0;" value="Cụm Kubernetes của lab: 6 VM trên ESXi · Ubuntu 24.04 · kernel 6.8.0 · Kubernetes v1.34 · Cilium · Istio ambient" vertex="1">
+          <mxGeometry height="945" width="1235" x="20" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-5" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6C8EBF;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#6C8EBF;container=0;" value="Mỗi worker (×3): k8s-worker1 .237 · k8s-worker4 .238 · k8s-worker3 .239" vertex="1">
+          <mxGeometry height="700" width="800" x="40" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-6" parent="WqT3vvchyFGKrjx4cMl4-1" style="aspect=fixed;sketch=0;html=1;dashed=0;whitespace=wrap;fillColor=#2875E2;strokeColor=#ffffff;points=[];shape=mxgraph.kubernetes.icon;prIcon=node;verticalLabelPosition=bottom;verticalAlign=top;fontSize=9;" value="" vertex="1">
+          <mxGeometry height="39" width="40" x="785" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-7" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;opacity=35;strokeColor=#D79B00;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="namespace production: ứng dụng AIMS (21 workload, khoảng 80 pod)" vertex="1">
+          <mxGeometry height="115" width="770" x="55" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-8" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;frontend&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="68" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-9" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;API gateway&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="161" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-10" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;service Python&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="254" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-11" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;PostgreSQL (CNPG)&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="347" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-12" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Kafka&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="440" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-13" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;RabbitMQ&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="533" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-14" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Redis&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="626" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-15" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;MinIO&lt;/b&gt;" vertex="1">
+          <mxGeometry height="40" width="86" x="719" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-16" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=10;fontColor=#555555;" value="Mỗi container là một cgroup: Pulse dựng token theo cgroup và thread, không sửa ứng dụng hay pod." vertex="1">
+          <mxGeometry height="36" width="740" x="68" y="222" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-17" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF2CC;opacity=35;strokeColor=#D6B656;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="Kernel Linux 6.8 (eBPF, BTF)" vertex="1">
+          <mxGeometry height="160" width="770" x="55" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-18" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Probe eBPF của Pulse&lt;/b&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;br&gt;Hook--&amp;gt;map: trạng thái thread, 4-gram theo (cgroup, cửa sổ, dòng dõi)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/pulse_counter.bpf.c,&lt;br&gt;pulse_tokens.bpf.h, pulse_token_ids.h&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="120" width="300" x="70" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-19" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Allow-list cgroup&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Đọc file&amp;nbsp;/run/sentinel-pulse/allowed-cgroups được truyền vào bằng arguments&lt;br&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size:9px&quot;&gt;map pulse_cgroups: chỉ cgroup production được theo dõi; cgroup khác thoát sau một lần tra map&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/&lt;br&gt;pulse_counter.bpf.c (map pulse_cgroups); nạp: pulse_counter_loader.c (refresh_targets)&lt;/i&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="120" width="410" x="400" y="305" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-20" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;opacity=35;strokeColor=#6C8EBF;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="User space của worker (unit systemd)" vertex="1">
+          <mxGeometry height="340" width="770" x="55" y="455" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-21" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="WqT3vvchyFGKrjx4cMl4-24" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-22" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6488BF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Loader (pulse_counter_tokens_loader)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Băm SHA-256 (kiểm tính toàn vẹn); mỗi 0,5 s: dòng token_grams cho mỗi (cgroup, cửa sổ đã đóng)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/pulse_counter_loader.c&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="100" width="300" x="70" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-23" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;sentinel-pulse-resolver (lặp vô hạn)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;pod UID → container → cgroup → phiên bản workload&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;ghi vào file /run/sentinel-pulse/allowed-cgroups&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/collector/cgroup_resolver.py; unit: sentinel_pulse/systemd/&lt;br&gt;sentinel-pulse-resolver.service&lt;/i&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="100" width="410" x="400" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-24" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=6;spacingLeft=6;" value="&lt;b&gt;Worker chấm điểm (pipeline/live_worker.py)&lt;/b&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;br&gt;• &quot; mô hình ngôn ngữ 4-gram Witten-Bell của workload (băm SHA-256)&lt;br&gt;• điểm = trung bình 3 giá trị −ln p lớn nhất (top của MODELS.json)&lt;br&gt;• ngưỡng Gumbel trên điểm giữ ra (khối 60 s); một cửa sổ vượt ngưỡng là báo (scripts/analysis/lidds_scoring.py)&lt;br&gt;• ghi NFS bằng thread nền (AsyncSink), ngoài vòng chấm &quot; -&amp;gt; vào phần viết&lt;br&gt;&lt;/font&gt;input -&amp;gt; output&amp;nbsp;&lt;br&gt;&lt;font style=&quot;font-size: 9px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/live_worker.py, sentinel_pulse/detector/token_model.py&lt;br&gt;&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="175" width="530" x="70" y="605" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-25" parent="WqT3vvchyFGKrjx4cMl4-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;Luồng decision local (đọc ngay trong lúc chạy - cần cho cảnh báo)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/var/lib/sentinel-pulse-live (đĩa của worker), campaign đọc&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 9px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/&lt;br&gt;live_worker.py (stream_root)&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="160" width="180" x="630" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-26" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673A6;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#9673A6;container=0;" value="Master (×3): .234 k8s-master · .235 · .236" vertex="1">
+          <mxGeometry height="420" width="360" x="875" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-27" parent="WqT3vvchyFGKrjx4cMl4-1" style="aspect=fixed;sketch=0;html=1;dashed=0;whitespace=wrap;fillColor=#2875E2;strokeColor=#ffffff;points=[];shape=mxgraph.kubernetes.icon;prIcon=master;verticalLabelPosition=bottom;verticalAlign=top;fontSize=9;" value="" vertex="1">
+          <mxGeometry height="39" width="40" x="1190" y="116" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-28" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Planner + launcher&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;CONFIG.json bất biến (chỉ đọc): hash mô hình, probe, fixture, lịch tải, lịch trial;&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/plan_run.py,&lt;br&gt;scripts/launch_run.sh, scripts/k8s_events_record.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="330" x="890" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-29" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Job phân tích (.234)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;huấn luyện mô hình (token_branch_fit.py), chấm LID-DS; đọc NFS, repo, dữ liệu công khai;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: scripts/analysis/&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="165" width="330" x="890" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-30" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Tải normal (đánh giá)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;4 generator trong namespace production gửi HTTP tới AIMS; chế độ steady, toolmix, peak, burst, recovery theo lịch đăng ký&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/traffic.py,&lt;br&gt;testbed/traffic/set_aims_traffic_regime.sh&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="400" x="40" y="845" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-31" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Chiến dịch tấn công (đánh giá)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;lượt cuối 945 trial: 21 workload × 5 kịch bản × tốc độ 0,1–24/s, pha loãng PAD 300, bật-tắt 10 s; mỗi trial: control 15 s rồi theo thứ tự có seed: lệnh admin, binary vô hại, tấn công, lotl, event-generator&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/attack/campaign.py,&lt;br&gt;testbed/attack/runtime_attack_with_benign_control.c&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="380" x="460" y="845" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-32" parent="WqT3vvchyFGKrjx4cMl4-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;NFS .233: /sentinel-pulse&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/mnt/sentinel-pulse-archive; segment 30 phút mỗi worker: decisions, tokens, issues, TERMINAL.json (seal SHA-256); CONFIG.json, mô hình token&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: ghi bởi sentinel_pulse/pipeline/live_worker.py; nén: scripts/&lt;br&gt;compress_raw_frames.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="160" width="410" x="1280" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-33" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Dữ liệu công khai (offline)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;LID-DS 2021 (15 kịch bản, development → official), CB-DS, LID-DS 2019 (development 30% / holdout 70%)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/lidds/scripts/analysis/lidds_*.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="410" x="1280" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-34" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#666666;container=0;" value="Chú giải" vertex="1">
+          <mxGeometry height="204" width="330" x="1280" y="728" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-35" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="760" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-36" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Kernel: probe eBPF của Pulse" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="758" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-37" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="788" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-38" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="User space của Pulse (C, Python)" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="786" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-39" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="816" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-40" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Mô hình token lidds-ml-v5-t3" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="814" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-41" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFE6CC;strokeColor=#D79B00;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="844" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-42" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Thành phần có sẵn của cụm" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="842" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-43" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="872" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-44" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Chỉ dùng khi đánh giá (đứt nét)" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="870" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-45" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#B3B3B3;dashed=1;fontColor=#888888;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;&lt;/b&gt;" vertex="1">
+          <mxGeometry height="18" width="26" x="1292" y="900" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-46" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Giữ lại, không dùng để báo (xám)" vertex="1">
+          <mxGeometry height="22" width="280" x="1326" y="898" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-47" parent="WqT3vvchyFGKrjx4cMl4-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#666666;container=0;" value="Kiểu mũi tên" vertex="1">
+          <mxGeometry height="164" width="410" x="1280" y="945" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-48" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1292" y="991" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-49" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1336" y="991" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-50" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-48" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#B58900;strokeWidth=2;" target="WqT3vvchyFGKrjx4cMl4-49" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-51" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Dữ liệu trong kernel (syscall, map)" vertex="1">
+          <mxGeometry height="22" width="330" x="1344" y="981" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-52" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1292" y="1017" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-53" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1336" y="1017" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-54" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-52" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#333333;" target="WqT3vvchyFGKrjx4cMl4-53" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-55" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Dữ liệu sự kiện (cửa sổ token, decision)" vertex="1">
+          <mxGeometry height="22" width="330" x="1344" y="1007" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-56" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1292" y="1043" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-57" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1336" y="1043" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-58" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-56" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;" target="WqT3vvchyFGKrjx4cMl4-57" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-59" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Ghi lưu trữ (NFS)" vertex="1">
+          <mxGeometry height="22" width="330" x="1344" y="1033" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-60" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1292" y="1069" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-61" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1336" y="1069" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-62" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-60" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#6C8EBF;dashed=1;dashPattern=1 3;" target="WqT3vvchyFGKrjx4cMl4-61" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-63" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Điều khiển, cấu hình, chạy liên tục" vertex="1">
+          <mxGeometry height="22" width="330" x="1344" y="1059" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-64" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1292" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-65" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;strokeColor=none;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="1" width="1" x="1336" y="1095" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-66" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-64" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#9673A6;dashed=1;" target="WqT3vvchyFGKrjx4cMl4-65" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-67" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=11;" value="Chỉ khi đánh giá (lịch trial)" vertex="1">
+          <mxGeometry height="22" width="330" x="1344" y="1085" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-68" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-8" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#B58900;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.137;entryY=0;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-18" value="syscall">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-69" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-18" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#B58900;strokeWidth=2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-22" value="Dữ liệu map được gửi đi theo lô">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-70" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#6C8EBF;dashed=1;dashPattern=1 3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-19" value="allowed-cgroups (loader nạp vào map)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-71" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-23" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#6C8EBF;dashed=1;dashPattern=1 3;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.811;entryY=0;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-24" value="cgroups.json">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-72" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#333333;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.47;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-25" value="decision">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-73" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.47;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-32" value="&amp;nbsp;decisions (đã mount /etc/fstab trên mỗi worker)&amp;nbsp;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="335" y="822" />
+              <mxPoint x="1266" y="822" />
+              <mxPoint x="1266" y="185" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-74" edge="1" parent="WqT3vvchyFGKrjx4cMl4-1" source="WqT3vvchyFGKrjx4cMl4-28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#9673A6;dashed=1;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="WqT3vvchyFGKrjx4cMl4-31" value="lịch trial">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="858" y="286" />
+              <mxPoint x="858" y="900" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WqT3vvchyFGKrjx4cMl4-75" parent="WqT3vvchyFGKrjx4cMl4-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" value="&lt;b&gt;Đường dữ liệu chính:&lt;/b&gt; syscall của container → probe eBPF dựng token, đếm 4-gram theo thread → loader đọc map mỗi 0,5 s → worker chấm mô hình token của workload → decision ghi local và NFS → phân tích sau lượt.&lt;br&gt;&lt;b&gt;Mục tiêu:&lt;/b&gt; recall ≥ 95%, precision ≥ 95%, p95 kernel → cảnh báo ≤ 3 s; gánh cảnh báo và binary vô hại bị gắn cờ càng thấp càng tốt. Kết quả (lidds-ml-v5-t3): LID-DS 2021 official 97,25% / 0,19% báo nhầm, p95 1,54 s; LID-DS 2019 holdout 97,15%, p95 10,95 s. Live v6 (lidds-ml-v5): tốc độ chính 315/315, precision 99,68%, p95 0,45 s. Lượt cuối pulse-live-final-1119 chạy 19/11–21/11." vertex="1">
           <mxGeometry height="100" width="1235" x="20" y="1035" as="geometry" />
         </mxCell>
       </root>

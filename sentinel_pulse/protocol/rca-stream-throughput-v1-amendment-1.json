@@ -1,0 +1,16 @@
+{
+ "schema": "sentinel-pulse-rca-stream-throughput-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/rca-stream-throughput-v1.json",
+ "registered_at": "2026-12-03T10:10+07:00",
+ "registered_before": "the parallel readers and any measurement of them; no live check has started",
+ "seen": {
+  "offline_must": "O_rate met by the first change: 3 paired benchmark runs 3.10, 3.01 and 3.26 times the old reader (a fourth pair, same input, 2.92 times: below 3); O_same met (same hash of the stored event set); O_tests: 333 passed, one test needs scipy, which the host lacks, and passes with it (21/21 of its file)",
+  "burst_check": "03/12 10:00-10:10, traffic regime burst set by hand, no run active: 176,617 raw events in 30 s over the six streams (5,887/s, 23 MB/s). Arrival lag of exec events, old reader: p50 39.3 s, p95 50.1 s after 211 s; first change: p95 0.63 s after 30 s, 4.5 s after 90 s, 23.5 s after 211 s and rising. The cause of the base protocol is therefore shown directly, and the first change alone is not enough at burst"
+ },
+ "change": "added to the first change: (1) one parser process per stream (JSON parse, normalisation, hash) between kubectl and the service, which then only stores the normalised events; Kubernetes names of destinations are resolved when the case is built instead of when the event arrives; (2) the policy stream asks the sensor for namespace production only, the events the service kept anyway",
+ "added_must": {
+  "B_lag": "the same burst check, 210 s or longer: arrival lag of exec events p95 <= 2 s in every 30 s interval after the first",
+  "B_rows": "the parser gives the service the same events as ingest_event gave it on the same raw lines (test)"
+ },
+ "unchanged": "live_check and live_must; B_lag must pass before the live check starts"
+}

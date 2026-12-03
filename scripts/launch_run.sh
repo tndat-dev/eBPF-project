@@ -6,6 +6,7 @@
 #   [FIXTURE=testbed/attack/runtime_attack_with_benign_control.c] [SECONDS_TOTAL=86400] [ATTACK_RATES=6,12,24]
 #   [ADMIN_COMMANDS=v6] [RANDOM_ORDER=1] [LOTL_ATTACK=1] [DILUTION_PADS=300 [DILUTION_RATE=12]] [ON_OFF=10 [ON_OFF_RATE=12]]
 #   [EVENTGEN=/mnt/.../event-generator] [TRAFFIC_PROFILE=diurnal|sale] [ATTACKER_KUBECONFIG=path] [REHEARSAL=1]
+#   [MAX_TRIALS=45] [SELECTION_SECONDS=5400] (short check run)
 #   [K8S_EVENTS=1] [BASELINE_SEED=/mnt/.../rca-baseline-seed.json] [STREAM_ROOT=/var/lib/sentinel-pulse-live]
 #   bash launch_run.sh [plan|workers|rca|bridge|master|traffic|all]
 #
@@ -47,6 +48,8 @@ plan() {
   [ -n "${ON_OFF:-}" ] && flags+=(--on-off "$ON_OFF" --on-off-rate "${ON_OFF_RATE:-12}")
   [ -n "${EVENTGEN:-}" ] && flags+=(--eventgen "$EVENTGEN")
   [ "${REHEARSAL:-0}" = 1 ] && flags+=(--rehearsal)
+  [ -n "${MAX_TRIALS:-}" ] && flags+=(--max-trials "$MAX_TRIALS")
+  [ -n "${SELECTION_SECONDS:-}" ] && flags+=(--selection-seconds "$SELECTION_SECONDS")
   [ -n "${TRAFFIC_PROFILE:-}" ] && flags+=(--traffic-profile "$TRAFFIC_PROFILE")
   [ -n "${ATTACKER_KUBECONFIG:-}" ] && flags+=(--attacker-kubeconfig "$ATTACKER_KUBECONFIG")
   PYTHONPATH=$SNAP /home/dat/ml-venv/bin/python -m sentinel_pulse.pipeline.plan_run \
@@ -100,8 +103,8 @@ print(json.dumps(dict(
     workers=[dict(node_name=w['node_name'], output=w['stream_root'], host=host) for host, w in run['workers'].items()],
     # read decisions on each worker over SSH: NFS write-back made them visible ~5 s late on .234
     decision_stream=dict(user='dat', credential='/home/dat/.pulse-recovery-credential-20261005', rotate_seconds=3600),
-    before_seconds=30, after_seconds=0, case_ready_grace_seconds=2, ring_seconds=180,
-    max_ring_events=120000, max_cases=20000, case_cooldown_seconds=300, stream_rotate_seconds=900,
+    before_seconds=30, after_seconds=0, case_ready_grace_seconds=2, ring_seconds=60,
+    max_ring_events=400000, max_cases=20000, case_cooldown_seconds=300, stream_rotate_seconds=900,
     follow_up_on_new_exec=True, follow_up_min_seconds=10, follow_up_max_per_cooldown=5,
     follow_up_novelty_seconds=300, binary_baseline_frozen_at=run['attack_not_before'] - 120,
     # execs count up to the decision, one recheck 2 s later: the token model alerts before the launched binary's exec

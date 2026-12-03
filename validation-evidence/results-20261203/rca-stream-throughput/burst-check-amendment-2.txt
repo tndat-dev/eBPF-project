@@ -1,0 +1,158 @@
+Thu Dec  3 03:37:03 AM UTC 2026
+MemoryPeak=[not set]
+CPUUsageNSec=954089884000
+AIMS traffic regime=burst east_west_replicas=6 ingress_replicas=6 readmix_replicas=2 dependency_replicas=3 sleep=0s ingress_interval=0.04s frontend_interval=0.06s
+floor th29h lifecycle 10411 p50 -0.01 p95 0.00 p99 0.01 max 0.0
+floor th29h policy 50039 p50 -0.00 p95 0.01 p99 0.02 max 0.1
+floor wx6db lifecycle 7805 p50 -0.00 p95 0.05 p99 0.08 max 0.1
+floor wx6db policy 47595 p50 0.03 p95 0.23 p99 0.27 max 0.3
+floor zj9sp policy 36355 p50 3.09 p95 4.51 p99 4.71 max 4.8
+floor zj9sp lifecycle 7614 p50 0.02 p95 0.20 p99 0.39 max 0.5
+--- t+30 maintenance s: median 0.03 max 0.05
+   worker1 credential 4243 p50 3.06 p95 5.53 p99 5.81 max 5.9
+   worker1 exec 2953 p50 0.07 p95 0.28 p99 0.50 max 0.7
+   worker1 file 41 p50 2.98 p95 5.71 p99 5.82 max 5.8
+   worker1 fork 2562 p50 3.06 p95 5.53 p99 5.81 max 5.9
+   worker3 credential 6986 p50 0.08 p95 0.23 p99 0.29 max 0.3
+   worker3 exec 3643 p50 0.04 p95 0.10 p99 0.15 max 0.2
+   worker3 file 41 p50 0.09 p95 0.23 p99 0.29 max 0.3
+   worker3 fork 5147 p50 0.08 p95 0.24 p99 0.29 max 0.3
+   worker4 credential 8186 p50 0.04 p95 0.08 p99 0.10 max 0.1
+   worker4 exec 4241 p50 0.03 p95 0.07 p99 0.09 max 0.1
+   worker4 file 49 p50 0.05 p95 0.08 p99 0.10 max 0.1
+   worker4 fork 5080 p50 0.04 p95 0.08 p99 0.10 max 0.1
+--- t+60 maintenance s: median 0.05 max 0.09
+   worker1 credential 4362 p50 8.48 p95 10.32 p99 10.58 max 10.8
+   worker1 exec 3218 p50 0.09 p95 0.35 p99 0.49 max 0.6
+   worker1 file 109 p50 9.35 p95 9.83 p99 10.36 max 10.5
+   worker1 fork 2622 p50 8.51 p95 10.34 p99 10.55 max 10.7
+   worker3 credential 7420 p50 0.07 p95 0.21 p99 0.41 max 0.6
+   worker3 exec 3876 p50 0.04 p95 0.11 p99 0.22 max 0.4
+   worker3 file 53 p50 0.07 p95 0.20 p99 0.27 max 0.3
+   worker3 fork 5500 p50 0.07 p95 0.22 p99 0.41 max 0.6
+   worker4 credential 8860 p50 0.04 p95 0.10 p99 0.22 max 0.3
+   worker4 exec 4593 p50 0.04 p95 0.08 p99 0.13 max 0.2
+   worker4 file 399 p50 0.06 p95 0.12 p99 0.12 max 0.3
+   worker4 fork 5497 p50 0.04 p95 0.09 p99 0.23 max 0.3
+--- t+90 maintenance s: median 0.44 max 0.57
+   worker1 credential 5150 p50 7.54 p95 9.20 p99 9.32 max 9.7
+   worker1 exec 3132 p50 0.08 p95 0.43 p99 0.65 max 0.8
+   worker1 file 93 p50 8.55 p95 8.92 p99 9.26 max 9.3
+   worker1 fork 3066 p50 7.56 p95 9.20 p99 9.33 max 9.7
+   worker3 credential 7648 p50 0.08 p95 0.41 p99 0.61 max 0.7
+   worker3 exec 3987 p50 0.05 p95 0.30 p99 0.54 max 0.7
+   worker3 file 50 p50 0.09 p95 0.51 p99 0.70 max 0.7
+   worker3 fork 5656 p50 0.08 p95 0.40 p99 0.61 max 0.7
+   worker4 credential 8772 p50 0.05 p95 0.32 p99 0.51 max 0.7
+   worker4 exec 4547 p50 0.04 p95 0.26 p99 0.52 max 0.7
+   worker4 file 54 p50 0.05 p95 0.31 p99 0.38 max 0.4
+   worker4 fork 5450 p50 0.05 p95 0.32 p99 0.51 max 0.7
+--- t+121 maintenance s: median 0.47 max 0.57
+   worker1 credential 5005 p50 7.77 p95 8.91 p99 9.11 max 9.2
+   worker1 exec 3312 p50 0.08 p95 0.52 p99 0.80 max 1.0
+   worker1 file 43 p50 8.09 p95 8.70 p99 9.09 max 9.1
+   worker1 fork 2983 p50 7.82 p95 8.89 p99 9.11 max 9.2
+   worker3 credential 7506 p50 0.08 p95 0.44 p99 0.57 max 0.7
+   worker3 exec 3912 p50 0.05 p95 0.35 p99 0.55 max 0.7
+   worker3 file 48 p50 0.08 p95 0.35 p99 0.39 max 0.4
+   worker3 fork 5537 p50 0.08 p95 0.44 p99 0.56 max 0.7
+   worker4 credential 8897 p50 0.05 p95 0.34 p99 0.52 max 0.7
+   worker4 exec 4611 p50 0.04 p95 0.30 p99 0.53 max 0.7
+   worker4 file 98 p50 0.04 p95 0.33 p99 0.57 max 0.6
+   worker4 fork 5527 p50 0.05 p95 0.34 p99 0.52 max 0.7
+--- t+151 maintenance s: median 0.45 max 0.47
+   worker1 credential 4421 p50 8.35 p95 10.06 p99 10.64 max 10.8
+   worker1 exec 2986 p50 0.08 p95 0.53 p99 0.80 max 0.9
+   worker1 file 83 p50 8.36 p95 9.93 p99 10.76 max 10.8
+   worker1 fork 2621 p50 8.36 p95 10.05 p99 10.59 max 10.8
+   worker3 credential 7446 p50 0.07 p95 0.32 p99 0.54 max 0.7
+   worker3 exec 3886 p50 0.04 p95 0.27 p99 0.54 max 0.7
+   worker3 file 54 p50 0.07 p95 0.27 p99 0.29 max 0.3
+   worker3 fork 5508 p50 0.07 p95 0.32 p99 0.53 max 0.7
+   worker4 credential 8879 p50 0.05 p95 0.31 p99 0.49 max 0.6
+   worker4 exec 4598 p50 0.04 p95 0.26 p99 0.50 max 0.6
+   worker4 file 53 p50 0.05 p95 0.36 p99 0.53 max 0.5
+   worker4 fork 5498 p50 0.04 p95 0.32 p99 0.50 max 0.6
+--- t+181 maintenance s: median 0.52 max 0.56
+   worker1 credential 5055 p50 7.63 p95 8.87 p99 9.39 max 9.5
+   worker1 exec 3102 p50 0.08 p95 0.50 p99 0.73 max 1.0
+   worker1 file 43 p50 8.26 p95 8.70 p99 8.86 max 8.9
+   worker1 fork 3011 p50 7.63 p95 8.86 p99 9.39 max 9.5
+   worker3 credential 7458 p50 0.08 p95 0.47 p99 0.67 max 0.9
+   worker3 exec 3890 p50 0.05 p95 0.37 p99 0.60 max 0.7
+   worker3 file 48 p50 0.09 p95 0.35 p99 0.41 max 0.4
+   worker3 fork 5534 p50 0.08 p95 0.47 p99 0.67 max 0.9
+   worker4 credential 8818 p50 0.05 p95 0.39 p99 0.54 max 0.6
+   worker4 exec 4574 p50 0.04 p95 0.31 p99 0.54 max 0.7
+   worker4 file 98 p50 0.04 p95 0.28 p99 0.49 max 0.5
+   worker4 fork 5479 p50 0.05 p95 0.40 p99 0.54 max 0.7
+--- t+211 maintenance s: median 0.38 max 0.49
+   worker1 credential 4841 p50 7.70 p95 8.98 p99 9.05 max 9.1
+   worker1 exec 3320 p50 0.08 p95 0.43 p99 0.83 max 1.2
+   worker1 file 83 p50 8.05 p95 8.88 p99 9.04 max 9.0
+   worker1 fork 2910 p50 7.70 p95 8.97 p99 9.04 max 9.1
+   worker3 credential 7384 p50 0.09 p95 0.44 p99 0.55 max 0.7
+   worker3 exec 3856 p50 0.05 p95 0.31 p99 0.54 max 0.7
+   worker3 file 49 p50 0.14 p95 0.49 p99 0.51 max 0.5
+   worker3 fork 5497 p50 0.09 p95 0.44 p99 0.56 max 0.7
+   worker4 credential 9050 p50 0.05 p95 0.39 p99 0.52 max 0.6
+   worker4 exec 4684 p50 0.04 p95 0.32 p99 0.50 max 0.6
+   worker4 file 53 p50 0.04 p95 0.40 p99 0.55 max 0.6
+   worker4 fork 5596 p50 0.05 p95 0.39 p99 0.52 max 0.6
+--- t+242 maintenance s: median 0.43 max 0.50
+   worker1 credential 4804 p50 8.15 p95 10.23 p99 10.39 max 10.5
+   worker1 exec 3201 p50 0.09 p95 0.57 p99 1.16 max 1.4
+   worker1 file 46 p50 8.21 p95 10.27 p99 10.51 max 10.5
+   worker1 fork 2822 p50 8.12 p95 10.23 p99 10.39 max 10.6
+   worker3 credential 7404 p50 0.11 p95 0.45 p99 0.53 max 0.7
+   worker3 exec 3859 p50 0.05 p95 0.35 p99 0.52 max 0.7
+   worker3 file 52 p50 0.20 p95 0.45 p99 0.53 max 0.5
+   worker3 fork 5482 p50 0.11 p95 0.45 p99 0.53 max 0.7
+   worker4 credential 8648 p50 0.05 p95 0.38 p99 0.52 max 0.6
+   worker4 exec 4483 p50 0.04 p95 0.32 p99 0.52 max 0.6
+   worker4 file 96 p50 0.03 p95 0.13 p99 0.43 max 0.4
+   worker4 fork 5382 p50 0.05 p95 0.38 p99 0.52 max 0.6
+--- t+272 maintenance s: median 0.47 max 0.61
+   worker1 credential 5289 p50 7.28 p95 8.84 p99 9.25 max 9.5
+   worker1 exec 3131 p50 0.08 p95 0.36 p99 0.58 max 0.7
+   worker1 file 73 p50 7.98 p95 8.50 p99 9.11 max 9.1
+   worker1 fork 3183 p50 7.28 p95 8.85 p99 9.27 max 9.5
+   worker3 credential 7352 p50 0.10 p95 0.47 p99 0.64 max 0.8
+   worker3 exec 3845 p50 0.05 p95 0.37 p99 0.64 max 0.8
+   worker3 file 51 p50 0.13 p95 0.69 p99 0.76 max 0.8
+   worker3 fork 5495 p50 0.10 p95 0.46 p99 0.65 max 0.8
+   worker4 credential 8854 p50 0.05 p95 0.45 p99 0.64 max 0.7
+   worker4 exec 4592 p50 0.04 p95 0.34 p99 0.62 max 0.8
+   worker4 file 54 p50 0.04 p95 0.41 p99 0.60 max 0.6
+   worker4 fork 5499 p50 0.05 p95 0.44 p99 0.64 max 0.7
+--- t+302 maintenance s: median 0.41 max 0.50
+   worker1 credential 3909 p50 9.29 p95 12.27 p99 12.44 max 12.5
+   worker1 exec 2874 p50 0.12 p95 0.56 p99 1.01 max 1.2
+   worker1 file 40 p50 9.27 p95 12.24 p99 12.24 max 12.2
+   worker1 fork 2351 p50 9.29 p95 12.26 p99 12.42 max 12.5
+   worker3 credential 7168 p50 0.08 p95 0.38 p99 0.50 max 0.6
+   worker3 exec 3744 p50 0.05 p95 0.27 p99 0.51 max 0.6
+   worker3 file 52 p50 0.09 p95 0.43 p99 0.59 max 0.6
+   worker3 fork 5347 p50 0.08 p95 0.38 p99 0.50 max 0.6
+   worker4 credential 8534 p50 0.05 p95 0.31 p99 0.45 max 0.6
+   worker4 exec 4426 p50 0.04 p95 0.25 p99 0.46 max 0.6
+   worker4 file 100 p50 0.05 p95 0.21 p99 0.44 max 0.4
+   worker4 fork 5321 p50 0.05 p95 0.30 p99 0.45 max 0.6
+--- t+332 maintenance s: median 0.46 max 0.54
+   worker1 credential 5662 p50 7.13 p95 8.84 p99 9.03 max 9.2
+   worker1 exec 3233 p50 0.09 p95 0.46 p99 0.58 max 0.7
+   worker1 file 96 p50 8.65 p95 8.78 p99 8.81 max 8.8
+   worker1 fork 3357 p50 7.13 p95 8.84 p99 9.02 max 9.2
+   worker3 credential 7534 p50 0.08 p95 0.44 p99 0.58 max 0.7
+   worker3 exec 3928 p50 0.04 p95 0.35 p99 0.56 max 0.7
+   worker3 file 49 p50 0.08 p95 0.44 p99 0.52 max 0.5
+   worker3 fork 5550 p50 0.08 p95 0.44 p99 0.57 max 0.7
+   worker4 credential 8922 p50 0.05 p95 0.38 p99 0.51 max 0.6
+   worker4 exec 4624 p50 0.04 p95 0.32 p99 0.53 max 0.6
+   worker4 file 54 p50 0.04 p95 0.51 p99 0.60 max 0.6
+   worker4 fork 5536 p50 0.05 p95 0.38 p99 0.50 max 0.6
+AIMS traffic regime=steady east_west_replicas=1 ingress_replicas=1 readmix_replicas=0 dependency_replicas=1 sleep=1s ingress_interval=0.22s frontend_interval=0.30s
+END
+{'connect_events': 586056, 'issues': 7, 'runtime_category_credential': 230467, 'runtime_category_file': 2405, 'runtime_category_network': 978288, 'runtime_category_process': 441588, 'runtime_events': 1652748}
+
+[exited with code 0]

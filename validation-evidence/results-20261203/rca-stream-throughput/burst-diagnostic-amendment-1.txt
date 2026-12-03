@@ -1,0 +1,85 @@
+AIMS traffic regime=burst east_west_replicas=6 ingress_replicas=6 readmix_replicas=2 dependency_replicas=3 sleep=0s ingress_interval=0.04s frontend_interval=0.06s
+floor th29h lifecycle 11134 p50 -0.01 p95 -0.00 p99 0.00 max 0.0
+floor th29h policy 51611 p50 -0.00 p95 0.01 p99 0.01 max 0.1
+floor zj9sp lifecycle 9888 p50 0.00 p95 0.04 p99 0.12 max 0.2
+floor wx6db lifecycle 8484 p50 0.01 p95 0.12 p99 0.26 max 0.4
+floor wx6db policy 41048 p50 0.34 p95 1.63 p99 1.75 max 1.8
+floor zj9sp policy 50812 p50 0.03 p95 0.45 p99 0.85 max 1.0
+--- t+32 maintenance s: median 0.44 max 1.79
+   worker1 credential 7308 p50 0.10 p95 0.57 p99 0.85 max 1.1
+   worker1 exec 3826 p50 0.06 p95 0.41 p99 0.63 max 0.8
+   worker1 exit 4608 p50 0.06 p95 0.42 p99 0.63 max 0.8
+   worker1 file 95 p50 0.09 p95 0.46 p99 0.91 max 0.9
+   worker1 fork 4471 p50 0.10 p95 0.57 p99 0.85 max 1.1
+   worker1 network 30917 p50 0.11 p95 0.57 p99 0.86 max 1.1
+   worker3 credential 4204 p50 2.19 p95 4.20 p99 4.36 max 4.4
+   worker3 exec 2659 p50 0.08 p95 0.42 p99 0.74 max 0.9
+   worker3 exit 3882 p50 0.08 p95 0.42 p99 0.72 max 0.9
+   worker3 file 39 p50 2.24 p95 4.24 p99 4.39 max 4.4
+   worker3 fork 3148 p50 2.20 p95 4.20 p99 4.37 max 4.4
+   worker3 network 20477 p50 2.19 p95 4.20 p99 4.37 max 4.4
+   worker4 credential 8360 p50 0.06 p95 0.51 p99 0.68 max 0.8
+   worker4 exec 4332 p50 0.05 p95 0.36 p99 0.68 max 0.9
+   worker4 exit 5273 p50 0.05 p95 0.36 p99 0.68 max 0.9
+   worker4 file 93 p50 0.06 p95 0.57 p99 0.83 max 0.8
+   worker4 fork 5162 p50 0.06 p95 0.51 p99 0.70 max 0.9
+   worker4 network 30713 p50 0.06 p95 0.51 p99 0.70 max 0.9
+--- t+62 maintenance s: median 2.58 max 3.08
+   worker1 credential 7258 p50 2.37 p95 4.86 p99 5.03 max 5.1
+   worker1 exec 4311 p50 0.42 p95 2.49 p99 3.01 max 3.3
+   worker1 exit 5220 p50 0.40 p95 2.48 p99 3.00 max 3.3
+   worker1 file 47 p50 2.34 p95 4.89 p99 5.02 max 5.0
+   worker1 fork 4465 p50 2.37 p95 4.87 p99 5.04 max 5.1
+   worker1 network 30487 p50 2.38 p95 4.86 p99 5.03 max 5.1
+   worker3 credential 4469 p50 8.23 p95 11.93 p99 12.34 max 12.4
+   worker3 exec 2974 p50 0.55 p95 2.58 p99 3.10 max 3.4
+   worker3 exit 4368 p50 0.54 p95 2.59 p99 3.10 max 3.3
+   worker3 file 40 p50 8.05 p95 11.84 p99 12.18 max 12.2
+   worker3 fork 3394 p50 8.20 p95 11.96 p99 12.34 max 12.4
+   worker3 network 21833 p50 8.20 p95 11.95 p99 12.34 max 12.4
+   worker4 credential 8328 p50 1.99 p95 3.52 p99 3.89 max 4.0
+   worker4 exec 4774 p50 0.55 p95 2.53 p99 3.00 max 3.3
+   worker4 exit 5827 p50 0.54 p95 2.54 p99 3.01 max 3.3
+   worker4 file 48 p50 2.11 p95 3.60 p99 3.93 max 3.9
+   worker4 fork 5161 p50 1.97 p95 3.52 p99 3.88 max 4.0
+   worker4 network 30628 p50 1.98 p95 3.52 p99 3.89 max 4.0
+--- t+93 maintenance s: median 2.59 max 2.97
+   worker1 credential 8014 p50 4.96 p95 6.82 p99 7.09 max 7.2
+   worker1 exec 4232 p50 0.56 p95 2.44 p99 2.81 max 3.1
+   worker1 exit 5133 p50 0.53 p95 2.45 p99 2.82 max 3.1
+   worker1 file 52 p50 5.02 p95 6.90 p99 6.97 max 7.0
+   worker1 fork 4935 p50 4.97 p95 6.81 p99 7.07 max 7.2
+   worker1 network 33943 p50 4.96 p95 6.80 p99 7.07 max 7.2
+   worker3 credential 4406 p50 9.69 p95 12.98 p99 13.50 max 13.7
+   worker3 exec 2776 p50 0.67 p95 2.55 p99 3.03 max 3.3
+   worker3 exit 4067 p50 0.64 p95 2.55 p99 3.02 max 3.3
+   worker3 file 48 p50 9.45 p95 13.20 p99 13.37 max 13.4
+   worker3 fork 3344 p50 9.70 p95 12.96 p99 13.49 max 13.7
+   worker3 network 21715 p50 9.71 p95 13.00 p99 13.50 max 13.7
+   worker4 credential 8612 p50 3.88 p95 5.31 p99 5.93 max 6.1
+   worker4 exec 4600 p50 0.53 p95 2.48 p99 2.96 max 3.2
+   worker4 exit 5642 p50 0.53 p95 2.48 p99 2.96 max 3.2
+   worker4 file 51 p50 3.97 p95 5.64 p99 5.89 max 5.9
+   worker4 fork 5353 p50 3.89 p95 5.32 p99 5.92 max 6.1
+   worker4 network 31678 p50 3.89 p95 5.34 p99 5.93 max 6.1
+--- t+124 maintenance s: median 2.56 max 2.74
+   worker1 credential 7238 p50 7.34 p95 10.17 p99 10.46 max 10.7
+   worker1 exec 4567 p50 0.43 p95 2.43 p99 2.72 max 2.9
+   worker1 exit 5504 p50 0.42 p95 2.42 p99 2.71 max 2.9
+   worker1 file 45 p50 7.43 p95 9.94 p99 10.44 max 10.4
+   worker1 fork 4448 p50 7.33 p95 10.18 p99 10.46 max 10.7
+   worker1 network 30495 p50 7.33 p95 10.15 p99 10.46 max 10.7
+   worker3 credential 5201 p50 9.28 p95 11.53 p99 11.78 max 11.9
+   worker3 exec 3385 p50 0.63 p95 2.53 p99 2.82 max 2.9
+   worker3 exit 4943 p50 0.62 p95 2.55 p99 2.82 max 2.9
+   worker3 file 41 p50 9.38 p95 11.45 p99 11.80 max 11.8
+   worker3 fork 3869 p50 9.28 p95 11.55 p99 11.79 max 11.9
+   worker3 network 24982 p50 9.29 p95 11.54 p99 11.79 max 11.9
+   worker4 credential 7852 p50 7.32 p95 10.64 p99 10.89 max 11.1
+   worker4 exec 5117 p50 0.50 p95 2.48 p99 2.76 max 2.9
+   worker4 exit 6201 p50 0.50 p95 2.47 p99 2.75 max 2.9
+   worker4 file 41 p50 7.01 p95 10.29 p99 11.01 max 11.0
+   worker4 fork 4836 p50 7.31 p95 10.65 p99 10.90 max 11.1
+   worker4 network 28773 p50 7.30 p95 10.65 p99 10.90 max 11.1
+AIMS traffic regime=steady east_west_replicas=1 ingress_replicas=1 readmix_replicas=0 dependency_replicas=1 sleep=1s ingress_interval=0.22s frontend_interval=0.30s
+END

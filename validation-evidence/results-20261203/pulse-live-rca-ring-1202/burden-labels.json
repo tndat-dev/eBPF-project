@@ -1,0 +1,236 @@
+{
+ "schema": "pulse-live-final-v1-burden-labels",
+ "run": "pulse-live-rca-ring-1202",
+ "window_before": 300.0,
+ "window_after": 60.0,
+ "reasons": [
+  "BackOff",
+  "Created",
+  "Evicted",
+  "Failed",
+  "Killing",
+  "Preempted",
+  "Pulled",
+  "ScalingReplicaSet",
+  "Scheduled",
+  "Started",
+  "SuccessfulCreate",
+  "SuccessfulDelete",
+  "SuccessfulRescale",
+  "SuccessfulUpdate",
+  "Unhealthy"
+ ],
+ "k8s_recorded_until": 1796232831.4545758,
+ "episodes": 25,
+ "by_stream": {
+  "native": 10,
+  "mixed": 15
+ },
+ "k8s_labelled": 0,
+ "k8s_by_reason": {},
+ "k8s_by_workload": {},
+ "after_k8s_record_end": 1,
+ "stream_of_labelled": {},
+ "episodes_list": [
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796216480.576,
+   "end": 1796216480.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/auth-service:app",
+   "start": 1796230457.056,
+   "end": 1796230457.056,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796230587.576,
+   "end": 1796230587.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/notification-service:app",
+   "start": 1796230861.556,
+   "end": 1796230861.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796231186.076,
+   "end": 1796231186.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796231467.118,
+   "end": 1796231467.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796231534.576,
+   "end": 1796231534.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796231776.618,
+   "end": 1796231776.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796231782.576,
+   "end": 1796231782.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796231958.576,
+   "end": 1796231958.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796232021.056,
+   "end": 1796232021.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796232082.618,
+   "end": 1796232082.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796232083.118,
+   "end": 1796232083.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796232174.618,
+   "end": 1796232174.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-kafka-entity-operator:user-operator",
+   "start": 1796232297.076,
+   "end": 1796232297.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796232326.076,
+   "end": 1796232326.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796232339.576,
+   "end": 1796232339.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796232382.618,
+   "end": 1796232382.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796232400.618,
+   "end": 1796232400.618,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/security-telemetry-service:app",
+   "start": 1796232668.618,
+   "end": 1796232668.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796232669.118,
+   "end": 1796232669.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796232669.618,
+   "end": 1796232669.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796232689.576,
+   "end": 1796232689.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/catalog-service:app",
+   "start": 1796232689.576,
+   "end": 1796232689.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis:aims-redis",
+   "start": 1796232850.118,
+   "end": 1796232850.118,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": false
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+regime before: steady
+deployment "aims-sentinel-loadgen" successfully rolled out
+deployment "aims-sentinel-ingress-loadgen" successfully rolled out
+deployment "aims-sentinel-readmix-loadgen" successfully rolled out
+deployment "aims-sentinel-dependency-loadgen" successfully rolled out
+AIMS traffic regime=burst east_west_replicas=6 ingress_replicas=6 readmix_replicas=2 dependency_replicas=3 sleep=0s ingress_interval=0.04s frontend_interval=0.06s
+03:12:19
+th29h lifecycle   10907 41216082
+th29h policy   52547 209812449
+zj9sp policy   50530 195754211
+zj9sp lifecycle    9365 35077474
+wx6db policy   44733 174563933
+wx6db lifecycle    8638 32458430
+^ lines and bytes in 30 s at burst
+new t+30 events 118529 exec lag last 30 s: n 9282 p50 0.06 p95 0.36 max 0.91
+new t+60 events 270671 exec lag last 30 s: n 10744 p50 0.54 p95 2.50 max 3.13
+new t+90 events 422849 exec lag last 30 s: n 10735 p50 0.62 p95 2.47 max 3.19
+new t+120 events 569073 exec lag last 30 s: n 10459 p50 0.62 p95 2.47 max 3.11
+new t+150 events 680462 exec lag last 30 s: n 11400 p50 0.53 p95 2.69 max 3.64
+new t+180 events 823594 exec lag last 30 s: n 12956 p50 0.73 p95 2.70 max 3.26
+new t+210 events 966084 exec lag last 30 s: n 11048 p50 0.59 p95 2.58 max 3.31
+new t+241 events 1106083 exec lag last 30 s: n 10728 p50 0.72 p95 2.62 max 3.35
+new t+271 events 1250002 exec lag last 30 s: n 11116 p50 0.69 p95 2.59 max 3.19
+new t+301 events 1394005 exec lag last 30 s: n 11143 p50 0.89 p95 2.71 max 3.35
+new done
+{'automatic_response': False, 'causal_root_confirmed': False, 'counts': {'connect_events': 529765, 'issues': 258, 'ring_events_dropped_by_cap': 1418129, 'ring_events_dropped_by_cap_credential': 175944, 'ring_events_dropped_by_cap_file': 1782, 'ring_events_dropped_by_cap_network': 880624, 'ring_events_dropped_by_cap_process': 359779, 'runtime_category_credential': 210689, 'runtime_category_file': 2108, 'runtime_category_network': 880624, 'runtime_category_process': 444708, 'runtime_events': 1538129}, 'model_sha256': 'd6d1aef461cbc82a6b6a24c53710f11fe9d9020b4667d49096b6813d1a8889cd', 'pending_cases': 0, 'retained_cases': 0, 'ring_events': 120000, 'session_sha256': 'bed55930efe329674389fdab787caa1c8b9b1c2642c87a08ab368a2772527af7', 'state': 'running', 'streams': {'k8s-worker1.local': {'channel': 'policy', 'lag_seconds': 9.198174476623535, 'last_event_at': 1796267986.0339794, 'node_name': 'k8s-worker1.local', 'normalized_events': 423368, 'sensor': 'tetragon-zj9sp', 'started_at': 1796267662.1142733}, 'k8s-worker1.local/lifecycle': {'channel': 'lifecycle', 'lag_seconds': 0.01748180389404297, 'last_event_at': 1796267986.0363889, 'node_name': 'k8s-worker1.local', 'normalized_events': 103097, 'sensor': 'tetragon-zj9sp', 'started_at': 1796267662.1170003}, 'k8s-worker3.local': {'channel': 'policy', 'lag_seconds': 8.463574171066284, 'last_event_at': 1796267986.0640152, 'node_name': 'k8s-worker3.local', 'normalized_events': 381245, 'sensor': 'tetragon-wx6db', 'started_at': 1796267662.1286783}, 'k8s-worker3.local/lifecycle': {'channel': 'lifecycle', 'lag_seconds': 0.035978078842163086, 'last_event_at': 1796267986.065181, 'node_name': 'k8s-worker3.local', 'normalized_events': 87743, 'sensor': 'tetragon-wx6db', 'started_at': 1796267662.1308055}, 'k8s-worker4.local': {'channel': 'policy', 'lag_seconds': 10.522171974182129, 'last_event_at': 1796267986.060433, 'node_name': 'k8s-worker4.local', 'normalized_events': 425596, 'sensor': 'tetragon-th29h', 'started_at': 1796267662.119541}, 'k8s-worker4.local/lifecycle': {'channel': 'lifecycle', 'lag_seconds': 0.003845691680908203, 'last_event_at': 1796267986.0628836, 'node_name': 'k8s-worker4.local', 'normalized_events': 117080, 'sensor': 'tetragon-th29h', 'started_at': 1796267662.1241777}}, 'trigger': 'candidate_alert_preview', 'updated_at_unix': 1796267986.0651891}
+deployment "aims-sentinel-loadgen" successfully rolled out
+deployment "aims-sentinel-ingress-loadgen" successfully rolled out
+deployment "aims-sentinel-dependency-loadgen" successfully rolled out
+AIMS traffic regime=steady east_west_replicas=1 ingress_replicas=1 readmix_replicas=0 dependency_replicas=1 sleep=1s ingress_interval=0.22s frontend_interval=0.30s
+restored steady 03:19:55
+END
