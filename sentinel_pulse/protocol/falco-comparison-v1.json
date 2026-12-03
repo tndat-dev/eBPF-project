@@ -1,0 +1,19 @@
+{
+ "schema": "sentinel-pulse-falco-comparison-v1",
+ "registered_at": "2026-12-03T17:25+07:00",
+ "owner_decision": "03/12: 'ok process all' (paper evidence list, item 3)",
+ "registered_before": "any join of Falco alerts with the trials. Read before: the time range of the logs, and the message types of 400 lines of 12-20/11 (worker1), which show that a stock rule fires on the ptrace fixture",
+ "question": "what does the Falco that runs on the cluster with its stock rules detect on the trials of pulse-live-diurnal-final-1128, next to Pulse on the same trials?",
+ "falco": "0.44.1, modern_ebpf, 25 rules of falco_rules.yaml as shipped, no custom rule, CPU limit 1; logs of the pods copied on 03/12 to /mnt/sentinel-pulse-archive/falco-logs-1203",
+ "trials": "every trial of the run whose node's log covers it: worker1 and worker4 the whole campaign, worker3 from 2026-11-29T09:04Z on. Earlier trials on worker3 are excluded and counted; Pulse is scored on the same reduced set",
+ "match": "an alert line of the trial's container (12-character container_id) whose log time lies in [start, start + 15 s], the horizon of live_results.py",
+ "arms": {
+  "F-any": "any stock rule, any priority",
+  "F-warning": "priority Warning or higher",
+  "F-no-api": "any rule except 'Unexpected connection to K8s API Server from container'",
+  "pulse": "the alert path, from the decisions (arm T), same trials and horizon"
+ },
+ "measures": "attack, control, benign, admin, LOTL, event generator, per rate and scenario; time from kernel event to the log line; burden on the normal tail in episodes per replica-hour (alerts of production containers merged within 15 s), same tail and replica-seconds as pulse; number of drop messages of Falco in the run",
+ "reading": "descriptive. The stock rules were written for anticipated behaviour and our event generator is Falco's own test tool, so its recall there is favourable to Falco; our fixtures were written without looking at the rules. No rule is tuned for this run",
+ "limits_known_before": ["log time is the arrival of the line at the container runtime, not at a responder", "Falco's container_id is absent for a process that Falco cannot map; such lines are not matched", "CPU contention of the nodes affects both"]
+}

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Helper SSH vào cluster lab bằng paramiko (mọi node đều user dat, password 1).
+"""SSH tới lab bằng paramiko; mật khẩu đọc từ biến môi trường LAB_SSH_PASSWORD (không ghi trong repo).
 
 Cách dùng:
   python3 scripts/ssh_lab.py COMMAND               # mặc định host=10.1.16.234
