@@ -115,6 +115,7 @@ static int refresh_targets(int map_fd, const char *path, int cpu_count)
     remember_targets(desired, count);
 #endif
 
+//Duyệt qua toàn bộ danh sách cgroup_id hợp lệ đã đọc từ file allow-list.
     for (size_t index = 0; index < count; index++) {
         if (bpf_map_lookup_elem(map_fd, &desired[index], per_cpu) < 0 &&
             bpf_map_update_elem(map_fd, &desired[index], per_cpu, BPF_NOEXIST) < 0) {
@@ -166,7 +167,7 @@ static int refresh_targets_bounded(int map_fd, const char *path, int cpu_count)
 }
 
 
-/* IN ẢNH CHỤP BỘ ĐẾM của mọi cgroup trong map (mô hình đếm cũ): với mỗi khoá, đọc N bản per-CPU, cộng lại bằng
+/* IN Snapshot BỘ ĐẾM của mọi cgroup trong map (mô hình đếm cũ): với mỗi khoá, đọc N bản per-CPU, cộng lại bằng
  * pulse_project_cpu (pulse_counter_projection.h), in một dòng "cgroup_snapshot_extended". Bộ đếm KHÔNG bị xoá mà tăng
  * dần (cumulative); worker Python lấy hiệu giữa hai lần đọc để có số đếm của từng cửa sổ. */
 static int print_snapshots(

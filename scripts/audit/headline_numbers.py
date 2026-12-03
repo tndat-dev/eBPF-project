@@ -113,12 +113,21 @@ def claims():
             f"{m['false_alarm_recordings']}/{m['normal_recordings']} & {f3}/{m['normal_recordings']} \\\\", [], both)
     HO = 'results-20261118/lidds2019-development/holdout.json'
     ho = receipt(HO)
-    hc, hv = ho['chosen']['tolerance'], ho['lidds_ml_v5']['tolerance']
+    hc = ho['chosen']['tolerance']
     add('t3-holdout', thesis, f"t3 phát hiện \\textbf{{{hc['detected']}/{hc['attack_recordings']} ({pc2(hc['recall'])}\\%, CI {{[}}"
         f"{pc2(hc['recall_ci95'][0])}; {pc2(hc['recall_ci95'][1])}{{]}})}} với dung sai 1 s, {hc['false_alarm_recordings']}/"
-        f"{thousands(hc['normal_recordings'])} bản ghi normal bị báo nhầm ({pc2(hc['false_alarm_rate'])}\\%), p95 {num(hc['latency_p95'], 2)} s; "
-        f"v5 trên cùng bản ghi là {hv['detected']}/{hv['attack_recordings']} ({pc2(hv['recall'])}\\%), {hv['false_alarm_recordings']} báo nhầm, "
-        f"p95 {num(hv['latency_p95'], 2)} s", [], HO)
+        f"{thousands(hc['normal_recordings'])} bản ghi normal bị báo nhầm ({pc2(hc['false_alarm_rate'])}\\%), p95 {num(hc['latency_p95'], 2)} s", [], HO)
+    hp = ho['chosen']['primary']
+    short = f"{hc['detected']}/{hc['attack_recordings']} ({pc2(hc['recall'])}\\%)"
+    add('t3-holdout-no-tolerance', thesis, f"(không dung sai), t3 phát hiện {hp['detected']}/{hp['attack_recordings']}", [], HO)
+    add('t3-holdout-abstract', 'thesis/chapters/abstract.tex', f"t3 phát hiện {short} bản ghi tấn công với dung sai nhãn 1 s "
+        f"({hp['detected']}/{hp['attack_recordings']} khi không có dung sai) và {pc2(hc['false_alarm_rate'])}\\% báo nhầm. p95 là {num(hc['latency_p95'], 2)} s", [], HO)
+    add('t3-holdout-conclusion', 'thesis/chapters/conclusion.tex', f"phát hiện {short} trên 70\\% còn lại với dung sai nhãn 1 s ({hp['detected']}/{hp['attack_recordings']} "
+        f"khi không có), {pc2(hc['false_alarm_rate'])}\\% báo nhầm; p95 {num(hc['latency_p95'], 2)} s", [], HO)
+    for s_, m in ho['chosen']['scenarios'].items():
+        (d_, f_, p_), (_, att, _, nor) = m['tolerance'], m['primary']
+        add(f't3-holdout-{s_}', thesis, f"{s_.replace('_', chr(92) + '_' + chr(92) + 'allowbreak{}')}}} & {d_}/{att} & "
+            f"{f_}/{nor} & {num(p_, 2)} s \\\\", [], HO)
     DEV5 = 'results-20261110/lidds-ml-v5/lidds-ml-v5-development.json'
     c5 = receipt(DEV5)['candidates']['token-hold0-poolnone']
     d, cb = c5['development'], c5['cbds']
@@ -472,28 +481,17 @@ def claims():
         f"{num(100 * rc6['stored_rank_top1'], 1)}\\%", [], f'{V6}/rca-coverage.json')
     add('v6-rca-own', thesis, f"Ở lượt v6, {rc6['attack_cases']}/{rc6['trials']} tấn công ({num(100 * rc6['attack_cases'] / rc6['trials'], 1)}\\%) có case riêng",
         [], f'{V6}/rca-coverage.json')
-    # LID-DS 2019 once (lidds2019-confirmation-v2), reported with the 1 s label tolerance of amendment 1
+    # LID-DS 2019: the thesis reports t3 only (owner, 03/12); the label tolerance and the choice on the 30 % development part
     TOL = 'results-20261118/lidds2019-confirmation/tolerance.json'
     tl = receipt(TOL)
-    t19, t21 = tl['lidds2019']['tolerance'], tl['lidds2021_official']['tolerance']
-    pc2 = lambda x: num(100 * x, 2)
-    add('l19-pooled', thesis, f"phát hiện {thousands(t19['detected'])}/{thousands(t19['attack_recordings'])} bản ghi tấn công ({pc2(t19['recall'])}\\%, CI "
-        f"{{[}}{pc2(t19['recall_ci95'][0])}; {pc2(t19['recall_ci95'][1])}{{]}}), {t19['false_alarm_recordings']}/{thousands(t19['normal_recordings'])} "
-        f"bản ghi normal bị báo nhầm ({pc2(t19['false_alarm_rate'])}\\%, CI {{[}}{pc2(t19['false_alarm_ci95'][0])}; "
-        f"{pc2(t19['false_alarm_ci95'][1])}{{]}}), p95 {num(t19['latency_p95'], 2)} s (p50 {num(t19['latency_p50'], 2)} s)", [], TOL)
+    t21 = tl['lidds2021_official']['tolerance']
     add('l19-2021-same-rule', thesis, f"official, nơi nhãn chính xác, vẫn cho {thousands(t21['detected'])}/{thousands(t21['attack_recordings'])}", [], TOL)
-    add('l19-abstract', 'thesis/chapters/abstract.tex', f"phát hiện {thousands(t19['detected'])}/{thousands(t19['attack_recordings'])} bản ghi tấn công ({pc2(t19['recall'])}\\%", [], TOL)
-    for sname, mm in tl['lidds2019']['tolerance_scenarios'].items():
-        add(f'l19-{sname}', thesis, f"{sname.replace('_', chr(92) + '_')}}} & {mm['detected']}/{mm['attack_recordings']} & "
-            f"{mm['false_alarm_recordings']}/{mm['normal_recordings']} & {num(mm['latency_p95'], 2)} s \\\\", [], TOL)
     DEV = 'results-20261118/lidds2019-development/study.json'
     sd = receipt(DEV)
     c = sd['candidates']
     assert sd['selected'] == 'base'
     add('l19-dev', thesis, f"30\\% bản ghi test 2019 ({c['base']['tolerance']['attack_recordings']} tấn công, "
         f"{thousands(c['base']['tolerance']['normal_recordings'])} normal, chia theo sha256) làm development; {len(c)} ứng viên", [], DEV)
-    add('l19-dev-top5', thesis, f"top 5: {c['top5']['tolerance']['detected']}/{c['top5']['tolerance']['attack_recordings']} so với "
-        f"{c['base']['tolerance']['detected']}/{c['base']['tolerance']['attack_recordings']}, dung sai 1 s", [], DEV)
     LB = 'results-20261118/lidds2019-development/latency.json'
     lb = receipt(LB)
     add('l19-latency-bound', thesis, f"đến ở p95 {num(lb['first_unseen_after_p50_p95'][1], 2)} s trên các bản ghi tấn công development", [], LB)

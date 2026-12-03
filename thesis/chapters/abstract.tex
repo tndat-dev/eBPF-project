@@ -64,7 +64,7 @@ p95 kernel → Alertmanager & & 0,75 s (3,04 s) \\
 \item
   Mô hình bắt ``process mới'' chứ chưa phân biệt được ác ý: ở lượt thứ tư binary vô hại bị gắn cờ 288/288 và lệnh quản trị thật 254/260. Thẻ dòng dõi trong kernel cho thấy hướng ra: chấm riêng phần native thì lệnh quản trị chỉ còn 0/606 và binary vô hại 1/672 bị gắn cờ (lượt thứ tư), nhưng tấn công vào qua \texttt{kubectl exec} cũng nằm ngoài phần đó. Mô hình hơn rõ một luật đếm 4-gram chưa thấy ở báo nhầm thấp, nhưng khi tấn công chỉ dùng chuỗi đã thấy thì cả hai đều không phát hiện gì.
 \item
-  Trên LID-DS 2019, mô hình v5 không đổi phát hiện 1.056/1.162 bản ghi tấn công (90,88\%, tính theo độ phân giải 1 s của nhãn) với 0,44\% bản ghi normal bị báo nhầm, nhưng không đạt mức đăng ký: Heartbleed chỉ 24/100. t3, chọn trên 30\% development của chính bộ dữ liệu này, phát hiện 817/841 (97,15\%) bản ghi tấn công còn lại với 0,46\% báo nhầm. Ở cả hai, p95 trên 10 s, vì ở bốn kịch bản hành vi lạ đầu tiên xuất hiện nhiều giây sau mốc nhãn.
+  Trên LID-DS 2019, t3 được chọn trên 30\% bản ghi development của chính bộ dữ liệu này, sau khi cấu hình trước đó không đạt mức đăng ký trên bộ này. Trên 70\% còn lại, t3 phát hiện 817/841 (97,15\%) bản ghi tấn công với dung sai nhãn 1 s (582/841 khi không có dung sai) và 0,46\% báo nhầm. p95 là 10,95 s, không đạt 3 s, vì ở bốn kịch bản hành vi lạ đầu tiên xuất hiện nhiều giây sau mốc nhãn.
 \item
   Gánh cảnh báo còn trên ngân sách 0,1 đợt/replica-giờ, và t3 gấp đôi v5.
 \item

@@ -22,7 +22,20 @@
 | `ml-v5-thesis-Juice-Shop` | thesis/chapters/evaluation.tex | \texttt{Juice-\allowbreak{}Shop} & 52/85 & 52/85 & 3/532 & 1/532 \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
 | `ml-v5-thesis-PHP_CWE-434` | thesis/chapters/evaluation.tex | \texttt{PHP\_CWE-\allowbreak{}434} & 83/83 & 83/83 & 2/532 & 0/532 \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
 | `ml-v5-thesis-ZipSlip` | thesis/chapters/evaluation.tex | \texttt{ZipSlip} & 83/83 & 81/83 & 2/532 & 0/532 \\ | `results-20261110/lidds-ml-v5/lidds-ml-v5-official.json, results-20261118/lidds2019-development/official2021.json` | có |
-| `t3-holdout` | thesis/chapters/evaluation.tex | t3 phát hiện \textbf{817/841 (97,15\%, CI {[}95,79; 98,07{]})} với dung sai 1 s, 25/5.395 bản ghi normal bị báo nhầm (0,46\%), p95 10,95 s; v5 trên cùng bản ghi là 761/841 (90,49\%), 28 báo nhầm, p95 10,57 s | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout` | thesis/chapters/evaluation.tex | t3 phát hiện \textbf{817/841 (97,15\%, CI {[}95,79; 98,07{]})} với dung sai 1 s, 25/5.395 bản ghi normal bị báo nhầm (0,46\%), p95 10,95 s | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-no-tolerance` | thesis/chapters/evaluation.tex | (không dung sai), t3 phát hiện 582/841 | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-abstract` | thesis/chapters/abstract.tex | t3 phát hiện 817/841 (97,15\%) bản ghi tấn công với dung sai nhãn 1 s (582/841 khi không có dung sai) và 0,46\% báo nhầm. p95 là 10,95 s | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-conclusion` | thesis/chapters/conclusion.tex | phát hiện 817/841 (97,15\%) trên 70\% còn lại với dung sai nhãn 1 s (582/841 khi không có), 0,46\% báo nhầm; p95 10,95 s | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-Bruteforce_CWE-307` | thesis/chapters/evaluation.tex | Bruteforce\_\allowbreak{}CWE-307} & 68/73 & 5/492 & 14,44 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-CVE-2012-2122` | thesis/chapters/evaluation.tex | CVE-2012-2122} & 111/114 & 1/683 & 1,12 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-CVE-2014-0160` | thesis/chapters/evaluation.tex | CVE-2014-0160} & 73/77 & 4/515 & 11,78 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-CVE-2017-7529` | thesis/chapters/evaluation.tex | CVE-2017-7529} & 114/123 & 1/514 & 1,17 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-CVE-2018-3760` | thesis/chapters/evaluation.tex | CVE-2018-3760} & 88/91 & 0/576 & 1,07 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-CVE-2019-5418` | thesis/chapters/evaluation.tex | CVE-2019-5418} & 69/69 & 0/516 & 1,25 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-EPS_CWE-434` | thesis/chapters/evaluation.tex | EPS\_\allowbreak{}CWE-434} & 65/65 & 6/517 & 2,39 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-PHP_CWE-434` | thesis/chapters/evaluation.tex | PHP\_\allowbreak{}CWE-434} & 80/80 & 0/545 & 5,64 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-SQL_Injection_CWE-89` | thesis/chapters/evaluation.tex | SQL\_\allowbreak{}Injection\_\allowbreak{}CWE-89} & 72/72 & 7/526 & 4,84 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
+| `t3-holdout-ZipSlip` | thesis/chapters/evaluation.tex | ZipSlip} & 77/77 & 1/511 & 2,27 s \\ | `results-20261118/lidds2019-development/holdout.json` | có |
 | `v5-development` | thesis/chapters/evaluation.tex | 530/544 (97,43\%), 6/3.403 bản ghi normal bị báo nhầm (0,18\%), p95 1,52 s | `results-20261110/lidds-ml-v5/lidds-ml-v5-development.json` | có |
 | `v5-cbds` | thesis/chapters/evaluation.tex | 891/891, 3/1.410 bản ghi normal bị báo nhầm (0,21\%) | `results-20261110/lidds-ml-v5/lidds-ml-v5-development.json` | có |
 | `alphabet-probe1f` | thesis/chapters/evaluation.tex | \texttt{probe1f}: \texttt{select1f} theo thứ tự probe phát & 530 (97,43\%) & 0,56\% & 1,49 s \\ | `results-20261105/ml-exploration/alphabets.txt, results-20261105/ml-exploration/probe-order.txt` | có |
@@ -188,20 +201,7 @@
 | `v6-r1-harm` | thesis/chapters/evaluation.tex | mô hình một mình bắt 314/315 ở tập chính (524/525 mọi tốc độ); có R1 còn 0/315 (0/525) | `results-20261118/pulse-live-v6-1117/rule-e.json` | có |
 | `v6-rca-order` | thesis/chapters/evaluation.tex | binary fixture đứng hạng 1 trong 268/355 case khi tấn công chạy sau binary vô hại (75,5\%) và 272/356 khi chạy trước (76,4\%), tổng 75,9\% | `results-20261118/pulse-live-v6-1117/rca-coverage.json` | có |
 | `v6-rca-own` | thesis/chapters/evaluation.tex | Ở lượt v6, 711/735 tấn công (96,7\%) có case riêng | `results-20261118/pulse-live-v6-1117/rca-coverage.json` | có |
-| `l19-pooled` | thesis/chapters/evaluation.tex | phát hiện 1.056/1.162 bản ghi tấn công (90,88\%, CI {[}89,08; 92,40{]}), 34/7.706 bản ghi normal bị báo nhầm (0,44\%, CI {[}0,32; 0,62{]}), p95 10,55 s (p50 1,10 s) | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
 | `l19-2021-same-rule` | thesis/chapters/evaluation.tex | official, nơi nhãn chính xác, vẫn cho 1.238/1.271 | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-abstract` | thesis/chapters/abstract.tex | phát hiện 1.056/1.162 bản ghi tấn công (90,88\% | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-Bruteforce_CWE-307` | thesis/chapters/evaluation.tex | Bruteforce\_CWE-307} & 92/98 & 5/744 & 14,37 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-CVE-2012-2122` | thesis/chapters/evaluation.tex | CVE-2012-2122} & 152/155 & 1/990 & 1,17 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-CVE-2014-0160` | thesis/chapters/evaluation.tex | CVE-2014-0160} & 24/100 & 5/750 & 11,19 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-CVE-2017-7529` | thesis/chapters/evaluation.tex | CVE-2017-7529} & 157/174 & 0/733 & 1,15 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-CVE-2018-3760` | thesis/chapters/evaluation.tex | CVE-2018-3760} & 133/137 & 0/834 & 1,06 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-CVE-2019-5418` | thesis/chapters/evaluation.tex | CVE-2019-5418} & 98/98 & 0/731 & 1,25 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-EPS_CWE-434` | thesis/chapters/evaluation.tex | EPS\_CWE-434} & 99/99 & 8/722 & 2,39 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-PHP_CWE-434` | thesis/chapters/evaluation.tex | PHP\_CWE-434} & 103/103 & 0/759 & 5,56 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-SQL_Injection_CWE-89` | thesis/chapters/evaluation.tex | SQL\_Injection\_CWE-89} & 100/100 & 13/728 & 4,67 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
-| `l19-ZipSlip` | thesis/chapters/evaluation.tex | ZipSlip} & 98/98 & 2/715 & 2,24 s \\ | `results-20261118/lidds2019-confirmation/tolerance.json` | có |
 | `l19-dev` | thesis/chapters/evaluation.tex | 30\% bản ghi test 2019 (321 tấn công, 2.311 normal, chia theo sha256) làm development; 23 ứng viên | `results-20261118/lidds2019-development/study.json` | có |
-| `l19-dev-top5` | thesis/chapters/evaluation.tex | top 5: 310/321 so với 295/321, dung sai 1 s | `results-20261118/lidds2019-development/study.json` | có |
 | `l19-latency-bound` | thesis/chapters/evaluation.tex | đến ở p95 9,39 s trên các bản ghi tấn công development | `results-20261118/lidds2019-development/latency.json` | có |
 | `l19-grid` | thesis/chapters/evaluation.tex | Mở rộng thêm 90 tổ hợp | `results-20261118/lidds2019-development/grid.json` | có |
