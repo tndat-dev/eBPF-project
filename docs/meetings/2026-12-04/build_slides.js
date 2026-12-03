@@ -12,7 +12,7 @@ const APPLY_THEME = '/home/tndat/.claude/skills/synced/bf567607-db74-4560-b1c7-7
 
 const THEME = {
   name: 'Sentinel Pulse', headFontFace: 'Calibri', bodyFontFace: 'Calibri',
-  colors: { dk1: '1B1F2A', lt1: 'FFFFFF', dk2: '12355B', lt2: 'EEF2F7', accent1: '12355B', accent2: '0E8A7E', accent3: 'D98E04', accent4: 'B23A48', accent5: '5B6B7F', accent6: '8FB8DE', hlink: '0E8A7E', folHlink: '5B6B7F' },
+  colors: { dk1: '000000', lt1: 'FFFFFF', dk2: '000000', lt2: 'FFFFFF', accent1: '000000', accent2: '000000', accent3: '000000', accent4: '000000', accent5: '000000', accent6: '000000', hlink: '000000', folHlink: '000000' },  // đen trắng (chủ đồ án 04/12)
 };
 const HEX = THEME.colors;
 
@@ -23,23 +23,22 @@ pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFac
 const C = pres.SchemeColor;
 
 pres.defineSlideMaster({
-  title: 'TITLE', background: { color: HEX.dk2 },
+  title: 'TITLE', background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.0, w: 11.7, h: 1.9, fontSize: 36, bold: true, color: C.background1, valign: 'bottom' }, text: '' } },
-    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.1, w: 11.7, h: 1.6, fontSize: 18, color: C.background2, valign: 'top' }, text: '' } },
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.0, w: 11.7, h: 1.9, fontSize: 36, bold: true, color: C.text1, valign: 'bottom' }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 4.1, w: 11.7, h: 1.6, fontSize: 18, color: C.text1, valign: 'top' }, text: '' } },
   ],
 });
 pres.defineSlideMaster({
-  title: 'SECTION', background: { color: HEX.dk2 },
+  title: 'SECTION', background: { color: HEX.lt1 },
   objects: [
-    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.6, w: 11.7, h: 1.2, fontSize: 40, bold: true, color: C.background1 }, text: '' } },
-    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 3.9, w: 11.7, h: 1.2, fontSize: 18, color: C.background2 }, text: '' } },
+    { placeholder: { options: { name: 'title', type: 'title', x: 0.8, y: 2.6, w: 11.7, h: 1.2, fontSize: 40, bold: true, color: C.text1 }, text: '' } },
+    { placeholder: { options: { name: 'body', type: 'body', x: 0.8, y: 3.9, w: 11.7, h: 1.2, fontSize: 18, color: C.text1 }, text: '' } },
   ],
 });
 pres.defineSlideMaster({
   title: 'CONTENT', background: { color: HEX.lt1 },
   objects: [
-    { rect: { x: 0, y: 0, w: 13.33, h: 0.95, fill: { color: HEX.lt2 } } },
     { placeholder: { options: { name: 'title', type: 'title', x: 0.5, y: 0.12, w: 12.3, h: 0.72, fontSize: 26, bold: true, color: C.text2, valign: 'middle' }, text: '' } },
     { text: { text: 'Sentinel Pulse · họp 04/12/2026', options: { x: 0.5, y: 7.1, w: 6, h: 0.3, fontSize: 10, color: HEX.accent5 } } },
   ],
@@ -78,9 +77,9 @@ function bullets(s, items, opt = {}) {
 }
 function table(s, head, rows, opt = {}) {
   const fs_ = opt.fontSize || 13;
-  const H = head.map((t) => ({ text: t, options: { bold: true, color: 'FFFFFF', fill: { color: HEX.dk2 }, fontSize: fs_ } }));
-  const R = rows.map((r, i) => r.map((t, j) => ({ text: String(t), options: { fontSize: fs_, fill: { color: i % 2 ? 'FFFFFF' : HEX.lt2 }, bold: opt.boldFirst && j === 0 } })));
-  s.addTable([H, ...R], { x: opt.x ?? 0.5, y: opt.y ?? 1.15, w: opt.w ?? 12.3, colW: opt.colW, border: { type: 'solid', pt: 0.5, color: 'B8C2CF' }, valign: 'middle', margin: 0.05, objectName: 'table' });
+  const H = head.map((t) => ({ text: t, options: { bold: true, color: HEX.dk1, fontSize: fs_ } }));
+  const R = rows.map((r) => r.map((t, j) => ({ text: String(t), options: { fontSize: fs_, color: HEX.dk1, bold: opt.boldFirst && j === 0 } })));
+  s.addTable([H, ...R], { x: opt.x ?? 0.5, y: opt.y ?? 1.15, w: opt.w ?? 12.3, colW: opt.colW, border: { type: 'solid', pt: 0.75, color: HEX.dk1 }, valign: 'middle', margin: 0.05, objectName: 'table' });
 }
 function image(s, file, box) {
   const buf = fs.readFileSync(FIG(file));
@@ -90,7 +89,7 @@ function image(s, file, box) {
   s.addImage({ path: FIG(file), x: box.x + (box.w - W) / 2, y: box.y, w: W, h: Hh, altText: box.alt, objectName: file });
 }
 function stat(s, x, y, big, label, color) {
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 2.85, h: 1.7, rectRadius: 0.12, fill: { color: HEX.lt2 }, line: { color: color, width: 2 }, objectName: 'stat-card' });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: 2.85, h: 1.7, rectRadius: 0.12, fill: { color: HEX.lt1 }, line: { color: color, width: 1 }, objectName: 'stat-card' });
   s.addText(big, { x, y: y + 0.12, w: 2.85, h: 0.85, fontSize: 32, bold: true, color, align: 'center', isTextBox: true });
   s.addText(label, { x: x + 0.1, y: y + 0.95, w: 2.65, h: 0.7, fontSize: 12, color: HEX.dk1, align: 'center', valign: 'top', isTextBox: true });
 }
