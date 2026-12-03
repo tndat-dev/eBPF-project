@@ -288,7 +288,7 @@ def main():
     docs = scoring.load(a.lidds_alarms)['scenarios']
     caches = sorted((p for p in a.caches.glob('*.npz') if p.stem in docs), key=lambda p: -p.stat().st_size)
     for p in caches:
-        if json.loads(p.with_suffix('.json').read_text())['part'] != a.part:
+        if json.loads(p.with_suffix('.json').read_text()).get('part', 'development') != a.part:        # the first caches have no field
             raise SystemExit(f'{p} is not a cache of the {a.part} part')
     runs = {arm: [] for arm in ARMS}
     with Pool(a.jobs) as pool:
