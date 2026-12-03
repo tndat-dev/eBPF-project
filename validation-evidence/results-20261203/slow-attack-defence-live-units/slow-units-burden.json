@@ -1,0 +1,346 @@
+{
+ "schema": "slow-attack-defence-live-v2",
+ "protocol": "sentinel_pulse/protocol/slow-attack-defence-live-v2.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128",
+ "gate": {
+  "alert_path": true,
+  "got": {
+   "value": 0.3493474893344787,
+   "episodes": 297,
+   "replica_hours": 850.1563888888888,
+   "ci95": [
+    0.24887962653622608,
+    0.4727691506499713
+   ]
+  },
+  "gram_K5": true,
+  "gram_K5_got": {
+   "all": 174,
+   "only": 47
+  }
+ },
+ "result": {
+  "gram-K5": {
+   "all": {
+    "value": 0.20466822607474508,
+    "episodes": 174,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.14455591442296178,
+     0.2737517481960152
+    ]
+   },
+   "only": {
+    "value": 0.05528394612363804,
+    "episodes": 47,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.028133615263053083,
+     0.09794096963678738
+    ]
+   },
+   "undecided": [],
+   "per_workload": {
+    "production/aims-frontend:web": {
+     "all": 3,
+     "only": 1
+    },
+    "production/aims-kafka-dual-role:kafka": {
+     "all": 19,
+     "only": 3
+    },
+    "production/aims-kafka-entity-operator:topic-operator": {
+     "all": 2,
+     "only": 0
+    },
+    "production/aims-kafka-entity-operator:user-operator": {
+     "all": 5,
+     "only": 0
+    },
+    "production/aims-minio-pool-0:minio": {
+     "all": 11,
+     "only": 3
+    },
+    "production/aims-minio-pool-0:sidecar": {
+     "all": 4,
+     "only": 1
+    },
+    "production/aims-postgres-cnpg:postgres": {
+     "all": 3,
+     "only": 1
+    },
+    "production/aims-rabbitmq-server:rabbitmq": {
+     "all": 8,
+     "only": 1
+    },
+    "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+     "all": 10,
+     "only": 4
+    },
+    "production/aims-redis:aims-redis": {
+     "all": 2,
+     "only": 1
+    },
+    "production/aims-waypoint:istio-proxy": {
+     "all": 24,
+     "only": 17
+    },
+    "production/api-gateway:app": {
+     "all": 9,
+     "only": 4
+    },
+    "production/auth-service:app": {
+     "all": 4,
+     "only": 1
+    },
+    "production/cart-service:app": {
+     "all": 3,
+     "only": 1
+    },
+    "production/catalog-service:app": {
+     "all": 4,
+     "only": 1
+    },
+    "production/inventory-service:app": {
+     "all": 21,
+     "only": 1
+    },
+    "production/notification-service:app": {
+     "all": 9,
+     "only": 2
+    },
+    "production/order-service:app": {
+     "all": 17,
+     "only": 1
+    },
+    "production/payment-service:app": {
+     "all": 4,
+     "only": 0
+    },
+    "production/search-recommendation-service:app": {
+     "all": 5,
+     "only": 3
+    },
+    "production/security-telemetry-service:app": {
+     "all": 7,
+     "only": 1
+    }
+   }
+  },
+  "window-K5": {
+   "all": {
+    "value": 0.19525819269199818,
+    "episodes": 166,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.12319881466736095,
+     0.2803917978363259
+    ]
+   },
+   "only": {
+    "value": 0.07645652123481857,
+    "episodes": 65,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.033759122568889424,
+     0.14446756254080914
+    ]
+   },
+   "undecided": [],
+   "per_workload": {
+    "production/aims-frontend:web": {
+     "all": 3,
+     "only": 1
+    },
+    "production/aims-kafka-dual-role:kafka": {
+     "all": 19,
+     "only": 1
+    },
+    "production/aims-kafka-entity-operator:topic-operator": {
+     "all": 1,
+     "only": 0
+    },
+    "production/aims-kafka-entity-operator:user-operator": {
+     "all": 1,
+     "only": 0
+    },
+    "production/aims-minio-pool-0:minio": {
+     "all": 12,
+     "only": 3
+    },
+    "production/aims-minio-pool-0:sidecar": {
+     "all": 4,
+     "only": 2
+    },
+    "production/aims-postgres-cnpg:postgres": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-rabbitmq-server:rabbitmq": {
+     "all": 6,
+     "only": 1
+    },
+    "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+     "all": 11,
+     "only": 6
+    },
+    "production/aims-redis:aims-redis": {
+     "all": 1,
+     "only": 1
+    },
+    "production/aims-waypoint:istio-proxy": {
+     "all": 33,
+     "only": 27
+    },
+    "production/api-gateway:app": {
+     "all": 9,
+     "only": 7
+    },
+    "production/auth-service:app": {
+     "all": 7,
+     "only": 3
+    },
+    "production/cart-service:app": {
+     "all": 1,
+     "only": 0
+    },
+    "production/catalog-service:app": {
+     "all": 6,
+     "only": 3
+    },
+    "production/inventory-service:app": {
+     "all": 18,
+     "only": 3
+    },
+    "production/notification-service:app": {
+     "all": 6,
+     "only": 2
+    },
+    "production/order-service:app": {
+     "all": 16,
+     "only": 1
+    },
+    "production/payment-service:app": {
+     "all": 5,
+     "only": 2
+    },
+    "production/search-recommendation-service:app": {
+     "all": 1,
+     "only": 0
+    },
+    "production/security-telemetry-service:app": {
+     "all": 6,
+     "only": 2
+    }
+   }
+  },
+  "window-K10": {
+   "all": {
+    "value": 0.09645284217315572,
+    "episodes": 82,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.03879442542961982,
+     0.17490869763461905
+    ]
+   },
+   "only": {
+    "value": 0.04822642108657786,
+    "episodes": 41,
+    "replica_hours": 850.1563888888888,
+    "ci95": [
+     0.012738640473153727,
+     0.1080625937956366
+    ]
+   },
+   "undecided": [],
+   "per_workload": {
+    "production/aims-frontend:web": {
+     "all": 1,
+     "only": 0
+    },
+    "production/aims-kafka-dual-role:kafka": {
+     "all": 10,
+     "only": 2
+    },
+    "production/aims-kafka-entity-operator:topic-operator": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-kafka-entity-operator:user-operator": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-minio-pool-0:minio": {
+     "all": 4,
+     "only": 0
+    },
+    "production/aims-minio-pool-0:sidecar": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-postgres-cnpg:postgres": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-rabbitmq-server:rabbitmq": {
+     "all": 5,
+     "only": 2
+    },
+    "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+     "all": 8,
+     "only": 4
+    },
+    "production/aims-redis:aims-redis": {
+     "all": 0,
+     "only": 0
+    },
+    "production/aims-waypoint:istio-proxy": {
+     "all": 30,
+     "only": 24
+    },
+    "production/api-gateway:app": {
+     "all": 0,
+     "only": 0
+    },
+    "production/auth-service:app": {
+     "all": 1,
+     "only": 1
+    },
+    "production/cart-service:app": {
+     "all": 0,
+     "only": 0
+    },
+    "production/catalog-service:app": {
+     "all": 2,
+     "only": 2
+    },
+    "production/inventory-service:app": {
+     "all": 12,
+     "only": 3
+    },
+    "production/notification-service:app": {
+     "all": 2,
+     "only": 1
+    },
+    "production/order-service:app": {
+     "all": 1,
+     "only": 0
+    },
+    "production/payment-service:app": {
+     "all": 3,
+     "only": 1
+    },
+    "production/search-recommendation-service:app": {
+     "all": 0,
+     "only": 0
+    },
+    "production/security-telemetry-service:app": {
+     "all": 3,
+     "only": 1
+    }
+   }
+  }
+ },
+ "window_K5_is_the_candidate": false
+}
