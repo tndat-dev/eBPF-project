@@ -9,7 +9,7 @@ gram đầy (D1); hàng đợi bền của bridge (D3); nhãn `stream` của c�
 **Mọi tài liệu chỉ dùng các hình draw.io này** (chủ đồ án, 19/11): đồ án chèn từng trang của
 `export/sentinel-pulse-architecture.pdf` (Hình 4.1 = trang 1, 4.2 = trang 3, 5.1 = trang 2, 6.1 = trang 4);
 báo cáo và slide dùng `export/1-tong-quan.png`, `export/2-probe-ebpf.png`; paper dùng `export/overview-en.pdf`. Không còn
-hình TikZ. Sửa hình thì sửa `make_architecture_drawio.py`, chạy lại, xuất lại, rồi dựng lại tài liệu.
+hình TikZ. Sửa hình thì sửa thẳng file `.drawio`, xuất lại, rồi dựng lại tài liệu.
 
 1. Tổng quan hệ thống: cụm, node, NFS, đường dữ liệu từ kernel tới decision của worker, thành phần chỉ dùng khi đánh giá.
 2. Probe eBPF: các hook (`sys_enter`, `sys_exit`, `fexit/__seccomp_filter`, `sched_process_fork`), map, bố cục token 32 bit,
@@ -20,11 +20,11 @@ hình TikZ. Sửa hình thì sửa `make_architecture_drawio.py`, chạy lại, 
 Hình chỉ vẽ tới hết phần chạy live (chủ đồ án, 19/11): đường cảnh báo (bridge, Alertmanager, Grafana) và RCA chưa vẽ,
 sẽ cập nhật sau. Mỗi hộp ghi dòng `code:` (đường dẫn đầy đủ trong repo); mỗi trang có chú giải kiểu mũi tên.
 
-File được sinh bởi `make_architecture_drawio.py` (sửa script rồi chạy lại, hoặc mở file bằng draw.io và sửa tay; sinh lại
-sẽ ghi đè sửa tay). Xuất bằng draw.io desktop (`snap install drawio`):
+Chủ đồ án sửa tay file `.drawio`: **không chạy lại `make_architecture_drawio.py`**, script chỉ sinh bản đầu và sẽ ghi đè
+sửa tay. 03/12: trang 1 thay bằng bản của chủ đồ án (ô probe rút gọn, bốn hook xem trang 2). Xuất bằng draw.io desktop
+(`snap install drawio`):
 
 ```bash
-python3 make_architecture_drawio.py
 drawio -x -f png -p 1 -s 2 -b 20 -o export/1-tong-quan.png sentinel-pulse-architecture.drawio   # từng trang
 drawio -x -f svg --embed-svg-fonts false -p 1 -b 20 -o export/1-tong-quan.svg sentinel-pulse-architecture.drawio
 drawio -x -f pdf -a --crop -b 20 -o export/sentinel-pulse-architecture.pdf sentinel-pulse-architecture.drawio

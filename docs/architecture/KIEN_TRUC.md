@@ -24,7 +24,8 @@ Mọi tài liệu chỉ dùng hình draw.io này (chủ đồ án, 19/11):
 trên máy bạn, `/home/dat/eBPF-project/` trên `.234`). Máy: `.234` k8s-master; `.237` k8s-worker1, `.238` k8s-worker4,
 `.239` k8s-worker3; `.233` NFS.
 
-Sinh lại hình: sửa `docs/architecture/make_architecture_drawio.py`, chạy nó, rồi xuất bằng `drawio -x` (lệnh trong
+Sửa hình: sửa thẳng `docs/architecture/sentinel-pulse-architecture.drawio` (không chạy lại
+`docs/architecture/make_architecture_drawio.py`, nó ghi đè sửa tay), rồi xuất bằng `drawio -x` (lệnh trong
 `docs/architecture/README.md`; `-p` đánh số trang từ 1).
 
 ## Kiểu mũi tên (có chú giải ở mỗi trang)
@@ -55,7 +56,8 @@ Mỗi container là một cgroup v2; Pulse nhận diện container bằng cgroup
 
 ### Probe eBPF của Pulse (kernel)
 
-Bốn chương trình BPF dựng token cho mỗi syscall và đếm 4-gram theo thread.
+Bốn chương trình BPF dựng token cho mỗi syscall và đếm 4-gram theo thread. Ô trên trang 1 không liệt kê hook (03/12);
+hình vẽ bốn hook ở trang 2.
 
 | Hook | Code |
 |---|---|
