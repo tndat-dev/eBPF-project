@@ -1,0 +1,28 @@
+{
+ "schema": "sentinel-pulse-slow-attack-defence-live-v1",
+ "registered_at": "2026-12-03T17:59+07:00",
+ "registered_before": "any value of A(H, K) on a live capture. Read before: every stored result of pulse-live-diurnal-final-1128 (t3, S1a and A6 alarms, burden 0.349 on the normal tail) and the slow-attack-defence-v1 result on LID-DS (H = 30 s, K = 5 chosen, 5 to 10 false-alarm recordings)",
+ "owner_decision": "03/12: 'ok process all', item 4 (offline first)",
+ "question": "how many alarms per replica-hour would the chosen statistic A(30 s, 5) add on the normal tail of the final live run?",
+ "data": "pulse-live-diurnal-final-1128, normal tail (selection_end to the end, campaign span left out), tokens.jsonl of the three workers; native stream only (grams minus session, as native_stream.py), because a slow attack in a running process is in the native stream and the session stream has its own model",
+ "model": "the workload models of pulse-live-burst-fit-1128 (learnt from captures made before this run), unchanged; a window's surprisals are -ln p of t3. Workloads without a model are left out and counted",
+ "statistic": "A(30 s, 5) per container, as slow-attack-defence-v1; windows kept in order, a gap of more than 30 s between windows clears the horizon",
+ "threshold": "per workload: moment Gumbel on the 60 s block maxima of A of one half of the tail (by time) without the top 0.5 %, alpha' 0.0003; alarms are counted on the other half, then the halves change places. A workload with fewer than 100 blocks in the fitting half is not decided and counted",
+ "measures": [
+  "episodes of A per replica-hour (alarms of one container closer than 15 s merge; replica-hours of the decided workloads of the tail), over both halves",
+  "A-only episodes: those without an alarm of the live alert path (arm T of the decisions) in the same container within 15 s of any of their alarms",
+  "per regime of load is not computed; per workload it is"
+ ],
+ "criteria": {
+  "acceptable": "A-only episodes at most 0.10 per replica-hour, pooled, and the alert path's recomputed tail burden equals the stored 297 episodes and 850.2 replica-hours (gate)",
+  "otherwise": "A is reported as too noisy on the cluster, and stays an offline result"
+ },
+ "reading": "no change of the live system follows in any case; an acceptable result is an input to the owner's decision. A live test of a slow attack in a running process is not possible here (no in-process attack service), so the recall of A on the cluster stays unmeasured",
+ "limits_known_before": [
+  "12.8 h of one evening and night, not a full day and not a burst",
+  "the threshold of one half comes from about 6 h per workload",
+  "the fit has seen neither half, but halves of the same run are not two runs",
+  "A6 load scaling is not applied to A"
+ ],
+ "code": "scripts/analysis/slow_defence_burden.py"
+}
