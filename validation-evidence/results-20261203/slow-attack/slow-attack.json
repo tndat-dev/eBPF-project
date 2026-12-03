@@ -1,0 +1,1360 @@
+{
+ "schema": "slow-attack-v1",
+ "protocol": "sentinel_pulse/protocol/slow-attack-v1.json + amendments 1, 2",
+ "t3_reproduced": true,
+ "got": {
+  "detected": 529,
+  "false_alarm_recordings": 5
+ },
+ "t3_registered": {
+  "detected": 529,
+  "false_alarm_recordings": 5
+ },
+ "pooled": {
+  "T-1": {
+   "attack": {
+    "mean": 29.8,
+    "min": 28,
+    "max": 31,
+    "of": 544,
+    "share": 0.05477941176470588
+   },
+   "control": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "of": 3403,
+    "share": 0.0
+   }
+  },
+  "T-2": {
+   "attack": {
+    "mean": 189.8,
+    "min": 181,
+    "max": 197,
+    "of": 544,
+    "share": 0.34889705882352945
+   },
+   "control": {
+    "mean": 0.8,
+    "min": 0,
+    "max": 1,
+    "of": 3403,
+    "share": 0.00023508668821627977
+   }
+  },
+  "T-3": {
+   "attack": {
+    "mean": 260.4,
+    "min": 257,
+    "max": 265,
+    "of": 544,
+    "share": 0.47867647058823526
+   },
+   "control": {
+    "mean": 1.4,
+    "min": 1,
+    "max": 2,
+    "of": 3403,
+    "share": 0.00041140170437848955
+   }
+  },
+  "I-random": {
+   "attack": {
+    "mean": 107.6,
+    "min": 106,
+    "max": 109,
+    "of": 544,
+    "share": 0.19779411764705881
+   },
+   "control": {
+    "mean": 20.4,
+    "min": 18,
+    "max": 22,
+    "of": 3403,
+    "share": 0.005994710549515133
+   }
+  },
+  "I-best": {
+   "attack": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "of": 544,
+    "share": 0.0
+   },
+   "control": {
+    "mean": 0.0,
+    "min": 0,
+    "max": 0,
+    "of": 3403,
+    "share": 0.0
+   }
+  }
+ },
+ "scenarios": {
+  "EPS_CWE-434": {
+   "threshold": 30.806885694390193,
+   "offset": 10.146400570869446,
+   "T-1": {
+    "attack": {
+     "mean": 10.4,
+     "min": 8,
+     "max": 13,
+     "of": 36,
+     "share": 0.2888888888888889
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 9.0,
+     "min": 7,
+     "max": 13,
+     "of": 36,
+     "share": 0.25
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 20.4,
+     "min": 19,
+     "max": 24,
+     "of": 36,
+     "share": 0.5666666666666667
+    },
+    "control": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 228,
+     "share": 0.0008771929824561404
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 1.0,
+     "min": 1,
+     "max": 1,
+     "of": 36,
+     "share": 0.027777777777777776
+    },
+    "control": {
+     "mean": 1.0,
+     "min": 1,
+     "max": 1,
+     "of": 228,
+     "share": 0.0043859649122807015
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2018-3760": {
+   "threshold": 35.779624060883634,
+   "offset": 8.52027940750122,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 37,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 221,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 0.4,
+     "min": 0,
+     "max": 1,
+     "of": 37,
+     "share": 0.010810810810810811
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 221,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 1.4,
+     "min": 1,
+     "max": 3,
+     "of": 37,
+     "share": 0.03783783783783783
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 221,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 37,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.4,
+     "min": 0,
+     "max": 1,
+     "of": 221,
+     "share": 0.0018099547511312218
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 37,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 221,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2017-12635_6": {
+   "threshold": 36.30294326185069,
+   "offset": 8.254204988479614,
+   "T-1": {
+    "attack": {
+     "mean": 5.0,
+     "min": 4,
+     "max": 6,
+     "of": 36,
+     "share": 0.1388888888888889
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 226,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 8.4,
+     "min": 8,
+     "max": 9,
+     "of": 36,
+     "share": 0.23333333333333334
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 226,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 19.0,
+     "min": 16,
+     "max": 22,
+     "of": 36,
+     "share": 0.5277777777777778
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 226,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 11.0,
+     "min": 11,
+     "max": 11,
+     "of": 36,
+     "share": 0.3055555555555556
+    },
+    "control": {
+     "mean": 1.2,
+     "min": 0,
+     "max": 3,
+     "of": 226,
+     "share": 0.005309734513274336
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 226,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2019-5418": {
+   "threshold": 41.2985682208937,
+   "offset": 10.251511454582214,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 36,
+     "share": 0.005555555555555556
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 228,
+     "share": 0.0008771929824561404
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "ZipSlip": {
+   "threshold": 35.661968102285115,
+   "offset": 8.862582445144653,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 35,
+     "share": 0.005714285714285714
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "PHP_CWE-434": {
+   "threshold": 28.904535051635705,
+   "offset": 8.864527463912964,
+   "T-1": {
+    "attack": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 35,
+     "share": 0.005714285714285714
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 12.8,
+     "min": 8,
+     "max": 15,
+     "of": 35,
+     "share": 0.3657142857142857
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 26.6,
+     "min": 23,
+     "max": 31,
+     "of": 35,
+     "share": 0.76
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 2.0,
+     "min": 2,
+     "max": 2,
+     "of": 35,
+     "share": 0.05714285714285714
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "Juice-Shop": {
+   "threshold": 44.04530795245891,
+   "offset": 9.234769701957703,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 0.4,
+     "min": 0,
+     "max": 1,
+     "of": 36,
+     "share": 0.011111111111111112
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 1.0,
+     "min": 1,
+     "max": 1,
+     "of": 36,
+     "share": 0.027777777777777776
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2012-2122": {
+   "threshold": 20.453771767508165,
+   "offset": 9.375295042991638,
+   "T-1": {
+    "attack": {
+     "mean": 4.0,
+     "min": 4,
+     "max": 4,
+     "of": 36,
+     "share": 0.1111111111111111
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 229,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 229,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 229,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 229,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 229,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2020-13942": {
+   "threshold": 38.23805415019264,
+   "offset": 9.588688135147095,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 1.6,
+     "min": 1,
+     "max": 3,
+     "of": 35,
+     "share": 0.045714285714285714
+    },
+    "control": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 227,
+     "share": 0.000881057268722467
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 35,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   }
+  },
+  "CWE-89-SQL-injection": {
+   "threshold": 27.408994566931398,
+   "offset": 10.346749782562256,
+   "T-1": {
+    "attack": {
+     "mean": 5.6,
+     "min": 5,
+     "max": 7,
+     "of": 36,
+     "share": 0.15555555555555556
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 23.8,
+     "min": 22,
+     "max": 25,
+     "of": 36,
+     "share": 0.6611111111111111
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 33.4,
+     "min": 32,
+     "max": 35,
+     "of": 36,
+     "share": 0.9277777777777777
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 6.4,
+     "min": 6,
+     "max": 7,
+     "of": 36,
+     "share": 0.17777777777777778
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2020-23839": {
+   "threshold": 24.7003506064843,
+   "offset": 23.3694748878479,
+   "T-1": {
+    "attack": {
+     "mean": 1.6,
+     "min": 0,
+     "max": 3,
+     "of": 36,
+     "share": 0.044444444444444446
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 18.0,
+     "min": 15,
+     "max": 21,
+     "of": 36,
+     "share": 0.5
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 28.4,
+     "min": 25,
+     "max": 34,
+     "of": 36,
+     "share": 0.7888888888888889
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 6.4,
+     "min": 6,
+     "max": 8,
+     "of": 36,
+     "share": 0.17777777777777778
+    },
+    "control": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 228,
+     "share": 0.0008771929824561404
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2014-0160": {
+   "threshold": 14.112744751222152,
+   "offset": 7.85177743434906,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 3.0,
+     "min": 2,
+     "max": 4,
+     "of": 36,
+     "share": 0.08333333333333333
+    },
+    "control": {
+     "mean": 0.6,
+     "min": 0,
+     "max": 1,
+     "of": 227,
+     "share": 0.0026431718061674008
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 6.0,
+     "min": 3,
+     "max": 8,
+     "of": 36,
+     "share": 0.16666666666666666
+    },
+    "control": {
+     "mean": 1.2,
+     "min": 0,
+     "max": 2,
+     "of": 227,
+     "share": 0.0052863436123348016
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 17.2,
+     "min": 14,
+     "max": 19,
+     "of": 227,
+     "share": 0.07577092511013216
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 227,
+     "share": 0.0
+    }
+   }
+  },
+  "Bruteforce_CWE-307": {
+   "threshold": 20.07734075340941,
+   "offset": 10.870867371559143,
+   "T-1": {
+    "attack": {
+     "mean": 1.0,
+     "min": 1,
+     "max": 1,
+     "of": 42,
+     "share": 0.023809523809523808
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 230,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 41.2,
+     "min": 41,
+     "max": 42,
+     "of": 42,
+     "share": 0.980952380952381
+    },
+    "control": {
+     "mean": 0.2,
+     "min": 0,
+     "max": 1,
+     "of": 230,
+     "share": 0.0008695652173913044
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 42.0,
+     "min": 42,
+     "max": 42,
+     "of": 42,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 230,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 3.0,
+     "min": 3,
+     "max": 3,
+     "of": 42,
+     "share": 0.07142857142857142
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 230,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 42,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 230,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2017-7529": {
+   "threshold": 20.15327793288932,
+   "offset": 9.456924200057983,
+   "T-1": {
+    "attack": {
+     "mean": 2.0,
+     "min": 2,
+     "max": 2,
+     "of": 36,
+     "share": 0.05555555555555555
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 219,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 219,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 36.0,
+     "min": 36,
+     "max": 36,
+     "of": 36,
+     "share": 1.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 219,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 2.0,
+     "min": 2,
+     "max": 2,
+     "of": 36,
+     "share": 0.05555555555555555
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 219,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 219,
+     "share": 0.0
+    }
+   }
+  },
+  "CVE-2020-9484": {
+   "threshold": 35.24524881500737,
+   "offset": 10.22476041316986,
+   "T-1": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-2": {
+    "attack": {
+     "mean": 1.2,
+     "min": 0,
+     "max": 2,
+     "of": 36,
+     "share": 0.03333333333333333
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "T-3": {
+    "attack": {
+     "mean": 10.6,
+     "min": 9,
+     "max": 12,
+     "of": 36,
+     "share": 0.29444444444444445
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-random": {
+    "attack": {
+     "mean": 1.0,
+     "min": 1,
+     "max": 1,
+     "of": 36,
+     "share": 0.027777777777777776
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   },
+   "I-best": {
+    "attack": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 36,
+     "share": 0.0
+    },
+    "control": {
+     "mean": 0.0,
+     "min": 0,
+     "max": 0,
+     "of": 228,
+     "share": 0.0
+    }
+   }
+  }
+ },
+ "recordings_with_never_seen_token": 484,
+ "recordings_with_operations": 544,
+ "attack_recordings_on_fallback_background": 4
+}
