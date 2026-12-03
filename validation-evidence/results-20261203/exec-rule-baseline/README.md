@@ -41,7 +41,7 @@ All rates:
 | On-off 10 s | 103/103 | 102/103 | 102/103 |
 
 RCA database of the run: 443 (workload, binary) pairs, none first seen in the normal tail. The table was still being written: the
-last new pair is 31 s before the tail starts and execs are logged to the end of the run. An alert-once rule on new binaries of the
+last new pair is from 30/11 06:34 (+07), at the end of the campaign, and execs are logged to the end of the run. An alert-once rule on new binaries of the
 whole container would have raised nothing in the tail.
 
 ## Registered reading
