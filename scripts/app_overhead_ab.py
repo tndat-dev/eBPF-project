@@ -6,6 +6,10 @@ Runs on k8s-master (.234) as dat, standard library only:
 An open-loop client sends 8 requests/s through the Istio ingress NodePort for the whole run while the probe is
 attached to / detached from the three workers in 300 s blocks (off-probe in odd rounds, probe-off in even rounds).
 Writes requests.jsonl (one line per request) and blocks.jsonl (one line per block, with worker CPU and memory).
+
+load-cost-v1 adds --rate (requests/s of the open loop) and --worker-unit: instead of the bare probe, the 'probe' condition
+starts the complete Pulse worker unit of a run (loader + scoring worker, as deployed) and stops it at the end of the block;
+--worker-status gives that run's STATUS.json path with {node} for the node name, read on the NFS to know the worker scores.
 """
 # Đo độ trễ request của ứng dụng có/không có probe (thiết kế app-overhead-v1; chi phí trên request chưa đo trong đồ án).
 import argparse
@@ -29,6 +33,10 @@ UNIT = 'pulse-app-overhead-probe'
 LOADER_ARGS = ''      # improvement-round-v1 D7: '--tokens grams' for the token probe
 MIN_AVAILABLE_KB = 4 << 20
 MAX_ERROR_SHARE = 0.20
+WORKER_UNIT = None    # load-cost-v1: the complete worker unit instead of the bare probe
+WORKER_STATUS = None  # its STATUS.json path on the NFS, with {node}
+NODE_NAMES = {'10.1.16.237': 'k8s-worker1.local', '10.1.16.238': 'k8s-worker4.local', '10.1.16.239': 'k8s-worker3.local'}
+WORKER_READY_SECONDS = 120
 
 
 class Lab:
@@ -65,7 +73,28 @@ def precheck(lab, host):
     return units == 0 and loaders == 0
 
 
+def worker_status(host):
+    try:
+        return json.loads(Path(WORKER_STATUS.format(node=NODE_NAMES[host])).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def attach_worker(lab, host):
+    """Start the worker unit; ready once its STATUS reports a new segment running (models loaded, loader attached)."""
+    before = worker_status(host).get('current_segment'); t0 = time.time()
+    lab.run(host, f'systemctl reset-failed {WORKER_UNIT} 2>/dev/null; systemctl start {WORKER_UNIT}', root=True)
+    while time.time() - t0 < WORKER_READY_SECONDS:
+        st = worker_status(host)
+        if st.get('state') == 'running' and st.get('current_segment') != before and st.get('updated_at_unix', 0) > t0:
+            return True
+        time.sleep(2)
+    return False
+
+
 def attach(lab, host):
+    if WORKER_UNIT:
+        return attach_worker(lab, host)
     lab.run(host, f'systemctl reset-failed {UNIT} 2>/dev/null; systemd-run --unit={UNIT} --property=CPUAccounting=yes '
                   f'--property=StandardOutput=null {LOADER} --object {OBJECT} '
                   f'--allow-cgroup-file /run/sentinel-pulse/allowed-cgroups --interval-ms 500 {LOADER_ARGS}', root=True)
@@ -73,10 +102,17 @@ def attach(lab, host):
     return lab.run(host, f'systemctl is-active {UNIT}')[1] == 'active'
 
 
+def unit_cpu(lab, host):
+    """CPU nanoseconds used so far by the worker unit (loader child included)."""
+    out = lab.run(host, f'systemctl show -p CPUUsageNSec --value {WORKER_UNIT}')[1]
+    return int(out) if out.isdigit() else None
+
+
 def detach(lab, host):
-    """Stop the probe unit; returns its CPU nanoseconds (None when it was not running)."""
-    _, out = lab.run(host, f'systemctl show -p CPUUsageNSec --value {UNIT}; systemctl stop {UNIT} 2>/dev/null; '
-                           f'systemctl reset-failed {UNIT} 2>/dev/null; true', root=True)
+    """Stop the probe (or worker) unit; returns its CPU nanoseconds (None when it was not running)."""
+    unit = WORKER_UNIT or UNIT
+    _, out = lab.run(host, f'systemctl show -p CPUUsageNSec --value {unit}; systemctl stop {unit} 2>/dev/null; '
+                           f'systemctl reset-failed {unit} 2>/dev/null; true', root=True, timeout=150)
     first = out.splitlines()[0] if out else ''
     return int(first) if first.isdigit() else None
 
@@ -139,9 +175,16 @@ def main():
     ap.add_argument('--loader', help='loader path on the workers (default: the matched probe of app-overhead-v1)')
     ap.add_argument('--object', help='BPF object path on the workers')
     ap.add_argument('--loader-args', default='', help="extra loader arguments, e.g. '--tokens grams'")
+    ap.add_argument('--rate', type=float, default=8.0, help='open-loop requests per second (load-cost-v1 levels)')
+    ap.add_argument('--threads', type=int, default=32)
+    ap.add_argument('--worker-unit', help='complete worker unit started in the probe condition (load-cost-v1)')
+    ap.add_argument('--worker-status', help='STATUS.json path of that run on the NFS, with {node}')
     a = ap.parse_args()
-    global LOADER, OBJECT, LOADER_ARGS
+    global LOADER, OBJECT, LOADER_ARGS, WORKER_UNIT, WORKER_STATUS
     LOADER, OBJECT, LOADER_ARGS = a.loader or LOADER, a.object or OBJECT, a.loader_args
+    WORKER_UNIT, WORKER_STATUS = a.worker_unit, a.worker_status
+    if bool(WORKER_UNIT) != bool(WORKER_STATUS):
+        ap.error('--worker-unit and --worker-status go together')
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))   # systemctl stop -> finally detaches the probe
     lab = Lab(a.credential); a.output.mkdir(parents=True, exist_ok=True)
     blocks = open(a.output / 'blocks.jsonl', 'a')
@@ -149,8 +192,9 @@ def main():
         blocks.write(json.dumps(dict(row, at=time.time())) + '\n'); blocks.flush()
     if not all(lab.each(lambda h: precheck(lab, h)).values()):
         log(event='refused', reason='a live worker, the collector or a Pulse loader is active'); sys.exit(3)
-    client = Client(a.output / 'requests.jsonl')
-    log(event='start', rounds=a.rounds, block_seconds=a.block_seconds, rate=client.rate, endpoints=ENDPOINTS, workers=WORKERS)
+    client = Client(a.output / 'requests.jsonl', rate=a.rate, threads=a.threads)
+    log(event='start', rounds=a.rounds, block_seconds=a.block_seconds, rate=client.rate, endpoints=ENDPOINTS, workers=WORKERS,
+        worker_unit=WORKER_UNIT, loader=None if WORKER_UNIT else LOADER)
     client.thread.start()
     try:
         time.sleep(a.warmup_seconds)
@@ -162,9 +206,19 @@ def main():
                     log(event='stopped', reason='MemAvailable below 4 GiB', hosts=low); return
                 if cond == 'probe' and not all(lab.each(lambda h: attach(lab, h)).values()):
                     log(event='stopped', reason='probe did not start on every worker'); return
+                if WORKER_UNIT:   # load-cost-v1: CPU counted from the moment every worker scores to the block end,
+                    before = lab.each(lambda h: node_state(lab, h))   # so start-up and segment sealing stay out
+                    cpu0 = lab.each(lambda h: unit_cpu(lab, h)) if cond == 'probe' else None
                 start = time.time(); time.sleep(a.block_seconds); end = time.time()
-                cpu_ns = lab.each(lambda h: detach(lab, h)) if cond == 'probe' else None
-                after = lab.each(lambda h: node_state(lab, h))
+                if WORKER_UNIT:
+                    after = lab.each(lambda h: node_state(lab, h))
+                    cpu_ns = None
+                    if cond == 'probe':
+                        cpu1 = lab.each(lambda h: unit_cpu(lab, h)); lab.each(lambda h: detach(lab, h))
+                        cpu_ns = {h: None if cpu0[h] is None or cpu1[h] is None else cpu1[h] - cpu0[h] for h in WORKERS}
+                else:
+                    cpu_ns = lab.each(lambda h: detach(lab, h)) if cond == 'probe' else None
+                    after = lab.each(lambda h: node_state(lab, h))
                 errors = client.flush_errors(start, end - client.timeout)
                 log(event='block', round=rnd, condition=cond, start=start, end=end, probe_cpu_ns=cpu_ns,
                     nodes={h: dict(busy=after[h]['busy'] - before[h]['busy'], total=after[h]['total'] - before[h]['total'],

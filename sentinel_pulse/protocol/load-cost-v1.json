@@ -1,0 +1,78 @@
+{
+ "schema": "sentinel-pulse-load-cost-v1",
+ "registered_at": "2026-12-04T01:56+07:00",
+ "registered_before": "any request-latency or CPU measurement with Pulse at these load levels, and any read of the final run's decisions for scoring delay against events. Seen before: app-overhead-v1 at 8 requests/s with the bare probe (D7, 19/11: p95 +5.7 %), and a probe-off capacity check of 04/12 01:46-01:54 (+07), 60 s per rate, listed in capacity_check",
+ "owner_decision": "03/12 'ok process all', item 5 (cost against load); the Falco part is paused with item 3. 04/12: 'Làm mục 5 đo chi phí theo mức tải'",
+ "question": "how do the request latency the user sees, the node CPU and Pulse's own CPU change with load, when the complete Pulse worker runs (probe, loader, scoring worker writing decisions and tokens), not the bare probe?",
+ "capacity_check": {
+  "client": "scripts/app_overhead_ab.py Client, probe off, background generators off, threads 512",
+  "results": [
+   {
+    "rate": 8,
+    "n": 441,
+    "errors": 0,
+    "p50_ms": 45.0,
+    "p95_ms": 304.3,
+    "p99_ms": 396.9
+   },
+   {
+    "rate": 16,
+    "n": 881,
+    "errors": 0,
+    "p50_ms": 58.3,
+    "p95_ms": 370.4,
+    "p99_ms": 512.7
+   },
+   {
+    "rate": 32,
+    "n": 1761,
+    "errors": 52,
+    "p50_ms": 26.2,
+    "p95_ms": 494.3,
+    "p99_ms": 716.0
+   },
+   {
+    "rate": 64,
+    "n": 3521,
+    "errors": 1248,
+    "p50_ms": 9.0,
+    "p95_ms": 4360.6,
+    "p99_ms": 4897.3
+   },
+   {
+    "rate": 128,
+    "n": 7041,
+    "errors": 3398,
+    "p50_ms": 9.2,
+    "p95_ms": 262.7,
+    "p99_ms": 3489.8
+   }
+  ],
+  "reading": "/api/products/ is rate-limited by the application (HTTP 429 from 32 requests/s of the mix, i.e. 8 per second on each products endpoint) and times out at 64; / and /api/health/ stay fast to 128"
+ },
+ "conditions": {
+  "off": "no Pulse loader or worker on any worker node (the cgroup resolver keeps running, as in every run)",
+  "pulse": "the worker unit pulse-matched-worker-pulse-cost-load-1204 on the three workers, from a CONFIG copied from pulse-live-diurnal-final-1128 with only run_id, output, stream_root, seconds and created_at changed: source snapshot runtime-da78519-20261128, probe pulse-tokens-prog-bee57bf, models pulse-live-burst-fit-1128 with S1a + A6, decisions to the local disk and the NFS, tokens to the NFS. Bridge, RCA and Alertmanager do not run (they sit on k8s-master, not on the nodes of the application)"
+ },
+ "levels": {
+  "rates": [
+   8,
+   16,
+   24
+  ],
+  "order": "8, then 16, then 24, one after the other",
+  "mix": "app-overhead-v1: /, /api/health/, /api/products/, /api/products/?page=1 in turn, through the Istio ingress NodePort 31088 of the three workers in turn, open loop, 256 threads, 5 s timeout",
+  "background": "the AIMS traffic generators stay off; the client is the only controlled load (the application's own jobs, Kafka, operators run as always)",
+  "saturated": "a level whose off blocks have more than 1 % failed requests is reported as saturated and left out of statements about the trend"
+ },
+ "design": "per level: 60 s warm-up, then 8 rounds of one 300 s block per condition, order off-pulse in odd rounds and pulse-off in even rounds. A pulse block starts once every worker's STATUS reports a new segment running (at most 120 s, otherwise the level stops); node CPU and the worker unit's CPU are read at the block start and end, before the unit is stopped, so start-up and segment sealing are excluded. Requests scheduled in the first 30 s of a block, and in its last 5 s, are discarded",
+ "metrics": {
+  "primary": "per level and per endpoint (4): paired ratio pulse/off of the block p95, median over rounds - 1, percentile bootstrap 95 % CI over rounds (10,000 draws)",
+  "secondary": "the same for p50 and p99 and for all requests together, with the median added ms; error share per condition; busy cores added per node (pulse minus off, /proc/stat, 24 cores); the worker unit's cores per node (CPUUsageNSec over the block, loader included); events scored per second per node and scoring delay p50/p95 (preview_emitted_at - window_end) in the pulse blocks",
+  "frames": "on pulse-live-diurnal-final-1128 (all segments of the three workers): per frame (node, window end) the events scored in its token windows and the delay from the window end to its last scored window; ten bins by events per frame (frames, median windows, delay p50 and p95), and the least-squares slope in ms per 10,000 events"
+ },
+ "reading": "descriptive, no pass mark. The added latency of a level is called 'below 5 %' only when the upper CI bound of the primary metric is below +5 % for all four endpoints. A cost is said to grow with load only when the 24 requests/s point estimate lies above the upper CI bound of the 8 requests/s point (all requests, p95), and the worker CPU only when its median at 24 exceeds every 8 requests/s block",
+ "safety": "app_overhead_ab.py refuses to start while any Pulse worker or loader is active; stops when a block has more than 20 % failed requests or a node has less than 4 GiB available; the worker unit is stopped on every exit path; afterwards the units and their configs are removed from the workers and no live system changes",
+ "limits": "one application with a rate limiter on its products endpoint, so the highest level is 24 requests/s of this mix; the client runs on k8s-master; three levels, one after the other, so time of day is confounded with level; no background generators, unlike a live run; bridge and RCA cost is not measured (they run on the master); the Falco comparison is paused",
+ "code": "scripts/load_cost_run.sh (steps), scripts/app_overhead_ab.py --worker-unit (runner), scripts/analysis/load_cost.py (analysis, tests/test_load_cost.py)"
+}
