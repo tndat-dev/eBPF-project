@@ -785,6 +785,40 @@ Lệnh vận hành khác & 131/138 & 0/138 & 131/138 & 131/138 \\
   \textbf{Trạng thái:} đây là kết quả đo offline trên bản ghi của lượt, không phải một phần của đường cảnh báo đã chạy live. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}b3\_\allowbreak{}audit.py}.
 \end{itemize}
 
+\subsection{Luật tên chương trình trong phiên exec, không cần mô hình}\label{sec:rule-exec}
+
+Mọi tấn công của campaign vào container qua \texttt{kubectl exec}, nên câu hỏi tự nhiên là một luật đơn giản có làm được như mô hình không. Protocol \texttt{exec-\allowbreak{}rule-\allowbreak{}baseline-\allowbreak{}v1} (đăng ký 03/12, trước mọi số của luật, sau khi đã biết kết quả của mô hình) chấm ba luật trên đúng các trial của lượt \texttt{pulse-\allowbreak{}live-\allowbreak{}diurnal-\allowbreak{}final-\allowbreak{}1128}. \textbf{E1:} cửa sổ kích hoạt khi phiên exec chạy một chương trình chưa học của workload đó. \textbf{E2:} như E1 nhưng dùng một danh sách chung cho cả cụm. \textbf{E0:} cửa sổ có bất kỳ sự kiện nào của phiên exec, không học gì. Danh sách học từ hai capture normal 1124 và sale-1127: 21 workload, 15 tên chương trình. Luật không được thêm vào hệ thống. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}exec\_\allowbreak{}rule\_\allowbreak{}baseline.py}; biên nhận \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261203/\allowbreak{}exec-\allowbreak{}rule-\allowbreak{}baseline/}.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.36\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.19\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.15\linewidth-2\tabcolsep\relax}@{}}
+\caption{Lượt live cuối, tập chính (6, 12, 24 lần/s): đường cảnh báo và ba luật exec không dùng mô hình.}\label{tab:rule-exec}\\
+\toprule\noalign{}
+Khoảng & Đường cảnh báo (S1a + A6) & E1 & E2 & E0 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Tấn công (fixture) & 311/311 & 306/311 & 306/311 & 311/311 \\
+Control idle & 0/311 & 0/311 & 0/311 & 191/311 \\
+Binary vô hại bị gắn cờ & 311/311 & 310/311 & 310/311 & 311/311 \\
+Lệnh quản trị bị gắn cờ & 209/282 & 156/282 & 117/282 & 282/282 \\
+Tấn công bằng tool của image & 298/311 & 296/311 & 296/311 & 311/311 \\
+Event-generator & 235/237 & 234/237 & 234/237 & 236/237 \\
+p95 kernel → hết cửa sổ & 0,48 s & 0,46 s & 0,46 s & 0,43 s \\
+Gánh (đợt/replica-giờ) & 0,349 & 0 & 0 & 1,44 \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Theo cách đọc đã đăng ký, luật không ngang hệ thống, nhưng rất sát.} Protocol đòi recall không kém đường cảnh báo quá 1 điểm, control $\leq$ 5\% và gánh không cao hơn. Control và gánh đạt; recall của E1 và E2 kém 5/311 = 1,6 điểm (98,4\% {[}96,3; 99,3{]} so với 100\% {[}98,8; 100{]}) nên điều kiện không đạt. Ở mọi tốc độ, E1 và E2 bắt 722/728, đường cảnh báo 728/728. Nguyên nhân của 5 trial bị bỏ lỡ chưa được xem xét.
+\item
+  \textbf{Luật nhẹ hơn cho người trực:} không đợt nào trên 12,8 giờ đuôi normal, và gắn cờ ít lệnh quản trị hơn (mọi tốc độ: E1 365/662, E2 267/662, đường cảnh báo 490/662). Binary vô hại vẫn bị gắn cờ gần hết, như với mô hình.
+\item
+  \textbf{Điều này nói gì về mô hình} (nhận định viết sau khi có số, không thuộc protocol): recall trên cụm là bằng chứng yếu cho việc \emph{cần} mô hình, vì với tấn công vào qua exec, một tên chương trình lạ đã đủ ở hầu hết trial. Luật chỉ thấy phiên exec và chỉ theo tên, nên theo thiết kế nó không thấy tấn công trong process đang chạy của dịch vụ; campaign không có trial loại đó. Bằng chứng chính cho mô hình là LID-DS (mục~\ref{sec:lidds}, \ref{sec:model-vs-rule}), nơi exploit đi qua process của dịch vụ. Lượt live cho thấy hệ thống chạy được trên cụm, độ trễ và gánh của nó.
+\item
+  \textbf{Giới hạn của so sánh:} luật học từ ít dữ liệu hơn mô hình của phiên (capture 1121 và 1119 không ghi tên chương trình), và gánh bằng 0 chỉ đo trên một đoạn đuôi 12,8 giờ. E0 cho thấy chỉ nhìn ``có phiên exec'' là không đủ: 191/311 control idle bị gắn cờ; exec probe của kubelet cũng mang nhãn phiên exec.
+\end{itemize}
+
 \section{RQ5: chi phí}\label{sec:overhead}
 
 \textbf{Microbenchmark syscall.} Protocol \texttt{token-\allowbreak{}probe-\allowbreak{}overhead-\allowbreak{}v1} (amendment 2) chạy benchmark cùng lúc trên ba worker, 5 vòng, xoay thứ tự điều kiện mỗi vòng, và lấy trung vị ns mỗi thao tác. Bảng so probe đang dùng với lúc không có probe:

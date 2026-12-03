@@ -279,6 +279,44 @@ idle controls and gives 6.44 episodes per replica-hour against 0.36. Almost ever
 including the kubelet's exec probes in an idle container. Control and burden fail the registered levels, so the rule is
 not adopted; on the fixtures, which use catalogue calls, its recall is circular and not a result.
 
+\paragraph{A rule without a model.} Every campaign attack enters through \texttt{kubectl exec}, so we asked how far a rule
+without a model gets. A protocol registered before any number of the rule, but after the model's results were known,
+scores three rules on the trials of a later 50\,h live run (same campaign design, a load that follows the hour of the
+day), next to the alert path of that run, which scores the native part of a window with the workload's model and the
+session part with one pooled model. E1 fires when an exec session runs a program name not learnt for that workload, E2 uses one
+learnt list for the cluster, and E0 fires on any session event. The lists come from two normal captures (21 workloads,
+15 names). \Cref{tab:exec-rule} gives the primary set. The registered condition for ``the rule equals the system''
+allowed one point of recall: E1 and E2 miss it by a small margin (5/311, 1.6 points; over all rates 722/728 against
+728/728) and meet the control and burden conditions, with no episode in 12.8\,h of normal traffic and fewer operator
+commands flagged (all rates: 365/662 and 267/662 against 490/662). We did not examine the five missed trials. We read
+this, after seeing the numbers, as a limit of the live campaign: its recall is weak evidence that a model is needed,
+because an unknown program name in an exec session is enough in most trials. The rule sees only exec sessions and only
+names, so by construction it cannot see an attack inside a running service process, and no campaign trial is of that
+kind. The evidence for the model is LID-DS, where exploits run through the service's own processes; the live runs show
+that the system works on a cluster, its latency and its burden. Two captures of the session model carry no program
+names, so the rule learnt from less data.
+
+\begin{table}[t]
+\centering\small
+\caption{Alert path and three exec rules without a model, primary set (6, 12, 24/s) of the diurnal run.}
+\label{tab:exec-rule}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Alert path & E1 & E2 & E0 \\
+\midrule
+Attacks (fixtures) & 311/311 & 306/311 & 306/311 & 311/311 \\
+Idle control & 0/311 & 0/311 & 0/311 & 191/311 \\
+Harmless binary flagged & 311/311 & 310/311 & 310/311 & 311/311 \\
+Operator command flagged & 209/282 & 156/282 & 117/282 & 282/282 \\
+Living off the land & 298/311 & 296/311 & 296/311 & 311/311 \\
+Event generator & 235/237 & 234/237 & 234/237 & 236/237 \\
+p95 latency (s) & 0.48 & 0.46 & 0.46 & 0.43 \\
+Episodes/replica-hour & 0.349 & 0 & 0 & 1.44 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \subsection{RQ5: cost, alert latency and RCA}\label{sec:eval-cost}
 
 \begin{table}[t]

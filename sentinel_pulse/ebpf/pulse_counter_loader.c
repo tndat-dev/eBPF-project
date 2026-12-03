@@ -69,7 +69,8 @@ static int contains(const uint64_t *values, size_t count, uint64_t candidate)
 /* Bản sao danh sách cgroup đích: drain_grams chỉ in gram của cgroup còn trong allow-list (is_target). */
 static uint64_t *token_targets;
 static size_t token_target_count;
-
+//Khi refresh_targets đọc xong file allow-list
+//nó gọi remember_targets(desired, count) để đồng bộ danh sách đích cho phần xử lý token.
 static void remember_targets(const uint64_t *ids, size_t count)
 {
     uint64_t *copy = malloc(count * sizeof(*copy));
@@ -94,6 +95,7 @@ static int refresh_targets(int map_fd, const char *path, int cpu_count)
     void *per_cpu = calloc((size_t)cpu_count, stride);
     if (!desired || !per_cpu) { fclose(handle); free(desired); free(per_cpu); return -ENOMEM; }
     char line[128];
+    //Đọc từng dòng và lọc cgroup_id hợp lệ
     while (fgets(line, sizeof(line), handle)) {
         char *end = NULL;
         errno = 0;

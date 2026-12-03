@@ -50,6 +50,27 @@
 | `limits-benign-session` | thesis/chapters/discussion.tex | từ 0,47 xuống 0,35 đợt/replica-giờ, nhưng binary vô hại vẫn bị gắn cờ 728/728 và lệnh quản trị 490/662 (428/662 khi chấm cả cửa sổ) | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
 | `limits-benign-b2` | thesis/chapters/discussion.tex | binary vô hại 728/728, lệnh quản trị 507/662, gánh 0,79 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
 | `conclusion-benign` | thesis/chapters/conclusion.tex | lượt cuối (mọi tốc độ): 728/728 và 490/662 | `results-20261201/pulse-live-diurnal-final-1128/session-stream.json.gz` | có |
+| `exec-rule-attack` | thesis/chapters/evaluation.tex | Tấn công (fixture) & 311/311 & 306/311 & 306/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-attack-paper` | paper/latex/sections/evaluation.tex | Attacks (fixtures) & 311/311 & 306/311 & 306/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-control` | thesis/chapters/evaluation.tex | Control idle & 0/311 & 0/311 & 0/311 & 191/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-control-paper` | paper/latex/sections/evaluation.tex | Idle control & 0/311 & 0/311 & 0/311 & 191/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-benign` | thesis/chapters/evaluation.tex | Binary vô hại bị gắn cờ & 311/311 & 310/311 & 310/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-benign-paper` | paper/latex/sections/evaluation.tex | Harmless binary flagged & 311/311 & 310/311 & 310/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-admin` | thesis/chapters/evaluation.tex | Lệnh quản trị bị gắn cờ & 209/282 & 156/282 & 117/282 & 282/282 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-admin-paper` | paper/latex/sections/evaluation.tex | Operator command flagged & 209/282 & 156/282 & 117/282 & 282/282 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-lotl` | thesis/chapters/evaluation.tex | Tấn công bằng tool của image & 298/311 & 296/311 & 296/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-lotl-paper` | paper/latex/sections/evaluation.tex | Living off the land & 298/311 & 296/311 & 296/311 & 311/311 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-eventgen` | thesis/chapters/evaluation.tex | Event-generator & 235/237 & 234/237 & 234/237 & 236/237 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-eventgen-paper` | paper/latex/sections/evaluation.tex | Event generator & 235/237 & 234/237 & 234/237 & 236/237 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-burden` | thesis/chapters/evaluation.tex | Gánh (đợt/replica-giờ) & 0,349 & 0 & 0 & 1,44 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-burden-paper` | paper/latex/sections/evaluation.tex | Episodes/replica-hour & 0.349 & 0 & 0 & 1.44 \\ | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-latency` | thesis/chapters/evaluation.tex | p95 kernel → hết cửa sổ & 0,48 s & 0,46 s & 0,46 s & 0,43 s | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-latency-paper` | paper/latex/sections/evaluation.tex | p95 latency (s) & 0.48 & 0.46 & 0.46 & 0.43 | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-all` | thesis/chapters/evaluation.tex | E1 và E2 bắt 722/728, đường cảnh báo 728/728 | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-admin` | thesis/chapters/evaluation.tex | E1 365/662, E2 267/662, đường cảnh báo 490/662 | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-all-paper` | paper/latex/sections/evaluation.tex | over all rates 722/728 against | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-admin-paper` | paper/latex/sections/evaluation.tex | (all rates: 365/662 and 267/662 against 490/662) | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
+| `exec-rule-limits` | thesis/chapters/discussion.tex | đạt 306/311 trên tập chính của lượt cuối, so với 311/311 | `results-20261203/exec-rule-baseline/exec-rule.json` | có |
 | `rca-tree-recall` | thesis/chapters/evaluation.tex | ở 786/846 case (92,9\%); ngoài peak và burst là 695/701. Khi có mặt, process đó luôn nối được tới container runtime (786/786) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
 | `rca-tree-precision` | thesis/chapters/evaluation.tex | 6,7\% theo trung vị, 3,5\% khi gộp; tính theo sự kiện và kết nối là 1,7\% và 1,4\% | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
 | `rca-tree-condense` | thesis/chapters/evaluation.tex | (0,60 sự kiện mỗi node) | `results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz` | có |
