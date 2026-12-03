@@ -1,0 +1,43 @@
+{
+ "schema": "sentinel-pulse-token-baseline-v2",
+ "registered_at": "2026-12-03T17:29+07:00",
+ "supersedes": "token-baseline-v1 and its amendments (withdrawn 02/12 before any baseline was scored); parameters kept unless named here",
+ "owner_decision": "03/12: 'ok process all' (paper evidence list, item 2)",
+ "registered_before": "any score of STIDE, BoSC-IF, AE or an LSTM under this protocol",
+ "seen_before": [
+  "t3 on every split (529/544 and 5 false alarms on development)",
+  "the q4 result of token-design-study-v1 (rule of unseen 4-grams of tokens)",
+  "the development result of a large LSTM in 11/2026"
+ ],
+ "question": "how does t3 compare with the published families of syscall anomaly detectors on the same recordings, split and threshold rule, and how much of the difference comes from the tokens (return values) and how much from the model?",
+ "data": "6-gram caches of token-design-study-v1. Stage 1: LID-DS 2021 development. Stage 2: LID-DS 2021 official, with the settings below and no change after stage 1, on 6-gram official caches built with lidds_token_cache.py --part official --n 6. Stage 2 is run whatever stage 1 shows",
+ "arms": {
+  "t3": "reference and gate: lidds_poisoning.evaluate at k = 0",
+  "STIDE": "per-thread syscall-name 6-grams of the learning recordings; window score = number of 6-grams (with multiplicity) never learnt; 5-fold cross-fit",
+  "BoSC-IF": "syscall-name histogram of the window, Isolation Forest (200 trees, scikit-learn defaults, random_state 0); 5-fold cross-fit",
+  "AE": "the histogram as log(1 + count), autoencoder input-64-16-64-input, ReLU, Adam 1e-3, batch 256, 20 epochs, seed 0; score = squared error; learns training recordings, held-out = validation recordings",
+  "LSTM-names": "next-syscall model on syscall-name 6-grams (last event from up to five earlier ones of the thread): embedding 32, one layer of 64 cells, Adam 1e-3, batch 512, 3 epochs over at most 200,000 distinct grams drawn with their counts as weights, seed 0; a token not learnt has its own class; window score = mean of the 3 highest -log p with multiplicity; learns training recordings, held-out = validation recordings",
+  "LSTM-tokens": "the same on the select1f tokens of t3",
+  "t3-names": "t3 with syscall names only (no errno, open, size information)",
+  "STIDE-tokens": "STIDE on the select1f tokens, 6-grams"
+ },
+ "thresholds": {
+  "gumbel": "as t3: moment Gumbel on the held-out maxima without the top 0.5 %, alpha' 0.0003, per scenario",
+  "max": "the highest held-out maximum of the scenario (rule of the LID-DS library)",
+  "budget": "descriptive: alpha' of the Gumbel rule swept over 400 levels of 1e-8..0.5, one level for all scenarios; best detection with at most 3, 5, 12, 34 false-alarm recordings (development) and at most the t3 count (both stages). It uses the test labels for every arm and is an upper bound for each"
+ },
+ "gate": "t3 must give 529/544 and 5 false alarms on development; on official it must give 1236/1271 and 15/7938 false alarms (validation-evidence/results-20261119/improvement-round/improvement-official2021.json). Otherwise no other number of that stage is reported",
+ "reported": "detected, false-alarm recordings, p95 latency, pooled and per scenario, for every arm and threshold; wall time per arm (CPU). Paired bootstrap over recordings is not used: the counts and their Wilson intervals are",
+ "reading": "if an arm detects within 1 percentage point of t3 at no more false alarms (gumbel or max rule) on official, the paper says that the model is not better than that arm and names what t3 has beyond it (cost, per-window latency), if anything",
+ "limits_known_before": [
+  "the context is at most five earlier events; a deep model with longer context is not tested",
+  "0.5 s windows and the recording metric are ours; published numbers of these methods use other windows",
+  "the LSTM is a reimplementation in the form of the LID-DS library's next-syscall model, not its code",
+  "AE and LSTM have fewer held-out recordings than the cross-fitted arms"
+ ],
+ "rules": [
+  "no parameter is changed after a score is seen",
+  "an arm stopped by a resource limit is reported as not finished, not dropped"
+ ],
+ "code": "scripts/analysis/lidds_baselines.py"
+}
