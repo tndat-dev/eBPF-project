@@ -707,7 +707,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="5. Tổng quan tới phần ML" id="page-5-ml">
-    <mxGraphModel dx="977" dy="627" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1000" background="#FFFFFF" math="0" shadow="0">
+    <mxGraphModel dx="1177" dy="755" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1720" pageHeight="1000" background="#FFFFFF" math="0" shadow="0">
       <root>
         <mxCell id="ml-0" />
         <mxCell id="ml-1" parent="ml-0" />
@@ -718,13 +718,10 @@
           <mxGeometry height="22" width="1680" x="20" y="40" as="geometry" />
         </mxCell>
         <mxCell id="ml-4" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#326CE5;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=13;fontColor=#326CE5;container=0;" value="Cụm Kubernetes của lab: 6 VM trên ESXi · Ubuntu 24.04 · kernel 6.8.0 · Kubernetes v1.34 · Cilium · Istio ambient" vertex="1">
-          <mxGeometry height="770" width="1235" x="20" y="75" as="geometry" />
+          <mxGeometry height="770" width="880" x="20" y="75" as="geometry" />
         </mxCell>
         <mxCell id="ml-5" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#6C8EBF;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#6C8EBF;container=0;" value="Mỗi worker (×3): k8s-worker1 .237 · k8s-worker4 .238 · k8s-worker3 .239" vertex="1">
           <mxGeometry height="700" width="800" x="40" y="110" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-6" parent="ml-1" style="aspect=fixed;sketch=0;html=1;dashed=0;whitespace=wrap;fillColor=#2875E2;strokeColor=#ffffff;points=[];shape=mxgraph.kubernetes.icon;prIcon=node;verticalLabelPosition=bottom;verticalAlign=top;fontSize=9;" value="" vertex="1">
-          <mxGeometry height="39" width="40" x="785" y="116" as="geometry" />
         </mxCell>
         <mxCell id="ml-7" parent="ml-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFE6CC;opacity=35;strokeColor=#D79B00;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="namespace production: ứng dụng AIMS (21 workload, khoảng 80 pod)" vertex="1">
           <mxGeometry height="115" width="770" x="55" y="150" as="geometry" />
@@ -754,15 +751,15 @@
           <mxGeometry height="40" width="86" x="719" y="175" as="geometry" />
         </mxCell>
         <mxCell id="ml-16" parent="ml-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=10;fontColor=#555555;" value="Mỗi container là một cgroup: Pulse dựng token theo cgroup và thread, không sửa ứng dụng hay pod." vertex="1">
-          <mxGeometry height="36" width="740" x="68" y="222" as="geometry" />
+          <mxGeometry height="36" width="740" x="120" y="217" as="geometry" />
         </mxCell>
         <mxCell id="ml-17" parent="ml-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#FFF2CC;opacity=35;strokeColor=#D6B656;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="Kernel Linux 6.8 (eBPF, BTF)" vertex="1">
           <mxGeometry height="160" width="770" x="55" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="ml-18" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Probe eBPF của Pulse&lt;/b&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;br&gt;Hook--&amp;gt;map: trạng thái thread, 4-gram theo (cgroup, cửa sổ, dòng dõi)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/pulse_counter.bpf.c,&lt;br&gt;pulse_tokens.bpf.h, pulse_token_ids.h&lt;/i&gt;&lt;/font&gt;" vertex="1">
+        <mxCell id="ml-18" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Probe eBPF của Pulse&lt;/b&gt;&lt;font style=&quot;font-size:9px&quot;&gt;&lt;br&gt;Hook--&amp;gt;map BPF: trạng thái thread, 4-gram&lt;/font&gt;" vertex="1">
           <mxGeometry height="120" width="300" x="70" y="305" as="geometry" />
         </mxCell>
-        <mxCell id="ml-19" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Allow-list cgroup&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Đọc file&amp;nbsp;/run/sentinel-pulse/allowed-cgroups được truyền vào bằng arguments&lt;br&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size:9px&quot;&gt;map pulse_cgroups: chỉ cgroup production được theo dõi; cgroup khác thoát sau một lần tra map&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/&lt;br&gt;pulse_counter.bpf.c (map pulse_cgroups); nạp: pulse_counter_loader.c (refresh_targets)&lt;/i&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="ml-19" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Allow-list cgroup&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Đọc file&amp;nbsp;/run/sentinel-pulse/allowed-cgroups được truyền vào bằng arguments&lt;br&gt;&lt;/font&gt;&lt;div&gt;&lt;font style=&quot;font-size:9px&quot;&gt;map pulse_cgroups: chỉ cgroup production được theo dõi; cgroup khác thoát sau một lần tra&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="120" width="410" x="400" y="305" as="geometry" />
         </mxCell>
         <mxCell id="ml-20" parent="ml-1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#DAE8FC;opacity=35;strokeColor=#6C8EBF;dashed=1;verticalAlign=top;align=right;spacingRight=8;fontStyle=3;fontSize=11;fontColor=#555555;" value="User space của worker (unit systemd)" vertex="1">
@@ -771,41 +768,23 @@
         <mxCell id="ml-21" edge="1" parent="ml-1" source="ml-22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="ml-24" value="">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="ml-22" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6488BF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Loader (pulse_counter_tokens_loader)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Băm SHA-256 (kiểm tính toàn vẹn); mỗi 0,5 s: dòng token_grams cho mỗi (cgroup, cửa sổ đã đóng)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/ebpf/pulse_counter_loader.c&lt;/i&gt;&lt;/font&gt;" vertex="1">
+        <mxCell id="ml-22" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6488BF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Loader&amp;nbsp;&lt;/b&gt;&lt;div&gt;&lt;font style=&quot;font-size:9px&quot;&gt;Băm SHA-256 (kiểm tính toàn vẹn); mỗi 0,5 s: dòng token_grams cho mỗi (cgroup, cửa sổ đã đóng)&lt;/font&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="100" width="300" x="70" y="480" as="geometry" />
         </mxCell>
-        <mxCell id="ml-23" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;sentinel-pulse-resolver (lặp vô hạn)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;pod UID → container → cgroup → phiên bản workload&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;ghi vào file /run/sentinel-pulse/allowed-cgroups&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/collector/cgroup_resolver.py; unit: sentinel_pulse/systemd/&lt;br&gt;sentinel-pulse-resolver.service&lt;/i&gt;&lt;/font&gt;&lt;/div&gt;" vertex="1">
+        <mxCell id="ml-23" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Resolver (unit systemd)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;pod UID → container → cgroup → phiên bản workload&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;ghi vào file /run/sentinel-pulse/allowed-cgroups&lt;/font&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="100" width="410" x="400" y="480" as="geometry" />
         </mxCell>
-        <mxCell id="ml-24" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=6;spacingLeft=6;" value="&lt;b&gt;Worker chấm điểm (pipeline/live_worker.py)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;&lt;br&gt;&lt;b&gt;input:&lt;/b&gt; token_grams của loader (4-gram mỗi cgroup, cửa sổ 0,5 s, phần native và phần session), cgroups.json, mô hình và ngưỡng đã khoá SHA-256&lt;br&gt;&lt;br&gt;&lt;b&gt;output:&lt;/b&gt; decision của mỗi cửa sổ: điểm, ngưỡng, có báo hay không, luồng gây báo (native hay session)&lt;br&gt;&lt;br&gt;&lt;/font&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/live_worker.py, sentinel_pulse/detector/token_model.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="175" width="530" x="70" y="605" as="geometry" />
+        <mxCell id="ml-24" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=6;spacingLeft=6;" value="&lt;b&gt;Worker chấm điểm (pipeline/live_worker.py)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;&lt;br&gt;&lt;b&gt;input:&lt;/b&gt; token_grams của loader (4-gram mỗi cgroup, cửa sổ 0,5 s), cgroups.json, mô hình và ngưỡng&lt;br&gt;&lt;b&gt;output:&lt;/b&gt; decision của mỗi cửa sổ: điểm, ngưỡng, có báo hay không&lt;br&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="115" width="445" x="55" y="612" as="geometry" />
         </mxCell>
-        <mxCell id="ml-25" parent="ml-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;Luồng decision local (đọc ngay trong lúc chạy)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/var/lib/sentinel-pulse-live (đĩa của worker), campaign đọc&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 9px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/&lt;br&gt;live_worker.py (stream_root)&lt;/i&gt;&lt;/font&gt;" vertex="1">
+        <mxCell id="ml-25" parent="ml-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;Luồng decision local (đọc ngay trong lúc chạy)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/var/lib/sentinel-pulse-live (đĩa của worker), campaign đọc&lt;/font&gt;" vertex="1">
           <mxGeometry height="160" width="180" x="630" y="615" as="geometry" />
         </mxCell>
-        <mxCell id="ml-26" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673A6;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#9673A6;container=0;" value="Master (×3): .234 k8s-master · .235 · .236" vertex="1">
-          <mxGeometry height="420" width="360" x="875" y="110" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-27" parent="ml-1" style="aspect=fixed;sketch=0;html=1;dashed=0;whitespace=wrap;fillColor=#2875E2;strokeColor=#ffffff;points=[];shape=mxgraph.kubernetes.icon;prIcon=master;verticalLabelPosition=bottom;verticalAlign=top;fontSize=9;" value="" vertex="1">
-          <mxGeometry height="39" width="40" x="1190" y="116" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-28" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Planner + launcher&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;CONFIG.json bất biến (chỉ đọc): hash mô hình, probe, fixture, lịch tải, lịch trial;&amp;nbsp;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/plan_run.py,&lt;br&gt;scripts/launch_run.sh, scripts/k8s_events_record.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="330" x="890" y="150" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-29" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Job phân tích (.234)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;huấn luyện mô hình (token_branch_fit.py), chấm LID-DS; đọc NFS, repo, dữ liệu công khai;&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size: 8px;&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: scripts/analysis/&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="165" width="330" x="890" y="345" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-30" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Tải normal (đánh giá)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;4 generator trong namespace production gửi HTTP tới AIMS; hồ sơ ngày đêm load-diurnal-v1: night, steady, toolmix, peak, burst, recovery&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/traffic.py, traffic_profile.py,&lt;br&gt;testbed/traffic/set_aims_traffic_regime.sh&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="360" x="875" y="685" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-31" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Chiến dịch tấn công (đánh giá)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;lượt cuối 945 trial: 21 workload × 5 kịch bản × tốc độ 0,1–24/s, pha loãng PAD 300, bật-tắt 10 s; mỗi trial: control 15 s rồi theo thứ tự có seed: lệnh admin, binary vô hại, tấn công, lotl, event-generator&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:8px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/attack/campaign.py,&lt;br&gt;testbed/attack/runtime_attack_with_benign_control.c&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="360" x="875" y="560" as="geometry" />
-        </mxCell>
         <mxCell id="ml-32" parent="ml-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;NFS .233: /sentinel-pulse&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/mnt/sentinel-pulse-archive; segment 30 phút mỗi worker: decisions, tokens, issues, TERMINAL.json (seal SHA-256); CONFIG.json, mô hình token&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: ghi bởi sentinel_pulse/pipeline/live_worker.py; nén: scripts/&lt;br&gt;compress_raw_frames.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="160" width="410" x="1280" y="110" as="geometry" />
+          <mxGeometry height="160" width="410" x="990" y="110" as="geometry" />
         </mxCell>
         <mxCell id="ml-33" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;dashed=1;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Dữ liệu công khai (offline)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;LID-DS 2021 (15 kịch bản, development → official), CB-DS, LID-DS 2019 (development 30% / holdout 70%)&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/lidds/, scripts/analysis/lidds_*.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="110" width="410" x="1280" y="300" as="geometry" />
+          <mxGeometry height="110" width="410" x="1000" y="298" as="geometry" />
         </mxCell>
         <mxCell id="ml-34" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;strokeWidth=2;arcSize=2;verticalAlign=top;align=left;spacingLeft=10;spacingTop=4;fontStyle=1;fontSize=12;fontColor=#666666;container=0;" value="Chú giải" vertex="1">
           <mxGeometry height="204" width="330" x="1280" y="435" as="geometry" />
@@ -925,26 +904,44 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="ml-73" edge="1" parent="ml-1" source="ml-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.47;entryDx=0;entryDy=0;" target="ml-32" value="&amp;nbsp;decisions (đã mount /etc/fstab trên mỗi worker)&amp;nbsp;">
-          <mxGeometry x="-0.56" relative="1" as="geometry">
+          <mxGeometry relative="1" x="-0.3921" as="geometry">
             <Array as="points">
+              <mxPoint x="335" y="727" />
               <mxPoint x="335" y="822" />
-              <mxPoint x="1266" y="822" />
-              <mxPoint x="1266" y="185" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ml-74" edge="1" parent="ml-1" source="ml-28" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#9673A6;dashed=1;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="ml-31" value="lịch trial">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="858" y="286" />
-              <mxPoint x="858" y="615" />
+              <mxPoint x="970" y="822" />
+              <mxPoint x="970" y="185.2" />
             </Array>
           </mxGeometry>
         </mxCell>
         <mxCell id="ml-75" parent="ml-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" value="&lt;b&gt;Đường dữ liệu chính:&lt;/b&gt; syscall của container → probe eBPF dựng token, đếm 4-gram theo thread → loader đọc map mỗi 0,5 s → worker chấm mô hình token của workload → decision ghi local và NFS.&lt;br&gt;&lt;b&gt;Mục tiêu:&lt;/b&gt; recall ≥ 95%, precision ≥ 95%, p95 kernel → cảnh báo ≤ 3 s; gánh cảnh báo và binary vô hại bị gắn cờ càng thấp càng tốt. Kết quả t3: LID-DS 2021 official 97,25% / 0,19% báo nhầm, p95 1,54 s; LID-DS 2019 holdout 97,15% (dung sai nhãn 1 s), p95 10,95 s. Lượt live cuối pulse-live-diurnal-final-1128 (S1a + A6, 28/11–30/11): tốc độ chính 311/311, control 0/311, p95 0,48 s tới cuối cửa sổ báo; gánh 0,35 đợt/replica-giờ; còn gắn cờ binary vô hại 728/728 và lệnh quản trị 490/662." vertex="1">
           <mxGeometry height="100" width="1235" x="20" y="860" as="geometry" />
         </mxCell>
-      </root>
+              <mxCell id="ml-80" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=4;spacingLeft=6;" value="&lt;b&gt;Học mô hình (offline trên k8s-master .234)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Khi nào:&lt;/b&gt; lần đầu triển khai; khi cụm hoặc ứng dụng đổi (workload, phiên bản mới); khi có cải tiến mô hình (chạy lại LID-DS trước).&lt;br&gt;&lt;b&gt;Đầu vào:&lt;/b&gt; lượt thu normal không có TOKEN_MODELS: worker không chấm, chỉ ghi tokens.jsonl lên NFS (fit pulse-live-burst-fit-1128: 3 ngày diurnal + đuôi 1119 + 8 h sale).&lt;br&gt;&lt;b&gt;Đầu ra:&lt;/b&gt; MODELS.json (mỗi workload: .lm.json.gz, SHA-256, ngưỡng Gumbel) và mô hình phiên.&lt;br&gt;Dữ liệu công khai: học riêng mỗi kịch bản trên training + validation, chỉ để đánh giá.&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: scripts/analysis/token_branch_fit.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="200" width="270" x="990" y="430" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-81" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=4;spacingLeft=6;" value="&lt;b&gt;Dùng mô hình sẵn có (lượt live, triển khai)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Khi nào:&lt;/b&gt; mọi lượt chấm điểm sau khi đã có fit (pulse-live-diurnal-final-1128 dùng fit 1128).&lt;br&gt;TOKEN_MODELS, TOKEN_SESSION → plan_run ghi đường dẫn + SHA-256 vào CONFIG.json (tokens.models, tokens.session) → worker khởi động TokenBranch: hash khớp thì nạp, lệch thì dừng không nạp.&lt;br&gt;Không có tokens.models → không chấm, chỉ thu token (lượt thu normal).&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/plan_run.py, sentinel_pulse/detector/token_model.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
+          <mxGeometry height="170" width="270" x="990" y="660" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-82" edge="1" parent="ml-1" source="ml-32" target="ml-80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" value="&amp;nbsp;tokens.jsonl (lượt thu normal)&amp;nbsp;">
+          <mxGeometry relative="1" x="0.52" as="geometry">
+            <Array as="points">
+              <mxPoint x="1425" y="190" />
+              <mxPoint x="1425" y="420" />
+              <mxPoint x="1219.5" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ml-83" edge="1" parent="ml-1" source="ml-80" target="ml-81" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#82B366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="&amp;nbsp;MODELS.json lưu trên NFS&amp;nbsp;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ml-84" edge="1" parent="ml-1" source="ml-81" target="ml-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#6C8EBF;dashed=1;dashPattern=1 3;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.9;entryY=1;entryDx=0;entryDy=0;" value="&amp;nbsp;CONFIG.json tokens.models: worker nạp TokenBranch&amp;nbsp;">
+          <mxGeometry relative="1" x="0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="455.5" y="804.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+</root>
     </mxGraphModel>
   </diagram>
 </mxfile>

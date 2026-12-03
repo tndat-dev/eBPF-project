@@ -64,10 +64,10 @@ def full_delta(row, previous):
     histogram, the tracked counts and the 64 hash bins describe the same counts."""
     if row.get('telemetry_contract') != SNAPSHOT_CONTRACT:
         raise ValueError('wrong count snapshot contract')
-    current = {int(k): int(v) for k, v in row['full_counts'].items()}
-    if any(not 0 <= k < 1024 or v < 0 for k, v in current.items()):
+    current = {int(k): int(v) for k, v in row['full_counts'].items()} 
+    if any(not 0 <= k < 1024 or v < 0 for k, v in current.items()): #Phạm vi hợp lệ của ID và bộ đếm
         raise ValueError('invalid full-ID count')
-    if sum(current.values()) != row['total']:
+    if sum(current.values()) != row['total']: #Khớp tổng số syscall
         raise ValueError('full-ID sum differs from Pulse total')
     for k in TRACKED_SYSCALLS:
         if current.get(k, 0) != int(row['counts'][str(k)]):
@@ -120,7 +120,7 @@ def token_decision(window, scored, binding):
                                           'token_threshold', 'events')},
                 **{k: window[k] for k in TOKEN_FIELDS if k in window})
 
-
+#kiểm tra ràng buộc toàn vẹn (integrity & provenance binding) trước khi worker chạy thu thập dữ liệu
 def check_binding(cfg):
     """Stop unless the kernel, the compiled probe and its proof are the ones the run registered."""
     if platform.release() != cfg['kernel']:
@@ -160,9 +160,11 @@ def run(config_path):
     status_writer = AsyncState(state_path, atomic_json)
     stop = False
 
+#thiết lập cơ chế bắt tín hiệu dừng tiến trình (graceful shutdown) cho worker
     def stopped(*_):
         nonlocal stop
         stop = True
+#bật stop = True giúp worker thoát khỏi vòng lặp đọc loader, đi vào khối finally để tắt tiến trình con child, đóng/flush các file log/stream
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, stopped)
     # Vòng SEGMENT: completed_seconds chỉ cộng các nhịp đúng hạn, nên lượt chạy đủ `seconds` giây dữ liệu thật.
@@ -179,7 +181,7 @@ def run(config_path):
         programs = {}                 # exec-identity-v1: program hash -> command name (the loader prints every new hash)
         overflow = MapOverflow()      # D1: gram map full -> alert on the heaviest window (loader counters reset per segment)
         segment_begin = time.monotonic(); last_data = segment_begin; checkpoint = segment_begin
-        child = None
+        child = None #tham chiếu tới tiến trình con loader sắp được khởi chạy.
         with AsyncSink(segment / 'decisions.jsonl') as decisions, AsyncSink(segment / 'tokens.jsonl') as tokens, \
              (segment / 'issues.jsonl').open('x') as issues, (segment / 'loader.log').open('x') as errors, \
              (local_segment / 'decisions.jsonl').open('x') as local:
@@ -194,11 +196,11 @@ def run(config_path):
                 stdout = child.stdout
                 assert stdout is not None
                 while not stop and state['completed_seconds'] < cfg['seconds']:
-                    if not select.select([stdout], [], [], 1)[0]:
+                    if not select.select([stdout], [], [], 1)[0]: #Chờ dữ liệu có sẵn tối đa 1 giây
                         if child.poll() is not None or time.monotonic() - last_data > 30:
                             issue('loader_no_data_or_exit; recover_in_new_segment'); break
                         continue
-                    chunk = os.read(stdout.fileno(), 65536)
+                    chunk = os.read(stdout.fileno(), 65536) #64 KiB
                     if not chunk:
                         issue('loader_eof'); break
                     buffer += chunk; last_data = time.monotonic()
