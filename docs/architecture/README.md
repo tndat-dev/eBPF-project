@@ -1,8 +1,8 @@
 # Kiến trúc Sentinel Pulse (draw.io)
 
-`sentinel-pulse-architecture.drawio`: 4 trang, trạng thái 19/11/2026: hệ thống của lượt live cuối `pulse-live-final-1119`
-(`lidds-ml-v5-t3`: chỉ mô hình token, top 3, trim 0,5%, α′ 0,0003; thẻ dòng dõi từ `sched_process_fork`; cảnh báo khi map
-gram đầy (D1); hàng đợi bền của bridge (D3); nhãn `stream` của cảnh báo; bộ ghi sự kiện Kubernetes).
+`sentinel-pulse-architecture.drawio`: 4 trang, trạng thái 03/12/2026: hệ thống của lượt live cuối `pulse-live-diurnal-final-1128`
+(`lidds-ml-v5-t3`, đường báo S1a + A6, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`), cộng hai mức cảnh
+báo info và critical áp ngày 03/12.
 
 `sentinel-pulse-overview-en.drawio`: một trang tiếng Anh, Figure 1 của paper (`export/overview-en.pdf`, `overview-en.png`).
 
@@ -11,14 +11,13 @@ gram đầy (D1); hàng đợi bền của bridge (D3); nhãn `stream` của c�
 báo cáo và slide dùng `export/1-tong-quan.png`, `export/2-probe-ebpf.png`; paper dùng `export/overview-en.pdf`. Không còn
 hình TikZ. Sửa hình thì sửa thẳng file `.drawio`, xuất lại, rồi dựng lại tài liệu.
 
-1. Tổng quan hệ thống: cụm, node, NFS, đường dữ liệu từ kernel tới decision của worker, thành phần chỉ dùng khi đánh giá.
+1. Tổng quan hệ thống: cụm, node, NFS, đường dữ liệu từ kernel tới decision, bridge, Alertmanager và RCA, thành phần chỉ dùng khi đánh giá.
 2. Probe eBPF: các hook (`sys_enter`, `sys_exit`, `fexit/__seccomp_filter`, `sched_process_fork`), map, bố cục token 32 bit,
    loader, đầu ra JSON.
 3. Worker và mô hình token: cửa sổ token, mô hình ngôn ngữ theo workload, điểm, ngưỡng, decision, khoá SHA, học mô hình.
 4. Học và đánh giá: LID-DS, CB-DS, lượt thu và lượt live, protocol, biên nhận.
 
-Hình chỉ vẽ tới hết phần chạy live (chủ đồ án, 19/11): đường cảnh báo (bridge, Alertmanager, Grafana) và RCA chưa vẽ,
-sẽ cập nhật sau. Mỗi hộp ghi dòng `code:` (đường dẫn đầy đủ trong repo); mỗi trang có chú giải kiểu mũi tên.
+Đường cảnh báo (bridge, Alertmanager, Grafana) và RCA vẽ ở trang 1 từ 03/12. Mỗi hộp ghi dòng `code:` (đường dẫn đầy đủ trong repo); mỗi trang có chú giải kiểu mũi tên.
 
 Chủ đồ án sửa tay file `.drawio`: **không chạy lại `make_architecture_drawio.py`**, script chỉ sinh bản đầu và sẽ ghi đè
 sửa tay. 03/12: trang 1 thay bằng bản của chủ đồ án (ô probe rút gọn, bốn hook xem trang 2). Xuất bằng draw.io desktop
@@ -33,6 +32,6 @@ drawio -x -f png -s 2 -b 10 -o export/overview-en.png sentinel-pulse-overview-en
 ```
 
 Nội dung lấy từ `thesis/chapters/design.tex`, `implementation.tex`, `sentinel_pulse/ebpf/`, `pipeline/live_worker.py`,
-`ops/alert_bridge.py`, protocol `lidds-ml-v5`, `lidds2019-development-v1`, `improvement-round-v1`, `pulse-live-final-v1`; số liệu chỉ từ biên nhận đã ghi trong `notes/STATE.md`.
+`ops/alert_bridge.py`, `ops/levels.py`, `rca/service.py`, protocol `lidds-ml-v5`, `lidds2019-development-v1`, `session-stream-v1`, `improvement-round-2`, `pulse-live-diurnal-final-v1`; số liệu chỉ từ biên nhận đã ghi trong `notes/STATE.md`.
 
 Mô tả từng thành phần trong hình và code tương ứng (file, hàm): `KIEN_TRUC.md` trong thư mục này.
