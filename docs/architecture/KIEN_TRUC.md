@@ -1,6 +1,6 @@
 # Kiến trúc Sentinel Pulse: từng thành phần trong hình và code tương ứng
 
-Tài liệu đi theo đúng 4 trang của hình kiến trúc
+Tài liệu đi theo đúng 4 trang đầu của hình kiến trúc (trang 5 là bản sao của trang 1, dừng ở phần ML)
 `docs/architecture/sentinel-pulse-architecture.drawio` (ảnh xuất trong `docs/architecture/export/`:
 `1-tong-quan.png`, `2-probe-ebpf.png`, `3-worker-mo-hinh-token.png`, `4-hoc-va-danh-gia.png`).
 Mỗi hộp trong hình có một mục: nó làm gì, code nằm ở file và hàm nào, chạy ở đâu, đọc và ghi file nào. Mỗi hộp trong hình

@@ -1,6 +1,6 @@
 # Kiến trúc Sentinel Pulse (draw.io)
 
-`sentinel-pulse-architecture.drawio`: 4 trang, trạng thái 03/12/2026: hệ thống của lượt live cuối `pulse-live-diurnal-final-1128`
+`sentinel-pulse-architecture.drawio`: 5 trang, trạng thái 03/12/2026: hệ thống của lượt live cuối `pulse-live-diurnal-final-1128`
 (`lidds-ml-v5-t3`, đường báo S1a + A6, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`), cộng hai mức cảnh
 báo info và critical áp ngày 03/12.
 
@@ -16,6 +16,8 @@ hình TikZ. Sửa hình thì sửa thẳng file `.drawio`, xuất lại, rồi d
    loader, đầu ra JSON.
 3. Worker và mô hình token: cửa sổ token, mô hình ngôn ngữ theo workload, điểm, ngưỡng, decision, khoá SHA, học mô hình.
 4. Học và đánh giá: LID-DS, CB-DS, lượt thu và lượt live, protocol, biên nhận.
+5. Tổng quan tới phần ML: bản sao của trang 1, dừng ở decision của worker, không có bridge, Alertmanager, RCA và Tetragon
+   (`export/5-tong-quan-phan-ml.png`, `.svg`). Đồ án chưa dùng trang này. Sửa trang 1 thì sửa cả trang 5.
 
 Đường cảnh báo (bridge, Alertmanager, Grafana) và RCA vẽ ở trang 1 từ 03/12. Mỗi hộp ghi dòng `code:` (đường dẫn đầy đủ trong repo); mỗi trang có chú giải kiểu mũi tên.
 
