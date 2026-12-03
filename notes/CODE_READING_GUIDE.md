@@ -1,4 +1,4 @@
-# Hướng dẫn đọc code — hiểu đồ án từ gốc (cập nhật 02/12/2026)
+# Hướng dẫn đọc code — hiểu đồ án từ gốc (cập nhật 03/12/2026)
 
 File này là **đường đọc code**: muốn hiểu hệ thống bằng mã nguồn thì đọc gì trước, mỗi file làm gì, chúng nối nhau ra
 sao, và đọc xong thì kiểm hiểu đúng chưa bằng cách nào. Khác với [DOCS_INDEX.md](../DOCS_INDEX.md) (danh mục *tài liệu*),
@@ -24,7 +24,7 @@ báo (xem §7).
 
 ## 1. Đường đọc chính: theo một syscall từ kernel tới người trực
 
-Đọc đúng thứ tự này. Mỗi bước nêu file, hàm nên đọc, và câu hỏi tự trả lời.
+Đọc đúng thứ tự này. Mỗi bước nêu file, hàm nên đọc, và câu hỏi tự trả lời. Muốn biết **hàm nào gọi hàm nào** thì xem §11.
 
 | # | Chặng | Đọc (hàm) | Tự trả lời |
 |---|---|---|---|
@@ -205,3 +205,260 @@ Nếu đọc được bốn bước này thì đã hiểu toàn bộ đường �
 - Job nặng trên `.234` luôn chạy trong `systemd-run` có `MemoryMax` và `OOMPolicy=continue`, không cùng lúc với lượt live.
 - Lượt live chạy từ **snapshot** (`runtime-<commit>-<ngày>/source` trên NFS), không từ checkout. Sửa code xong phải push và tạo
   snapshot mới mới có hiệu lực.
+
+---
+
+## 11. Luồng gọi từng hàm (hệ thống chạy thật)
+
+Cách đọc: thụt vào = được hàm phía trên gọi; `→` = kết quả hoặc nơi dữ liệu đi tiếp. Không ghi số dòng vì sẽ lệch khi sửa code;
+tìm bằng `rg -n "def ten_ham" sentinel_pulse` hoặc `rg -n "ten_ham\(" sentinel_pulse/ebpf`. Phần này nêu mọi hàm của `sentinel_pulse/`, trừ vài hàm phụ rất ngắn;
+hàm của `scripts/` chỉ nêu hàm chính (§11.10, §12).
+
+### 11.1 Kernel: `sentinel_pulse/ebpf/pulse_counter.bpf.c` + `pulse_tokens.bpf.h`
+
+Bốn hook, cùng ghi vào trạng thái theo thread `pulse_last_syscall[pid_tgid]`:
+
+```
+raw_tp/sys_enter ─────── pulse_sys_enter ──► pulse_record_call(nr, 0)
+fexit/__seccomp_filter ─ pulse_seccomp_skip ► pulse_record_call(nr, 1)      chỉ khi seccomp trả -1 (syscall bị bỏ qua)
+  pulse_record_call
+    tra pulse_cgroups theo cgroup id        không theo dõi, hoặc nr ≥ 1024 → thoát
+    full_counts[nr]++, syscall_bin, transition_bin    bộ đếm cho dòng container-window, không dùng để báo
+    cgroup đổi → pulse_tok_reset + pulse_tok_lineage
+    pulse_tok_hooked(nr)?                   39 syscall phải chờ giá trị trả về
+      không, hoặc bị seccomp bỏ qua → pulse_tok_emit(pulse_tok_plain(nr))     token chỉ có tên
+      có                            → tok_pending = 1, chờ sys_exit
+
+raw_tp/sys_exit ──────── pulse_tok_sys_exit                  chỉ khi tok_pending và cùng cgroup
+  pulse_tok_return(nr, pulse_tok_flags(nr), giá trị trả về)
+    execve thành công trên thread session → pulse_tok_prog   băm 15 bit của comm, ghi pulse_prog_names
+    chi tiết của token: errno | pulse_tok_log2(số byte)
+                      | mở file: pulse_tok_dir_of_fd → bpf_loop(pulse_tok_walk_step) → pulse_tok_dir_hash
+    pulse_tok_emit
+
+raw_tp/sched_process_fork ─ pulse_tok_fork                   con nhận dòng dõi và chương trình của cha
+
+pulse_tok_emit      khoá {cgroup, cửa sổ 0,5 s, 3 token trước + token này, dòng dõi | chương trình} trong pulse_grams, +1;
+                    pulse_tok_stat đếm gram và đếm lần chèn thất bại (map đầy); rồi dịch lịch sử 3 token
+pulse_tok_lineage   dòng dõi của thread đầu nhóm → của cha cùng cgroup → pulse_tok_ns_pid == 1 là native, còn lại là session
+```
+
+### 11.2 Loader: `sentinel_pulse/ebpf/pulse_counter_loader.c` + `pulse_counter_projection.h`
+
+```
+main
+  đọc tham số, cấp bộ đệm gram, mở object, ghi .rodata.tokcfg, nạp vào kernel, kiểm bố cục map
+  refresh_targets_bounded → refresh_targets (→ contains, remember_targets)      allow-list của resolver → map pulse_cgroups
+  gắn 4 hook
+  mỗi 0,5 s (mono_ns: ranh giới cửa sổ + 20 ms), cho tới khi stop() nhận tín hiệu:
+    refresh_targets_bounded
+    print_snapshots → pulse_project_cpu → pulse_add_u64     dòng cgroup_snapshot_extended
+    drain_grams                                             dòng token_grams; chỉ lấy cửa sổ đã đóng
+      đọc map theo lô tối đa 8.192 mục → qsort(by_cgroup_window) → is_target, same_gram (gộp) → in → xoá theo lô
+    dòng token_drain (tok_stat_sum)                         có insert_fail_cumulative: map đầy
+    print_prog_names                                        dòng prog_names: mã băm → tên lệnh
+    các dòng stat, rồi snapshot_end                         hết một frame; wall_time cho giờ thực
+```
+
+`print_snapshots` không tham gia quyết định báo. Nó cho dòng `container-window` (mẫu số replica-giờ) và cho các script kiểm probe.
+`visibility_probe.bpf.c` (`slot`, `owned`, `increment`, `visibility_enter`, `visibility_seccomp_exit`), `visibility_probe.c`
+(`self_cgroup`, `snapshot`, `fixture`) và `seccomp_fixture.c` chỉ để kiểm probe nhìn thấy gì, không chạy trong hệ thống.
+
+### 11.3 Resolver: `sentinel_pulse/collector/cgroup_resolver.py` (root, trên mỗi node, 15 s/lần)
+
+```
+main → refresh
+  cri_pods (crictl)         → infer_role, infer_workload_name, workload_revision
+  cri_containers (crictl)
+  resolve_cgroups           ưu tiên cgroup của container; không có mới lấy cgroup sâu nhất của pod
+  atomic_write × 2          /run/sentinel-pulse/allowed-cgroups (loader đọc) và cgroups.json (worker đọc)
+```
+
+### 11.4 Worker: `sentinel_pulse/pipeline/live_worker.py`
+
+```
+run(config)
+  check_binding                       kernel, build và proof phải đúng bản đã đăng ký (integrity.sha256_file)
+  TokenBranch(...)                    nạp mô hình, kiểm SHA-256; lượt thu normal thì không có
+  vòng segment (30 phút hoặc khi lỗi) → khởi động loader
+    vòng đọc stdout của loader, gom theo frame tới snapshot_end:
+      container_windows               dòng container-window
+        container_identity (→ watched.workload_key), full_delta
+      MapOverflow.frame               map đầy → báo cửa sổ nhiều gram nhất của frame
+      với mỗi token_grams:
+        token_capture.token_window    kiểm dòng, gắn danh tính pod
+          check_grams, check_session, watched.workload_key
+        TokenBranch.score             §11.5
+        token_decision                dòng token-score
+      ghi: decisions.jsonl (bản local ghi trực tiếp cho bridge; bản NFS qua AsyncSink), tokens.jsonl (AsyncSink)
+    5 s/lần: AsyncState.put → STATUS.json (atomic_json)
+    hết segment → TERMINAL.json có SHA-256 của mọi file
+```
+
+`stopped` bắt SIGTERM/SIGINT; `issue` ghi issues.jsonl. `NullSink` (chỗ ghi rỗng) nay chỉ còn test dùng.
+`pipeline/async_sink.py`: `AsyncSink.write` chỉ bỏ vào hàng đợi, luồng `AsyncSink._run` ghi và `_drop_cache`; `AsyncState` giữ bản mới nhất,
+luồng `AsyncState._run` ghi. Nhờ vậy vòng chấm không chờ NFS, trừ khi hàng đợi đầy (200.000 dòng).
+
+### 11.5 Mô hình: `sentinel_pulse/detector/token_model.py`
+
+```
+Học (offline)
+  CountTokenLM.learn_window → strip → learn (→ call_of)     cộng các bảng đếm
+  finalize                                                  tính sẵn c(h), T(h) và xác suất biến thể chưa thấy
+  save → to_json            load → from_json → finalize
+
+Chấm một cửa sổ (live)
+  TokenBranch.score
+    CountTokenLM.window_score(grams)                        điểm cả cửa sổ (token_alert_whole, để so sánh)
+      với mỗi gram: −ln prob(strip(gram))
+        prob: có trong memo → trả luôn; không thì base (→ call_of) rồi nội suy Witten–Bell k = 1, 2, 3
+      trung bình của `top` giá trị cao nhất (t3: top = 3)
+    _session_score                                          quyết định thật (S1a + A6)
+      native_part(grams, session) → window_score bằng mô hình của workload     > ngưỡng native (đã nhân A6)
+      session                     → window_score bằng mô hình session gộp      > ngưỡng session
+      báo khi một trong hai vượt; báo vì session → alarm_program: mã băm của chương trình có sự kiện lạ nhất
+```
+
+`has_execve` chỉ `token_branch_fit.py` dùng, không nằm trên đường chấm. `persist`, `mask`, `distinct` là lựa chọn của nghiên cứu, hệ thống không bật.
+`detector/load_threshold.py` (`snap`, `edges_of`, `bin_of`, `gumbel`, `trimmed_gumbel`, `threshold`, `fit_bins`, `LoadThreshold`)
+chỉ phục vụ nghiên cứu ngưỡng theo tải.
+
+### 11.6 Cảnh báo: `sentinel_pulse/ops/alert_bridge.py`, `levels.py`, `rca_view.py` (trên .234)
+
+```
+main → Bridge(...), serve(...) (luồng HTTP), push_worker (luồng đẩy), Streams; rồi lặp:
+  Streams.drain → Streams.start (ssh, theo dõi decisions.jsonl local của từng worker)
+    Bridge.ingest                     mỗi dòng báo
+      tree.trigger_kind, tree.identity     sai SHA mô hình hoặc không báo → bỏ
+      chưa có đợt mở → đợt mới (id = tree.case_id), Histogram.observe, Bridge.alert → hàng đợi pushes
+      Levels.observe_row → Levels.observe  critical? → Bridge.critical_alert → hàng đợi pushes
+  Bridge.tick                         im 3 s → đóng đợt; 5 s → làm mới alert; 1 s → attach_cases
+    attach_cases → CaseIndex.refresh (→ rca_view.summarize) → alert + triage_alert có thêm chú thích RCA
+  Bridge.status → atomic (STATUS.json)
+Streams.stop khi dừng
+
+push_worker                           POST /api/v2/alerts; được → Bridge.pushed; hỏng → PushQueue.add, backoff, thử lại tới 1 giờ
+  PushQueue: load, add, done (→ _write)     hàng đợi trên đĩa, khởi động lại vẫn còn
+
+serve → Handler
+  do_POST /alertmanager         → Bridge.webhook       lần giao đầu của đợt → triggers.jsonl (RCA đọc, §11.7) và deliveries.jsonl
+  do_POST /alertmanager/notify  → Bridge.notification  ghi thay cho người nhận
+  do_GET  /metrics              → Bridge.metrics → series (→ escape), Histogram.render, rca_health
+  do_GET  /cases…               → case_view → rca_view.render_index | filter_rows | case_svg | render_html
+```
+
+Alert dựng từ `labels`, `stream_of`, `iso`, `rca_view.alert_annotations`. `Bridge.log` ghi jsonl, `Bridge.count` đếm, `reply` và `log_message`
+thuộc HTTP.
+`rca_view.py`: `summarize` → `signal`, `classify`, `evidence_status`, `_graph_module` (nạp `scripts/analysis/rca_case_graph.py`);
+`render_html` → `suspect_rows`, `_svg_fit`; `case_svg` → `focus.focus` + Graphviz; `CaseIndex.get`, `recent`, `path` cho trang xem.
+
+### 11.7 RCA: `sentinel_pulse/rca/` (trên .234)
+
+```
+service.main → Service(config): database, baseline_seed.seed, issue, atomic
+Service.run, vòng lặp:
+  collect_inventory (60 s, luồng riêng) → kubectl, connect.kubernetes_target_index, triage.probe_entries
+  start_stream (mỗi node 2 kênh: policy, lifecycle)
+    kubectl exec tetra getevents | python -m sentinel_pulse.rca.event_reader      (reader_config truyền cấu hình)
+      event_reader.main → convert → parse → encode
+        runtime_events.normalize_runtime_event → integer, text, process, credentials, outcome, connect._socket_address
+        ranking.workload_of, tree.event_time
+  drain_streams → store_line → store       sự kiện vào vòng đệm trong bộ nhớ; exec vào binaries và exec_log
+  tail_alert_triggers (→ read_complete)    dòng mới của triggers.jsonl
+    observe_trigger → trigger_kind, identity, case_id
+      container còn cool-down (300 s) → follow_up_allowed → _follow_up_verdict (→ execs), audit_follow_up
+      → bảng cases, emitted = 0
+  recheck_follow_ups                       xét lại sau 2 s các trigger bị từ chối vì chưa thấy exec mới
+  emit_cases                               case chờ đủ after_seconds + 2 s:
+    lấy sự kiện của container trong [báo − 30 s, báo] → resolve (tên đối tượng Kubernetes)
+    runtime_tree.build_runtime_tree → tree.build_tree, proc, object_node
+    ranking.rank_suspects → is_container_runtime, is_privilege_drop_at_start (→ _seconds), started, focus.command
+                            chương trình của cảnh báo (token_alert_program) đứng đầu
+    triage.triage → _execs, iso_seconds    chỉ dán nhãn probe, không bỏ case
+    atomic → cases/<id>.json; render_runtime_markdown (→ render_markdown) → .md
+  maintenance (5 s)                        dọn vòng đệm 60 s, prune_ring (bỏ sự kiện mạng trước), STATUS.json
+  stop_stream                              luồng chết hoặc tới hạn xoay
+```
+
+Đường khác, lượt live hiện tại không dùng vì có `alert_trigger_file`: `drain_decision_streams` (→ `start_decision_stream`,
+`ingest_decision_line`), `tail_decisions` (→ `initial_offset`). `ingest_event` là cùng đường của `event_reader` trong một process, cho test.
+Công cụ ngoài dịch vụ: `baseline_seed.py` (`campaign_span`, `build`), `audit_cases.py` (`validate`, `audit`), `connect.py`
+(`normalize_connect_event`, `_labeled_integer`, `materialize_connect_edges`, `_atomic_new_jsonl`, `_collection`), `ranking.py`
+(`ground_truth_rank`, `hit_rates`), `focus.py` (`focus` → `reach`).
+
+### 11.8 Dựng và chạy một lượt: `scripts/launch_run.sh`
+
+```
+plan    → pipeline/plan_run.plan
+            biên dịch fixture; pinned (SHA-256 mô hình)
+            trial_schedule; rehearsal_schedule khi REHEARSAL=1; number đọc tham số số
+            traffic_schedule → traffic_profile.diurnal_schedule (→ day_phases) | sale_schedule
+            → CONFIG.json, chỉ đọc
+workers → pipeline/install_services.install(role=worker)            unit systemd → live_worker.run
+rca     → wait_for_workers, ghi config RCA                          → rca/service.py
+bridge  → scripts/alert_bridge.sh                                   → ops/alert_bridge.py
+master  → install(role=traffic) → pipeline/traffic.run              mỗi đoạn gọi testbed/traffic/set_aims_traffic_regime.sh
+          install(role=campaign) → attack/campaign.run              §11.9
+```
+
+`traffic_profile.coverage` (giây của mỗi chế độ) chỉ test dùng. Dùng chung: `sentinel_pulse/common.py` (`atomic_json`, `append_jsonl`; `sealed_path`, `open_sealed`, `sealed_sha256`,
+`compression_receipt` đọc segment đã nén) và `integrity.py` (`sha256_file`, `verify_sha256`, `contained_artifact`).
+
+### 11.9 Campaign: `sentinel_pulse/attack/`
+
+```
+campaign.run
+  kiểm SHA-256 của fixture và policy → chờ attack_not_before → với mỗi cặp trong lịch:
+    chờ worker còn cập nhật → ghi ATTEMPTS.jsonl trước (cặp bị ngắt thì ghi unknown, không chạy lại)
+    one_pair
+      cluster.select_target → ready_pods, select_cgroup;   target_identity, attacker_identity
+      control 17 s
+      targets.py stage → target (kiểm bằng crictl)          chép binary vào container (binary_path_for_controller, benign_path_for)
+      theo step_order: admin_step, benign_step, attack_step, lotl_step, eventgen_step (→ eventgen_outcome)
+        attack_step → tetragon_evidence.find_execve_kprobe_event (→ timestamp)     thời điểm exec trong kernel
+      targets.py cleanup                                    luôn chạy
+    summarize → STATUS.json
+```
+
+`Runtime` (`run`, `kubectl_json`, `remote_sudo`) và lớp con `PreviewRuntime` là lớp gọi kubectl và ssh. `find_exec_event`
+(→ `_candidate`) tìm sự kiện exec kiểu `process_exec`; `one_pair` không dùng.
+
+### 11.10 Học mô hình và chấm offline
+
+```
+scripts/fit_final_models.sh
+  token_branch_fit.main
+    trial_spans: khoảng trial phải bỏ của lượt có campaign
+    split (→ part_of, by_program)      tokens.jsonl → một file cho mỗi workload, bỏ khoảng có trial
+    fit_crossfit (mỗi workload) → crossfit_one
+      fold_of: đoạn 30 phút chia vòng cho 5 fold; mỗi fold được chấm bằng mô hình học từ 4 fold kia; cực đại mỗi khối 60 s
+      trimmed_gumbel → threshold → ngưỡng;  mô hình cuối học trên mọi cửa sổ → MODELS.json, FIT.json
+  improvement_round2.a6                             hệ số α′ của từng workload
+  session_branch_config.build                       SESSION-S1a-A6.json
+
+LID-DS: sentinel_pulse/lidds/
+  recordings.recording                              một bản ghi zip → metadata + dòng syscall
+  signals: window_end, open_path (→ normal_path), error_of, byte_count, bucket
+  lidds2019.build_release → build_scenario → parse_runs, splits, to_2021 (→ clock_ns), inner_zip
+  cbds.build_archive → release_recordings, normal_split, main_container, DockerSysdig (digest), sha256, inner_zip
+  rồi lidds_token_crossfit.evaluate → build, windows, fold_of;  lidds_scoring.score → rows, metrics
+
+Sau một lượt: scripts/analyze_live_run.sh → live_results.analyse
+  load_trials, read_decisions → trial_table, trial_metrics; episodes_per_workload, burden
+```
+
+---
+
+## 12. Script chưa nhắc ở trên
+
+| Nhóm | Script |
+|---|---|
+| Luật exec không cần mô hình (có bảng trong đồ án) | `scripts/analysis/exec_rule_baseline.py` |
+| Tấn công chậm và thống kê cộng dồn 30 giây (offline, không có trong hệ thống) | `lidds_slow_attack.py`, `lidds_slow_defence.py`, `lidds_slow_units.py`, `slow_defence_burden.py`, `slow_units_burden.py` |
+| Hai mức cảnh báo: bản live có bằng bản offline không | `levels_check.py` |
+| Đang tạm dừng | `lidds_baselines.py`, `falco_comparison.py` |
+| Nghiên cứu trước, không có trong hệ thống | `burst_round.py`, `fit_regime_exceedance.py`, `lidds_token_rate.py`, `load_threshold_study.py`, `model_aging.py`, `rule_e_benefit.py`, `rule_intent.py`, `session_model.py` |
+| Vẽ một case RCA | `rca_case_graph.py` |
+| Chạy LID-DS trên .234 | `scripts/lidds_fetch.py`, `lidds2019_amendment1_run.sh`, `lidds2019_dev_run.sh`, `lidds2019_token_run.sh`, `lidds_token_crossfit_run.sh`, `lidds_token_study_run.sh` |
+| Phụ trợ lượt live | `routine_operations.py`, `k8s_events_record.py`, `b3_audit_tail.sh`, `map_overflow_test.py`, `compress_raw_frames.py`, `tetra_orphan_reaper.sh`, `grafana_rca_setup.sh`, `sync_cluster_checkouts.sh`, `ssh_lab.py` |
+| Tài liệu tham khảo | `fetch_references.py`, `scripts/audit/literature_numbers.py` |
