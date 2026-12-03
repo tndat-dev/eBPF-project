@@ -116,14 +116,16 @@ Lần fit cho lượt v5 (12 giờ capture cộng normal của lượt \texttt{p
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Bridge cảnh báo} chạy trên master, bám luồng decision trên đĩa local của ba worker qua SSH và đẩy đợt cảnh báo vào Alertmanager. Luồng được xoay vòng mỗi giờ. Đợt gửi thất bại được giữ trên đĩa và gửi lại. Mỗi đợt được gửi ở mức info; đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước đó, được gửi thêm ở mức critical (\texttt{ops/\allowbreak{}levels.py}, mục~\ref{sec:limits-novelty}; chưa chạy live).
+  \textbf{Bridge cảnh báo} chạy trên master, bám luồng decision trên đĩa local của ba worker qua SSH và đẩy đợt cảnh báo vào Alertmanager. Luồng được xoay vòng mỗi giờ. Đợt gửi thất bại được giữ trên đĩa và gửi lại. Mỗi đợt được gửi ở mức info; đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước đó, được gửi thêm ở mức critical (\texttt{ops/\allowbreak{}levels.py}, mục~\ref{sec:limits-novelty}; áp lên cụm ngày 03/12, sau lượt cuối).
 \item
-  \textbf{Subscriber RCA} đọc luồng sự kiện Tetragon của ba worker vào ring SQLite local, dựng case theo nhịp 0,25 s và giữ tối đa 20.000 case. Mỗi quyết định mở case tiếp nối được ghi vào một log kiểm toán, cùng lần exec mới nhất của container và thời điểm RCA nhận được nó. Khi ring chạm mức chặn 120.000 sự kiện, sự kiện mạng cũ nhất bị xoá trước. Nghi phạm cùng tên với chương trình gây ra cảnh báo đứng trước mọi process khác, và cảnh báo của một chương trình khác trong thời gian gộp mở case tiếp nối (mục~\ref{sec:alert-rca}).
+  \textbf{Subscriber RCA} đọc luồng sự kiện Tetragon của ba worker, mỗi luồng có một process riêng phân tích sự kiện, vào một ring trong bộ nhớ (60 s, tối đa 400.000 sự kiện; case, nhật ký exec và danh sách binary nằm trên đĩa), dựng case theo nhịp 0,25 s và giữ tối đa 20.000 case. Mỗi quyết định mở case tiếp nối được ghi vào một log kiểm toán, cùng lần exec mới nhất của container và thời điểm RCA nhận được nó. Khi ring chạm mức chặn, sự kiện mạng cũ nhất bị xoá trước. Lượt cuối còn dùng ring cũ (180 s, 120.000 sự kiện, xoá sự kiện cũ nhất bất kể loại). Nghi phạm cùng tên với chương trình gây ra cảnh báo đứng trước mọi process khác, và cảnh báo của một chương trình khác trong thời gian gộp mở case tiếp nối (mục~\ref{sec:alert-rca}).
 
   \begin{itemize}
   \tightlist
   \item
     Luồng \texttt{tetra\ getevents} được xoay vòng có giới hạn thời gian sống.
+  \item
+    Container Tetragon có \texttt{requests.cpu: 2} từ 03/12, sau các lượt live (mục~\ref{sec:alert-rca}).
   \item
     DaemonSet Tetragon chạy với \texttt{shareProcessNamespace} để các process \texttt{timeout} kết thúc được thu dọn.
   \item

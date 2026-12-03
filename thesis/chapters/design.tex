@@ -247,7 +247,7 @@ Pulse chỉ cho biết container nào bất thường. RCA trả lời ba câu h
     \texttt{flow}: lần gửi trên socket đã mở, lấy mẫu 1 lần mỗi process mỗi 10 s, vì các service dùng connection pool nên hiếm khi gọi \texttt{connect()}.
   \end{itemize}
 \item
-  \textbf{Ghép:} theo node, Pod UID, container và thời gian, không chỉ theo PID hay IP. Process được định danh bằng \texttt{exec\_\allowbreak{}id} vì PID bị tái sử dụng. Sự kiện được giữ trong một ring 180 s; case lấy 30 s trước cảnh báo.
+  \textbf{Ghép:} theo node, Pod UID, container và thời gian, không chỉ theo PID hay IP. Process được định danh bằng \texttt{exec\_\allowbreak{}id} vì PID bị tái sử dụng. Sự kiện được giữ trong một ring 60 s (180 s ở các lượt tới hết lượt cuối); case lấy 30 s trước cảnh báo.
 \item
   \textbf{Gom case:} các cảnh báo cùng container trong 300 s đi vào một case. Trong khoảng đó, nếu container chạy một binary \emph{mới} thì mở thêm case tiếp nối. Binary mới là binary không chạy trong 300 s trước case trước, tra trong nhật ký exec 15 phút.
 \item
@@ -289,9 +289,9 @@ Cây bằng chứng cho thấy liên quan theo định danh và thời gian, kh�
 \begin{itemize}
 \tightlist
 \item
-  Một bridge chỉ đọc bám luồng decision trên đĩa local của từng worker và gom các cửa sổ báo của cùng container cách nhau dưới 15 s thành một đợt.
+  Một bridge chỉ đọc bám luồng decision trên đĩa local của từng worker và gom các cửa sổ báo của cùng container thành một đợt, đợt đóng khi container im 3 s. (Gánh cảnh báo ở chương 6 gom theo 15 s.)
 \item
-  Mỗi đợt được đẩy thẳng vào Alertmanager của cụm qua API v2. Push lỗi được thử lại 3 lần.
+  Mỗi đợt được đẩy thẳng vào Alertmanager của cụm qua API v2. Đợt đẩy lỗi được giữ trên đĩa và thử lại tới 1 giờ.
 \item
   RCA dựng case từ chính các cảnh báo Alertmanager đã nhận, nên mã đợt cảnh báo và mã case là một.
 \end{itemize}

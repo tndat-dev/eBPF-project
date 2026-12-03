@@ -323,6 +323,61 @@ $\leq$ 34 & 531 & 526 \\
   Một phép so trước đó, với bảng chữ cũ và ngưỡng đặt trên 60 bản ghi validation, cho hai bên ngang nhau (luật 530 phát hiện với 14 báo nhầm, mô hình 529 với 22). Bảng trên dùng đúng quy trình của hệ thống hiện tại.
 \end{itemize}
 
+\subsection{Tấn công trải chậm trong một process đang chạy (mô phỏng)}\label{sec:slow-attack}
+
+Mọi trial trên cụm bắt đầu bằng một lần exec, nên không đo được kẻ tấn công đã ở trong process của dịch vụ và hành động từng chút một. Protocol \texttt{slow-\allowbreak{}attack-\allowbreak{}v1} (hai amendment, đăng ký trước mọi số) mô phỏng trường hợp đó trên LID-DS 2021 development, giữ nguyên mô hình t3 và ngưỡng. Cổng kiểm đạt: bản ghi gốc cho lại đúng 529/544 và 5 báo nhầm. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}lidds\_\allowbreak{}slow\_\allowbreak{}attack.py}.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.64\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}@{}}
+\caption{t3 trước tấn công trải chậm hoặc chèn lẻ, development (544 bản ghi tấn công; đối chứng trên 3.403 bản ghi normal; trung bình 5 lần rút).}\label{tab:slow-attack}\\
+\toprule\noalign{}
+Cách tấn công & Tấn công bị bắt & Đối chứng \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bản ghi gốc & 529 (97,2\%) & 5 bản ghi \\
+Trải chậm, 1 gram của tấn công mỗi cửa sổ 0,5 s & 5,5\% & 0,00\% \\
+Trải chậm, 2 gram mỗi cửa sổ & 34,9\% & 0,02\% \\
+Trải chậm, 3 gram mỗi cửa sổ & 47,9\% & 0,04\% \\
+Chèn từng thao tác vào chỗ ngẫu nhiên của một thread bình thường & 19,8\% & 0,60\% \\
+Như trên, kẻ tấn công biết mô hình và chọn chỗ kín nhất & 0,0\% & 0,00\% \\
+\end{longtable}
+
+\textbf{Mô hình dựa vào nhiều thao tác lạ trong cùng một cửa sổ.} Điểm cửa sổ là trung bình ba giá trị cao nhất và ngưỡng được đặt cho trung bình đó, nên một thao tác lạ đứng riêng phần lớn không đủ.
+
+\textbf{Thử một thống kê cộng dồn.} Hệ D báo khi t3 báo, hoặc khi trung bình 5 độ bất ngờ cao nhất trong các 4-gram khác nhau của container trong 30 s gần nhất vượt ngưỡng riêng (\texttt{slow-\allowbreak{}attack-\allowbreak{}defence-\allowbreak{}v1} và \texttt{slow-\allowbreak{}attack-\allowbreak{}defence-\allowbreak{}v2}; bộ số 30 s và 5 được chọn trong chín tổ hợp trên chính dữ liệu development này). Trong phần này mỗi thao tác khác nhau chỉ được phát một lần, nên số của t3 thấp hơn bảng trên. Với kẻ tấn công biết mô hình, hai cách chọn chỗ chèn được thử và bảng ghi cách ít bị phát hiện hơn. Chèn ngẫu nhiên không có trong bảng: ở nhịp 0,5 s và 2 s, đối chứng bị báo tới 9\%, quá mức 5\% của protocol, nên không phán định được.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.56\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.24\linewidth-2\tabcolsep\relax}@{}}
+\caption{t3 và t3 cộng thống kê 30 giây, development, offline.}\label{tab:slow-defence}\\
+\toprule\noalign{}
+Phép đo & t3 & t3 + thống kê 30 s \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Bản ghi gốc: phát hiện; báo nhầm & 529; 5 & 529; 10 \\
+Trải chậm, một thao tác mỗi 2 s & 2,5\% & 84,4\% \\
+Trải chậm, một thao tác mỗi 10 s & 2,5\% & 43,9\% \\
+Kẻ tấn công biết mô hình, một thao tác mỗi 2 s & 0,1\% & 52,9\% \\
+Kẻ tấn công biết mô hình, một thao tác mỗi 10 s & 0,1\% & 0,9\% \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Không có trong hệ thống.} Thống kê này chỉ được chạy offline; mọi kết quả live của đồ án là của đường cảnh báo không có nó.
+\item
+  \textbf{Nó nâng giá của tấn công chậm chứ không đóng lỗ hổng.} Kẻ tấn công biết mô hình và đợi 10 s giữa hai thao tác gần như không bị thấy, và đợi lâu hơn 30 s thì nằm ngoài mọi phép cộng dồn này.
+\item
+  \textbf{Cái giá.} Báo nhầm trên development tăng từ 5 lên 10 bản ghi. Trên 12,8 giờ đuôi normal của lượt cuối, thống kê này thêm 47 đợt mà đường cảnh báo không có, tức 0,055 đợt/replica-giờ {[}0,028; 0,098{]} (\texttt{slow-\allowbreak{}attack-\allowbreak{}defence-\allowbreak{}live-\allowbreak{}v1}, mức chấp nhận 0,10).
+\item
+  \textbf{Chưa cải thiện được.} Trong 12 biến thể về cách đếm (theo 4-gram, theo token cuối, theo cửa sổ; có cả cách đếm ban đầu), biến thể được luật đăng ký chọn kém cách đếm ban đầu nên không được nhận. Một biến thể đếm theo cửa sổ nhỉnh hơn một chút (trải chậm 2 s: 92,5\%, 9 báo nhầm) nhưng vượt mức 7 báo nhầm đã đăng ký, và chỉ được nhận ra sau khi có số, nên phải kiểm trên dữ liệu khác.
+\item
+  \textbf{Sửa lỗi:} bản tính đầu (\texttt{slow-\allowbreak{}attack-\allowbreak{}defence-\allowbreak{}v1}) đếm lặp các 4-gram ở những ô chèn lẻ; các ô đó đã rút lại và thay bằng số trong bảng, lấy từ bản v2.
+\item
+  \textbf{Giới hạn:} đây là mô phỏng trên trace ghi sẵn. Đồ án không kiểm một exploit bị trải chậm còn thành công không; dữ liệu là development; nhánh phiên exec và hệ số theo workload không có trong phép đo trên dataset. Recall trước tấn công chậm trên cụm chưa đo.
+\end{itemize}
+
 \subsection{Thêm một nhánh tần suất có đáng không}\label{sec:rate-branch}
 
 Mục trên cho thấy mô hình mù với bất thường về \emph{tần suất} của chuỗi quen. Một nhánh bổ sung được dựng để nhắm đúng khoảng trống đó: với mỗi 4-gram đã thấy $g$, gọi $m_g$ là số lần $g$ xuất hiện nhiều nhất trong một cửa sổ 0,5 s của bản ghi học; điểm tần suất của một cửa sổ là $\max$ trên các gram đã thấy của $\log\!\big((n_g{+}1)/(m_g{+}1)\big)$, một cửa sổ không có gram đã thấy thì không bao giờ báo. Nhánh này được đặt ngưỡng và chấm đúng như nhánh token, rồi hợp (OR) với nó.
@@ -938,7 +993,37 @@ Cảnh báo → case, p50 / p95 & 2,33 s / 2,61 s \\
 \item
   \textbf{Chất lượng cây bằng chứng} (protocol \texttt{rca-\allowbreak{}tree-\allowbreak{}quality-\allowbreak{}v1}, đăng ký trước khi tính; đối chiếu với đúng process mà trial khởi chạy, theo đường dẫn và PID). Cây chứa process tấn công ở 786/846 case (92,9\%); ngoài peak và burst là 695/701. Khi có mặt, process đó luôn nối được tới container runtime (786/786), và process con của kịch bản \texttt{ptrace} luôn hiện (159/159). Cây không thu gọn bằng chứng: mỗi case có trung vị 17 process mà chỉ 1 là của tấn công, nên tỉ lệ thực thể tấn công trong cây là 6,7\% theo trung vị, 3,5\% khi gộp; tính theo sự kiện và kết nối là 1,7\% và 1,4\%. Cây giữ mọi việc container làm trong 30 s, và số node còn nhiều hơn số sự kiện (0,60 sự kiện mỗi node). Phần thu hẹp cho người điều tra đến từ danh sách nghi phạm đã xếp hạng: 82 sự kiện (trung vị) dồn về 5 binary, trung vị 13,4 sự kiện cho mỗi binary. Mẫu đối chiếu chỉ gồm process mà đồ án tự khởi chạy, nên số này không so được với DepImpact hay ATLAS. Code: \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}tree\_\allowbreak{}quality.py}.
 \item
-  \textbf{Nối cảnh báo với chương trình gây ra nó} (protocol \texttt{rca-\allowbreak{}attribution-\allowbreak{}v1}, đăng ký trước khi tính). Probe của lượt cuối đã ghi tên chương trình (15 ký tự) của từng thread thuộc phiên exec. Mỗi cảnh báo phiên vì vậy chỉ ra chương trình có sự kiện bất ngờ nhất, và RCA xếp các process cùng tên lên đầu. Chọn trên lượt cuối: binary tấn công đứng hạng 1 ở 780/780 case có nó (xếp hạng cũ 550/780). Xác nhận một lần trên lượt B3: 269/270 (cũ 195/270), tính trên mọi case là 92,8\% so với 67,2\%; binary vô hại và event-generator không giảm. Cây rút gọn quanh nghi phạm đầu giữ process tấn công ở 269/272 case, còn trung vị 3 process thay vì 18, tỉ lệ thực thể tấn công 33,3\% thay vì 6,7\%. Cả hai điều kiện đăng ký đều đạt, nên cách xếp hạng và cây rút gọn được đưa vào hệ thống; chúng chưa chạy live. Tên chương trình có thể bị process tự đặt, và case thiếu bằng chứng không được cứu. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}ranking.py}, \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}focus.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}attribution.py}.
+  \textbf{Nối cảnh báo với chương trình gây ra nó} (protocol \texttt{rca-\allowbreak{}attribution-\allowbreak{}v1}, đăng ký trước khi tính). Probe của lượt cuối đã ghi tên chương trình (15 ký tự) của từng thread thuộc phiên exec. Mỗi cảnh báo phiên vì vậy chỉ ra chương trình có sự kiện bất ngờ nhất, và RCA xếp các process cùng tên lên đầu. Chọn trên lượt cuối: binary tấn công đứng hạng 1 ở 780/780 case có nó (xếp hạng cũ 550/780). Xác nhận một lần trên lượt B3: 269/270 (cũ 195/270), tính trên mọi case là 92,8\% so với 67,2\%; binary vô hại và event-generator không giảm. Cây rút gọn quanh nghi phạm đầu giữ process tấn công ở 269/272 case, còn trung vị 3 process thay vì 18, tỉ lệ thực thể tấn công 33,3\% thay vì 6,7\%. Cả hai điều kiện đăng ký đều đạt, nên cách xếp hạng và cây rút gọn được đưa vào hệ thống sau lượt cuối; cách xếp hạng đã chạy ở hai lượt kiểm bên dưới. Tên chương trình có thể bị process tự đặt, và case thiếu bằng chứng không được cứu. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}ranking.py}, \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}focus.py}, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}rca\_\allowbreak{}attribution.py}.
 \item
-  \textbf{Cách sửa, chưa thử trên lượt live:} khi vòng đệm đầy, xoá sự kiện mạng cũ nhất trước (chúng chiếm 52\% số sự kiện); sự kiện process, credential và file chỉ bị xoá khi không còn sự kiện mạng nào. Dashboard có thêm hàng ``RCA evidence health'', và trang case báo rõ khi case thiếu bằng chứng, để người trực không đọc một danh sách nghi phạm rỗng thành ``không có gì chạy''. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}service.py} (\texttt{prune\_ring}), \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ops/\allowbreak{}rca\_\allowbreak{}view.py}, \texttt{scripts/\allowbreak{}ops/\allowbreak{}build\_\allowbreak{}pulse\_\allowbreak{}dashboard.py}.
+  \textbf{Cách sửa thứ nhất, một mình không đủ:} khi vòng đệm đầy, xoá sự kiện mạng cũ nhất trước (chúng chiếm 52\% số sự kiện); sự kiện process, credential và file chỉ bị xoá khi không còn sự kiện mạng nào. Dashboard có thêm hàng ``RCA evidence health'', và trang case báo rõ khi case thiếu bằng chứng, để người trực không đọc một danh sách nghi phạm rỗng thành ``không có gì chạy''. Code: \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}rca/\allowbreak{}service.py} (\texttt{prune\_ring}), \texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}ops/\allowbreak{}rca\_\allowbreak{}view.py}, \texttt{scripts/\allowbreak{}ops/\allowbreak{}build\_\allowbreak{}pulse\_\allowbreak{}dashboard.py}.
+\end{itemize}
+
+\textbf{Hai lượt kiểm ngắn sau lượt cuối.} Hai lượt này kiểm RCA lúc tải cao bằng hồ sơ tải ``ngày sale'' (trial ở 12 lần/s), với cùng mô hình và probe của lượt cuối. Tiêu chí được đăng ký trước (\texttt{rca-\allowbreak{}ring-\allowbreak{}check-\allowbreak{}v1}, \texttt{rca-\allowbreak{}stream-\allowbreak{}throughput-\allowbreak{}v1} và các amendment). Chúng không phải lượt đánh giá mô hình, và gánh của chúng không so được với lượt cuối. Biên nhận: \texttt{validation-\allowbreak{}evidence/\allowbreak{}results-\allowbreak{}20261203/\allowbreak{}}.
+
+\begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.5\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}@{}}
+\caption{Hai lượt kiểm RCA lúc tải cao, trước và sau khi sửa bộ đọc sự kiện.}\label{tab:rca-checks}\\
+\toprule\noalign{}
+Đo & \texttt{rca-\allowbreak{}ring-\allowbreak{}1202} & \texttt{rca-\allowbreak{}stream-\allowbreak{}1203} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Case peak và burst thiếu binary tấn công & 53/69 & 0/32 \\
+Binary tấn công hạng 1, trong case có nó & 51/51 & 43/43 \\
+Tấn công có case riêng & 104/104 & 44/44 \\
+Cảnh báo: tấn công; control idle & 104/104; 0/104 & 44/44; 0/44 \\
+p95 kernel → hết cửa sổ & 0,483 s & 0,485 s \\
+Đợt cảnh báo tới Alertmanager & 700/700 & 299/299 \\
+\end{longtable}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Lượt đầu trượt tiêu chí chính} (thiếu binary tấn công ở nhiều nhất 10\% case): 53/69. Khi đó vòng đệm chỉ còn xoá sự kiện mạng, nên nguyên nhân còn lại nằm ở chỗ khác: lúc burst Tetragon phát khoảng 5.900 sự kiện/s, bộ đọc của RCA không theo kịp, sự kiện exec tới trễ p95 50 s sau 3,5 phút, trong khi case được dựng sau 2--2,5 s.
+\item
+  \textbf{Bản sửa} gồm pipe 1 MB, một process phân tích riêng cho mỗi luồng và vòng đệm trong bộ nhớ. Lượt thứ hai đạt cả ba tiêu chí: 0/32 (kiểm định Fisher một phía so với 53/69, $p = 1{,}1 \times 10^{-14}$), trễ luồng exec p95 0,12 s, cảnh báo như bảng. Lượt này ngắn: 45 trial, một trial không chạy được vì không chép được fixture vào container. Một case ngoài peak và burst vẫn thiếu binary tấn công, chưa rõ nguyên nhân.
+\item
+  \textbf{p95 0,485 s chỉ tính 38/44 trial.} Sáu trial không có mốc kernel vì Tetragon mất bản ghi exec, cả sáu ở worker3 lúc burst. Tính từ lúc phát lệnh tấn công (sớm hơn mốc kernel) cho cả 44 trial thì p95 là 0,98 s.
+\item
+  \textbf{Luồng sự kiện policy} của worker3 vẫn trễ p95 10,6 s lúc burst trong lượt thứ hai. Sau khi đặt \texttt{requests.cpu: 2} cho Tetragon, p95 mỗi khoảng 30 s còn 0,23--0,44 s và không mất sự kiện. Nhưng khởi động lại Tetragon mà không đặt request cũng đạt ngưỡng, dưới tải nhẹ hơn, nên chưa tách được tác dụng của request với việc khởi động lại.
 \end{itemize}

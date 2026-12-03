@@ -205,3 +205,25 @@
 | `l19-dev` | thesis/chapters/evaluation.tex | 30\% bản ghi test 2019 (321 tấn công, 2.311 normal, chia theo sha256) làm development; 23 ứng viên | `results-20261118/lidds2019-development/study.json` | có |
 | `l19-latency-bound` | thesis/chapters/evaluation.tex | đến ở p95 9,39 s trên các bản ghi tấn công development | `results-20261118/lidds2019-development/latency.json` | có |
 | `l19-grid` | thesis/chapters/evaluation.tex | Mở rộng thêm 90 tổ hợp | `results-20261118/lidds2019-development/grid.json` | có |
+| `conclusion-rule` | thesis/chapters/conclusion.tex | (530 so với 444 bản ghi khi cho phép 6 báo nhầm) và gần ngang khi nới ngân sách (531 so với 526 ở 34 báo nhầm) | `results-20261112/token-design-study/q4.json` | có |
+| `slow-T-1` | thesis/chapters/evaluation.tex | Trải chậm, 1 gram của tấn công mỗi cửa sổ 0,5 s & 5,5\% & 0,00\% | `results-20261203/slow-attack/slow-attack.json` | có |
+| `slow-T-2` | thesis/chapters/evaluation.tex | Trải chậm, 2 gram mỗi cửa sổ & 34,9\% & 0,02\% | `results-20261203/slow-attack/slow-attack.json` | có |
+| `slow-T-3` | thesis/chapters/evaluation.tex | Trải chậm, 3 gram mỗi cửa sổ & 47,9\% & 0,04\% | `results-20261203/slow-attack/slow-attack.json` | có |
+| `slow-I-random` | thesis/chapters/evaluation.tex | Chèn từng thao tác vào chỗ ngẫu nhiên của một thread bình thường & 19,8\% & 0,60\% | `results-20261203/slow-attack/slow-attack.json` | có |
+| `slow-I-best` | thesis/chapters/evaluation.tex | Như trên, kẻ tấn công biết mô hình và chọn chỗ kín nhất & 0,0\% & 0,00\% | `results-20261203/slow-attack/slow-attack.json` | có |
+| `slow-defence-unchanged` | thesis/chapters/evaluation.tex | Bản ghi gốc: phát hiện; báo nhầm & 529; 5 & 529; 10 | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-T-G4` | thesis/chapters/evaluation.tex | Trải chậm, một thao tác mỗi 2 s & 2,5\% & 84,4\% | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-T-G20` | thesis/chapters/evaluation.tex | Trải chậm, một thao tác mỗi 10 s & 2,5\% & 43,9\% | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-I-best-G4` | thesis/chapters/evaluation.tex | Kẻ tấn công biết mô hình, một thao tác mỗi 2 s & 0,1\% & 52,9\% | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-I-best-G20` | thesis/chapters/evaluation.tex | Kẻ tấn công biết mô hình, một thao tác mỗi 10 s & 0,1\% & 0,9\% | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-window` | thesis/chapters/evaluation.tex | (trải chậm 2 s: 92,5\%, 9 báo nhầm) | `results-20261203/slow-attack-defence-units/slow-units.json` | có |
+| `slow-defence-burden` | thesis/chapters/evaluation.tex | thêm 47 đợt mà đường cảnh báo không có, tức 0,055 đợt/replica-giờ {[}0,028; 0,098{]} | `results-20261203/slow-attack-defence-live/slow-burden.json` | có |
+| `rca-checks-missing` | thesis/chapters/evaluation.tex | Case peak và burst thiếu binary tấn công & 53/69 & 0/32 | `results-20261203/pulse-live-rca-ring-1202/rca-rank.json.gz, results-20261203/pulse-live-rca-stream-1203/rca-rank.json.gz` | có |
+| `rca-checks-rank` | thesis/chapters/evaluation.tex | Binary tấn công hạng 1, trong case có nó & 51/51 & 43/43 | `results-20261203/pulse-live-rca-ring-1202/rca-rank.json.gz, results-20261203/pulse-live-rca-stream-1203/rca-rank.json.gz` | có |
+| `rca-checks-own` | thesis/chapters/evaluation.tex | Tấn công có case riêng & 104/104 & 44/44 | `results-20261203/pulse-live-rca-ring-1202/rca-coverage.json, results-20261203/pulse-live-rca-stream-1203/rca-coverage.json` | có |
+| `rca-checks-alerts` | thesis/chapters/evaluation.tex | Cảnh báo: tấn công; control idle & 104/104; 0/104 & 44/44; 0/44 | `results-20261203/pulse-live-rca-ring-1202/pulse-live.json, results-20261203/pulse-live-rca-stream-1203/pulse-live.json` | có |
+| `rca-checks-p95` | thesis/chapters/evaluation.tex | p95 kernel → hết cửa sổ & 0,483 s & 0,485 s | `results-20261203/pulse-live-rca-ring-1202/pulse-live.json, results-20261203/pulse-live-rca-stream-1203/pulse-live.json` | có |
+| `rca-checks-delivery` | thesis/chapters/evaluation.tex | Đợt cảnh báo tới Alertmanager & 700/700 & 299/299 | `results-20261203/pulse-live-rca-ring-1202/bridge-delivery.json, results-20261203/pulse-live-rca-stream-1203/bridge-delivery.json` | có |
+| `rca-checks-lag` | thesis/chapters/evaluation.tex | trễ luồng exec p95 0,12 s | `results-20261203/pulse-live-rca-stream-1203/stream-lag-and-levels.json` | có |
+| `rca-checks-policy-lag` | thesis/chapters/evaluation.tex | worker3 vẫn trễ p95 10,6 s lúc burst | `results-20261203/pulse-live-rca-stream-1203/stream-lag-and-levels.json` | có |
+| `levels-live` | thesis/chapters/discussion.tex | 225/299 đợt được nâng lên critical | `results-20261203/pulse-live-rca-stream-1203/stream-lag-and-levels.json` | có |

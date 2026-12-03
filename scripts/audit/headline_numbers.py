@@ -499,6 +499,57 @@ def claims():
     gr = receipt(GR)
     assert gr['pass_must'] == [gr['base']] and gr['lidds2021_gate']['passed']
     add('l19-grid', thesis, f"Mở rộng thêm {len(gr['candidates'])} tổ hợp", [], GR)
+    # 03/12: model against the rule on unseen 4-grams, slow attacks (offline), the two RCA check runs after the final run
+    concl = 'thesis/chapters/conclusion.tex'
+    Q4 = 'results-20261112/token-design-study/q4.json'
+    bg = receipt(Q4)['at_false_alarm_budgets']
+    add('conclusion-rule', concl, f"({bg['model']['6'][1]} so với {bg['unseen_grams']['6'][1]} bản ghi khi cho phép 6 báo nhầm) và gần ngang khi nới ngân sách "
+        f"({bg['model']['34'][1]} so với {bg['unseen_grams']['34'][1]} ở 34 báo nhầm)", [], Q4)
+    SA = 'results-20261203/slow-attack/slow-attack.json'
+    sa = receipt(SA)['pooled']
+    for arm, label in (('T-1', 'Trải chậm, 1 gram của tấn công mỗi cửa sổ 0,5 s'), ('T-2', 'Trải chậm, 2 gram mỗi cửa sổ'),
+                       ('T-3', 'Trải chậm, 3 gram mỗi cửa sổ'), ('I-random', 'Chèn từng thao tác vào chỗ ngẫu nhiên của một thread bình thường'),
+                       ('I-best', 'Như trên, kẻ tấn công biết mô hình và chọn chỗ kín nhất')):
+        add(f'slow-{arm}', thesis, f"{label} & {num(100 * sa[arm]['attack']['share'], 1)}\\% & {num(100 * sa[arm]['control']['share'], 2)}\\%", [], SA)
+    SU = 'results-20261203/slow-attack-defence-units/slow-units.json'
+    su = receipt(SU)['table']
+    u0, u1 = su['t3'], su['gram-K5']
+    sh = lambda r, c: f"{num(100 * r[c]['attack']['share'], 1)}\\%"
+    fd = lambda r: f"{r['unchanged']['detected']}; {r['unchanged']['false_alarm_recordings']}"
+    add('slow-defence-unchanged', thesis, f"Bản ghi gốc: phát hiện; báo nhầm & {fd({'unchanged': receipt(SU)['t3']})} & {fd(u1)}", [], SU)
+    for col, label in (('T-G4', 'Trải chậm, một thao tác mỗi 2 s'), ('T-G20', 'Trải chậm, một thao tác mỗi 10 s'),
+                       ('I-best-G4', 'Kẻ tấn công biết mô hình, một thao tác mỗi 2 s'), ('I-best-G20', 'Kẻ tấn công biết mô hình, một thao tác mỗi 10 s')):
+        add(f'slow-defence-{col}', thesis, f"{label} & {sh(u0, col)} & {sh(u1, col)}", [], SU)
+    w5 = su['window-K5']
+    add('slow-defence-window', thesis, f"(trải chậm 2 s: {sh(w5, 'T-G4')}, {w5['unchanged']['false_alarm_recordings']} báo nhầm)", [], SU)
+    SB = 'results-20261203/slow-attack-defence-live/slow-burden.json'
+    ao = receipt(SB)['A_only']
+    add('slow-defence-burden', thesis, f"thêm {ao['episodes']} đợt mà đường cảnh báo không có, tức {num(ao['value'], 3)} đợt/replica-giờ "
+        f"{{[}}{num(ao['ci95'][0], 3)}; {num(ao['ci95'][1], 3)}{{]}}", [], SB)
+    runs = [f'results-20261203/pulse-live-rca-{r}' for r in ('ring-1202', 'stream-1203')]
+    rk = [receipt(f'{r}/rca-rank.json.gz') for r in runs]
+    lv3 = [receipt(f'{r}/pulse-live.json')['arms']['system']['primary'] for r in runs]
+    dl = [receipt(f'{r}/bridge-delivery.json') for r in runs]
+    busy = [[x for x in k['rows'] if x['regime'] in ('peak', 'burst')] for k in rk]
+    frac2 = lambda f: ' & '.join(f(i) for i in (0, 1))
+    add('rca-checks-missing', thesis, 'Case peak và burst thiếu binary tấn công & '
+        + frac2(lambda i: f"{sum(x['rank'] is None for x in busy[i])}/{len(busy[i])}"), [], f'{runs[0]}/rca-rank.json.gz, {runs[1]}/rca-rank.json.gz')
+    add('rca-checks-rank', thesis, 'Binary tấn công hạng 1, trong case có nó & '
+        + frac2(lambda i: f"{rk[i]['top1']['top1']}/{rk[i]['cases'] - rk[i]['missing_attack_suspect']}"), [], f'{runs[0]}/rca-rank.json.gz, {runs[1]}/rca-rank.json.gz')
+    add('rca-checks-own', thesis, 'Tấn công có case riêng & '
+        + frac2(lambda i: '{attack_cases}/{trials}'.format(**receipt(f'{runs[i]}/rca-coverage.json'))), [], f'{runs[0]}/rca-coverage.json, {runs[1]}/rca-coverage.json')
+    add('rca-checks-alerts', thesis, 'Cảnh báo: tấn công; control idle & '
+        + frac2(lambda i: '; '.join(f"{lv3[i][k]['hits']}/{lv3[i][k]['n']}" for k in ('attack', 'control'))), [], f'{runs[0]}/pulse-live.json, {runs[1]}/pulse-live.json')
+    add('rca-checks-p95', thesis, 'p95 kernel → hết cửa sổ & ' + frac2(lambda i: f"{num(lv3[i]['latency_p95'], 3)} s"), [],
+        f'{runs[0]}/pulse-live.json, {runs[1]}/pulse-live.json')
+    add('rca-checks-delivery', thesis, 'Đợt cảnh báo tới Alertmanager & '
+        + frac2(lambda i: f"{dl[i]['outside_stall']['delivered'] + dl[i]['inside_stall']['delivered']}/{dl[i]['episodes']}"), [],
+        f'{runs[0]}/bridge-delivery.json, {runs[1]}/bridge-delivery.json')
+    SL = f'{runs[1]}/stream-lag-and-levels.json'
+    sl = receipt(SL)
+    add('rca-checks-lag', thesis, f"trễ luồng exec p95 {num(sl['lifecycle_all'][2], 2)} s", [], SL)
+    add('rca-checks-policy-lag', thesis, f"worker3 vẫn trễ p95 {num(sl['by_node_regime']['worker3/burst']['policy'][2], 1)} s lúc burst", [], SL)
+    add('levels-live', disc, f"{sl['bridge_counters']['episodes_critical']}/{sl['bridge_counters']['episodes_started']} đợt được nâng lên critical", [], SL)
     return out
 
 
