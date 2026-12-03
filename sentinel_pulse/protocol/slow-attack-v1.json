@@ -1,0 +1,27 @@
+{
+ "schema": "sentinel-pulse-slow-attack-v1",
+ "registered_at": "2026-12-03T16:33+07:00",
+ "owner_decision": "03/12: 'làm thí nghiệm offline' (slow attack inside a process that already runs)",
+ "registered_before": "any score of a spread or interleaved attack",
+ "question": "how much of the t3 detection on LID-DS stays when the operations of an attack are spread over time, one or a few per 0.5 s window of normal activity, or inserted one at a time into the syscall stream of a normal thread",
+ "why": "every slow trial of the live runs starts with an exec, so a slow attack inside a running process was never measured",
+ "data": "LID-DS 2021 development only (official is not touched), fact-gram caches of token-design-study-v1; t3 settings (4-gram, top 3, trim 0.005, alpha' 0.0003, 5 folds), models and thresholds of learning-poisoning-v1 at k = 0",
+ "gate": "the unchanged recordings must give 529/544 detected and 5 false alarms, otherwise no other number is reported",
+ "attack_events": "LID-DS labels only the exploit time. The events after it are the attack plus the normal traffic beside it; the simulation moves them all, and the control below shows what the normal part contributes",
+ "background": "windows of the same recording that end at or before the exploit time and do not fire; when there are none, windows of a learning recording. Only windows with events are used: an idle window makes the mean of the window higher, so busy windows favour the attacker",
+ "arms": {
+  "T-m (time spreading, m = 1, 2, 3)": "the attack thread sleeps between operations, so the 4-grams keep their content. Each post-exploit gram whose surprisal is above the threshold (the mean of the top 3 cannot pass it otherwise) falls into a random background window together with m - 1 grams drawn by count from its own window; the window score is the mean of the top 3 of the union. At most 200 copies of one gram per window are drawn. A recording is detected when any such window fires",
+  "I-random (interleaving, careless)": "each operation is inserted alone at a random position of a normal thread: the context is a 6-gram (3 before, 3 after) drawn by count from 100 learning recordings; the four 4-grams that hold the operation join a random background window",
+  "I-best (interleaving, informed)": "the same, but the attacker knows the model and takes the position with the lowest score, among the 5,000 most frequent contexts and up to 2,000 in which the same token is the third or fourth of the six; background window of median activity. A recording is detected when the best position of at least one operation still fires",
+  "operations of I": "tokens of the post-exploit grams that are unseen at their own length or hold an unseen token; q4 of token-design-study-v1 showed that no recording is detected without such grams"
+ },
+ "control": "the normal development recordings with a pseudo exploit time (first window plus the median offset of the scenario's attacks) go through the same arms; their detected share is what the procedure alone produces and is reported beside every arm",
+ "draws": "5 draws, seed 20261203, per recording; mean and range reported",
+ "measures": "detected of 544 per arm, pooled and per scenario; control share; how many recordings use a token never seen in learning; the median margin is not reported",
+ "reading": "descriptive. No change of the model, the threshold or the live system follows from it. An arm whose control share exceeds 5 % is reported as not decidable (the procedure, not the attack, may cause the alarm)",
+ "limits_known_before": [
+  "simulation on recorded traces: whether an exploit still works when its operations are spread or interleaved is not checked",
+  "the attack is the same exploit of the same scenario, the detector is the offline token model only: S1a, A6 and the exec-based session branch of the live system are not in it",
+  "LID-DS 2021 development has been used for design before, so the numbers describe the mechanism, not a new test"
+ ]
+}
