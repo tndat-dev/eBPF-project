@@ -1,0 +1,239 @@
+{
+ "schema": "slow-attack-defence-live-v1",
+ "protocol": "sentinel_pulse/protocol/slow-attack-defence-live-v1.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128",
+ "models": "/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/MODELS.json",
+ "gate": {
+  "ok": true,
+  "got": {
+   "value": 0.3493474893344787,
+   "episodes": 297,
+   "replica_hours": 850.1563888888888,
+   "ci95": [
+    0.24887962653622608,
+    0.4727691506499713
+   ]
+  },
+  "stored": {
+   "episodes": 297,
+   "replica_hours": 850.1563888888888,
+   "value": 0.3493474893344787
+  }
+ },
+ "horizon": 30.0,
+ "top": 5,
+ "windows_scored": 6088177,
+ "containers": 68,
+ "workloads_without_model": {},
+ "undecided": [],
+ "A": {
+  "value": 0.20466822607474508,
+  "episodes": 174,
+  "replica_hours": 850.1563888888888,
+  "ci95": [
+   0.14455591442296178,
+   0.2737517481960152
+  ]
+ },
+ "A_only": {
+  "value": 0.05528394612363804,
+  "episodes": 47,
+  "replica_hours": 850.1563888888888,
+  "ci95": [
+   0.028133615263053083,
+   0.09794096963678738
+  ]
+ },
+ "acceptable": true,
+ "per_workload": {
+  "production/aims-frontend:web": {
+   "replica_hours": 25.394166666666667,
+   "episodes": 3,
+   "only": 1,
+   "cut": [
+    13.632683206677264,
+    15.250639846930593
+   ]
+  },
+  "production/aims-kafka-dual-role:kafka": {
+   "replica_hours": 38.08222222222222,
+   "episodes": 19,
+   "only": 3,
+   "cut": [
+    16.776102333087827,
+    15.867607815953448
+   ]
+  },
+  "production/aims-kafka-entity-operator:topic-operator": {
+   "replica_hours": 12.65986111111111,
+   "episodes": 2,
+   "only": 0,
+   "cut": [
+    13.388137619595291,
+    12.897536341732367
+   ]
+  },
+  "production/aims-kafka-entity-operator:user-operator": {
+   "replica_hours": 12.65986111111111,
+   "episodes": 5,
+   "only": 0,
+   "cut": [
+    13.859900148136616,
+    14.131433595514963
+   ]
+  },
+  "production/aims-minio-pool-0:minio": {
+   "replica_hours": 25.422361111111112,
+   "episodes": 11,
+   "only": 3,
+   "cut": [
+    25.007988773109222,
+    34.24584342144036
+   ]
+  },
+  "production/aims-minio-pool-0:sidecar": {
+   "replica_hours": 25.422361111111112,
+   "episodes": 4,
+   "only": 1,
+   "cut": [
+    13.954533637641356,
+    14.597803903537308
+   ]
+  },
+  "production/aims-postgres-cnpg:postgres": {
+   "replica_hours": 38.08222222222222,
+   "episodes": 3,
+   "only": 1,
+   "cut": [
+    17.917822307580238,
+    18.25530344333136
+   ]
+  },
+  "production/aims-rabbitmq-server:rabbitmq": {
+   "replica_hours": 38.08222222222222,
+   "episodes": 8,
+   "only": 1,
+   "cut": [
+    17.792642442077366,
+    17.139552110982162
+   ]
+  },
+  "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+   "replica_hours": 38.08222222222222,
+   "episodes": 10,
+   "only": 4,
+   "cut": [
+    13.653588198058166,
+    14.27766962012397
+   ]
+  },
+  "production/aims-redis:aims-redis": {
+   "replica_hours": 38.08222222222222,
+   "episodes": 2,
+   "only": 1,
+   "cut": [
+    13.58044931340726,
+    14.571665145323667
+   ]
+  },
+  "production/aims-waypoint:istio-proxy": {
+   "replica_hours": 50.429722222222225,
+   "episodes": 24,
+   "only": 17,
+   "cut": [
+    17.21602475276658,
+    21.31557719614758
+   ]
+  },
+  "production/api-gateway:app": {
+   "replica_hours": 50.69583333333333,
+   "episodes": 9,
+   "only": 4,
+   "cut": [
+    14.686925521937752,
+    17.405878966718653
+   ]
+  },
+  "production/auth-service:app": {
+   "replica_hours": 50.890972222222224,
+   "episodes": 4,
+   "only": 1,
+   "cut": [
+    13.105076291110922,
+    14.094092861563603
+   ]
+  },
+  "production/cart-service:app": {
+   "replica_hours": 50.86277777777778,
+   "episodes": 3,
+   "only": 1,
+   "cut": [
+    12.50546261367014,
+    14.00386976300831
+   ]
+  },
+  "production/catalog-service:app": {
+   "replica_hours": 50.66763888888889,
+   "episodes": 4,
+   "only": 1,
+   "cut": [
+    14.603420147639707,
+    17.421018747853502
+   ]
+  },
+  "production/inventory-service:app": {
+   "replica_hours": 50.69583333333333,
+   "episodes": 21,
+   "only": 1,
+   "cut": [
+    15.797868198711772,
+    17.436635971644044
+   ]
+  },
+  "production/notification-service:app": {
+   "replica_hours": 50.86277777777778,
+   "episodes": 9,
+   "only": 2,
+   "cut": [
+    12.60123508143285,
+    12.62842621772001
+   ]
+  },
+  "production/order-service:app": {
+   "replica_hours": 50.77027777777778,
+   "episodes": 17,
+   "only": 1,
+   "cut": [
+    14.215847132725656,
+    14.12124896480065
+   ]
+  },
+  "production/payment-service:app": {
+   "replica_hours": 50.77027777777778,
+   "episodes": 4,
+   "only": 0,
+   "cut": [
+    12.885537472304954,
+    13.307569681566122
+   ]
+  },
+  "production/search-recommendation-service:app": {
+   "replica_hours": 50.77027777777778,
+   "episodes": 5,
+   "only": 3,
+   "cut": [
+    9.736994470513647,
+    11.508432274342475
+   ]
+  },
+  "production/security-telemetry-service:app": {
+   "replica_hours": 50.77027777777778,
+   "episodes": 7,
+   "only": 1,
+   "cut": [
+    12.6922126584203,
+    13.73186384823867
+   ]
+  }
+ }
+}
