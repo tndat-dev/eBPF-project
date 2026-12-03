@@ -454,7 +454,7 @@ int main(int argc, char **argv)
     int cpu_count = libbpf_num_possible_cpus();
     if (cpu_count <= 0) { fprintf(stderr, "cannot determine possible CPUs\n"); return 1; }
     /* Mở object, ghi cấu hình token vào .rodata, nạp vào kernel (verifier kiểm tra ở bước này). */
-    struct bpf_object *object = bpf_object__open_file(object_path, NULL);
+    struct bpf_object *object = bpf_object__open_file(object_path, NULL); // đọc file .o vào RAM của loader, chưa nạp vào kernel
     int error = libbpf_get_error(object);
     if (error) { fprintf(stderr, "open BPF object: %s\n", strerror(-error)); return 1; }
 #ifdef PULSE_TOKENS
