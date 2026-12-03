@@ -1,0 +1,13 @@
+{
+  "schema": "sentinel-pulse-rca-policy-stream-v1-amendment-1",
+  "amends": "sentinel_pulse/protocol/rca-policy-stream-v1.json",
+  "registered_at": "2026-12-03T15:21+07:00",
+  "registered_after": "the base (worker3 policy p95 4.5-8.7 s, 2.1 % dropped) and step 1 (P_lag, P_drop, P_exec met in 19 intervals); both read",
+  "reason": "step 1 changed two things: the CPU request and a restart of the Tetragon pods. The base pods had run since an earlier date",
+  "control": "requests.cpu removed again (pods restarted, QoS BestEffort, cpu.weight 1), the burst check of the base repeated for 330 s, then the request applied again",
+  "reading": {
+    "request_is_the_cause": "the control shows a policy p95 > 2 s or drops > 0.1 % on at least one worker after the first 60 s",
+    "not_separated": "the control meets P_lag and P_drop: the gain is then reported as request or restart, not separated, and the request stays (it costs nothing when the node is idle)"
+  },
+  "also_reported": "busy cores and load1 of the three workers in the three bursts (base, request, control), because the load of a node differs between bursts"
+}

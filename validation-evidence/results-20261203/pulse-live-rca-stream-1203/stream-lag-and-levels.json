@@ -1,0 +1,244 @@
+{
+ "run": "pulse-live-rca-stream-1203",
+ "columns": "n, p50, p95, max (seconds, over cases)",
+ "lifecycle_all": [
+  286,
+  0.01,
+  0.12,
+  0.54
+ ],
+ "by_node_regime": {
+  "worker1/burst": {
+   "lifecycle": [
+    31,
+    0.02,
+    0.09,
+    0.19
+   ],
+   "policy": [
+    31,
+    0.08,
+    0.68,
+    0.98
+   ]
+  },
+  "worker1/peak": {
+   "lifecycle": [
+    22,
+    0.02,
+    0.05,
+    0.06
+   ],
+   "policy": [
+    22,
+    0.02,
+    0.49,
+    1.32
+   ]
+  },
+  "worker1/recovery": {
+   "lifecycle": [
+    14,
+    0.03,
+    0.07,
+    0.07
+   ],
+   "policy": [
+    14,
+    0.02,
+    0.04,
+    0.04
+   ]
+  },
+  "worker1/steady": {
+   "lifecycle": [
+    22,
+    0.01,
+    0.06,
+    0.06
+   ],
+   "policy": [
+    22,
+    0.01,
+    0.04,
+    0.07
+   ]
+  },
+  "worker3/?": {
+   "lifecycle": [
+    1,
+    0.02,
+    0.02,
+    0.02
+   ],
+   "policy": [
+    1,
+    0.01,
+    0.01,
+    0.01
+   ]
+  },
+  "worker3/burst": {
+   "lifecycle": [
+    56,
+    0.04,
+    0.46,
+    0.54
+   ],
+   "policy": [
+    56,
+    7.39,
+    10.64,
+    11.75
+   ]
+  },
+  "worker3/peak": {
+   "lifecycle": [
+    40,
+    0.01,
+    0.21,
+    0.29
+   ],
+   "policy": [
+    40,
+    0.02,
+    8.69,
+    9.49
+   ]
+  },
+  "worker3/recovery": {
+   "lifecycle": [
+    11,
+    0.03,
+    0.07,
+    0.07
+   ],
+   "policy": [
+    11,
+    0.02,
+    0.06,
+    0.06
+   ]
+  },
+  "worker3/steady": {
+   "lifecycle": [
+    23,
+    0.01,
+    0.03,
+    0.04
+   ],
+   "policy": [
+    23,
+    0.01,
+    0.03,
+    0.04
+   ]
+  },
+  "worker4/burst": {
+   "lifecycle": [
+    27,
+    0.0,
+    0.02,
+    0.02
+   ],
+   "policy": [
+    27,
+    0.01,
+    0.32,
+    0.39
+   ]
+  },
+  "worker4/peak": {
+   "lifecycle": [
+    26,
+    0.0,
+    0.04,
+    0.05
+   ],
+   "policy": [
+    26,
+    0.0,
+    0.02,
+    0.03
+   ]
+  },
+  "worker4/recovery": {
+   "lifecycle": [
+    1,
+    0.03,
+    0.03,
+    0.03
+   ],
+   "policy": [
+    1,
+    0.03,
+    0.03,
+    0.03
+   ]
+  },
+  "worker4/steady": {
+   "lifecycle": [
+    12,
+    0.02,
+    0.05,
+    0.05
+   ],
+   "policy": [
+    12,
+    0.01,
+    0.04,
+    0.04
+   ]
+  }
+ },
+ "ring": {
+  "events": 33685,
+  "counts": {
+   "alert_triggers_read": 298,
+   "cases_emitted": 287,
+   "cases_probe_only": 63,
+   "cases_without_connect_context": 45,
+   "cases_without_runtime_context": 0,
+   "connect_events": 7747708,
+   "follow_up_allowed_by_program": 140,
+   "follow_up_cases_after_recheck": 1,
+   "follow_up_cases_on_new_exec": 146,
+   "follow_up_refused_binary_not_new": 18,
+   "follow_up_refused_cap": 1,
+   "follow_up_refused_no_exec": 3,
+   "issues": 128,
+   "positive_decisions_grouped_by_cooldown": 11,
+   "positive_decisions_observed": 298,
+   "runtime_category_credential": 2945217,
+   "runtime_category_file": 86863,
+   "runtime_category_network": 13654385,
+   "runtime_category_process": 5886338,
+   "runtime_category_ptrace": 1305,
+   "runtime_events": 22574108
+  }
+ },
+ "bridge_counters": {
+  "critical_notified": 225,
+  "deliveries_pull-default": 38,
+  "deliveries_pull-fast": 214,
+  "deliveries_push": 299,
+  "episodes_critical": 225,
+  "episodes_started": 299,
+  "notifications_security_operation": 13,
+  "positive_rows": 3580,
+  "pushes_ok": 1508,
+  "rca_cases_new_binary": 183,
+  "rca_cases_other": 28,
+  "rca_cases_probe_only": 63,
+  "rca_cases_security_operation": 13,
+  "rca_enriched_alerts": 287,
+  "rca_triggers_written": 299,
+  "rows_candidate_alert_preview": 3580,
+  "webhook_requests": 552
+ },
+ "episode_events": {
+  "start": 299,
+  "critical": 225,
+  "end": 299
+ }
+}

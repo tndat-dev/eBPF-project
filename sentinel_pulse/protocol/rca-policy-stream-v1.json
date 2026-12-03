@@ -1,0 +1,29 @@
+{
+  "schema": "sentinel-pulse-rca-policy-stream-v1",
+  "registered_at": "2026-12-03T14:50+07:00",
+  "registered_before": "any burst with a changed Tetragon; only run pulse-live-rca-stream-1203 and the checks of 03/12 had been read",
+  "owner_decision": "03/12: 'ok cải thiện độ trễ 9 s của luồng policy'",
+  "problem": "the policy event stream of one worker arrives late and loses events at burst; the exec stream does not",
+  "seen_before_registration": {
+    "run": "pulse-live-rca-stream-1203, 11:29-13:54, sampler every 60 s (/var/tmp/overflow-1203.jsonl, receipt in results-20261203/rca-policy-stream/)",
+    "lag_and_drops": "at burst worker3: 24-848 events/s dropped by the sensor for slow clients (tetragon_notify_overflowed_events_total), policy lag 2-12 s; worker1 only at the start of the first burst; worker4 never; 0 at steady and recovery",
+    "node_load_at_burst": {"worker3": "11.4 busy cores of 16, load1 40, cpu pressure 0.67", "worker1": "9.3, 30, 0.47", "worker4": "7.2, 14, 0.29"},
+    "tetragon_cpu_at_burst": "1.5-1.7 cores on all three nodes",
+    "cadence_gaps_of_the_pulse_worker": {"worker3": 114, "worker1": 5, "worker4": 1},
+    "qos": "the Tetragon pods have no resource requests: QoS BestEffort, cgroup cpu.weight 1 against 285-326 of the burstable slice; the event clients (kubectl exec) run in the same container"
+  },
+  "hypothesis": "under CPU contention the kernel gives the Tetragon container almost no share, so its per-client queue fills. Not shown yet; step 1 tests it",
+  "steps": {
+    "0_base": "burst profile, the RCA service of the current code with the config of pulse-live-rca-stream-1203, unchanged Tetragon, 300 s",
+    "1_request": "the same with requests.cpu = 2 on the container tetragon of the DaemonSet (no limit), 600 s",
+    "2_only_if_P_is_missed": "drop fields that the RCA never reads (argv, pod labels) at the sensor with tetra getevents -F, measured the same way; no third step without the owner"
+  },
+  "must": {
+    "P_lag": "policy stream arrival lag p95 <= 2 s in every 30 s interval after the first 60 s of the service, on each of the three workers and for every event category",
+    "P_drop": "events dropped by the sensor for slow clients after the first 60 s <= 0.1 % of the events stored in the same span, on each worker",
+    "P_exec": "lifecycle stream p95 <= 2 s in the same intervals"
+  },
+  "valid_test": "the base must show the problem (a policy p95 > 2 s or drops on at least one worker after the first 60 s); otherwise the comparison is reported as not decided",
+  "reported": ["CPU cores of Tetragon per node", "busy cores of the nodes", "cpu.pressure of the Tetragon cgroup"],
+  "not_measured": "the effect on the Pulse worker and on the application latency during the burst check; an effect on the live results of earlier runs is not possible, they used the unchanged Tetragon"
+}

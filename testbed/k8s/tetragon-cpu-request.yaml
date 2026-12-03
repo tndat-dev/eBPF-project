@@ -1,0 +1,13 @@
+# CPU request for the Tetragon container (protocol rca-policy-stream-v1). The Helm release sets no resources, so the pods are
+# BestEffort (cgroup cpu.weight 1) and get almost no CPU share on a busy node. A later `helm upgrade` drops this patch.
+#   kubectl -n kube-system patch ds tetragon --type strategic --patch-file testbed/k8s/tetragon-cpu-request.yaml
+# Undo:
+#   kubectl -n kube-system set resources ds/tetragon -c tetragon --requests=cpu=0
+spec:
+  template:
+    spec:
+      containers:
+        - name: tetragon
+          resources:
+            requests:
+              cpu: "2"

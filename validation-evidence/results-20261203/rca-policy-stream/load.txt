@@ -1,0 +1,12 @@
+base busy cores {'worker1': 9.18, 'worker4': 7.12, 'worker3': 11.26}
+base load1 {'worker1': 29.26, 'worker4': 10.54, 'worker3': 43.57}
+base cpu pressure {'worker1': 0.45, 'worker4': 0.29, 'worker3': 0.67}
+base tetragon cores {'worker1': 1.59, 'worker3': 1.59, 'worker4': 1.6}
+request busy cores {'worker1': 8.93, 'worker4': 6.89, 'worker3': 11.13}
+request load1 {'worker1': 27.86, 'worker4': 10.18, 'worker3': 38.96}
+request cpu pressure {'worker1': 0.42, 'worker4': 0.26, 'worker3': 0.64}
+request tetragon cores {'worker1': 1.66, 'worker3': 1.91, 'worker4': 1.6}
+control busy cores {'worker1': 11.2, 'worker4': 9.87, 'worker3': 11.41}
+control load1 {'worker1': 27.76, 'worker4': 28.14, 'worker3': 20.81}
+control cpu pressure {'worker1': 0.52, 'worker4': 0.57, 'worker3': 0.56}
+control tetragon cores {'worker1': 1.93, 'worker3': 1.97, 'worker4': 1.69}

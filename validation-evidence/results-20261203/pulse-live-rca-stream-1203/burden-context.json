@@ -1,0 +1,81 @@
+{
+ "pulse-live-rca-stream-1203": {
+  "schema": "improvement-round-v1-burden-context",
+  "run": "pulse-live-rca-stream-1203",
+  "protocol": "sentinel_pulse/protocol/improvement-round-v1-amendment-1.json (D10, D11)",
+  "delta_seconds": 5.0,
+  "incident_gap_seconds": 600.0,
+  "replica_hours": 94.56805555555556,
+  "normal_hours": 0.5139251330163743,
+  "episodes": {
+   "all": 15,
+   "single_replica": 13,
+   "multi_replica": 2,
+   "per_replica_hour": {
+    "all": 0.15861592915155165,
+    "single_replica": 0.1374671385980114
+   }
+  },
+  "by_workload": {
+   "production/aims-frontend:web": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-minio-pool-0:sidecar": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-rabbitmq-server:rabbitmq": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/aims-waypoint:istio-proxy": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 2
+   },
+   "production/api-gateway:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/inventory-service:app": {
+    "single": 1,
+    "multi": 2,
+    "incidents": 2
+   },
+   "production/order-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/payment-service:app": {
+    "single": 1,
+    "multi": 0,
+    "incidents": 1
+   },
+   "production/search-recommendation-service:app": {
+    "single": 2,
+    "multi": 0,
+    "incidents": 2
+   }
+  },
+  "incidents": {
+   "total": 13,
+   "per_day": 607.0923174525096
+  },
+  "attack_harm": {
+   "detected": 85,
+   "multi_replica": 1,
+   "share": 0.011764705882352941
+  }
+ }
+}

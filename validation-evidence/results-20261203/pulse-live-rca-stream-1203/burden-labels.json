@@ -1,0 +1,156 @@
+{
+ "schema": "pulse-live-final-v1-burden-labels",
+ "run": "pulse-live-rca-stream-1203",
+ "window_before": 300.0,
+ "window_after": 60.0,
+ "reasons": [
+  "BackOff",
+  "Created",
+  "Evicted",
+  "Failed",
+  "Killing",
+  "Preempted",
+  "Pulled",
+  "ScalingReplicaSet",
+  "Scheduled",
+  "Started",
+  "SuccessfulCreate",
+  "SuccessfulDelete",
+  "SuccessfulRescale",
+  "SuccessfulUpdate",
+  "Unhealthy"
+ ],
+ "k8s_recorded_until": 1796280573.8784363,
+ "episodes": 15,
+ "by_stream": {
+  "native": 10,
+  "mixed": 5
+ },
+ "k8s_labelled": 0,
+ "k8s_by_reason": {},
+ "k8s_by_workload": {},
+ "after_k8s_record_end": 5,
+ "stream_of_labelled": {},
+ "episodes_list": [
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796279198.576,
+   "end": 1796279198.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796279223.556,
+   "end": 1796279223.556,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-frontend:web",
+   "start": 1796279276.556,
+   "end": 1796279276.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796279308.556,
+   "end": 1796279308.556,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/payment-service:app",
+   "start": 1796279436.076,
+   "end": 1796279436.076,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/order-service:app",
+   "start": 1796279727.118,
+   "end": 1796279727.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/search-recommendation-service:app",
+   "start": 1796280086.618,
+   "end": 1796280086.618,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796280174.056,
+   "end": 1796280174.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-waypoint:istio-proxy",
+   "start": 1796280278.118,
+   "end": 1796280278.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel",
+   "start": 1796280352.076,
+   "end": 1796280352.076,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": true
+  },
+  {
+   "workload": "production/aims-minio-pool-0:sidecar",
+   "start": 1796280591.056,
+   "end": 1796280591.056,
+   "stream": "native",
+   "k8s": [],
+   "recorded": false
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796280626.576,
+   "end": 1796280626.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": false
+  },
+  {
+   "workload": "production/inventory-service:app",
+   "start": 1796280627.118,
+   "end": 1796280627.118,
+   "stream": "native",
+   "k8s": [],
+   "recorded": false
+  },
+  {
+   "workload": "production/api-gateway:app",
+   "start": 1796280659.576,
+   "end": 1796280659.576,
+   "stream": "mixed",
+   "k8s": [],
+   "recorded": false
+  },
+  {
+   "workload": "production/aims-rabbitmq-server:rabbitmq",
+   "start": 1796280737.576,
+   "end": 1796280737.576,
+   "stream": "native",
+   "k8s": [],
+   "recorded": false
+  }
+ ]
+}

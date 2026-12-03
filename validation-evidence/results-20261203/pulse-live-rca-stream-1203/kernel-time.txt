@@ -1,0 +1,9 @@
+pulse-live-diurnal-final-1128 attacks 935 without kernel time 1 {'worker3/burst': 1}
+  episode matched 935 | window end - injected_at: p50 0.483 p95 0.728 max 14.475 | of the missing: [('665:attack', 0.582)]
+  kernel - injected p50 0.231 max 0.692
+pulse-live-rca-ring-1202 attacks 104 without kernel time 4 {'worker3/burst': 2, 'worker3/peak': 1, 'worker1/burst': 1}
+  episode matched 104 | window end - injected_at: p50 0.488 p95 0.842 max 0.997 | of the missing: [('2:attack', 0.873), ('38:attack', 0.635), ('56:attack', 0.842), ('85:attack', 0.832)]
+  kernel - injected p50 0.257 max 0.602
+pulse-live-rca-stream-1203 attacks 44 without kernel time 6 {'worker3/burst': 6}
+  episode matched 44 | window end - injected_at: p50 0.612 p95 0.979 max 1.065 | of the missing: [('2:attack', 0.69), ('5:attack', 0.851), ('21:attack', 0.979), ('23:attack', 0.54), ('38:attack', 1.011), ('43:attack', 0.748)]
+  kernel - injected p50 0.317 max 0.564

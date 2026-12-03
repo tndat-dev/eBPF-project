@@ -1,0 +1,1418 @@
+{
+ "schema": "pulse-live-v4-arms-v1",
+ "run": "pulse-rca-rehearsal-1203",
+ "protocol": "sentinel_pulse/protocol/rca-stream-throughput-v1.json",
+ "campaign_complete": true,
+ "pairs": 1,
+ "normal_span": [
+  1796269992.4463534,
+  1796271672.4463534
+ ],
+ "excluded_spans": [
+  [
+   1796270055.995288,
+   1796270306.8151479
+  ]
+ ],
+ "stalled_spans": [],
+ "pairs_dropped_for_stall": [],
+ "arms": {
+  "system": {
+   "primary": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "expectations": {
+    "recall": true,
+    "precision": true,
+    "control": true,
+    "latency_p95": true,
+    "all": true
+   },
+   "burden": {
+    "value": 0.38048239151068997,
+    "episodes": 26,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.1531141622675965,
+     0.7012992930068577
+    ]
+   }
+  },
+  "V4": {
+   "primary": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "expectations": {
+    "recall": true,
+    "precision": true,
+    "control": true,
+    "latency_p95": true,
+    "all": true
+   },
+   "burden": {
+    "value": 0.38048239151068997,
+    "episodes": 26,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.1531141622675965,
+     0.7012992930068577
+    ]
+   }
+  },
+  "T": {
+   "primary": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "expectations": {
+    "recall": true,
+    "precision": true,
+    "control": true,
+    "latency_p95": true,
+    "all": true
+   },
+   "burden": {
+    "value": 0.38048239151068997,
+    "episodes": 26,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.1531141622675965,
+     0.7012992930068577
+    ]
+   }
+  },
+  "T_raw": {
+   "primary": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "admin": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "lotl": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "eventgen": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "precision": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    },
+    "latency_p50": 0.2833290100097656,
+    "latency_p95": 0.2833290100097656
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 1,
+     "n": 1,
+     "rate": 1.0,
+     "ci95": [
+      0.20654329147389294,
+      1.0
+     ]
+    }
+   },
+   "expectations": {
+    "recall": true,
+    "precision": true,
+    "control": true,
+    "latency_p95": true,
+    "all": true
+   },
+   "burden": {
+    "value": 0.38048239151068997,
+    "episodes": 26,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.1531141622675965,
+     0.7012992930068577
+    ]
+   }
+  },
+  "C": {
+   "primary": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "expectations": {
+    "recall": false,
+    "precision": false,
+    "control": true,
+    "latency_p95": false,
+    "all": false
+   },
+   "burden": {
+    "value": 0.0,
+    "episodes": 0,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "tree": {
+   "primary": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "expectations": {
+    "recall": false,
+    "precision": false,
+    "control": true,
+    "latency_p95": false,
+    "all": false
+   },
+   "burden": {
+    "value": 0.0,
+    "episodes": 0,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "support": {
+   "primary": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "all_rates": {
+    "attack": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "control": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "benign": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "admin": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "lotl": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "eventgen": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    },
+    "precision": {
+     "hits": 0,
+     "n": 0,
+     "rate": null,
+     "ci95": null
+    },
+    "latency_p50": null,
+    "latency_p95": null
+   },
+   "dilution": {},
+   "recall_by_rate": {
+    "12": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "recall_by_scenario": {
+    "anonymous_mprotect_churn": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "admin_by_command": {
+    "wc": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "eventgen_by_action": {
+    "DirectoryTraversalMonitoredFileRead": {
+     "hits": 0,
+     "n": 1,
+     "rate": 0.0,
+     "ci95": [
+      0.0,
+      0.7934567085261071
+     ]
+    }
+   },
+   "expectations": {
+    "recall": false,
+    "precision": false,
+    "control": true,
+    "latency_p95": false,
+    "all": false
+   },
+   "burden": {
+    "value": 0.0,
+    "episodes": 0,
+    "replica_hours": 68.33430555555555,
+    "ci95": [
+     0.0,
+     0.0
+    ]
+   }
+  }
+ },
+ "scoring_latency": {
+  "token": {
+   "n": 240278,
+   "p50": 0.09899163246154785,
+   "p95": 0.30964288115501404,
+   "p99": 0.4887009263038635,
+   "max": 1.6399030685424805
+  },
+  "counts": null
+ },
+ "workers": {
+  "k8s-worker1.local": {
+   "issues": 30,
+   "segments": 2,
+   "frames": 3626,
+   "token_windows": 82772,
+   "token_alerts": 93,
+   "tokens_bytes": 1077425662
+  },
+  "k8s-worker3.local": {
+   "issues": 5,
+   "segments": 2,
+   "frames": 3606,
+   "token_windows": 79241,
+   "token_alerts": 9,
+   "tokens_bytes": 1023129952
+  },
+  "k8s-worker4.local": {
+   "issues": 0,
+   "segments": 1,
+   "frames": 3602,
+   "token_windows": 78265,
+   "token_alerts": 5,
+   "tokens_bytes": 824295571
+  }
+ }
+}
