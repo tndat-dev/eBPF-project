@@ -774,8 +774,8 @@
         <mxCell id="ml-23" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;arcSize=8;fontSize=12;align=center;spacing=4;" value="&lt;b&gt;Resolver (unit systemd)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot;&gt;pod UID → container → cgroup → phiên bản workload&lt;/font&gt;&lt;div&gt;&lt;font size=&quot;1&quot;&gt;ghi vào file /run/sentinel-pulse/allowed-cgroups&lt;/font&gt;&lt;br&gt;&lt;/div&gt;" vertex="1">
           <mxGeometry height="100" width="410" x="400" y="480" as="geometry" />
         </mxCell>
-        <mxCell id="ml-24" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=6;spacingLeft=6;" value="&lt;b&gt;Worker chấm điểm (pipeline/live_worker.py)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;&lt;br&gt;&lt;b&gt;input:&lt;/b&gt; token_grams của loader (4-gram mỗi cgroup, cửa sổ 0,5 s), cgroups.json, mô hình và ngưỡng&lt;br&gt;&lt;b&gt;output:&lt;/b&gt; decision của mỗi cửa sổ: điểm, ngưỡng, có báo hay không&lt;br&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="115" width="445" x="55" y="612" as="geometry" />
+        <mxCell id="ml-24" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=6;spacingLeft=6;" value="&lt;b&gt;Khối ML: worker chấm điểm (pipeline/live_worker.py)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px&quot;&gt;&lt;b&gt;input:&lt;/b&gt; token_grams của loader (4-gram mỗi cgroup, cửa sổ 0,5 s), cgroups.json, mô hình và ngưỡng&lt;br&gt;&lt;b&gt;output:&lt;/b&gt; decision của mỗi cửa sổ: điểm, ngưỡng, có báo hay không&lt;br&gt;&lt;b&gt;Học mô hình&lt;/b&gt; (offline trên .234, scripts/analysis/token_branch_fit.py): lần đầu triển khai, khi cụm hoặc ứng dụng đổi, khi có cải tiến; học từ lượt thu normal không có TOKEN_MODELS (worker chỉ ghi tokens.jsonl lên NFS) → MODELS.json: mô hình, SHA-256, ngưỡng mỗi workload.&lt;br&gt;&lt;b&gt;Dùng mô hình sẵn có&lt;/b&gt; (mọi lượt live): TOKEN_MODELS → CONFIG.json tokens.models → TokenBranch nạp khi SHA-256 khớp, lệch thì worker dừng.&lt;/font&gt;" vertex="1">
+          <mxGeometry height="175" width="445" x="55" y="612" as="geometry" />
         </mxCell>
         <mxCell id="ml-25" parent="ml-1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#F5F5F5;strokeColor=#666666;fontSize=12;" value="&lt;b&gt;Luồng decision local (đọc ngay trong lúc chạy)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;/var/lib/sentinel-pulse-live (đĩa của worker), campaign đọc&lt;/font&gt;" vertex="1">
           <mxGeometry height="160" width="180" x="630" y="615" as="geometry" />
@@ -906,7 +906,7 @@
         <mxCell id="ml-73" edge="1" parent="ml-1" source="ml-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.47;entryDx=0;entryDy=0;" target="ml-32" value="&amp;nbsp;decisions (đã mount /etc/fstab trên mỗi worker)&amp;nbsp;">
           <mxGeometry relative="1" x="-0.3921" as="geometry">
             <Array as="points">
-              <mxPoint x="335" y="727" />
+              <mxPoint x="335" y="787" />
               <mxPoint x="335" y="822" />
               <mxPoint x="970" y="822" />
               <mxPoint x="970" y="185.2" />
@@ -915,31 +915,6 @@
         </mxCell>
         <mxCell id="ml-75" parent="ml-1" style="text;html=1;whiteSpace=wrap;align=left;verticalAlign=top;fontSize=12;" value="&lt;b&gt;Đường dữ liệu chính:&lt;/b&gt; syscall của container → probe eBPF dựng token, đếm 4-gram theo thread → loader đọc map mỗi 0,5 s → worker chấm mô hình token của workload → decision ghi local và NFS.&lt;br&gt;&lt;b&gt;Mục tiêu:&lt;/b&gt; recall ≥ 95%, precision ≥ 95%, p95 kernel → cảnh báo ≤ 3 s; gánh cảnh báo và binary vô hại bị gắn cờ càng thấp càng tốt. Kết quả t3: LID-DS 2021 official 97,25% / 0,19% báo nhầm, p95 1,54 s; LID-DS 2019 holdout 97,15% (dung sai nhãn 1 s), p95 10,95 s. Lượt live cuối pulse-live-diurnal-final-1128 (S1a + A6, 28/11–30/11): tốc độ chính 311/311, control 0/311, p95 0,48 s tới cuối cửa sổ báo; gánh 0,35 đợt/replica-giờ; còn gắn cờ binary vô hại 728/728 và lệnh quản trị 490/662." vertex="1">
           <mxGeometry height="100" width="1235" x="20" y="860" as="geometry" />
-        </mxCell>
-              <mxCell id="ml-80" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=4;spacingLeft=6;" value="&lt;b&gt;Học mô hình (offline trên k8s-master .234)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Khi nào:&lt;/b&gt; lần đầu triển khai; khi cụm hoặc ứng dụng đổi (workload, phiên bản mới); khi có cải tiến mô hình (chạy lại LID-DS trước).&lt;br&gt;&lt;b&gt;Đầu vào:&lt;/b&gt; lượt thu normal không có TOKEN_MODELS: worker không chấm, chỉ ghi tokens.jsonl lên NFS (fit pulse-live-burst-fit-1128: 3 ngày diurnal + đuôi 1119 + 8 h sale).&lt;br&gt;&lt;b&gt;Đầu ra:&lt;/b&gt; MODELS.json (mỗi workload: .lm.json.gz, SHA-256, ngưỡng Gumbel) và mô hình phiên.&lt;br&gt;Dữ liệu công khai: học riêng mỗi kịch bản trên training + validation, chỉ để đánh giá.&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: scripts/analysis/token_branch_fit.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="200" width="270" x="990" y="430" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-81" parent="ml-1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;arcSize=8;fontSize=12;align=left;spacing=4;verticalAlign=top;spacingTop=4;spacingLeft=6;" value="&lt;b&gt;Dùng mô hình sẵn có (lượt live, triển khai)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;&lt;b&gt;Khi nào:&lt;/b&gt; mọi lượt chấm điểm sau khi đã có fit (pulse-live-diurnal-final-1128 dùng fit 1128).&lt;br&gt;TOKEN_MODELS, TOKEN_SESSION → plan_run ghi đường dẫn + SHA-256 vào CONFIG.json (tokens.models, tokens.session) → worker khởi động TokenBranch: hash khớp thì nạp, lệch thì dừng không nạp.&lt;br&gt;Không có tokens.models → không chấm, chỉ thu token (lượt thu normal).&lt;/font&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px&quot; color=&quot;#1F4E79&quot;&gt;&lt;i&gt;code: sentinel_pulse/pipeline/plan_run.py, sentinel_pulse/detector/token_model.py&lt;/i&gt;&lt;/font&gt;" vertex="1">
-          <mxGeometry height="170" width="270" x="990" y="660" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-82" edge="1" parent="ml-1" source="ml-32" target="ml-80" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#888888;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.85;entryY=0;entryDx=0;entryDy=0;" value="&amp;nbsp;tokens.jsonl (lượt thu normal)&amp;nbsp;">
-          <mxGeometry relative="1" x="0.52" as="geometry">
-            <Array as="points">
-              <mxPoint x="1425" y="190" />
-              <mxPoint x="1425" y="420" />
-              <mxPoint x="1219.5" y="420" />
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="ml-83" edge="1" parent="ml-1" source="ml-80" target="ml-81" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#82B366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="&amp;nbsp;MODELS.json lưu trên NFS&amp;nbsp;">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="ml-84" edge="1" parent="ml-1" source="ml-81" target="ml-24" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;strokeColor=#6C8EBF;dashed=1;dashPattern=1 3;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.9;entryY=1;entryDx=0;entryDy=0;" value="&amp;nbsp;CONFIG.json tokens.models: worker nạp TokenBranch&amp;nbsp;">
-          <mxGeometry relative="1" x="0.35" as="geometry">
-            <Array as="points">
-              <mxPoint x="455.5" y="804.5" />
-            </Array>
-          </mxGeometry>
         </mxCell>
 </root>
     </mxGraphModel>
