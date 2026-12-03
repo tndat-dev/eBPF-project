@@ -30,7 +30,8 @@ import json
 import math
 from pathlib import Path
 
-# N = độ dài gram (4); TOP = số độ bất ngờ lớn nhất lấy trung bình (10). TOK_NONE = ô lịch sử trống (đầu thread).
+# N = độ dài gram (4); TOP = số độ bất ngờ lớn nhất lấy trung bình khi MODELS.json không ghi "top" (10, cấu hình cũ);
+# hệ cuối ghi "top": 3 (t3). TOK_NONE = ô lịch sử trống (đầu thread).
 N, TOP = 4, 10
 TOK_NONE = 0xFFFFFFFF
 NR_SHIFT = 23
@@ -140,9 +141,10 @@ class CountTokenLM:
             self.memo[g] = p
         return p
 
-    # ĐIỂM CỬA SỔ: mỗi gram cho độ bất ngờ -ln p, lặp lại `c` lần (bội số). Sắp giảm dần, lấy 10 sự kiện bất ngờ
-    # nhất (một gram có thể chiếm nhiều chỗ nếu c > 1), trả trung bình. Ví dụ RabbitMQ trong đồ án:
-    # 6 lần 34,0 + 4 lần 7,0 → (204 + 28)/10 = 23,2 > ngưỡng 13,4 → cửa sổ bị báo.
+    # ĐIỂM CỬA SỔ: mỗi gram cho độ bất ngờ -ln p, lặp lại `c` lần (bội số). Sắp giảm dần, lấy `top` sự kiện bất ngờ
+    # nhất (hệ cuối: top = 3, t3; một gram có thể chiếm nhiều chỗ nếu c > 1), trả trung bình. Ví dụ minh hoạ với top = 3:
+    # gram lạ nhất 34,0 xuất hiện 2 lần, gram kế 7,0 → (34 + 34 + 7)/3 = 25,0; so với ngưỡng của phần đang chấm.
+    # S1a gọi hàm này hai lần: phần native với mô hình workload, phần session với mô hình session (_session_score).
     def window_score(self, grams, top: int | None = None, mask=None, distinct: bool | None = None) -> float:
         """Mean of the top highest -log p of a window's events; 0 for an empty window (as the offline scorer).
         top None = the model's default_top (TOP unless the fit set another, MODELS.json "top").
