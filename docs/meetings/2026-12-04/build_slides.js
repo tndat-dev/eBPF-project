@@ -300,6 +300,21 @@ sec('Kết quả cuối', 'dataset công khai · lượt live cuối · process 
   code(s, 'testbed/bench/syscall_bench.c, scripts/overhead_ab.sh, scripts/analysis/overhead_ab.py, scripts/app_overhead_ab.py, testbed/bench/gram_stress.c');
 }
 {
+  const s = slide('CONTENT', 'Chi phí theo mức tải (04/12)');
+  table(s, ['Mức tải', 'p95 /', 'p95 /api/products/', 'Worker (core/node)', 'Chấm mỗi cửa sổ p95'], [
+    ['8 req/s', '+0,8 ms (+8,1%)', '+50 ms (+13,5%)', '0,29–0,37', '0,25 s'],
+    ['16 req/s', '+0,3 ms (+2,6%)', '+19 ms (+4,3%)', '0,30–0,37', '0,26 s'],
+    ['24 req/s (bão hoà)', '+0,2 ms (+1,3%)', '+36 ms (+7,9%)', '0,32–0,39', '0,28 s'],
+  ], { colW: [2.6, 2.3, 2.6, 2.3, 2.5], fontSize: 14, boldFirst: true });
+  bullets(s, [
+    ['Cách đo: ', 'bật/tắt cả worker Pulse (probe, loader, chấm điểm, mô hình lượt cuối) xen kẽ, 8 vòng 300 s mỗi mức.'],
+    ['Không mức nào thêm dưới 5% ', 'ở cả bốn endpoint; ở 16 req/s mức tăng không tách được khỏi dao động giữa các vòng.'],
+    ['24 req/s bão hoà: ', '2,4% request lỗi cả khi tắt Pulse (ứng dụng giới hạn tốc độ products) → chưa kết luận chi phí tăng theo tải.'],
+    ['Chấm theo số sự kiện (lượt cuối): ', 'p95 0,22 s → 0,52 s từ 1/10 frame ít nhất tới nhiều nhất, khoảng 100 ms mỗi 10.000 sự kiện.'],
+  ], { y: 3.0, h: 3.4, fontSize: 15 });
+  code(s, 'scripts/load_cost_run.sh, scripts/app_overhead_ab.py --worker-unit, scripts/analysis/load_cost.py');
+}
+{
   const s = slide('CONTENT', 'Đường cảnh báo và RCA');
   table(s, ['Phép đo', 'Lượt thứ tư', 'Lượt cuối', 'Kiểm rca-stream-1203'], [
     ['Đợt tới Alertmanager', '5.313/5.313', '5.615/5.615', '299/299'],
@@ -350,7 +365,7 @@ section = 'Việc tiếp theo'; pres.addSection({ title: section });
   const s = slide('CONTENT', 'Việc tiếp theo');
   table(s, ['Việc', 'Trạng thái'], [
     ['Đo gánh trên cụm của hai biến thể cộng dồn (window-K5, window-K10)', 'xong 04/12: K5 thêm riêng 65 đợt > 47, không thay; cộng dồn vẫn chỉ offline'],
-    ['Chi phí theo mức tải', 'đã duyệt, làm tiếp theo'],
+    ['Chi phí theo mức tải', 'xong 04/12: không mức nào dưới 5%; 24 req/s bão hoà; worker ~1/3 core/node'],
     ['Ứng dụng thứ hai trên cụm', 'đã duyệt, làm sau'],
     ['Baseline STIDE, LSTM, autoencoder trên LID-DS', 'tạm dừng, chờ mở lại'],
     ['So sánh với Falco trên cùng trial', 'tạm dừng, chờ mở lại'],

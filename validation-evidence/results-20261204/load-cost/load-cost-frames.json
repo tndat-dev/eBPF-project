@@ -1,0 +1,113 @@
+{
+ "schema": "load-cost-v1-frames",
+ "protocol": "sentinel_pulse/protocol/load-cost-v1.json",
+ "run": "/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128",
+ "segments": 302,
+ "frames": 1081510,
+ "bins": [
+  {
+   "events_min": 2,
+   "events_max": 4306,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.17308330535888672,
+   "delay_p95": 0.2169564962387085
+  },
+  {
+   "events_min": 4306,
+   "events_max": 5633,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.18276000022888184,
+   "delay_p95": 0.23840558528900146
+  },
+  {
+   "events_min": 5633,
+   "events_max": 6668,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.19220948219299316,
+   "delay_p95": 0.26962363719940186
+  },
+  {
+   "events_min": 6668,
+   "events_max": 7566,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.20551419258117676,
+   "delay_p95": 0.3022003173828125
+  },
+  {
+   "events_min": 7566,
+   "events_max": 8382,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.21495413780212402,
+   "delay_p95": 0.31743574142456055
+  },
+  {
+   "events_min": 8382,
+   "events_max": 9339,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.22246456146240234,
+   "delay_p95": 0.33758020401000977
+  },
+  {
+   "events_min": 9339,
+   "events_max": 10611,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.2295818328857422,
+   "delay_p95": 0.36392903327941895
+  },
+  {
+   "events_min": 10611,
+   "events_max": 12219,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.24299883842468262,
+   "delay_p95": 0.4003537893295288
+  },
+  {
+   "events_min": 12219,
+   "events_max": 14690,
+   "frames": 108151,
+   "windows_median": 22,
+   "delay_p50": 0.2585716247558594,
+   "delay_p95": 0.437656044960022
+  },
+  {
+   "events_min": 14690,
+   "events_max": 37010,
+   "frames": 108151,
+   "windows_median": 23,
+   "delay_p50": 0.29083681106567383,
+   "delay_p95": 0.5149524211883545
+  }
+ ],
+ "slope_ms_per_10k_events": 100.29999026402126,
+ "per_node": {
+  "k8s-worker1.local": {
+   "frames": 360485,
+   "events_p50": 8720.0,
+   "events_p99": 19203.159999999974,
+   "delay_p50": 0.21856141090393066,
+   "delay_p95": 0.3730745315551757
+  },
+  "k8s-worker3.local": {
+   "frames": 360869,
+   "events_p50": 11017.0,
+   "events_p99": 23285.0,
+   "delay_p50": 0.23362064361572266,
+   "delay_p95": 0.4173205375671385
+  },
+  "k8s-worker4.local": {
+   "frames": 360156,
+   "events_p50": 7145.0,
+   "events_p99": 13326.0,
+   "delay_p50": 0.20523369312286377,
+   "delay_p95": 0.3031136393547058
+  }
+ }
+}
