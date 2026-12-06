@@ -4,6 +4,11 @@ CLANG ?= clang
 CC ?= cc
 ARCH ?= x86
 BPF_CFLAGS := -g -O2 -target bpf -D__TARGET_ARCH_$(ARCH) -I.
+# Số tham số của __seccomp_filter trên kernel đang chạy (6.8: 3, 7.0: 2), đọc từ BTF; rỗng thì probe giữ mặc định 3.
+SECCOMP_FILTER_NARGS := $(shell sh $(dir $(lastword $(MAKEFILE_LIST)))seccomp_filter_nargs.sh)
+ifneq ($(SECCOMP_FILTER_NARGS),)
+BPF_CFLAGS += -DPULSE_SECCOMP_FILTER_NARGS=$(SECCOMP_FILTER_NARGS)
+endif
 
 .PHONY: check-deps
 

@@ -214,9 +214,19 @@ int pulse_sys_enter(struct bpf_raw_tracepoint_args *context)
 
 // Chính những syscall bị chặn thường là dấu hiệu tấn công. Seccomp mặc định của container (RuntimeDefault) chặn các syscall nguy hiểm như unshare, mount, ptrace, keyctl.
 //  Kẻ tấn công thử thoát container hay leo quyền sẽ gọi chúng và bị trả EPERM
+/* Chữ ký của __seccomp_filter khác theo kernel: 6.8 có (this_syscall, sd, recheck_after_trace); 7.0 bỏ sd, còn
+ * (this_syscall, recheck_after_trace). Makefile đọc số tham số từ BTF của kernel đang chạy (PULSE_SECCOMP_FILTER_NARGS);
+ * mặc định 3 giữ nguyên build của kernel 6.8. */
+#ifndef PULSE_SECCOMP_FILTER_NARGS
+#define PULSE_SECCOMP_FILTER_NARGS 3
+#endif
 SEC("fexit/__seccomp_filter")
+#if PULSE_SECCOMP_FILTER_NARGS == 2
+int BPF_PROG(pulse_seccomp_skip, int nr, bool recheck_after_trace, int result)
+#else
 int BPF_PROG(pulse_seccomp_skip, int nr, const struct seccomp_data *sd,
              bool recheck_after_trace, int result)
+#endif
 {
     /* Skip does not reach sys_enter on the validated Linux 6.8 entry path.
      * Avoid counting the nested TRACE recheck. KILL need not return here;
