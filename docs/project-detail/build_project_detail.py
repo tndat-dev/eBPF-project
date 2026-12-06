@@ -7,6 +7,7 @@ Cấu trúc và nguồn (docs/project-detail/):
   Phần II      11-cum-hien-tai.md, 12-lenh.md (+ docs/CLUSTER_REBUILD_COMMANDS.md, testbed/cluster-restore/*.sh,
                12-4-pulse.md), 13-pulse-cum-moi.md, 14-du-lieu-repo.md
   Phần III     30-trang-thai.md
+  Cuối         Tài liệu tham khảo: citeproc trên thesis/references.bib (trừ BIB_SKIP), như mục cuối của đồ án
   Hình: docs/architecture/export/*.png đã xuất sẵn (không xuất lại draw.io)
 
 Quy ước (chủ đồ án, 06/12): thành phần của hệ thống cuối gọi bằng tên dễ hiểu (workload model, split scoring,
@@ -20,12 +21,16 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 HERE = ROOT / "docs/project-detail"
 OUT_MD = HERE / "PROJECT_DETAIL.md"
 OUT_DOCX = ROOT / "docs/PROJECT_DETAIL.docx"
 FIG = "docs/architecture/export"
+# Tài liệu tham khảo ở cuối, như đồ án: mọi mục của thesis/references.bib trừ các mục tài liệu này không nhắc tới
+# (phương pháp khoảng tin cậy, mô hình cũ).
+BIB_SKIP = {"efron1993", "wilson1927", "geurts2006"}
 GFM = "gfm+pipe_tables+attributes+implicit_figures"
 
 
@@ -90,6 +95,15 @@ def to_markdown(gfm_text):
                           capture_output=True, text=True, check=True).stdout
 
 
+def bibliography(tmp):
+    """thesis/references.bib bỏ các mục trong BIB_SKIP; mọi mục còn lại đều được liệt kê (nocite @*)."""
+    entries = re.split(r"(?m)^(?=@)", (ROOT / "thesis/references.bib").read_text())
+    keep = [e for e in entries if not ((m := re.match(r"@\w+\{([^,]+),", e)) and m.group(1) in BIB_SKIP)]
+    path = pathlib.Path(tmp) / "references.bib"
+    path.write_text("".join(keep))
+    return path
+
+
 def main():
     title, intro = read("00-mo-dau.md").split("\n", 1)
     part1 = "# Phần I. Tổng quan\n\n" + read("01-tong-quan.md") + "\n" + read("09-ket-qua.md")
@@ -99,11 +113,14 @@ def main():
              + "\n" + read("13-pulse-cum-moi.md") + "\n" + read("14-du-lieu-repo.md"))
     part3 = read("30-trang-thai.md")
     doc = [to_markdown(plain_links(no_ci(p))) for p in (intro, add_figures(part1), part2, part3)]
-    OUT_MD.write_text("\n\n".join(d.rstrip() + "\n" for d in doc))
-    subprocess.run(["pandoc", str(OUT_MD), "-f", "markdown", "-o", str(OUT_DOCX),
-                    "--reference-doc", str(HERE / "reference.docx"), "--resource-path", str(ROOT),
-                    "--toc", "--toc-depth=2", "--no-highlight", "-M", "toc-title=Mục lục", "-M", "lang=vi-VN",
-                    "-M", "title=" + title.lstrip("# ").strip()], check=True, cwd=ROOT)
+    OUT_MD.write_text("---\nnocite: |\n  @*\n---\n\n" + "\n\n".join(d.rstrip() + "\n" for d in doc))
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run(["pandoc", str(OUT_MD), "-f", "markdown", "-o", str(OUT_DOCX),
+                        "--reference-doc", str(HERE / "reference.docx"), "--resource-path", str(ROOT),
+                        "--toc", "--toc-depth=2", "--no-highlight", "-M", "toc-title=Mục lục", "-M", "lang=vi-VN",
+                        "--citeproc", "--bibliography", str(bibliography(tmp)),
+                        "-M", "reference-section-title=Tài liệu tham khảo",
+                        "-M", "title=" + title.lstrip("# ").strip()], check=True, cwd=ROOT)
     subprocess.run(["uv", "run", "-q", "--with", "python-docx", "python3", str(HERE / "style_docx.py"),
                     str(OUT_DOCX)], check=True)
     print(OUT_DOCX, OUT_DOCX.stat().st_size, "bytes")

@@ -283,44 +283,7 @@ Chọn bằng thực nghiệm trên development và CB-DS:
 - đối chứng binary vô hại và lệnh quản trị trong mỗi trial;
 - đo gánh cảnh báo theo chế độ tải.
 
-Các bài trích dẫn không chứng minh những lựa chọn này là tối ưu.
-
-### 3.3 Danh mục tài liệu
-
-Danh mục đầy đủ (44 mục) nằm trong phần tài liệu tham khảo của đồ án. Bảng dưới là các mục được nhắc trong tài liệu này.
-
-| Khoá | Tài liệu |
-|---|---|
-| forrest1996 | S. Forrest et al. A sense of self for Unix processes. IEEE S&P 1996. doi:10.1109/SECPRI.1996.502675 |
-| warrender1999 | C. Warrender, S. Forrest, B. Pearlmutter. Detecting intrusions using system calls: alternative data models. IEEE S&P 1999 |
-| kim2016 | G. Kim et al. LSTM-Based System-Call Language Modeling and Robust Ensemble Method for Designing Host-Based Intrusion Detection Systems. arXiv:1611.01726 |
-| fournier2023 | Q. Fournier et al. Language Models for Novelty Detection in System Call Traces. arXiv:2309.02206 |
-| witten1991 | I. H. Witten, T. C. Bell. The zero-frequency problem. IEEE Trans. Inf. Theory 1991. doi:10.1109/18.87000 |
-| chen1999 | S. F. Chen, J. Goodman. An empirical study of smoothing techniques for language modeling. Computer Speech and Language 1999 |
-| coles2001 | S. Coles. An Introduction to Statistical Modeling of Extreme Values. Springer 2001 |
-| siffer2017 | A. Siffer et al. Anomaly Detection in Streams with Extreme Value Theory. KDD 2017. doi:10.1145/3097983.3098144 |
-| barber2021 | R. F. Barber et al. Predictive inference with the jackknife+. Annals of Statistics 2021 |
-| grimmer2022 | M. Grimmer et al. Extended Abstract: LID-DS 2021. CRITIS 2022 |
-| elkhairi2022 | A. El Khairi et al. Contextualizing System Calls in Containers for Anomaly-Based Intrusion Detection (CHIDS, CB-DS). CCSW 2022 |
-| elkhairi2024 | A. El Khairi et al. ReplicaWatcher: Training-less Anomaly Detection in Containerized Microservices. NDSS 2024 |
-| abed2016 | A. S. Abed et al. Intrusion Detection System for Applications using Linux Containers. arXiv:1611.03056 |
-| castanhel2020 | G. R. Castanhel et al. Sliding Window: The Impact of Trace Size in Anomaly Detection System for Containers. ERRC 2020 |
-| zhou2026 | N. Zhou et al. An Abnormal File Access Detection Model for Containers Based on eBPF Listening. Mathematics 14(6) 2026 |
-| zehra2025 | S. Zehra et al. FedMon: Federated eBPF Monitoring. arXiv:2510.10126 |
-| bortolini2025 | D. Bortolini et al. Detecção Eficiente de Anomalias em Hosts usando Transformer. SBSeg 2025 |
-| osaki2024 | A. Osaki et al. Dynamic Fixed-point Values in eBPF. AINTEC 2024 |
-| ghavamnia2020a | S. Ghavamnia et al. Confine: Automated System Call Policy Generation for Container Attack Surface Reduction. RAID 2020 |
-| ghavamnia2020b | S. Ghavamnia et al. Temporal System Call Specialization for Attack Surface Reduction. USENIX Security 2020 |
-| wagner2002 | D. Wagner, P. Soto. Mimicry Attacks on Host-Based Intrusion Detection Systems. ACM CCS 2002 |
-| tan2002 | K. M. C. Tan et al. Undermining an Anomaly-Based Intrusion Detection System Using Common Exploits. RAID 2002 |
-| goyal2023 | A. Goyal et al. Sometimes, You Aren't What You Do: Mimicry Attacks against Provenance Graph HIDS. NDSS 2023 |
-| alahmadi2022 | B. A. Alahmadi et al. 99% False Positives: A Qualitative Study of SOC Analysts' Perspectives on Security Alarms. USENIX Security 2022 |
-| hassan2019 | W. U. Hassan et al. NoDoze: Combatting Threat Alert Fatigue with Automated Provenance Triage. NDSS 2019 |
-| cheng2023 | Z. Cheng et al. Kairos: Practical Intrusion Detection and Investigation using Whole-system Provenance. arXiv:2308.05034 |
-| jiang2025 | B. Jiang et al. ORTHRUS: Achieving High Quality of Attribution in Provenance-based IDS. USENIX Security 2025 |
-| arp2022 | D. Arp et al. Dos and Don'ts of Machine Learning in Computer Security. USENIX Security 2022 |
-| syairozi2025 | A. A. Syairozi, Arizal. Comparative Analysis of eBPF-Based Runtime Security Monitoring Tools on Kubernetes. 2025 |
-| wei2025 | B. Wei et al. CORTEX: Collaborative LLM Agents for High-Stakes Alert Triage. NeurIPS 2025 |
+Các bài trích dẫn không chứng minh những lựa chọn này là tối ưu. Danh mục đầy đủ ở mục Tài liệu tham khảo cuối tài liệu.
 
 ## 4. Kiến trúc hệ thống
 
@@ -391,7 +354,7 @@ Gọi c(h, w) là số lần token w theo sau ngữ cảnh h, c(h) = Σ_w c(h, w
 **Mức nền** (xử lý cả token chưa thấy), với ν(w) là tên syscall của w, N là tổng số sự kiện, V là số tên khác nhau, V_ν là số token khác nhau của tên ν:
 
 ```
-P0(w) = (c(ν) + ½) / (N + ½(V + 1))  ×  (c(ν, w) + ½) / (c(ν) + ½(V_ν + 1))
+P0(w) = (c(ν) + 1/2) / (N + 1/2·(V + 1))  ×  (c(ν, w) + 1/2) / (c(ν) + 1/2·(V_ν + 1))
 ```
 
 - Thừa số thứ hai là xác suất của biến thể (mã lỗi, cỡ, thư mục) khi đã biết tên.
