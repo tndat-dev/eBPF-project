@@ -25,8 +25,8 @@ import time
 from ..integrity import sha256_file
 from .traffic_profile import diurnal_schedule, sale_schedule
 
-# Ba worker của cụm: IP → tên node.
-WORKERS = {'10.1.16.237': 'k8s-worker1.local', '10.1.16.238': 'k8s-worker4.local', '10.1.16.239': 'k8s-worker3.local'}
+# Ba worker của cụm (cụm mới từ 06/12/2026): IP → tên node.
+WORKERS = {'10.1.16.235': 'worker1', '10.1.16.236': 'worker2', '10.1.16.237': 'worker3'}
 # The 21 AIMS workloads (namespace/controller:container) the models and the campaign cover.
 WORKLOADS = ('production/aims-frontend:web', 'production/aims-kafka-dual-role:kafka',
              'production/aims-kafka-entity-operator:topic-operator', 'production/aims-kafka-entity-operator:user-operator',

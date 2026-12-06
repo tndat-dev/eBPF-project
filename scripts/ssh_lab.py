@@ -4,7 +4,7 @@
 Cách dùng:
   python3 scripts/ssh_lab.py COMMAND               # mặc định host=10.1.16.234
   python3 scripts/ssh_lab.py --host HOST COMMAND   # host chỉ định
-  python3 scripts/ssh_lab.py --list               # liệt kê 6 node + kiểm tra kết nối
+  python3 scripts/ssh_lab.py --list               # liệt kê các node + kiểm tra kết nối
   python3 scripts/ssh_lab.py --put LOCAL REMOTE   # upload một file qua SFTP
   python3 scripts/ssh_lab.py --get REMOTE LOCAL   # tải một file về qua SFTP
 
@@ -19,12 +19,10 @@ import paramiko
 
 HOSTS = {
     "10.1.16.233": "nfs-server",
-    "10.1.16.234": "k8s-master.local",
-    "10.1.16.235": "k8s-master2.local",
-    "10.1.16.236": "k8s-master3.local",
-    "10.1.16.237": "k8s-worker1.local",
-    "10.1.16.238": "k8s-worker4.local",
-    "10.1.16.239": "k8s-worker3.local",
+    "10.1.16.234": "master",
+    "10.1.16.235": "worker1",
+    "10.1.16.236": "worker2",
+    "10.1.16.237": "worker3",
 }
 USER = os.environ.get("LAB_SSH_USER", "dat")
 PASSWORD = os.environ.get("LAB_SSH_PASSWORD")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch a live run from k8s-master (.234) as user dat. Every pinned value comes from the environment:
+# Launch a live run from master (.234) as user dat. Every pinned value comes from the environment:
 #
 #   LAB_SSH_PASSWORD=... RUN=pulse-live-... SNAP=/mnt/.../source TOKEN_BUILD=/home/dat/pulse-tokens-<build> \
 #   [TOKEN_MODELS=.../MODELS.json [TOKEN_SESSION=.../SESSION-S1a-A6.json]]   (none: a normal capture to learn from)
@@ -29,7 +29,7 @@ BRIDGE_OUT=/var/lib/sentinel-pulse-alert-bridge/$RUN
 ROOT=/mnt/sentinel-pulse-archive/$RUN
 CREDENTIAL=/home/dat/.pulse-recovery-credential-20261005
 RCA_NAME=rca-$RUN
-WORKERS=(10.1.16.237 10.1.16.238 10.1.16.239)
+WORKERS=(10.1.16.235 10.1.16.236 10.1.16.237)
 export SSHPASS=$LAB_SSH_PASSWORD
 
 as_root() { printf '%s\n' "$LAB_SSH_PASSWORD" | sudo -S -p '' "$@"; }
@@ -72,7 +72,7 @@ workers() {
 wait_for_workers() {
   for _ in $(seq 60); do
     ready=0
-    for node in k8s-worker1.local k8s-worker4.local k8s-worker3.local; do
+    for node in worker1 worker2 worker3; do
       python3 -c "import json,sys;sys.exit(0 if json.load(open('$ROOT/workers/$node/STATUS.json')).get('current_segment') else 1)" \
         2>/dev/null && ready=$((ready+1))
     done

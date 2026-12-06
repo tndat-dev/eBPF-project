@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Cost of Pulse against load (protocol load-cost-v1). On k8s-master (.234) as dat, from the repo checkout:
+# Cost of Pulse against load (protocol load-cost-v1). On master (.234) as dat, from the repo checkout:
 #   LAB_SSH_PASSWORD=... bash scripts/load_cost_run.sh [config|install|levels|cleanup|all]
 # Chi phí của Pulse theo mức tải: dựng CONFIG worker (chép từ lượt 1128, chỉ đổi run_id, output, stream_root, seconds),
 # cài unit worker trên 3 node rồi dừng ngay; chạy A/B tắt/bật cả worker ở 8, 16, 24 req/s; gỡ unit khi xong.
@@ -13,7 +13,7 @@ OUT=/var/tmp/load-cost-1204
 UNIT=pulse-matched-worker-$RUN.service
 CREDENTIAL=/home/dat/.pulse-recovery-credential-20261005
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-WORKERS=(10.1.16.237 10.1.16.238 10.1.16.239)
+WORKERS=(10.1.16.235 10.1.16.236 10.1.16.237)
 RATES=(8 16 24)
 export SSHPASS=$LAB_SSH_PASSWORD
 on() { sshpass -e ssh -o StrictHostKeyChecking=yes -o UserKnownHostsFile=/home/dat/.ssh/known_hosts "dat@$1" "$2" <<<"$LAB_SSH_PASSWORD"; }

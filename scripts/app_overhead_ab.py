@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Application request latency with and without the Pulse probe (protocol app-overhead-v1).
 
-Runs on k8s-master (.234) as dat, standard library only:
+Runs on master (.234) as dat, standard library only:
   python3 app_overhead_ab.py --credential /home/dat/.pulse-recovery-credential-20261005 --output /var/tmp/app-overhead
 An open-loop client sends 8 requests/s through the Istio ingress NodePort for the whole run while the probe is
 attached to / detached from the three workers in 300 s blocks (off-probe in odd rounds, probe-off in even rounds).
@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.request
 
-WORKERS = ['10.1.16.237', '10.1.16.238', '10.1.16.239']
+WORKERS = ['10.1.16.235', '10.1.16.236', '10.1.16.237']
 ENDPOINTS = ['/', '/api/health/', '/api/products/', '/api/products/?page=1']
 PORT = 31088
 LOADER = '/home/dat/pulse-matched-20261015/build/pulse_counter_extended_loader'
@@ -35,7 +35,7 @@ MIN_AVAILABLE_KB = 4 << 20
 MAX_ERROR_SHARE = 0.20
 WORKER_UNIT = None    # load-cost-v1: the complete worker unit instead of the bare probe
 WORKER_STATUS = None  # its STATUS.json path on the NFS, with {node}
-NODE_NAMES = {'10.1.16.237': 'k8s-worker1.local', '10.1.16.238': 'k8s-worker4.local', '10.1.16.239': 'k8s-worker3.local'}
+NODE_NAMES = {'10.1.16.235': 'worker1', '10.1.16.236': 'worker2', '10.1.16.237': 'worker3'}
 WORKER_READY_SECONDS = 120
 
 

@@ -293,7 +293,7 @@ Khác cụm cũ: Prometheus chỉ giữ 24 giờ (8 GB), Grafana không có ổ 
 ## Chưa làm (so với cụm cũ và yêu cầu của Pulse)
 
 Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch chưa cài. MinIO chưa
-chạy (image `quay.io/minio/minio` trả 401). Việc riêng cho Pulse: [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) mục 9.3.
+chạy (image `quay.io/minio/minio` trả 401). Việc riêng cho Pulse: [PROJECT_DETAIL.docx](PROJECT_DETAIL.docx) Phần V mục 13.
 
 ## Thứ tự thời gian trong log
 
