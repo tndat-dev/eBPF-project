@@ -3397,33 +3397,33 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo, do 
   - Kafka KRaft (3 broker/controller, qua Strimzi);
   - RabbitMQ (3 node);
   - OpenSearch (3 node);
-  - MinIO (2 server; chưa chạy trên cụm mới, xem 11.3).
+  - MinIO (2 server, image Chainguard, xem 11.3).
 - Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
 
 ### 11.3 Các công nghệ trên cụm và phiên bản {#113-các-công-nghệ-trên-cụm-và-phiên-bản}
 
 Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 (`testbed/cluster-restore/12-verify.sh`). Cột \"Cài ở\" chỉ mục lệnh trong mục 12.
 
-  Nhóm                 Công nghệ (phiên bản)                                                                                                                                 Namespace                                   Vai trò                                                                                                              Cài ở
-  -------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------- -------------------------------------------------------------------------------------------------------------------- ------------------------
-  Nền                  kubeadm / Kubernetes 1.37.3, containerd 2.2.2                                                                                                                                                     Control-plane, kubelet, container runtime                                                                            12.1 (2--3)
-  Mạng                 Cilium 1.20.5 (chart 1.20.5), Hubble relay                                                                                                            `kube-system`                               CNI, NetworkPolicy L3/L4, quan sát luồng mạng                                                                        12.1 (4)
-  Lưu trữ              NFS CSI 4.13.6, StorageClass `nfs-aims`                                                                                                               `kube-system`                               PVC trên NFS `.233`                                                                                                  12.1 (5)
-  Service mesh         Istio ambient 1.32.0 (base, istiod, istio-cni, ztunnel), Gateway API 1.6.1                                                                            `istio-system`, `kube-system`               mTLS STRICT qua ztunnel (HBONE 15008), waypoint L7, Gateway `aims-ingress`                                           12.1 (7)
-  Chứng chỉ            cert-manager 1.21.3                                                                                                                                   `cert-manager`                              Chứng chỉ TLS nội bộ                                                                                                 12.1 (6)
-  Operator dữ liệu     CloudNativePG 1.30.2 (chart 0.29.2), Strimzi 0.51.0, RabbitMQ cluster operator 2.23.3, Redis operator 0.27.0, MinIO operator 7.1.1                    các ns `*-system`                           Quản lý PostgreSQL, Kafka, RabbitMQ, Redis, MinIO                                                                    12.1 (6)
-  Dữ liệu              PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO (2, **chưa chạy**)   `production`, `opensearch`                  Dữ liệu của AIMS                                                                                                     12.1 (8--9), 12.2 (04)
-  Ứng dụng             AIMS chart `aims-0.3.0`, 10 Argo Rollout × 4 replica                                                                                                  `production`                                Frontend và 10 microservice                                                                                          12.1 (9), 12.2 (10)
-  GitOps, triển khai   Argo CD 3.6.4 (chart 10.20.4), Argo Rollouts 1.10.2 (chart 2.43.12)                                                                                   `argocd`, `argo-rollouts`                   Đồng bộ chart AIMS từ GitHub `main`; canary có phân tích                                                             12.2 (06, 10)
-  Danh tính            Keycloak 26.8.1 (keycloakx 7.4.0)                                                                                                                     `keycloak`                                  OIDC cho `auth-service`, realm AIMS                                                                                  12.2 (06)
-  Bí mật               Vault 2.2.2 (chart 0.35.0, HA raft 3 pod), External Secrets 2.15.0                                                                                    `vault`, `external-secrets`                 Vault giữ bí mật ở kv-v2 `aims`; ESO đồng bộ 6 ExternalSecret về Kubernetes Secret                                   12.2 (05)
-  Chính sách           Kyverno 1.19.2 (chart 3.9.2), Gatekeeper 3.23.1, Pod Security Admission `restricted`                                                                  `kyverno`, `gatekeeper-system`              Chỉ nhận image ký Cosign/SLSA, baseline và hardening production, seccomp cho waypoint; ràng buộc Gatekeeper `deny`   12.2 (03, 08)
-  Runtime security     Tetragon 1.8.0, Falco 0.45.2 (chart 9.2.2, `modern_ebpf`), gVisor `runsc` release-20261130.0 (RuntimeClass `sandbox`), AppArmor `aims-restricted`     `kube-system`, `falco`                      Theo dõi exec nhạy cảm (TracingPolicy `aims-sensitive-exec`), luật Falco, sandbox cho pod chọn chạy gVisor           12.2 (02, 07, 08)
-  Quét cấu hình        Trivy operator 0.36.1 (chart 0.38.1), kube-bench (DaemonSet control-plane và worker)                                                                  `trivy-system`, `security-system`           Trivy quét image và cấu hình workload; kube-bench chấm node theo CIS Benchmark                                       12.2 (03, 08)
-  Audit                Audit log của kube-apiserver                                                                                                                          node `master`                               `/var/log/kubernetes/audit/audit.log` theo `audit-policy.yaml` của AIMS                                              12.2 (07)
-  Giám sát             kube-prometheus-stack 94.5.0 (Prometheus operator 0.95.2, Grafana 13.3.2), Metrics Server 0.8.1                                                       `monitoring`, `kube-system`                 Metric, dashboard, HPA                                                                                               12.1 (10)
-  Log, trace           Loki 3.6.8 (chart 7.1.0), Tempo 2.9.0 (chart 1.24.4), OpenTelemetry operator 0.164.0 (chart 0.130.0)                                                  `observability`, `opentelemetry-operator`   Log, trace và collector OTel của AIMS                                                                                12.2 (03, 04)
-  Sao lưu              Velero 1.18.2 (chart 12.2.5), lịch `production-daily` 02:00                                                                                           `velero`                                    Sao lưu namespace production lên MinIO (**chưa dùng được** vì MinIO chưa chạy)                                       12.2 (09)
+  Nhóm                 Công nghệ (phiên bản)                                                                                                                                     Namespace                                   Vai trò                                                                                                              Cài ở
+  -------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------- -------------------------------------------------------------------------------------------------------------------- ----------------------------
+  Nền                  kubeadm / Kubernetes 1.37.3, containerd 2.2.2                                                                                                                                                         Control-plane, kubelet, container runtime                                                                            12.1 (2--3)
+  Mạng                 Cilium 1.20.5 (chart 1.20.5), Hubble relay                                                                                                                `kube-system`                               CNI, NetworkPolicy L3/L4, quan sát luồng mạng                                                                        12.1 (4)
+  Lưu trữ              NFS CSI 4.13.6, StorageClass `nfs-aims`                                                                                                                   `kube-system`                               PVC trên NFS `.233`                                                                                                  12.1 (5)
+  Service mesh         Istio ambient 1.32.0 (base, istiod, istio-cni, ztunnel), Gateway API 1.6.1                                                                                `istio-system`, `kube-system`               mTLS STRICT qua ztunnel (HBONE 15008), waypoint L7, Gateway `aims-ingress`                                           12.1 (7)
+  Chứng chỉ            cert-manager 1.21.3                                                                                                                                       `cert-manager`                              Chứng chỉ TLS nội bộ                                                                                                 12.1 (6)
+  Operator dữ liệu     CloudNativePG 1.30.2 (chart 0.29.2), Strimzi 0.51.0, RabbitMQ cluster operator 2.23.3, Redis operator 0.27.0, MinIO operator 7.1.1                        các ns `*-system`                           Quản lý PostgreSQL, Kafka, RabbitMQ, Redis, MinIO                                                                    12.1 (6)
+  Dữ liệu              PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO RELEASE.2026-11-23 (2)   `production`, `opensearch`                  Dữ liệu của AIMS                                                                                                     12.1 (8--9), 12.2 (04, 09)
+  Ứng dụng             AIMS chart `aims-0.3.0`, 10 Argo Rollout × 4 replica                                                                                                      `production`                                Frontend và 10 microservice                                                                                          12.1 (9), 12.2 (10)
+  GitOps, triển khai   Argo CD 3.6.4 (chart 10.20.4), Argo Rollouts 1.10.2 (chart 2.43.12)                                                                                       `argocd`, `argo-rollouts`                   Đồng bộ chart AIMS từ GitHub `main`; canary có phân tích                                                             12.2 (06, 10)
+  Danh tính            Keycloak 26.8.1 (keycloakx 7.4.0)                                                                                                                         `keycloak`                                  OIDC cho `auth-service`, realm AIMS                                                                                  12.2 (06)
+  Bí mật               Vault 2.2.2 (chart 0.35.0, HA raft 3 pod), External Secrets 2.15.0                                                                                        `vault`, `external-secrets`                 Vault giữ bí mật ở kv-v2 `aims`; ESO đồng bộ 6 ExternalSecret về Kubernetes Secret                                   12.2 (05)
+  Chính sách           Kyverno 1.19.2 (chart 3.9.2), Gatekeeper 3.23.1, Pod Security Admission `restricted`                                                                      `kyverno`, `gatekeeper-system`              Chỉ nhận image ký Cosign/SLSA, baseline và hardening production, seccomp cho waypoint; ràng buộc Gatekeeper `deny`   12.2 (03, 08)
+  Runtime security     Tetragon 1.8.0, Falco 0.45.2 (chart 9.2.2, `modern_ebpf`), gVisor `runsc` release-20261130.0 (RuntimeClass `sandbox`), AppArmor `aims-restricted`         `kube-system`, `falco`                      Theo dõi exec nhạy cảm (TracingPolicy `aims-sensitive-exec`), luật Falco, sandbox cho pod chọn chạy gVisor           12.2 (02, 07, 08)
+  Quét cấu hình        Trivy operator 0.36.1 (chart 0.38.1), kube-bench (DaemonSet control-plane và worker)                                                                      `trivy-system`, `security-system`           Trivy quét image và cấu hình workload; kube-bench chấm node theo CIS Benchmark                                       12.2 (03, 08)
+  Audit                Audit log của kube-apiserver                                                                                                                              node `master`                               `/var/log/kubernetes/audit/audit.log` theo `audit-policy.yaml` của AIMS                                              12.2 (07)
+  Giám sát             kube-prometheus-stack 94.5.0 (Prometheus operator 0.95.2, Grafana 13.3.2), Metrics Server 0.8.1                                                           `monitoring`, `kube-system`                 Metric, dashboard, HPA                                                                                               12.1 (10)
+  Log, trace           Loki 3.6.8 (chart 7.1.0), Tempo 2.9.0 (chart 1.24.4), OpenTelemetry operator 0.164.0 (chart 0.130.0)                                                      `observability`, `opentelemetry-operator`   Log, trace và collector OTel của AIMS                                                                                12.2 (03, 04)
+  Sao lưu              Velero 1.18.2 (chart 12.2.5), lịch `production-daily` 02:00                                                                                               `velero`                                    Sao lưu namespace production lên bucket `velero` của MinIO                                                           12.2 (09)
 
 **Khác với cụm cũ.**
 
@@ -3431,7 +3431,8 @@ Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 
 - Phiên bản chart mới hơn, trừ Kyverno: ghim chart 3.9.2, vì bản 1.20 bỏ `kyverno.io/v1 ClusterPolicy` mà chính sách AIMS còn dùng.
 - Vault được khởi tạo lại, nên có root token và unseal key mới (file `600` trên master, ngoài repo).
 - Mật khẩu admin Keycloak và OpenSearch sinh mới, và chỉ nằm trong Secret.
-- **MinIO chưa chạy:** image `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` kéo về bị từ chối (401). Docker Hub và `dl.min.io` cũng không còn phát bản này. Vì vậy bucket sao lưu và Velero chưa dùng được, và cần chủ đồ án chọn nguồn image hoặc một S3 khác.
+- **MinIO dùng image Chainguard** (`cgr.dev/chainguard/minio`, ghim digest, MinIO RELEASE.2026-11-23; chủ đồ án chọn ngày 06/12). Lý do: image `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` của AIMS kéo về bị từ chối (401), và Docker Hub, `dl.min.io` cũng không còn phát bản này.
+- Bucket `velero` tạo qua `spec.buckets` của Tenant, thay cho Job `minio-create-velero-bucket`: Job đó dùng `quay.io/minio/mc`, cũng bị 401.
 
 ## 12. Các lệnh, từ dựng cụm tới kết quả {#12-các-lệnh-từ-dựng-cụm-tới-kết-quả}
 
@@ -3720,6 +3721,10 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --v
 
 Khác cụm cũ: Prometheus chỉ giữ 24 giờ (8 GB), Grafana không có ổ lưu, không đặt NodePort 32090/32300 như trước.
 
+#### Sau bước dựng cụm
+
+Các công nghệ còn lại (Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch) và MinIO (image Chainguard) đã khôi phục ngày 06/12 bằng các script trong `testbed/cluster-restore/` (PROJECT_DETAIL.docx Phần V mục 12.2--12.3). Việc riêng cho Pulse: Phần V mục 13.
+
 #### Thứ tự thời gian trong log
 
 Giờ UTC ngày 05/12 (giờ Việt Nam cộng 7). Mỗi dòng là lần chạy thành công cuối cùng của bước đó.
@@ -3772,6 +3777,7 @@ helm repo add argo https://argoproj.github.io/argo-helm --force-update
 helm repo add codecentric https://codecentric.github.io/helm-charts --force-update
 helm repo add aqua https://aquasecurity.github.io/helm-charts/ --force-update
 helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts --force-update
+helm repo add minio-operator https://operator.min.io --force-update
 helm repo update
 ```
 
@@ -4008,21 +4014,52 @@ kubectl get constraints
 
 #### `testbed/cluster-restore/09-velero.sh` {#testbedcluster-restore09-velerosh}
 
-09: Velero (backup production vào MinIO, hằng ngày 02:00, giữ 720 h). MinIO chưa chạy (image quay.io/minio/minio trả 401), nên BackupStorageLocation sẽ Unavailable và Job tạo bucket (50-backup.yaml) chưa áp cho tới khi MinIO có image.
+09: MinIO (S3 cho Velero) và Velero (backup production vào MinIO, hằng ngày 02:00, giữ 720 h). - Nhãn mesh như cụm cũ: các namespace operator/backup/observability ở ambient. Production STRICT mTLS reset mọi kết nối plaintext từ ngoài mesh, nên thiếu nhãn này thì operator MinIO không kiểm được health (Tenant kẹt \"Waiting for Tenant to be healthy\") và Velero không tới được MinIO. - Image quay.io/minio/\* trả 401 từ 2026, nên Tenant dùng cgr.dev/chainguard/minio ghim digest
 
 ``` bash
 #!/usr/bin/env bash
-# 09: Velero (backup production vào MinIO, hằng ngày 02:00, giữ 720 h).
-# MinIO chưa chạy (image quay.io/minio/minio trả 401), nên BackupStorageLocation sẽ Unavailable
-# và Job tạo bucket (50-backup.yaml) chưa áp cho tới khi MinIO có image.
+# 09: MinIO (S3 cho Velero) và Velero (backup production vào MinIO, hằng ngày 02:00, giữ 720 h).
+# - Nhãn mesh như cụm cũ: các namespace operator/backup/observability ở ambient. Production STRICT mTLS reset mọi
+#   kết nối plaintext từ ngoài mesh, nên thiếu nhãn này thì operator MinIO không kiểm được health (Tenant kẹt
+#   "Waiting for Tenant to be healthy") và Velero không tới được MinIO.
+# - Image quay.io/minio/* trả 401 từ 2026, nên Tenant dùng cgr.dev/chainguard/minio ghim digest
+#   (MinIO RELEASE.2026-11-23, chủ đồ án chọn 06/12). Operator chỉ đổi image "online" khi MinIO đang chạy,
+#   nên StatefulSet được đổi image trực tiếp rồi xoá pod.
+# - Bucket velero tạo qua spec.buckets của Tenant (Job 50-backup.yaml dùng quay.io/minio/mc nên không chạy được).
 set -euo pipefail
 P=~/An-Internet-Media-Store/Programming/k8s/platform
-kubectl create namespace velero --dry-run=client -o yaml | kubectl apply -f -
+MINIO_IMAGE=cgr.dev/chainguard/minio@sha256:7cba7a29c46ea160cf4680fec4071732fb46837c2ef403bd322cd8ed8a7c2589
+
+for ns in cnpg-system minio-operator observability opensearch rabbitmq-system redis-operator strimzi-system velero; do
+  kubectl create namespace $ns --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  kubectl label ns $ns istio.io/dataplane-mode=ambient --overwrite
+done
+kubectl label ns default istio-injection=enabled --overwrite
+kubectl label ns istio-system istio-injection=disabled --overwrite
+
+# Operator nối tới Prometheus CR (minio-operator-values.yaml); thiếu thì Tenant báo "no Prometheus ... in namespace default".
+helm upgrade --install minio-operator minio-operator/operator --version 7.1.1 -n minio-operator \
+  --reuse-values -f $P/minio-operator-values.yaml --wait --timeout 5m
+kubectl -n production patch tenant aims-minio --type merge \
+  -p "{\"spec\":{\"image\":\"$MINIO_IMAGE\",\"buckets\":[{\"name\":\"velero\"}]}}"
+if [[ $(kubectl -n production get sts aims-minio-pool-0 -o jsonpath='{.spec.template.spec.containers[?(@.name=="minio")].image}') != "$MINIO_IMAGE" ]]; then
+  kubectl -n production set image sts/aims-minio-pool-0 minio=$MINIO_IMAGE
+  kubectl -n production delete pod -l v1.min.io/tenant=aims-minio
+fi
+kubectl -n production rollout status sts/aims-minio-pool-0 --timeout=10m
+for _ in $(seq 1 60); do
+  s=$(kubectl -n production get tenant aims-minio -o jsonpath='{.status.currentState}/{.status.provisionedBuckets}')
+  echo "$(date -u +%T) tenant $s"; [[ $s == Initialized/true ]] && break; sleep 10
+done
+
 kubectl apply --server-side --force-conflicts -f $P/15-external-secrets.yaml   # thêm ExternalSecret velero/cloud-credentials
 kubectl -n velero wait --for=condition=Ready externalsecret/cloud-credentials --timeout=2m
 helm upgrade --install velero vmware-tanzu/velero --version 12.2.5 -n velero \
   -f $P/velero-values.yaml --wait --timeout 10m
 kubectl apply --server-side --force-conflicts -f $P/60-backup-schedule.yaml
+for _ in $(seq 1 30); do
+  [[ $(kubectl -n velero get backupstoragelocation default -o jsonpath='{.status.phase}') == Available ]] && break; sleep 10
+done
 kubectl -n velero get backupstoragelocation,schedule
 ```
 
@@ -4110,6 +4147,7 @@ echo "== GitOps";        kubectl -n argocd get application --no-headers 2>/dev/n
 echo "== Velero";        kubectl -n velero get backupstoragelocation,schedule --no-headers
 echo "== gVisor";        kubectl -n default delete pod gvisor-check --ignore-not-found >/dev/null
 kubectl -n default run gvisor-check --restart=Never --image=busybox:1.37 \
+  --labels=sidecar.istio.io/inject=false \
   --overrides='{"spec":{"runtimeClassName":"sandbox","nodeSelector":{"runtime.gvisor.dev/enabled":"true"}}}' -- dmesg >/dev/null
 kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/gvisor-check --timeout=120s >/dev/null
 echo "node $(kubectl -n default get pod gvisor-check -o jsonpath='{.spec.nodeName}'): $(kubectl -n default logs gvisor-check | head -1)"
@@ -4121,7 +4159,7 @@ echo "== HTTP";          for u in / /api/health/ /api/products/; do curl -sS -o 
 
 #### `testbed/cluster-restore/13-pulse-node-prep.sh` {#testbedcluster-restore13-pulse-node-prepsh}
 
-13: Chuẩn bị node cho Pulse trên cụm mới (Phần V mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD. Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive. Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout \~/eBPF-project, venv cho resolver, runtime-venv có numpy theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver. Probe build và proof làm riêng (mục 12.4.2); unit của lượt chạy do launch_run.sh cài.
+13: Chuẩn bị node cho Pulse trên cụm mới (Phần V mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD. Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive. Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout \~/eBPF-project, venv cho resolver, runtime-venv có numpy theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver. Master: gcc (plan_run biên dịch fixture tĩnh), sshpass, /home/dat/ml-venv (launch_run.sh, install_services) và
 
 ``` bash
 #!/usr/bin/env bash
@@ -4129,6 +4167,9 @@ echo "== HTTP";          for u in / /api/health/ /api/products/; do curl -sS -o 
 # Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive.
 # Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout ~/eBPF-project, venv cho resolver, runtime-venv có numpy
 # theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver.
+# Master: gcc (plan_run biên dịch fixture tĩnh), sshpass, /home/dat/ml-venv (launch_run.sh, install_services) và
+# /home/dat/.venvs/sentinel-pulse (fit_final_models.sh, analyze_live_run.sh) theo requirements-lock.txt; known_hosts của
+# dat có 3 worker (launch_run.sh dùng StrictHostKeyChecking=yes).
 # Probe build và proof làm riêng (mục 12.4.2); unit của lượt chạy do launch_run.sh cài.
 set -euo pipefail
 : "${LAB_SUDO_PASSWORD:?đặt LAB_SUDO_PASSWORD}"
@@ -4168,7 +4209,21 @@ worker() {
     echo \"\$(hostname): commit \$(cut -c1-7 /opt/sentinel-pulse/SOURCE_COMMIT), numpy \$(/opt/sentinel-pulse/runtime-venv/bin/python -c 'import numpy; print(numpy.__version__)'), \$(wc -l < /run/sentinel-pulse/allowed-cgroups) cgroup production\""
 }
 
+master() {
+  rs "$MASTER" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q gcc libc6-dev sshpass >/dev/null"
+  ssh "10.1.16.$MASTER" 'set -e; git -C ~/eBPF-project pull -q --ff-only
+    lock=~/eBPF-project/sentinel_pulse/requirements-lock.txt
+    for v in ~/ml-venv ~/.venvs/sentinel-pulse; do
+      test -x $v/bin/python || python3 -m venv $v
+      $v/bin/pip install -q --disable-pip-version-check -r $lock
+    done
+    install -d -m 700 ~/.ssh; touch ~/.ssh/known_hosts
+    for w in '"${WORKERS[*]}"'; do ssh-keygen -F 10.1.16.$w >/dev/null || ssh-keyscan -t ed25519 10.1.16.$w 2>/dev/null >> ~/.ssh/known_hosts; done
+    echo "master: gcc $(gcc -dumpversion), $(~/ml-venv/bin/python -c "import numpy, scipy; print(\"numpy\", numpy.__version__, \"scipy\", scipy.__version__)"), known_hosts $(grep -c . ~/.ssh/known_hosts)"'
+}
+
 for ip in "$MASTER" "${WORKERS[@]}"; do echo "== NFS .$ip"; nfs "$ip"; done
+echo "== master .$MASTER"; master
 for ip in "${WORKERS[@]}"; do echo "== worker .$ip"; worker "$ip"; done
 ```
 
@@ -4193,41 +4248,44 @@ for i in 0 1 2; do
 done
 ```
 
-### 12.3 Kiểm tra sau khôi phục (06/12/2026, 06:35 UTC) {#123-kiểm-tra-sau-khôi-phục-06122026-0635-utc}
+### 12.3 Kiểm tra sau khôi phục (06/12/2026, 07:45 UTC) {#123-kiểm-tra-sau-khôi-phục-06122026-0745-utc}
 
 Chạy trên master: `bash ~/restore-1206/12-verify.sh` (nội dung ở 12.2). Kết quả:
 
   Hạng mục                            Kết quả
-  ----------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------
+  ----------------------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Node                                4/4 `Ready`, v1.37.3, Ubuntu 26.04.1
   Helm                                28 release, tất cả `deployed` (phiên bản ở mục 11.3)
-  Pod lỗi                             Chỉ `aims-minio-pool-0-0` và `-0-1` (`ImagePullBackOff`); không pod `Running` nào chưa Ready
+  Pod lỗi                             Không có; không pod `Running` nào chưa Ready
   Vault                               vault-0/1/2 `sealed=false`, HA
   External Secrets                    ClusterSecretStore `vault` Ready; 6/6 ExternalSecret `True`
-  Dữ liệu                             CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 0/2
-  Chính sách                          4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec`; PSA `enforce=restricted`
+  Dữ liệu                             CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 2/2, Tenant `Initialized`
+  Chính sách                          4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13); PSA `enforce=restricted`
   GitOps                              Argo CD `aims-production` `Synced` / `Healthy`; 10 Rollout đều 4/4
-  gVisor                              Pod `runtimeClassName: sandbox` trên `worker1` in `Starting gVisor...`
-  Audit                               kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log` (16 MB lúc kiểm tra)
-  Velero                              Lịch `production-daily` `Enabled`; BackupStorageLocation `Unavailable` vì MinIO chưa chạy
+  gVisor                              Pod `runtimeClassName: sandbox` trên `worker3` in `Starting gVisor...`
+  Audit                               kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log`
+  Velero                              BackupStorageLocation `Available`; lịch `production-daily` `Enabled`; bản sao lưu thử ns `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm
   HTTP qua Gateway (NodePort 30573)   `/`, `/api/health/`, `/api/products/` đều 200
 
 #### 12.3.1 Sự cố gặp khi khôi phục và cách xử lý {#1231-sự-cố-gặp-khi-khôi-phục-và-cách-xử-lý}
 
 Cách xử lý đã nằm sẵn trong các script ở 12.2. Chạy lại theo thứ tự thì không gặp lại.
 
-  Sự cố                                                    Nguyên nhân                                                                                                         Cách xử lý (script)
-  -------------------------------------------------------- ------------------------------------------------------------------------------------------------------------------- ------------------------------------------------------------------------------------------------
-  Gatekeeper `Pending`                                     Values của AIMS chọn node `aims.io/node-pool: system`; cụm mới không có nhãn này                                    Bỏ các dòng `aims.io/node-pool` khỏi values (`03`)
-  PVC của Trivy `Pending`                                  Cụm chưa có StorageClass mặc định                                                                                   Đặt `nfs-aims` làm mặc định (12.1, mục 5)
-  Kyverno từ chối `ClusterPolicy`                          Kyverno 1.20 bỏ `kyverno.io/v1 ClusterPolicy`                                                                       Ghim chart 3.9.2 / v1.19.2 (`03`)
-  TracingPolicy bị từ chối                                 Tetragon 1.8 bắt buộc `returnArg` khi `return: true`                                                                Sinh bản manifest có `returnArg: {index: 0, type: int}` (`08`)
-  Pod kẹt `Terminating`                                    Ubuntu 26.04 giam `runc` trong profile AppArmor `runc`; profile `aims-restricted` không cho nhận signal từ `runc`   Thêm `signal (receive) peer=runc` vào profile dẫn xuất (`07`)
-  Postgres đổi primary và một replica không lên lại        Restart containerd/kubelet ở bước `07` làm CNPG failover; `pg_rewind` thiếu quyền trên hàm hệ thống                 Cấp quyền cho `streaming_replica` (`cnpg-rewind-grants.sql`, `11`)
-  Service lỗi kết nối Postgres, `/api/products/` trả 500   Sau restart containerd, pod rời ambient mesh (ztunnel báo `:15008 Connection refused`)                              Xoá pod `istio-cni-node` trên từng node để enroll lại; xoá pod đang crash (`07`, `11`)
-  Rollout kẹt 2/4                                          Deployment cũ của Helm chưa bị xoá, nên quota `limits.cpu` 70 đã đầy                                                Xoá 10 Deployment cũ khi Rollout tương ứng đã có pod sẵn sàng (`10`)
-  ExternalSecret `False`                                   Vault bị seal lại sau khi pod khởi động lại                                                                         Chạy `vault-unseal.sh`, rồi annotate `force-sync` cho ClusterSecretStore và các ExternalSecret
-  MinIO `ImagePullBackOff`                                 Image `quay.io/minio/minio` của chart AIMS bị từ chối (401); Docker Hub và `dl.min.io` cũng không phát bản này      **Chưa xử lý:** chủ đồ án cần chọn nguồn image hoặc một S3 khác
+  Sự cố                                                                        Nguyên nhân                                                                                                                                                                                                                                                                   Cách xử lý (script)
+  ---------------------------------------------------------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------------------------------------------------------------------------------------------------------------------
+  Gatekeeper `Pending`                                                         Values của AIMS chọn node `aims.io/node-pool: system`; cụm mới không có nhãn này                                                                                                                                                                                              Bỏ các dòng `aims.io/node-pool` khỏi values (`03`)
+  PVC của Trivy `Pending`                                                      Cụm chưa có StorageClass mặc định                                                                                                                                                                                                                                             Đặt `nfs-aims` làm mặc định (12.1, mục 5)
+  Kyverno từ chối `ClusterPolicy`                                              Kyverno 1.20 bỏ `kyverno.io/v1 ClusterPolicy`                                                                                                                                                                                                                                 Ghim chart 3.9.2 / v1.19.2 (`03`)
+  TracingPolicy bị từ chối                                                     Tetragon 1.8 bắt buộc `returnArg` khi `return: true`                                                                                                                                                                                                                          Sinh bản manifest có `returnArg: {index: 0, type: int}` (`08`)
+  Pod kẹt `Terminating`                                                        Ubuntu 26.04 giam `runc` trong profile AppArmor `runc`; profile `aims-restricted` không cho nhận signal từ `runc`                                                                                                                                                             Thêm `signal (receive) peer=runc` vào profile dẫn xuất (`07`)
+  Postgres đổi primary và một replica không lên lại                            Restart containerd/kubelet ở bước `07` làm CNPG failover; `pg_rewind` thiếu quyền trên hàm hệ thống                                                                                                                                                                           Cấp quyền cho `streaming_replica` (`cnpg-rewind-grants.sql`, `11`)
+  Service lỗi kết nối Postgres, `/api/products/` trả 500                       Sau restart containerd, pod rời ambient mesh (ztunnel báo `:15008 Connection refused`)                                                                                                                                                                                        Xoá pod `istio-cni-node` trên từng node để enroll lại; xoá pod đang crash (`07`, `11`)
+  Rollout kẹt 2/4                                                              Deployment cũ của Helm chưa bị xoá, nên quota `limits.cpu` 70 đã đầy                                                                                                                                                                                                          Xoá 10 Deployment cũ khi Rollout tương ứng đã có pod sẵn sàng (`10`)
+  ExternalSecret `False`                                                       Vault bị seal lại sau khi pod khởi động lại                                                                                                                                                                                                                                   Chạy `vault-unseal.sh`, rồi annotate `force-sync` cho ClusterSecretStore và các ExternalSecret
+  MinIO `ImagePullBackOff`                                                     Image `quay.io/minio/minio` của AIMS bị từ chối (401); Docker Hub và `dl.min.io` cũng không phát bản này                                                                                                                                                                      Dùng `cgr.dev/chainguard/minio` ghim digest. Operator chỉ đổi image khi MinIO đang chạy, nên đổi image trực tiếp trên StatefulSet rồi xoá pod (`09`)
+  Tenant báo không thấy Prometheus                                             Operator thiếu `PROMETHEUS_NAMESPACE` / `PROMETHEUS_NAME`                                                                                                                                                                                                                     `helm upgrade` operator với `minio-operator-values.yaml` của AIMS (`09`)
+  Tenant kẹt `Waiting for Tenant to be healthy`, Velero không tới được MinIO   Cụm cũ gắn ambient cho 8 namespace ngoài production (`cnpg-system`, `minio-operator`, `observability`, `opensearch`, `rabbitmq-system`, `redis-operator`, `strimzi-system`, `velero`); cụm mới thiếu. Production chạy mTLS STRICT nên reset kết nối plaintext từ ngoài mesh   Gắn lại nhãn `istio.io/dataplane-mode=ambient` như cụm cũ (`09`)
+  Pod kiểm gVisor kẹt `PodInitializing`                                        Ns `default` có `istio-injection=enabled` (như cụm cũ), nên pod kiểm bị chèn sidecar                                                                                                                                                                                          Pod kiểm gắn `sidecar.istio.io/inject=false` (`12`)
 
 #### 12.3.2 Sau khi một node hoặc cả cụm khởi động lại {#1232-sau-khi-một-node-hoặc-cả-cụm-khởi-động-lại}
 
@@ -4465,7 +4523,7 @@ cd paper/latex && tectonic paper.tex      # bài báo USENIX Security '27
 
 ## 13. Chạy Pulse trên cụm mới: việc còn lại {#13-chạy-pulse-trên-cụm-mới-việc-còn-lại}
 
-Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon. Pulse chưa chạy trên cụm mới. Có bốn nhóm việc, theo thứ tự; nhóm 1--3 đã xong, còn nhóm 4. MinIO phải chạy trước khi thu normal, vì nó là một trong 21 workload.
+Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon. Pulse chưa chạy trên cụm mới. Có bốn nhóm việc, theo thứ tự; nhóm 1--3 đã xong, còn nhóm 4. MinIO là một trong 21 workload, nên phải chạy trước khi thu normal; MinIO chạy từ 06/12 (mục 11.3).
 
 1.  **Sửa IP và hostname worker trong code: xong ngày 06/12/2026** (chủ đồ án đồng ý). Worker mới là `worker1/2/3` = `.235/.236/.237`; master vẫn là `.234`. File đã sửa:
 
@@ -4487,16 +4545,19 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon. Pulse chưa chạ
 3.  **Chuẩn bị node: xong ngày 06/12/2026** (`testbed/cluster-restore/13-pulse-node-prep.sh`):
 
     - NFS `10.1.16.233:/sentinel-pulse` automount ở `/mnt/sentinel-pulse-archive` trên master và 3 worker;
-    - `/opt/sentinel-pulse` (mã nguồn `efdf8c9`, `venv`, `runtime-venv` với numpy 2.5.2) và resolver chạy trên 3 worker: thấy 20 workload, 64 cgroup production. Chỉ thiếu `aims-minio-pool-0:minio`, vì MinIO chưa chạy;
+    - `/opt/sentinel-pulse` (mã nguồn `efdf8c9`, `venv`, `runtime-venv` với numpy 2.5.2) và resolver chạy trên 3 worker: sau khi MinIO chạy, cả 3 worker thấy đủ 21/21 workload, khớp danh sách `WORKLOADS` của `sentinel_pulse/pipeline/plan_run.py`;
     - đã áp các TracingPolicy RCA (`sentinel-rca-runtime-v1`, `sentinel-rca-fork-v1`, `sentinel-rca-flow-v1`, `sentinel-pulse-exec-provenance`), đều `enabled`, cùng `testbed/k8s/tetragon-cpu-request.yaml`;
     - đã áp bộ phát tải (chế độ `steady`) và luật cảnh báo (`sentinel-pulse-alerting.yaml`, datasource Infinity);
-    - dashboard do `scripts/alert_bridge.sh` tạo khi chạy lượt.
+    - dashboard do `scripts/alert_bridge.sh` tạo khi chạy lượt;
+    - master có `gcc`, `sshpass`, `/home/dat/ml-venv` và `/home/dat/.venvs/sentinel-pulse` (numpy, scipy theo `requirements-lock.txt`), known_hosts của `dat` có 3 worker.
 
-4.  **Học lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Các bước:
+4.  **Học lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Protocol `sentinel_pulse/protocol/new-cluster-normal-capture-v1.json` (đăng ký 06/12 14:51 +07, chủ đồ án duyệt) gồm:
 
-    - thu normal ít nhất 24 giờ, profile diurnal;
-    - fit bằng `scripts/fit_final_models.sh`;
-    - chạy một lượt live có protocol đăng ký trước.
+    - **thu normal** `pulse-token-capture-diurnal-newcluster-1206`: 24 giờ, profile diurnal, ghi event Kubernetes, lệnh vận hành định kỳ như capture 1124; không chạy việc nặng nào khác trong lúc thu;
+    - **fit** bằng các bước của `scripts/fit_final_models.sh`, tham số đã đăng ký, chỉ trên capture này (80 % đầu để học, 20 % cuối để kiểm). Master có 30 GB nên các bước fit chạy lần lượt;
+    - **kiểm capture:** đủ 21 workload trong ít nhất 95 % block 60 s; worker chạy hết lượt; số giờ mỗi chế độ tải; số lệnh vận hành.
+
+    Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
 
     Kết quả trên cụm mới là một môi trường thứ hai. Nó không thay số đo trên cụm cũ.
 
@@ -4748,5 +4809,5 @@ Tổng hợp từ `notes/STATE.md` và `notes/WORKLOG.md`; chỉ giữ những g
 ### B.4 Lab
 
 - **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần V mục 14).
-- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần V mục 12.2–12.3). Riêng MinIO chưa chạy, nên Velero chưa sao lưu được; cần chủ đồ án chọn nguồn image hoặc một S3 khác.
-- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; node đã chuẩn bị. Còn lại: học lại mô hình. Việc này cần MinIO chạy trước, rồi một lượt thu normal ít nhất 24 giờ (Phần V mục 13).
+- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần V mục 12.2–12.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn) và Velero sao lưu được từ cùng ngày.
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; node đã chuẩn bị. Resolver thấy đủ 21 workload. Còn lại: học lại mô hình, bắt đầu bằng một lượt thu normal 24 giờ, profile diurnal (chủ đồ án duyệt ngày 06/12; Phần V mục 13).

@@ -3,6 +3,9 @@
 # Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive.
 # Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout ~/eBPF-project, venv cho resolver, runtime-venv có numpy
 # theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver.
+# Master: gcc (plan_run biên dịch fixture tĩnh), sshpass, /home/dat/ml-venv (launch_run.sh, install_services) và
+# /home/dat/.venvs/sentinel-pulse (fit_final_models.sh, analyze_live_run.sh) theo requirements-lock.txt; known_hosts của
+# dat có 3 worker (launch_run.sh dùng StrictHostKeyChecking=yes).
 # Probe build và proof làm riêng (mục 12.4.2); unit của lượt chạy do launch_run.sh cài.
 set -euo pipefail
 : "${LAB_SUDO_PASSWORD:?đặt LAB_SUDO_PASSWORD}"
@@ -42,5 +45,19 @@ worker() {
     echo \"\$(hostname): commit \$(cut -c1-7 /opt/sentinel-pulse/SOURCE_COMMIT), numpy \$(/opt/sentinel-pulse/runtime-venv/bin/python -c 'import numpy; print(numpy.__version__)'), \$(wc -l < /run/sentinel-pulse/allowed-cgroups) cgroup production\""
 }
 
+master() {
+  rs "$MASTER" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q gcc libc6-dev sshpass >/dev/null"
+  ssh "10.1.16.$MASTER" 'set -e; git -C ~/eBPF-project pull -q --ff-only
+    lock=~/eBPF-project/sentinel_pulse/requirements-lock.txt
+    for v in ~/ml-venv ~/.venvs/sentinel-pulse; do
+      test -x $v/bin/python || python3 -m venv $v
+      $v/bin/pip install -q --disable-pip-version-check -r $lock
+    done
+    install -d -m 700 ~/.ssh; touch ~/.ssh/known_hosts
+    for w in '"${WORKERS[*]}"'; do ssh-keygen -F 10.1.16.$w >/dev/null || ssh-keyscan -t ed25519 10.1.16.$w 2>/dev/null >> ~/.ssh/known_hosts; done
+    echo "master: gcc $(gcc -dumpversion), $(~/ml-venv/bin/python -c "import numpy, scipy; print(\"numpy\", numpy.__version__, \"scipy\", scipy.__version__)"), known_hosts $(grep -c . ~/.ssh/known_hosts)"'
+}
+
 for ip in "$MASTER" "${WORKERS[@]}"; do echo "== NFS .$ip"; nfs "$ip"; done
+echo "== master .$MASTER"; master
 for ip in "${WORKERS[@]}"; do echo "== worker .$ip"; worker "$ip"; done

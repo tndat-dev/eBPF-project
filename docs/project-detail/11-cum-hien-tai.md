@@ -46,7 +46,7 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo, do 
   - Kafka KRaft (3 broker/controller, qua Strimzi);
   - RabbitMQ (3 node);
   - OpenSearch (3 node);
-  - MinIO (2 server; chưa chạy trên cụm mới, xem 11.3).
+  - MinIO (2 server, image Chainguard, xem 11.3).
 - Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
 
 ### 11.3 Các công nghệ trên cụm và phiên bản
@@ -61,7 +61,7 @@ Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 
 | Service mesh | Istio ambient 1.32.0 (base, istiod, istio-cni, ztunnel), Gateway API 1.6.1 | `istio-system`, `kube-system` | mTLS STRICT qua ztunnel (HBONE 15008), waypoint L7, Gateway `aims-ingress` | 12.1 (7) |
 | Chứng chỉ | cert-manager 1.21.3 | `cert-manager` | Chứng chỉ TLS nội bộ | 12.1 (6) |
 | Operator dữ liệu | CloudNativePG 1.30.2 (chart 0.29.2), Strimzi 0.51.0, RabbitMQ cluster operator 2.23.3, Redis operator 0.27.0, MinIO operator 7.1.1 | các ns `*-system` | Quản lý PostgreSQL, Kafka, RabbitMQ, Redis, MinIO | 12.1 (6) |
-| Dữ liệu | PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO (2, **chưa chạy**) | `production`, `opensearch` | Dữ liệu của AIMS | 12.1 (8–9), 12.2 (04) |
+| Dữ liệu | PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO RELEASE.2026-11-23 (2) | `production`, `opensearch` | Dữ liệu của AIMS | 12.1 (8–9), 12.2 (04, 09) |
 | Ứng dụng | AIMS chart `aims-0.3.0`, 10 Argo Rollout × 4 replica | `production` | Frontend và 10 microservice | 12.1 (9), 12.2 (10) |
 | GitOps, triển khai | Argo CD 3.6.4 (chart 10.20.4), Argo Rollouts 1.10.2 (chart 2.43.12) | `argocd`, `argo-rollouts` | Đồng bộ chart AIMS từ GitHub `main`; canary có phân tích | 12.2 (06, 10) |
 | Danh tính | Keycloak 26.8.1 (keycloakx 7.4.0) | `keycloak` | OIDC cho `auth-service`, realm AIMS | 12.2 (06) |
@@ -72,11 +72,12 @@ Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 
 | Audit | Audit log của kube-apiserver | node `master` | `/var/log/kubernetes/audit/audit.log` theo `audit-policy.yaml` của AIMS | 12.2 (07) |
 | Giám sát | kube-prometheus-stack 94.5.0 (Prometheus operator 0.95.2, Grafana 13.3.2), Metrics Server 0.8.1 | `monitoring`, `kube-system` | Metric, dashboard, HPA | 12.1 (10) |
 | Log, trace | Loki 3.6.8 (chart 7.1.0), Tempo 2.9.0 (chart 1.24.4), OpenTelemetry operator 0.164.0 (chart 0.130.0) | `observability`, `opentelemetry-operator` | Log, trace và collector OTel của AIMS | 12.2 (03, 04) |
-| Sao lưu | Velero 1.18.2 (chart 12.2.5), lịch `production-daily` 02:00 | `velero` | Sao lưu namespace production lên MinIO (**chưa dùng được** vì MinIO chưa chạy) | 12.2 (09) |
+| Sao lưu | Velero 1.18.2 (chart 12.2.5), lịch `production-daily` 02:00 | `velero` | Sao lưu namespace production lên bucket `velero` của MinIO | 12.2 (09) |
 
 **Khác với cụm cũ.**
 - Một control-plane thay vì HA; NFS thay Longhorn.
 - Phiên bản chart mới hơn, trừ Kyverno: ghim chart 3.9.2, vì bản 1.20 bỏ `kyverno.io/v1 ClusterPolicy` mà chính sách AIMS còn dùng.
 - Vault được khởi tạo lại, nên có root token và unseal key mới (file `600` trên master, ngoài repo).
 - Mật khẩu admin Keycloak và OpenSearch sinh mới, và chỉ nằm trong Secret.
-- **MinIO chưa chạy:** image `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` kéo về bị từ chối (401). Docker Hub và `dl.min.io` cũng không còn phát bản này. Vì vậy bucket sao lưu và Velero chưa dùng được, và cần chủ đồ án chọn nguồn image hoặc một S3 khác.
+- **MinIO dùng image Chainguard** (`cgr.dev/chainguard/minio`, ghim digest, MinIO RELEASE.2026-11-23; chủ đồ án chọn ngày 06/12). Lý do: image `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` của AIMS kéo về bị từ chối (401), và Docker Hub, `dl.min.io` cũng không còn phát bản này.
+- Bucket `velero` tạo qua `spec.buckets` của Tenant, thay cho Job `minio-create-velero-bucket`: Job đó dùng `quay.io/minio/mc`, cũng bị 401.

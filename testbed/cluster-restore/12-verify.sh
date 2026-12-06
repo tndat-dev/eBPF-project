@@ -16,6 +16,7 @@ echo "== GitOps";        kubectl -n argocd get application --no-headers 2>/dev/n
 echo "== Velero";        kubectl -n velero get backupstoragelocation,schedule --no-headers
 echo "== gVisor";        kubectl -n default delete pod gvisor-check --ignore-not-found >/dev/null
 kubectl -n default run gvisor-check --restart=Never --image=busybox:1.37 \
+  --labels=sidecar.istio.io/inject=false \
   --overrides='{"spec":{"runtimeClassName":"sandbox","nodeSelector":{"runtime.gvisor.dev/enabled":"true"}}}' -- dmesg >/dev/null
 kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/gvisor-check --timeout=120s >/dev/null
 echo "node $(kubectl -n default get pod gvisor-check -o jsonpath='{.spec.nodeName}'): $(kubectl -n default logs gvisor-check | head -1)"

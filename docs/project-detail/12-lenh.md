@@ -17,7 +17,7 @@ Quy ước: mật khẩu lab ghi `<mật khẩu lab>`; secret sinh trên cụm v
 
 <<RESTORE>>
 
-### 12.3 Kiểm tra sau khôi phục (06/12/2026, 06:35 UTC)
+### 12.3 Kiểm tra sau khôi phục (06/12/2026, 07:45 UTC)
 
 Chạy trên master: `bash ~/restore-1206/12-verify.sh` (nội dung ở 12.2). Kết quả:
 
@@ -25,15 +25,15 @@ Chạy trên master: `bash ~/restore-1206/12-verify.sh` (nội dung ở 12.2). K
 |-----|---------------|
 | Node | 4/4 `Ready`, v1.37.3, Ubuntu 26.04.1 |
 | Helm | 28 release, tất cả `deployed` (phiên bản ở mục 11.3) |
-| Pod lỗi | Chỉ `aims-minio-pool-0-0` và `-0-1` (`ImagePullBackOff`); không pod `Running` nào chưa Ready |
+| Pod lỗi | Không có; không pod `Running` nào chưa Ready |
 | Vault | vault-0/1/2 `sealed=false`, HA |
 | External Secrets | ClusterSecretStore `vault` Ready; 6/6 ExternalSecret `True` |
-| Dữ liệu | CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 0/2 |
-| Chính sách | 4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec`; PSA `enforce=restricted` |
+| Dữ liệu | CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 2/2, Tenant `Initialized` |
+| Chính sách | 4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13); PSA `enforce=restricted` |
 | GitOps | Argo CD `aims-production` `Synced` / `Healthy`; 10 Rollout đều 4/4 |
-| gVisor | Pod `runtimeClassName: sandbox` trên `worker1` in `Starting gVisor...` |
-| Audit | kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log` (16 MB lúc kiểm tra) |
-| Velero | Lịch `production-daily` `Enabled`; BackupStorageLocation `Unavailable` vì MinIO chưa chạy |
+| gVisor | Pod `runtimeClassName: sandbox` trên `worker3` in `Starting gVisor...` |
+| Audit | kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log` |
+| Velero | BackupStorageLocation `Available`; lịch `production-daily` `Enabled`; bản sao lưu thử ns `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm |
 | HTTP qua Gateway (NodePort 30573) | `/`, `/api/health/`, `/api/products/` đều 200 |
 
 #### 12.3.1 Sự cố gặp khi khôi phục và cách xử lý
@@ -51,7 +51,10 @@ Cách xử lý đã nằm sẵn trong các script ở 12.2. Chạy lại theo th
 | Service lỗi kết nối Postgres, `/api/products/` trả 500 | Sau restart containerd, pod rời ambient mesh (ztunnel báo `:15008 Connection refused`) | Xoá pod `istio-cni-node` trên từng node để enroll lại; xoá pod đang crash (`07`, `11`) |
 | Rollout kẹt 2/4 | Deployment cũ của Helm chưa bị xoá, nên quota `limits.cpu` 70 đã đầy | Xoá 10 Deployment cũ khi Rollout tương ứng đã có pod sẵn sàng (`10`) |
 | ExternalSecret `False` | Vault bị seal lại sau khi pod khởi động lại | Chạy `vault-unseal.sh`, rồi annotate `force-sync` cho ClusterSecretStore và các ExternalSecret |
-| MinIO `ImagePullBackOff` | Image `quay.io/minio/minio` của chart AIMS bị từ chối (401); Docker Hub và `dl.min.io` cũng không phát bản này | **Chưa xử lý:** chủ đồ án cần chọn nguồn image hoặc một S3 khác |
+| MinIO `ImagePullBackOff` | Image `quay.io/minio/minio` của AIMS bị từ chối (401); Docker Hub và `dl.min.io` cũng không phát bản này | Dùng `cgr.dev/chainguard/minio` ghim digest. Operator chỉ đổi image khi MinIO đang chạy, nên đổi image trực tiếp trên StatefulSet rồi xoá pod (`09`) |
+| Tenant báo không thấy Prometheus | Operator thiếu `PROMETHEUS_NAMESPACE` / `PROMETHEUS_NAME` | `helm upgrade` operator với `minio-operator-values.yaml` của AIMS (`09`) |
+| Tenant kẹt `Waiting for Tenant to be healthy`, Velero không tới được MinIO | Cụm cũ gắn ambient cho 8 namespace ngoài production (`cnpg-system`, `minio-operator`, `observability`, `opensearch`, `rabbitmq-system`, `redis-operator`, `strimzi-system`, `velero`); cụm mới thiếu. Production chạy mTLS STRICT nên reset kết nối plaintext từ ngoài mesh | Gắn lại nhãn `istio.io/dataplane-mode=ambient` như cụm cũ (`09`) |
+| Pod kiểm gVisor kẹt `PodInitializing` | Ns `default` có `istio-injection=enabled` (như cụm cũ), nên pod kiểm bị chèn sidecar | Pod kiểm gắn `sidecar.istio.io/inject=false` (`12`) |
 
 #### 12.3.2 Sau khi một node hoặc cả cụm khởi động lại
 

@@ -290,10 +290,11 @@ helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --v
 
 Khác cụm cũ: Prometheus chỉ giữ 24 giờ (8 GB), Grafana không có ổ lưu, không đặt NodePort 32090/32300 như trước.
 
-## Chưa làm (so với cụm cũ và yêu cầu của Pulse)
+## Sau bước dựng cụm
 
-Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch chưa cài. MinIO chưa
-chạy (image `quay.io/minio/minio` trả 401). Việc riêng cho Pulse: [PROJECT_DETAIL.docx](PROJECT_DETAIL.docx) Phần V mục 13.
+Các công nghệ còn lại (Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch)
+và MinIO (image Chainguard) đã khôi phục ngày 06/12 bằng các script trong `testbed/cluster-restore/`
+([PROJECT_DETAIL.docx](PROJECT_DETAIL.docx) Phần V mục 12.2–12.3). Việc riêng cho Pulse: Phần V mục 13.
 
 ## Thứ tự thời gian trong log
 

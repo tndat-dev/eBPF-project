@@ -1,0 +1,45 @@
+{
+  "schema": "sentinel-pulse-new-cluster-normal-capture-v1",
+  "registered_at": "2026-12-06T14:51+07:00",
+  "registered_before": "any Pulse capture or live run on the new cluster; no normal data of the new cluster exists",
+  "owner_decisions": [
+    "06/12: MinIO of the new cluster runs the Chainguard image (cgr.dev/chainguard/minio, pinned digest), so all 21 workloads of the final system run",
+    "06/12: one 24 h normal capture under the diurnal profile, started as soon as the cluster is ready; the models learnt from it are a second environment and do not replace any number measured on the old cluster; no other heavy job while it runs"
+  ],
+  "environment": {
+    "cluster": "master 10.1.16.234, workers worker1/2/3 = 10.1.16.235/236/237, Ubuntu 26.04.1, Linux 7.0.0-44-generic, Kubernetes 1.37.3, NFS 10.1.16.233; platform restored 06/12 (testbed/cluster-restore 01-13)",
+    "differences_from_the_old_cluster": "kernel 7.0 instead of 6.8 (__seccomp_filter has two arguments; probe signature from BTF, commit efdf8c9), one control plane, NFS instead of Longhorn, newer chart versions, MinIO RELEASE.2026-11-23 (Chainguard) instead of RELEASE.2025-09-07",
+    "probe": "token build /home/dat/pulse-tokens-prog-efdf8c9 on every worker; token proof and lineage proof (12/12) passed on the three workers on 06/12",
+    "workloads": "the 21 keys of sentinel_pulse/pipeline/plan_run.py WORKLOADS; the resolver of each worker sees all 21 (checked 06/12)"
+  },
+  "steps": {
+    "C_capture": "pulse-token-capture-diurnal-newcluster-1206: 24 h (SECONDS_TOTAL 86400) of normal traffic, TRAFFIC_PROFILE=diurnal (load-diurnal-v1 day plan, seed from the start time in CONFIG.json), K8S_EVENTS=1, no TOKEN_MODELS (capture only), no campaign; launched with scripts/launch_run.sh plan, workers, traffic from a snapshot of the registered commit on NFS",
+    "R_routine": "routine operator commands of exec-identity-v1 for the whole capture (scripts/routine_operations.py --seconds 86400 --seed 20261206, output RUN/ROUTINE.jsonl), as in capture 1124; run as a systemd unit on .234 with a memory cap",
+    "F_fit": "after C: the steps of scripts/fit_final_models.sh with the registered parameters (t3 per workload: 4-gram Witten-Bell, top 3, trim 0.005, alpha' 0.0003, 5-fold cross-fit over 30 min chunks, 60 s blocks; pooled session model at share 0.5; A6 scale; SESSION-S1a-A6.json; per-program session models). Learning data: this capture only, train = the first 80 % of the capture span, validation = the last 20 % (the 38.4 h / 9.6 h ratio of capture 1124). The old captures are not used: they are another kernel and platform. .234 has 30 GB, so the fit steps run one after another (not the 18 GB + 12 GB pair in parallel); the script gains environment variables for the capture, spans and serial order, without changing any parameter"
+  },
+  "checks": {
+    "Q1_coverage": "every one of the 21 workload keys has windows in at least 95 % of the 60 s blocks of the capture span (blocks with a pod restart of that workload counted and reported separately)",
+    "Q2_workers": "the three worker units run the whole span; any restart or gap of a worker is an excluded span, reported with its length",
+    "Q3_regimes": "hours per regime from PHASES/traffic records against the day plan (night 5.9, steady 6.5, peak 5.4, toolmix 2.9, recovery 2.7, burst 0.6 per day, +/-10 min jitter per boundary)",
+    "Q4_routine": "count of routine commands attempted and succeeded per command (about 144 attempts in 24 h)",
+    "F_heldout": "held-out exceedance of the fitted t3 models per regime on the validation span, reported; no threshold, the models are used only after a separately registered live run"
+  },
+  "reported": [
+    "capture receipt: start and end, CONFIG.json hashes, probe build, Q1-Q4",
+    "fit receipt: FIT.json, per-workload thresholds, held-out exceedance per regime, A6 scale"
+  ],
+  "not_in_this_protocol": [
+    "any live run on the new cluster (a separate protocol, proposed to the owner first)",
+    "any comparison of the old and new cluster's models or numbers",
+    "any change of thesis or paper text (scope freeze)"
+  ],
+  "limits": [
+    "one 24 h diurnal capture: each regime is learnt from one day; no sale-day capture and no extra normal tail as in the old cluster's fit, so the new models learn from less data (24 h against about 87 h)",
+    "the validation span is the last 20 % of one day, so its regime mix is not the day's mix"
+  ],
+  "rules": [
+    "the capture completes its full cycle; infrastructure faults are excluded spans, not a reason to stop",
+    "no heavy job on any node while C runs",
+    "no watcher: reminder times are given to the owner"
+  ]
+}

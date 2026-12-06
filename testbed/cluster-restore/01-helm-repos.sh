@@ -14,4 +14,5 @@ helm repo add argo https://argoproj.github.io/argo-helm --force-update
 helm repo add codecentric https://codecentric.github.io/helm-charts --force-update
 helm repo add aqua https://aquasecurity.github.io/helm-charts/ --force-update
 helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts --force-update
+helm repo add minio-operator https://operator.min.io --force-update
 helm repo update
