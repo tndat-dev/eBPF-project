@@ -1,0 +1,26 @@
+{
+ "schema": "sentinel-pulse-token-baseline-v2-amendment-1",
+ "amends": "sentinel_pulse/protocol/token-baseline-v2.json",
+ "registered_at": "2026-12-03T17:44+07:00",
+ "registered_after": "the development result of every registered arm (gate met; t3 529/544 and 5, STIDE 476 and 9, STIDE-tokens 438 and 7, t3-names 468 and 6, AE 321 and 29, BoSC-IF 0 and 0, LSTM-names 70 and 0, LSTM-tokens 70 and 0 with the gumbel rule)",
+ "registered_before": "any score of any arm of this protocol on the official part, and any score of the arms added here",
+ "why": [
+  "the LSTM of the protocol is not trained: 3 epochs over a few hundred distinct grams are 3 to 9 optimiser steps in two small scenarios (CVE-2014-0160, Bruteforce_CWE-307), and the loss on validation recordings stays at that of a uniform guess (3.65 against 3.69). Found from the thresholds of the normal recordings and from the training loss, not from the labels of the test recordings. A comparison with it would say nothing about LSTMs",
+  "the parameters of t3 (top 3, trim, alpha') were chosen on development in 11/2026; the baselines had no such choice, which favours t3"
+ ],
+ "added_arms": {
+  "AE-conv, LSTM-names-conv, LSTM-tokens-conv": "same networks, inputs and scores; one training recording in ten (fold 0 of 10 by fold_of) is kept for early stopping. Adam 1e-3; LSTM batches are 512 grams drawn with replacement by their counts (all distinct grams, no cap), loss of the kept recordings weighted by counts; AE batches are 256 windows. Loss checked every 500 steps, stop after 4 checks without an improvement of 0.1 %, at most 20,000 steps; the best state is kept. Thresholds from the validation recordings, as before",
+  "STIDE-3, STIDE-4, STIDE-5": "STIDE with shorter name n-grams (STIDE is 6)"
+ },
+ "added_threshold": {
+  "dev": "for every arm, t3 included: alpha' and trim from the grids of token-design-study-v1 (alpha' 0.01, 0.003, 0.001, 0.0005, 0.0003, 0.00018, 0.0001, 0.00005; trim 0, 0.005, 0.01, 0.02, 0.05), chosen on development as the most detected recordings with at most 5 false alarms (the t3 count), ties to fewer false alarms, then the smaller alpha', then the smaller trim. Frozen for official"
+ },
+ "unchanged": [
+  "the registered arms are reported with the registered settings, as not trained where that is the case",
+  "gate, data, the gumbel, max and budget columns"
+ ],
+ "reading": "the reading of the protocol applies to the added arms and the dev threshold too, on official. With the development result seen, the development numbers of the added arms are optimistic for them; official is the estimate",
+ "rules": [
+  "no arm or parameter is added after this amendment"
+ ]
+}

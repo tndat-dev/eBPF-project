@@ -182,7 +182,7 @@ def split(sources, work, part='whole', pool_key=None, by_prog=False, prog_names=
     return names
 
 
-# Mở rộng khoảng cross-fit để gồm normal bổ sung nằm sau HOẶC trước capture (sửa 17/11 cho lượt v6).
+# Mở rộng khoảng cross-fit để gồm normal bổ sung nằm sau HOẶC trước capture
 def crossfit_span(train, validation, extra):
     """(train, validation) whose outer ends bound the cross-fit (crossfit_one learns and scores [train[0], validation[1]]):
     an extra normal after the capture extends the end (pulse-live-v5-fit-1110), one before it the start (pulse-live-v6-v1)."""
