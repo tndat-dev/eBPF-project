@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# 13: Chuẩn bị node cho Pulse trên cụm mới (Phần V mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD.
+# Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive.
+# Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout ~/eBPF-project, venv cho resolver, runtime-venv có numpy
+# theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver.
+# Probe build và proof làm riêng (mục 12.4.2); unit của lượt chạy do launch_run.sh cài.
+set -euo pipefail
+: "${LAB_SUDO_PASSWORD:?đặt LAB_SUDO_PASSWORD}"
+MASTER=234
+WORKERS=(235 236 237)
+FSTAB='10.1.16.233:/sentinel-pulse /mnt/sentinel-pulse-archive nfs4 noauto,x-systemd.automount,x-systemd.idle-timeout=0,_netdev,hard,timeo=600 0 0'
+
+rs() { local ip=$1; shift; printf '%s\n' "$LAB_SUDO_PASSWORD" | ssh "10.1.16.$ip" "sudo -S -p '' bash -c $(printf '%q' "$*")"; }
+
+nfs() {
+  local ip=$1
+  rs "$ip" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q nfs-common python3-venv >/dev/null
+    mkdir -p /mnt/sentinel-pulse-archive
+    grep -q ' /mnt/sentinel-pulse-archive ' /etc/fstab || echo '$FSTAB' >> /etc/fstab
+    systemctl daemon-reload
+    u=\$(systemd-escape --path --suffix=automount /mnt/sentinel-pulse-archive)
+    systemctl restart \"\$u\"
+    ls /mnt/sentinel-pulse-archive >/dev/null && findmnt -n -o SOURCE,FSTYPE -T /mnt/sentinel-pulse-archive"
+}
+
+worker() {
+  local ip=$1
+  ssh "10.1.16.$ip" 'git -C ~/eBPF-project pull -q --ff-only'
+  rs "$ip" "set -e
+    install -d -m 0755 /opt/sentinel-pulse
+    rm -rf /opt/sentinel-pulse/sentinel_pulse
+    cp -r /home/dat/eBPF-project/sentinel_pulse /opt/sentinel-pulse/sentinel_pulse
+    git -C /home/dat/eBPF-project rev-parse HEAD > /opt/sentinel-pulse/SOURCE_COMMIT
+    test -x /opt/sentinel-pulse/venv/bin/python || python3 -m venv /opt/sentinel-pulse/venv
+    test -x /opt/sentinel-pulse/runtime-venv/bin/python || python3 -m venv /opt/sentinel-pulse/runtime-venv
+    /opt/sentinel-pulse/runtime-venv/bin/pip install -q --disable-pip-version-check \$(grep -E '^numpy==' /opt/sentinel-pulse/sentinel_pulse/requirements-lock.txt)
+    install -m 0644 /opt/sentinel-pulse/sentinel_pulse/systemd/sentinel-pulse-resolver.service /etc/systemd/system/
+    systemctl daemon-reload
+    systemctl enable -q sentinel-pulse-resolver.service
+    systemctl restart sentinel-pulse-resolver.service
+    for _ in \$(seq 30); do test -s /run/sentinel-pulse/allowed-cgroups && break; sleep 1; done
+    echo \"\$(hostname): commit \$(cut -c1-7 /opt/sentinel-pulse/SOURCE_COMMIT), numpy \$(/opt/sentinel-pulse/runtime-venv/bin/python -c 'import numpy; print(numpy.__version__)'), \$(wc -l < /run/sentinel-pulse/allowed-cgroups) cgroup production\""
+}
+
+for ip in "$MASTER" "${WORKERS[@]}"; do echo "== NFS .$ip"; nfs "$ip"; done
+for ip in "${WORKERS[@]}"; do echo "== worker .$ip"; worker "$ip"; done

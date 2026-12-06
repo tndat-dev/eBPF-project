@@ -50,7 +50,7 @@ sudo python3 scripts/token_probe_proof.py --build /home/dat/pulse-tokens-prog-be
 sudo python3 scripts/lineage_probe_proof.py ...          # 8 kiểm tra thẻ dòng dõi trên pod thử
 ```
 
-Proof của build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11 (`notes/WORKLOG.md`). `CONFIG.json` của lượt cuối trỏ tới:
+Trên cụm mới (kernel 7.0), build `pulse-tokens-prog-efdf8c9` đạt proof token và proof dòng dõi trên cả 3 worker ngày 06/12 (mục 13). Trên cụm cũ, proof của build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11. `CONFIG.json` của lượt cuối trỏ tới:
 - `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`;
 - `.../build/pulse_counter_tokens.bpf.o`;
 - `.../proof`.

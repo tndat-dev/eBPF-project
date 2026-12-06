@@ -53,4 +53,4 @@ Tổng hợp từ `notes/STATE.md` và `notes/WORKLOG.md`; chỉ giữ những g
 
 - **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần V mục 14).
 - **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần V mục 12.2–12.3). Riêng MinIO chưa chạy, nên Velero chưa sao lưu được; cần chủ đồ án chọn nguồn image hoặc một S3 khác.
-- **Pulse trên cụm mới:** code đã trỏ sang worker mới (06/12). Còn lại: build và proof probe trên kernel 7.0, chuẩn bị node, học lại mô hình (Phần V mục 13).
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; node đã chuẩn bị. Còn lại: học lại mô hình. Việc này cần MinIO chạy trước, rồi một lượt thu normal ít nhất 24 giờ (Phần V mục 13).
