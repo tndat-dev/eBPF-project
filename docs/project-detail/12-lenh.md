@@ -3,7 +3,7 @@
 ### 12.0 Thứ tự
 
 1. **Dựng cụm** (12.1): nâng hệ điều hành, kubeadm, Cilium, NFS CSI, operator, Istio, AIMS lần đầu.
-2. **Khôi phục nền tảng** (12.2): các công nghệ còn thiếu so với cụm cũ, mỗi bước một script trong `testbed/cluster-restore/`.
+2. **Khôi phục nền tảng** (12.2): các công nghệ còn thiếu so với cụm cũ, mỗi bước một script.
 3. **Kiểm tra** (12.3).
 4. **Pulse** (12.4): build probe, thu normal, fit, lượt live, phân tích ra con số cuối.
 

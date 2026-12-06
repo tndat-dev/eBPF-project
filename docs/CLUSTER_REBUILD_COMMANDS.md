@@ -294,7 +294,7 @@ Khác cụm cũ: Prometheus chỉ giữ 24 giờ (8 GB), Grafana không có ổ 
 
 Các công nghệ còn lại (Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch)
 và MinIO (image Chainguard) đã khôi phục ngày 06/12 bằng các script trong `testbed/cluster-restore/`
-([PROJECT_DETAIL.docx](PROJECT_DETAIL.docx) Phần V mục 12.2–12.3). Việc riêng cho Pulse: Phần V mục 13.
+([PROJECT_DETAIL.docx](PROJECT_DETAIL.docx) Phần II mục 12.2–12.3). Việc riêng cho Pulse: Phần II mục 13.
 
 ## Thứ tự thời gian trong log
 

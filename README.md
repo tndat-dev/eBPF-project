@@ -68,7 +68,7 @@ Các job cần dữ liệu thô (fit model, replay, lượt live) chỉ chạy �
 
 ## Cụm thử nghiệm
 
-Cụm dưới đây đã xoá ngày 04/12/2026; mọi kết quả của đồ án đo trên nó. Ngày 06/12 dựng cụm mới (1 master `.234`, worker `.235`–`.237`, kernel 7.0, cùng NFS `.233`), Pulse chưa chạy trên đó. Cấu hình cả hai cụm, việc cần làm trước khi chạy Pulse trên cụm mới và bản sao lưu: [docs/PROJECT_DETAIL.docx](docs/PROJECT_DETAIL.docx) (Phần V); báo cáo dựng lại: [CLUSTER_REBUILD_REPORT.md](CLUSTER_REBUILD_REPORT.md); lệnh đã chạy: [docs/CLUSTER_REBUILD_COMMANDS.md](docs/CLUSTER_REBUILD_COMMANDS.md). Khôi phục nền tảng (06/12): [testbed/cluster-restore/](testbed/cluster-restore/).
+Cụm dưới đây đã xoá ngày 04/12/2026; mọi kết quả của đồ án đo trên nó. Ngày 06/12 dựng cụm mới (1 master `.234`, worker `.235`–`.237`, kernel 7.0, cùng NFS `.233`); từ 06/12 đang thu normal 24 giờ để học lại mô hình. Cấu hình cụm, Pulse trên cụm mới và bản sao lưu: [docs/PROJECT_DETAIL.docx](docs/PROJECT_DETAIL.docx) (Phần II); báo cáo dựng lại: [CLUSTER_REBUILD_REPORT.md](CLUSTER_REBUILD_REPORT.md); lệnh đã chạy: [docs/CLUSTER_REBUILD_COMMANDS.md](docs/CLUSTER_REBUILD_COMMANDS.md). Khôi phục nền tảng (06/12): [testbed/cluster-restore/](testbed/cluster-restore/).
 
 6 node Ubuntu x86-64, Kubernetes, CNI Cilium, mesh Istio:
 - master `10.1.16.234` (k8s-master), `.235`, `.236`;

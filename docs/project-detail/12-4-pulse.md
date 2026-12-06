@@ -7,7 +7,7 @@ u=$(systemd-escape --path --suffix=automount /mnt/sentinel-pulse-archive)
 sudo systemctl start "$u"; findmnt -T /mnt/sentinel-pulse-archive
 ```
 
-**Code và môi trường** trên mỗi worker: `/opt/sentinel-pulse` giữ bin, policy, `venv` (resolver) và `runtime-venv` (worker). Gói Python ghim trong `sentinel_pulse/requirements-lock.txt`.
+**Code và môi trường** trên mỗi worker: `/opt/sentinel-pulse` giữ mã nguồn, `venv` (resolver) và `runtime-venv` (worker), gói Python theo bản ghim của repo.
 
 **Resolver** (mỗi worker):
 
@@ -67,21 +67,23 @@ LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/sync_cluster_checkouts.sh
 
 #### 12.4.4 Capture normal
 
-Trên .234, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì là capture; `traffic` chỉ chạy bộ sinh tải.
+Trên .234, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì là capture; `traffic` chỉ chạy bộ sinh tải. Lệnh của lượt thu trên cụm mới:
 
 ```bash
-cd /mnt/sentinel-pulse-archive/runtime-<commit>-<ngày>/source
-LAB_SSH_PASSWORD=<mật khẩu lab> RUN=pulse-token-capture-diurnal2-1124 SNAP=$PWD \
-  TOKEN_BUILD=/home/dat/pulse-tokens-prog-bee57bf SECONDS_TOTAL=172800 TRAFFIC_PROFILE=diurnal K8S_EVENTS=1 \
-  bash scripts/launch_run.sh plan
-... bash scripts/launch_run.sh workers
-... bash scripts/launch_run.sh traffic
-# lệnh vận hành định kỳ chạy song song (exec-identity-v1):
-python3 scripts/routine_operations.py --output /mnt/sentinel-pulse-archive/pulse-token-capture-diurnal2-1124/ROUTINE.jsonl \
-  --seconds 172800 --seed 20261124
+cd /mnt/sentinel-pulse-archive/runtime-e89ad5a-20261206/source
+export LAB_SSH_PASSWORD=<mật khẩu lab> RUN=pulse-token-capture-diurnal-newcluster-1206 SNAP=$PWD \
+  TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9 SECONDS_TOTAL=86400 TRAFFIC_PROFILE=diurnal K8S_EVENTS=1
+bash scripts/launch_run.sh plan
+bash scripts/launch_run.sh workers
+bash scripts/launch_run.sh traffic
+# lệnh vận hành định kỳ chạy song song, làm unit có giới hạn bộ nhớ:
+sudo systemd-run --unit=pulse-routine-$RUN --uid=dat --gid=dat -p Environment=HOME=/home/dat \
+  -p Environment=KUBECONFIG=/home/dat/.kube/config -p MemoryMax=300M -p OOMPolicy=continue --collect \
+  /usr/bin/python3 -u $SNAP/scripts/routine_operations.py \
+  --output /mnt/sentinel-pulse-archive/$RUN/ROUTINE.jsonl --seconds 86400 --seed 20261206
 ```
 
-Capture 1124 chạy 24/11 18:56 → 26/11 18:56 (+07), diurnal seed 21400. Capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
+Lượt này chạy 06/12 14:57:53 → 07/12 14:57:53 (+07), diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
 
 Nén frame thô để tiết kiệm NFS (đã làm với capture sale ngày 28/11, giữ niêm phong):
 
@@ -99,28 +101,23 @@ OUT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128 bash scripts/fit_final
 DRY=1 OUT=... bash scripts/fit_final_models.sh            # in lệnh, không chạy
 ```
 
-Script:
-1. chạy `scripts/analysis/token_branch_fit.py` cho mô hình t3 theo workload (`--top 3 --trim 0.005 --alpha 0.0003 --block 60 --folds 5 --fold-seconds 1800`);
-2. chạy cùng script với `--part session --share 0.5` cho mô hình session gộp;
-3. chạy với `--by-prog` cho mô hình theo chương trình (B2);
-4. tính A6 bằng `scripts/analysis/improvement_round2.py a6`;
-5. ghi `SESSION-S1a-A6.json` bằng `scripts/analysis/session_branch_config.py`.
+Script làm lần lượt:
+1. fit workload model cho từng workload (top 3, bỏ 0,5 %, α′ = 0,0003, khối 60 s, cross-fit 5 fold theo đoạn 30 phút);
+2. fit exec-session model (α′ = 0,00015);
+3. tính α′ riêng cho noisy-workload threshold;
+4. ghi cấu hình split scoring cho worker.
 
-Dữ liệu học:
-- capture 1124 (train và validation);
-- capture 1121;
-- đuôi normal của lượt 1119;
-- capture sale 1127.
+Dữ liệu học của fit cuối trên cụm cũ: capture 1124 (học và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13).
 
 
 #### 12.4.6 Đăng ký protocol
 
-Viết `sentinel_pulse/protocol/<tên>.json` (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1.json`, đăng ký 28/11 17:14 (+07), lượt bắt đầu 17:23.
+Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14 (+07), lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
 
 
 #### 12.4.7 Lượt live cuối
 
-Biến môi trường suy ra từ `CONFIG.json` của lượt (945 cặp; tốc độ, PAD, bật–tắt, lệnh quản trị v6, LOTL, event-generator, diurnal):
+Biến môi trường suy ra từ `CONFIG.json` của lượt (945 cặp; tốc độ, PAD, bật–tắt, 10 lệnh quản trị, LOTL, event-generator, diurnal):
 
 ```bash
 cd /mnt/sentinel-pulse-archive/runtime-da78519-20261128/source
@@ -134,12 +131,14 @@ LAB_SSH_PASSWORD=<mật khẩu lab> RUN=pulse-live-diurnal-final-1128 SNAP=$PWD 
   bash scripts/launch_run.sh all          # plan → workers → rca → bridge → master
 ```
 
-`launch_run.sh all` làm lần lượt:
-- `plan`: `plan_run.py` dựng `CONFIG.json`, biên dịch fixture;
-- `workers`: cài unit worker trên 3 node bằng `install_services.py --role worker`;
+Bước `all` làm lần lượt:
+- `plan`: dựng `CONFIG.json`, biên dịch fixture;
+- `workers`: cài unit worker trên 3 node;
 - `rca`: chờ worker chạy, cài unit `rca-<run>`;
-- `bridge`: `scripts/alert_bridge.sh`;
+- `bridge`: dựng alert bridge;
 - `master`: unit traffic và campaign.
+
+Lượt thu normal chỉ chạy `plan`, `workers` và `traffic` (không mô hình, không campaign).
 
 Theo dõi:
 - `STATUS.json` của từng worker trong `/mnt/sentinel-pulse-archive/<run>/workers/<node>/`;
@@ -161,18 +160,12 @@ RUN=pulse-live-diurnal-final-1128 FIT=/mnt/sentinel-pulse-archive/pulse-live-bur
 ```
 
 Script:
-1. chờ `TERMINAL.json` của 3 worker;
+1. chờ 3 worker kết thúc;
 2. để bridge và RCA xả 10 phút;
 3. dừng các unit của lượt;
-4. chạy song song:
-   - `live_results.py`: H0–H10 trên cảnh báo live;
-   - `native_stream.py`;
-   - `burden_context.py`, `burden_labels.py`;
-   - `bridge_delivery.py`, `alert_delivery_latency.py`;
-   - `session_stream.py`: S0, S1a, S1a + A6, B2 trên cùng cửa sổ;
-   - `rca_coverage.py`, `rca_rank_diff.py`, `rca_tree_quality.py`.
+4. chạy song song các phân tích: giả thuyết H0–H10 trên cảnh báo live, gánh cảnh báo theo chế độ tải và nhãn, độ trễ tới Alertmanager, chấm lại offline cùng cửa sổ, độ phủ và thứ hạng của RCA.
 
-Lượt cuối thực tế chạy chuỗi này dưới unit `final-analysis-1130` (log `chain.log` trong biên nhận). `scripts/analyze_live_run.sh` là bản gom lại cùng các bước. Kết quả chép vào `validation-evidence/results-20261201/pulse-live-diurnal-final-1128/`.
+Kết quả chép vào thư mục biên nhận của lượt trong `validation-evidence/`.
 
 
 #### 12.4.9 Dataset
@@ -180,7 +173,7 @@ Lượt cuối thực tế chạy chuỗi này dưới unit `final-analysis-1130
 ```bash
 python scripts/lidds_fetch.py <URL chia sẻ> list                       # liệt kê archive LID-DS
 python scripts/lidds_fetch.py <URL chia sẻ> get <tên archive>...       # tải
-# nghiên cứu thiết kế (RQ2), development:
+# nghiên cứu thiết kế (mục 9.2), development:
 systemd-run --unit=token-study --uid=dat -p MemoryMax=30G -p OOMPolicy=continue -p Nice=10 \
   env SRC=/var/tmp/lid-ds-2021/source-<sha> bash $SRC/scripts/lidds_token_study_run.sh
 # ma trận cross-fit theo kịch bản:
@@ -194,7 +187,7 @@ systemd-run --unit lidds2019-v2 -p MemoryMax=24G -p OOMPolicy=continue --uid=dat
   env SRC=/home/dat/eBPF-project bash /home/dat/eBPF-project/scripts/lidds2019_token_run.sh
 ```
 
-Chấm trên dataset dùng `scripts/analysis/lidds_token_lm.py` (mô hình) và `scripts/analysis/lidds_scoring.py` (nhãn và chỉ số).
+Bản chấm trên dataset cho cùng xác suất với bản trên cụm (mục 5).
 
 
 #### 12.4.10 Đo chi phí

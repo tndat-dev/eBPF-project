@@ -21,30 +21,4 @@
   của chính cụm cũ), venv.
 - **Đường lab → host qua VPN** đo được khoảng 1 MB/s (200 MB trong 191 s, 04/12), nên dataset để lại trên `.233`. Mô hình, CONFIG và
   snapshot runtime (khoảng 1 GB) nên được chép về host làm bản dự phòng.
-- Mọi số của đồ án vẫn kiểm được từ repo (`scripts/audit/headline_numbers.py`); tính lại từ dữ liệu thô hay học lại mô hình thì cần `.233`.
-
-
-## 15. Cấu trúc repo
-
-```
-sentinel_pulse/        mã nguồn
-  ebpf/                probe (pulse_counter.bpf.c, pulse_tokens.bpf.h), loader, Makefile, fixture seccomp
-  collector/           resolver cgroup, đọc frame token
-  detector/            mô hình token (token_model.py)
-  pipeline/            planner (plan_run.py), worker (live_worker.py), cài unit (install_services.py), lịch tải
-  attack/              campaign
-  rca/                 dịch vụ RCA
-  ops/                 alert bridge, hai mức cảnh báo, trang case
-  lidds/               chuyển đổi LID-DS
-  protocol/            protocol đăng ký trước (JSON) và amendment
-  k8s/, systemd/       policy Tetragon, unit resolver
-scripts/               job chạy trên cụm (*.sh, *.py), analysis/ (phân tích trên dữ liệu và biên nhận), audit/, ops/
-validation-evidence/   biên nhận theo ngày (không sửa file đã niêm phong); REMOVED_CODE.md ghi code đã gỡ
-testbed/               bộ phát tải, chế độ tải, policy Tetragon, fixture tấn công, microbenchmark, monitoring
-tests/                 pytest
-thesis/                đồ án LaTeX (cd thesis && tectonic main.tex)
-paper/                 bài báo USENIX Security '27 (paper/latex)
-docs/                  kiến trúc draw.io, báo cáo và slide từng buổi họp, AUDIT.md, tài liệu này, lệnh dựng cụm mới
-notes/                 STATE.md (trạng thái), WORKLOG.md (nhật ký), CODE_READING_GUIDE.md (đọc code theo một syscall)
-references/            danh mục và bản PDF bài báo
-```
+- Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay học lại mô hình thì cần `.233`.

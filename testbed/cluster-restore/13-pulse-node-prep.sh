@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# 13: Chuẩn bị node cho Pulse trên cụm mới (Phần V mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD.
+# 13: Chuẩn bị node cho Pulse trên cụm mới (Phần II mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD.
 # Mọi node: gói nfs-common, python3-venv; NFS 10.1.16.233:/sentinel-pulse automount ở /mnt/sentinel-pulse-archive.
-# Worker: /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout ~/eBPF-project, venv cho resolver, runtime-venv có numpy
+# Worker: /etc/sentinel-pulse (config worker của lượt), /opt/sentinel-pulse (bản sao sentinel_pulse/ từ checkout ~/eBPF-project, venv cho resolver, runtime-venv có numpy
 # theo sentinel_pulse/requirements-lock.txt), unit sentinel-pulse-resolver.
 # Master: gcc (plan_run biên dịch fixture tĩnh), sshpass, /home/dat/ml-venv (launch_run.sh, install_services) và
 # /home/dat/.venvs/sentinel-pulse (fit_final_models.sh, analyze_live_run.sh) theo requirements-lock.txt; known_hosts của
@@ -31,6 +31,7 @@ worker() {
   ssh "10.1.16.$ip" 'git -C ~/eBPF-project pull -q --ff-only'
   rs "$ip" "set -e
     install -d -m 0755 /opt/sentinel-pulse
+    install -d -m 0755 /etc/sentinel-pulse   # install_services.py ghi config worker của lượt vào đây
     rm -rf /opt/sentinel-pulse/sentinel_pulse
     cp -r /home/dat/eBPF-project/sentinel_pulse /opt/sentinel-pulse/sentinel_pulse
     git -C /home/dat/eBPF-project rev-parse HEAD > /opt/sentinel-pulse/SOURCE_COMMIT

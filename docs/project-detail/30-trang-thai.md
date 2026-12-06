@@ -1,10 +1,10 @@
-## Phụ lục B. Trạng thái và các quyết định đang áp dụng (06/12/2026)
+# Phần III. Trạng thái và các quyết định đang áp dụng (06/12/2026)
 
-Tổng hợp từ `notes/STATE.md` và `notes/WORKLOG.md`; chỉ giữ những gì còn hiệu lực.
+Chỉ giữ những gì còn hiệu lực.
 
-### B.1 Hệ thống cuối và phạm vi
+## 15. Hệ thống cuối và phạm vi
 
-- **Hệ thống cuối:** t3 + S1a + A6:
+- **Hệ thống cuối:** workload model + split scoring (exec-session model cho luồng session) + noisy-workload threshold:
   - mô hình fit `pulse-live-burst-fit-1128`;
   - probe `pulse-tokens-prog-bee57bf`;
   - lượt cuối `pulse-live-diurnal-final-1128` (28–30/11).
@@ -20,37 +20,36 @@ Tổng hợp từ `notes/STATE.md` và `notes/WORKLOG.md`; chỉ giữ những g
   3. chạy live blind trên cụm;
   4. LID-DS 2019 làm cuối cùng.
 
-  Mọi kỳ vọng được đăng ký trước, bằng protocol JSON trong `sentinel_pulse/protocol/`.
-- **Mô hình đếm cũ** (cây + support) đã gỡ khỏi code ngày 02/12; danh sách code đã gỡ ở `validation-evidence/REMOVED_CODE.md`.
+  Mọi kỳ vọng được đăng ký trước bằng protocol JSON.
 
-### B.2 Việc đã xong sau lượt cuối
+## 16. Việc đã xong sau lượt cuối
 
-- **RCA theo luồng** (02–03/12). Lượt `pulse-live-rca-ring-1202` trượt R_ring (53/69). Sau ba bước sửa đăng ký trước, lượt `pulse-live-rca-stream-1203` đạt:
-  - L_ring 0/32;
-  - L_lag p95 0,12 s;
-  - W_alerts 44/44.
+- **RCA theo luồng** (02–03/12). Lượt `pulse-live-rca-ring-1202` không đạt: 53/69 case ở peak và burst thiếu binary tấn công. Sau ba bước sửa đăng ký trước, lượt `pulse-live-rca-stream-1203` đạt:
+  - 0/32 case ở peak và burst thiếu binary tấn công;
+  - sự kiện exec, fork của Tetragon tới RCA trễ p95 0,12 s;
+  - đường cảnh báo vẫn bắt 44/44 tấn công fixture.
 
-  Hai mức cảnh báo đã áp và diễn tập đạt (`validation-evidence/results-20261203/`).
+  Hai mức cảnh báo đã áp và diễn tập đạt.
 - **Luật exec** (`exec-rule-baseline-v1`, 03/12):
-  - kết quả: 306/311 tấn công, control 0, gánh 0, so với 311/311 của đường cảnh báo;
+  - kết quả: 306/311 tấn công, control 0, gánh 0, so với 311/311 của hệ thống cuối;
   - điều kiện đăng ký "kém không quá 1 điểm" không đạt, vì luật kém 1,6 điểm;
-  - đã đưa vào đồ án (mục luật exec, chương 6) và bài báo (`tab:exec-rule`).
+  - đã đưa vào đồ án và bài báo.
 - **Tấn công chậm, offline** (`slow-attack-v1`, `slow-attack-defence-v1/v2`):
   - một thao tác lạ mỗi cửa sổ còn được bắt 5,5 %;
   - chèn có hiểu biết về mô hình: 0/544.
 
-  Ứng viên A(30 s, 5) chỉ dùng offline, chưa vào hệ thống. Riêng A thêm 0,055 đợt/replica-giờ trên đuôi normal của lượt 1128.
+  Một ứng viên phòng thủ (điểm lấy trung bình 5 độ bất ngờ lớn nhất trên các 4-gram khác nhau trong 30 s gần nhất, thay vì một cửa sổ 0,5 s) chỉ dùng offline, chưa vào hệ thống. Riêng nó thêm 0,055 đợt/replica-giờ trên đuôi normal của lượt 1128.
 - **Chi phí theo mức tải** (`load-cost-v1`, 04/12): xem Phần I mục 9.5. Mức 24 req/s bão hoà, nên chưa kết luận chi phí có tăng theo tải hay không.
 
-### B.3 Tạm dừng, chờ chủ đồ án mở lại
+## 17. Tạm dừng, chờ chủ đồ án mở lại
 
-- Baseline STIDE, mô hình học sâu (LSTM, autoencoder) và Falco (`token-baseline-v2` và amendment 1). Pha development đã chạy; pha official chưa chấm.
-- Đưa A(30 s, 5) vào hệ thống.
+- So sánh với các baseline khác (STIDE, mô hình học sâu, Falco). Pha development đã chạy; pha official chưa chấm.
+- Đưa phòng thủ tấn công chậm vào hệ thống.
 - Ứng dụng thứ hai. Mọi lượt live mới phải gộp nhiều mục tiêu và được đề xuất trước.
-- Cập nhật bài báo theo hệ thống cuối (Phần III mục P.1).
+- Cập nhật bài báo theo hệ thống cuối.
 
-### B.4 Lab
+## 18. Lab
 
-- **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần V mục 14).
-- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần V mục 12.2–12.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn) và Velero sao lưu được từ cùng ngày.
-- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; node đã chuẩn bị. Resolver thấy đủ 21 workload. Còn lại: học lại mô hình, bắt đầu bằng một lượt thu normal 24 giờ, profile diurnal (chủ đồ án duyệt ngày 06/12; Phần V mục 13).
+- **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 14).
+- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 12.2–12.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn) và Velero sao lưu được từ cùng ngày.
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13).

@@ -51,7 +51,7 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo, do 
 
 ### 11.3 Các công nghệ trên cụm và phiên bản
 
-Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 (`testbed/cluster-restore/12-verify.sh`). Cột "Cài ở" chỉ mục lệnh trong mục 12.
+Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 (script kiểm tra ở mục 12.3). Cột "Cài ở" chỉ mục lệnh trong mục 12.
 
 | Nhóm | Công nghệ (phiên bản) | Namespace | Vai trò | Cài ở |
 |------|----------------|--------|-------------|-----|
