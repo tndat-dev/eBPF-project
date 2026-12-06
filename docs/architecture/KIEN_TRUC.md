@@ -3,8 +3,9 @@
 Tài liệu đi theo đúng 4 trang đầu của hình kiến trúc (trang 5 là bản sao của trang 1, dừng ở phần ML)
 `docs/architecture/sentinel-pulse-architecture.drawio` (ảnh xuất trong `docs/architecture/export/`:
 `1-tong-quan.png`, `2-probe-ebpf.png`, `3-worker-mo-hinh-token.png`, `4-hoc-va-danh-gia.png`).
-Mỗi hộp trong hình có một mục: nó làm gì, code nằm ở file và hàm nào, chạy ở đâu, đọc và ghi file nào. Mỗi hộp trong hình
-cũng ghi dòng `code:` với đường dẫn đầy đủ trong repo (chủ đồ án, 19/11).
+Mỗi hộp trong hình có một mục: nó làm gì, code nằm ở file và hàm nào, chạy ở đâu, đọc và ghi file nào. Từ 07/12 hình không
+còn dòng `code:` và chỉ dùng tên dễ đọc (workload model, split scoring, exec-session model, noisy-workload threshold); đường dẫn
+code chỉ ghi ở tài liệu này.
 
 Trạng thái (03/12/2026): hệ thống của lượt live cuối `pulse-live-diurnal-final-1128`: mô hình `lidds-ml-v5-t3` (top 3, trim
 0,5%, α′ 0,0003), đường báo S1a + A6, fit `/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/`, probe

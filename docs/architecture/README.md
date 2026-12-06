@@ -1,8 +1,10 @@
 # Kiến trúc Sentinel Pulse (draw.io)
 
-`sentinel-pulse-architecture.drawio`: 5 trang, trạng thái 03/12/2026: hệ thống của lượt live cuối `pulse-live-diurnal-final-1128`
-(`lidds-ml-v5-t3`, đường báo S1a + A6, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`), cộng hai mức cảnh
-báo info và critical áp ngày 03/12.
+`sentinel-pulse-architecture.drawio`: 5 trang, hệ thống của lượt live cuối `pulse-live-diurnal-final-1128` (workload model,
+split scoring với exec-session model, noisy-workload threshold; fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`),
+cộng hai mức cảnh báo info và critical áp ngày 03/12. Từ 07/12 hình chỉ dùng tên dễ đọc, không ghi mô hình cũ và không ghi
+đường dẫn file code; ánh xạ hộp → file, hàm ở `KIEN_TRUC.md`. PNG và SVG đã xuất lại ngày 07/12; PDF nhiều trang mà đồ án chèn
+giữ bản 03/12 cho tới khi chủ đồ án mở lại đồ án (phạm vi khoá).
 
 `sentinel-pulse-overview-en.drawio`: một trang tiếng Anh, Figure 1 của paper (`export/overview-en.pdf`, `overview-en.png`).
 
@@ -19,7 +21,7 @@ hình TikZ. Sửa hình thì sửa thẳng file `.drawio`, xuất lại, rồi d
 5. Tổng quan tới phần ML: bản sao của trang 1, dừng ở decision của worker, không có bridge, Alertmanager, RCA và Tetragon
    (`export/5-tong-quan-phan-ml.png`, `.svg`). Đồ án chưa dùng trang này. Sửa trang 1 thì sửa cả trang 5.
 
-Đường cảnh báo (bridge, Alertmanager, Grafana) và RCA vẽ ở trang 1 từ 03/12. Mỗi hộp ghi dòng `code:` (đường dẫn đầy đủ trong repo); mỗi trang có chú giải kiểu mũi tên.
+Đường cảnh báo (bridge, Alertmanager, Grafana) và RCA vẽ ở trang 1 từ 03/12. Mỗi trang có chú giải kiểu mũi tên.
 
 Chủ đồ án sửa tay file `.drawio`: **không chạy lại `make_architecture_drawio.py`**, script chỉ sinh bản đầu và sẽ ghi đè
 sửa tay. 03/12: trang 1 thay bằng bản của chủ đồ án (ô probe rút gọn, bốn hook xem trang 2). Xuất bằng draw.io desktop
