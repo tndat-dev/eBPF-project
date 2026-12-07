@@ -4,8 +4,10 @@
 Cấu trúc và nguồn (docs/project-detail/):
   Mở đầu       00-mo-dau.md
   Phần I       01-tong-quan.md (mục 1-8), 09-ket-qua.md (mục 9-10)
-  Phần II      11-cum-hien-tai.md, 12-lenh.md (+ docs/CLUSTER_REBUILD_COMMANDS.md, testbed/cluster-restore/*.sh,
-               12-4-pulse.md), 13-pulse-cum-moi.md, 14-du-lieu-repo.md
+  Phần II      11-cum-hien-tai.md, 12-lenh.md (+ 12-4-pulse.md), 13-pulse-cum-moi.md, 14-du-lieu-repo.md
+               Mục 12 viết tay theo từng bước (chủ đồ án, 07/12: lệnh dễ đọc, mỗi dòng một lệnh, có bước kiểm tra),
+               tương đương docs/CLUSTER_REBUILD_COMMANDS.md và testbed/cluster-restore/*.sh; hai nguồn này giữ bản đầy đủ
+               (log, sự cố, script chạy tự động). Sửa lệnh ở đó thì sửa cả 12-lenh.md.
   Phần III     30-trang-thai.md
   Cuối         Tài liệu tham khảo: citeproc trên thesis/references.bib (trừ BIB_SKIP), như mục cuối của đồ án
   Hình: docs/architecture/export/*.png đã xuất sẵn (không xuất lại draw.io)
@@ -62,33 +64,6 @@ def plain_links(text):
     return re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?:)[^)]*\)", r"\1", text)
 
 
-def restore_scripts():
-    out = []
-    for p in sorted((ROOT / "testbed/cluster-restore").glob("*.sh")):
-        head = p.read_text().splitlines()[1][2:].rstrip(",")  # dòng tiêu đề
-        # chỉ giữ lệnh: dòng chỉ có comment (lý do, sự cố đã gặp) nằm trong file script, không vào tài liệu
-        body = "\n".join(l for l in p.read_text().splitlines()[1:] if not l.lstrip().startswith("#"))
-        out.append(f"#### `testbed/cluster-restore/{p.name}`\n\n" + head + "\n\n```bash\n"
-                   + body.strip() + "\n```\n")
-    return "\n".join(out)
-
-
-def rebuild_commands():
-    t = (ROOT / "docs/CLUSTER_REBUILD_COMMANDS.md").read_text()
-    # PROJECT_DETAIL chỉ ghi kết quả cuối (chủ đồ án, 07/12): bỏ lời dẫn về log, bài học, lần chạy lỗi,
-    # mục "Chưa làm" và bảng thứ tự thời gian; file CLUSTER_REBUILD_COMMANDS.md giữ đủ.
-    t = "Các lệnh làm thay đổi cụm, chạy trên node, theo hạng mục. Tạo VM và cài Ubuntu 24.04 ban đầu làm tay.\n\n" \
-        + t[t.index("| Node | IP |"):]
-    t = re.sub(r"(?s)## Chưa làm.*?(?=## |\Z)", "", t)
-    t = re.sub(r"(?s)## Thứ tự thời gian.*\Z", "", t)
-    t = re.sub(r"(?ms)^(Bài học:|`istio-cni` lần đầu|\(Lần đầu chạy).*?(?:\n\n|\Z)", "", t)
-    t = re.sub(r"(?m)^Pod microservice kẹt.*\n", "", t)
-    t = re.sub(r"(?m)^# kubelet không đổi được group.*\n", "", t)
-    t = re.sub(r"(?m)^## ", "#### ", t)
-    t = re.sub(r"(?m)^### ", "##### ", t)
-    return t
-
-
 def read(name):
     return (HERE / name).read_text()
 
@@ -112,8 +87,7 @@ def main():
     title, intro = read("00-mo-dau.md").split("\n", 1)
     part1 = "# Phần I. Tổng quan\n\n" + read("01-tong-quan.md") + "\n" + read("09-ket-qua.md")
     part2 = ("# Phần II. Cụm, lệnh và dữ liệu\n\n" + read("11-cum-hien-tai.md") + "\n"
-             + read("12-lenh.md").replace("<<REBUILD>>", rebuild_commands())
-             .replace("<<RESTORE>>", restore_scripts()).replace("<<PULSE>>", read("12-4-pulse.md"))
+             + read("12-lenh.md").replace("<<PULSE>>", read("12-4-pulse.md"))
              + "\n" + read("13-pulse-cum-moi.md") + "\n" + read("14-du-lieu-repo.md"))
     part3 = read("30-trang-thai.md")
     doc = [to_markdown(plain_links(no_ci(p))) for p in (intro, add_figures(part1), part2, part3)]

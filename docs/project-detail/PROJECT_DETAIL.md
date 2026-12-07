@@ -751,139 +751,254 @@ Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 
 
 ## 12. Các lệnh, từ dựng cụm tới kết quả {#12-các-lệnh-từ-dựng-cụm-tới-kết-quả}
 
-### 12.0 Thứ tự {#120-thứ-tự}
+### 12.0 Cách đọc {#120-cách-đọc}
 
-1.  **Dựng cụm** (12.1): nâng hệ điều hành, kubeadm, Cilium, NFS CSI, operator, Istio, AIMS lần đầu.
-2.  **Khôi phục nền tảng** (12.2): các công nghệ còn thiếu so với cụm cũ, mỗi bước một script.
-3.  **Kiểm tra** (12.3).
-4.  **Pulse** (12.4): build probe, thu normal, fit, lượt live, phân tích ra con số cuối.
+Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng.
 
-Quy ước: mật khẩu lab ghi `<mật khẩu lab>`; secret sinh trên cụm và không in ra.
+1.  **Dựng cụm** (12.1): Ubuntu, Kubernetes, Cilium, NFS, operator, Istio, AIMS lần đầu.
+2.  **Khôi phục nền tảng** (12.2): bảo mật runtime, chính sách, bí mật, giám sát, sao lưu, GitOps.
+3.  **Kiểm tra** (12.3) và việc cần làm sau khi node khởi động lại (12.3.1).
+4.  **Pulse** (12.4): chuẩn bị node, build probe, thu normal, fit, lượt live, phân tích.
+
+  Node       Địa chỉ IP    Hostname
+  ---------- ------------- --------------------------------
+  Master     10.1.16.234   `master`
+  Worker 1   10.1.16.235   `worker1`
+  Worker 2   10.1.16.236   `worker2`
+  Worker 3   10.1.16.237   `worker3`
+  NFS        10.1.16.233   (máy lưu trữ, không thuộc cụm)
+
+Quy ước:
+
+- Đăng nhập mọi node bằng user `dat` (ví dụ `ssh dat@10.1.16.234`); lệnh cần quyền root có `sudo`.
+- Mật khẩu lab ghi là `<mật khẩu lab>`. Mật khẩu, khoá và token sinh trên cụm không in ra màn hình và không ghi vào tài liệu.
+- Từ bước 3 của mục 12.1, mọi lệnh `kubectl` và `helm` chạy trên master.
+- Manifest và values của ứng dụng AIMS lấy từ repo AIMS (clone ở bước 8); repo này không sửa, bản cần đổi được ghi ra thư mục riêng `~/restore-1206`.
+- Các bước của mục 12.2 cũng có dạng script cùng số trong thư mục `testbed/cluster-restore/` của repo, để chạy tự động.
 
 ### 12.1 Dựng cụm (05--06/12/2026) {#121-dựng-cụm-0506122026}
 
-Các lệnh làm thay đổi cụm, chạy trên node, theo hạng mục. Tạo VM và cài Ubuntu 24.04 ban đầu làm tay.
+Tạo 4 VM trong vCenter và cài Ubuntu 24.04 làm tay (master đĩa 250 GB, mỗi worker đĩa 100 GB). Bước 1 và 2 chạy trên **tất cả 4 node**.
 
-  Node        IP
-  ----------- ----------------------------------------------------------------
-  `master`    10.1.16.234
-  `worker1`   10.1.16.235
-  `worker2`   10.1.16.236
-  `worker3`   10.1.16.237
-  NFS         10.1.16.233 (không đổi cấu hình export; chỉ đọc `exportfs -v`)
+#### Bước 1. Nâng Ubuntu lên 26.04 và đặt hostname {#bước-1-nâng-ubuntu-lên-2604-và-đặt-hostname}
 
-#### 1. Nâng Ubuntu lên 26.04 (mọi node k8s) {#1-nâng-ubuntu-lên-2604-mọi-node-k8s}
+Cập nhật bản 24.04 hiện có rồi khởi động lại:
 
 ``` bash
-# trên node bị hỏi chỗ cài grub (worker1, worker3, master): khai trước ổ EFI để bản nâng cấp không dừng hỏi
-printf "grub-efi-amd64 grub-efi/install_devices multiselect /dev/disk/by-id/<ổ>-part1\n" | sudo debconf-set-selections
-# chạy nâng cấp không tương tác dưới systemd (mỗi node một tên unit, ví dụ ubuntu-release-upgrade-26-w3, -master), rồi khởi động lại khi xong
-sudo systemd-run --no-block --unit=ubuntu-release-upgrade-26 --property=Type=oneshot \
-  /usr/bin/env DEBIAN_FRONTEND=noninteractive /usr/bin/do-release-upgrade -m server -f DistUpgradeViewNonInteractive
-sudo systemctl reboot
+sudo apt update
+sudo apt upgrade -y
+sudo reboot
 ```
 
-Trước nâng cấp các node chạy Ubuntu 24.04 (master 24.04.2, lên 24.04.5 sau `apt upgrade`). Lặp lại tới khi `/etc/os-release` ra Ubuntu 26.04.1 (kernel `7.0.0-44-generic`). Đổi hostname chỉ có một lần trong log, ở `.237` (đang tên `worker2`):
+Nâng lên Ubuntu 26.04 (khi được hỏi chỗ cài GRUB, chọn phân vùng EFI của ổ hệ thống), xong thì khởi động lại:
 
 ``` bash
-sudo hostnamectl set-hostname worker3
-sudo sed -i "s/worker2/worker3/g" /etc/hosts     # sửa dòng 127.0.1.1 theo tên mới
+sudo do-release-upgrade
+sudo reboot
 ```
 
-#### 2. Chuẩn bị node cho Kubernetes 1.37 (cả 4 node) {#2-chuẩn-bị-node-cho-kubernetes-137-cả-4-node}
+Đặt hostname, mỗi node một lệnh:
 
 ``` bash
-set -Eeuo pipefail
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq ca-certificates curl gpg containerd open-iscsi nfs-common conntrack socat ethtool iptables ebtables ipset
-install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-chmod 0644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg
-echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /' > /etc/apt/sources.list.d/kubernetes.list
-apt-get update -qq
-KVER=$(apt-cache madison kubeadm | awk 'NR==1 {print $3}')
-apt-get install -y -qq kubelet="$KVER" kubeadm="$KVER" kubectl="$KVER"
-apt-mark hold kubelet kubeadm kubectl
-install -d -m 0755 /etc/containerd
-containerd config default > /etc/containerd/config.toml
-sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
-modprobe overlay; modprobe br_netfilter
-printf '%s\n' overlay br_netfilter > /etc/modules-load.d/k8s.conf
-cat > /etc/sysctl.d/99-kubernetes-cri.conf <<'EOF'
+sudo hostnamectl set-hostname master       # trên 10.1.16.234
+sudo hostnamectl set-hostname worker1      # trên 10.1.16.235
+sudo hostnamectl set-hostname worker2      # trên 10.1.16.236
+sudo hostnamectl set-hostname worker3      # trên 10.1.16.237
+```
+
+Sửa dòng `127.0.1.1` trong `/etc/hosts` theo tên mới (ví dụ `127.0.1.1 worker3`):
+
+``` bash
+sudo nano /etc/hosts
+```
+
+Kiểm tra:
+
+``` bash
+cat /etc/os-release        # Ubuntu 26.04.1
+uname -r                   # 7.0.0-44-generic
+hostname
+```
+
+#### Bước 2. Chuẩn bị node cho Kubernetes 1.37 {#bước-2-chuẩn-bị-node-cho-kubernetes-137}
+
+**Dùng toàn bộ ổ cho `/`.** Bộ cài Ubuntu chỉ cấp cho `/` một nửa volume group; nới phần còn lại:
+
+``` bash
+sudo vgs
+sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv
+df -h /
+```
+
+Kết quả: `/` của worker 96 GB, của master 243 GB.
+
+**Cài gói cần thiết:**
+
+``` bash
+sudo apt update
+sudo apt install -y ca-certificates curl gpg containerd open-iscsi nfs-common conntrack socat ethtool iptables ebtables ipset
+```
+
+**Tắt swap.** Kubernetes yêu cầu tắt swap để scheduler tính đúng bộ nhớ:
+
+``` bash
+sudo swapoff -a
+sudo nano /etc/fstab
+```
+
+Comment dòng swap trong file `fstab`:
+
+``` text
+#/swap.img none swap sw 0 0
+```
+
+**Nạp kernel module cần cho mạng của container:**
+
+``` bash
+sudo tee /etc/modules-load.d/k8s.conf <<EOF
+overlay
+br_netfilter
+EOF
+sudo modprobe overlay
+sudo modprobe br_netfilter
+```
+
+**Cấu hình tham số kernel:**
+
+``` bash
+sudo tee /etc/sysctl.d/99-kubernetes-cri.conf <<EOF
 net.bridge.bridge-nf-call-iptables = 1
 net.bridge.bridge-nf-call-ip6tables = 1
 net.ipv4.ip_forward = 1
 EOF
-sysctl --system >/dev/null
-swapoff -a
-sed -ri '/\sswap\s/s/^#?/#/' /etc/fstab
-systemctl enable --now containerd
-systemctl enable --now iscsid || systemctl enable --now iscsid.socket || true
-systemctl enable kubelet
+sudo sysctl --system
 ```
 
-`/` dùng toàn bộ volume group (worker 96 GB trên đĩa 100 GB, master 243 GB trên đĩa 250 GB; ngày 07/12/2026):
+**Cấu hình containerd dùng systemd cgroup:**
 
 ``` bash
-vgs --units g -o vg_name,vg_free                       # còn trống: worker 48,47 GB, master 146,95 GB
-lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv      # -r: resize2fs luôn
-df -h /
+sudo mkdir -p /etc/containerd
+containerd config default | sudo tee /etc/containerd/config.toml > /dev/null
+sudo sed -i 's/SystemdCgroup = false/SystemdCgroup = true/' /etc/containerd/config.toml
+sudo systemctl restart containerd
+sudo systemctl enable containerd
+sudo systemctl enable --now iscsid
 ```
 
-#### 3. Control-plane và join worker {#3-control-plane-và-join-worker}
-
-Trên master:
+**Cài kubelet, kubeadm, kubectl** từ repo Kubernetes v1.37 (bản mới nhất lúc cài là 1.37.3):
 
 ``` bash
-kubeadm init --kubernetes-version=v1.37.3 --apiserver-advertise-address=10.1.16.234 \
-  --pod-network-cidr=10.244.0.0/16 --cri-socket=unix:///run/containerd/containerd.sock --node-name=master
-install -d -m 0700 /root/.kube && cp -f /etc/kubernetes/admin.conf /root/.kube/config
-# xoá token bootstrap mặc định, tạo token 30 phút để join
-for id in $(kubeadm token list | awk 'NR>1 {print $1}'); do kubeadm token delete "$id"; done
-kubeadm token create --ttl 30m --print-join-command
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.37/deb/Release.key | sudo gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.37/deb/ /" | sudo tee /etc/apt/sources.list.d/kubernetes.list
+sudo apt update
+sudo apt install -y kubelet kubeadm kubectl
+sudo apt-mark hold kubelet kubeadm kubectl
+sudo systemctl enable kubelet
 ```
 
-Trên mỗi worker: chạy lệnh `kubeadm join …` vừa in ra, thêm `--cri-socket unix:///run/containerd/containerd.sock`.
-
-Mọi lệnh `kubectl`/`helm` dưới đây chạy trên master với `export KUBECONFIG=/etc/kubernetes/admin.conf`.
-
-#### 4. Cilium 1.20.5 {#4-cilium-1205}
+Kiểm tra:
 
 ``` bash
-helm repo add cilium https://helm.cilium.io/ --force-update && helm repo update cilium
-helm upgrade --install cilium cilium/cilium --version 1.20.5 --namespace kube-system \
-  --set ipam.mode=kubernetes --set kubeProxyReplacement=false \
-  --set k8sServiceHost=10.1.16.234 --set k8sServicePort=6443 \
-  --set operator.replicas=1 --set hubble.relay.enabled=true --set hubble.ui.enabled=true \
+kubeadm version            # v1.37.3
+containerd --version       # 2.2.2
+swapon --show              # không in gì: swap đã tắt
+```
+
+#### Bước 3. Khởi tạo cụm và thêm worker {#bước-3-khởi-tạo-cụm-và-thêm-worker}
+
+**Trên master**, khởi tạo control-plane:
+
+``` bash
+sudo kubeadm init \
+  --kubernetes-version=v1.37.3 \
+  --apiserver-advertise-address=10.1.16.234 \
+  --pod-network-cidr=10.244.0.0/16 \
+  --cri-socket=unix:///run/containerd/containerd.sock \
+  --node-name=master
+```
+
+Cấu hình kubectl cho user `dat`:
+
+``` bash
+mkdir -p $HOME/.kube
+sudo cp /etc/kubernetes/admin.conf $HOME/.kube/config
+sudo chown $(id -u):$(id -g) $HOME/.kube/config
+```
+
+Token join mặc định sống 24 giờ; xoá nó và tạo token chỉ sống 30 phút, đủ để join 3 worker:
+
+``` bash
+sudo kubeadm token list
+sudo kubeadm token delete <token>
+sudo kubeadm token create --ttl 30m --print-join-command
+```
+
+**Trên mỗi worker**, chạy lệnh join vừa in ra, thêm `--cri-socket`:
+
+``` bash
+sudo kubeadm join 10.1.16.234:6443 --token <token> \
+  --discovery-token-ca-cert-hash sha256:<hash> \
+  --cri-socket unix:///run/containerd/containerd.sock
+```
+
+Kiểm tra trên master: 4 node, trạng thái `NotReady` cho tới khi có Cilium (bước 4).
+
+``` bash
+kubectl get nodes
+```
+
+#### Bước 4. Cilium 1.20.5 (mạng của pod) {#bước-4-cilium-1205-mạng-của-pod}
+
+Cilium là plugin mạng cho pod, dùng eBPF. Trên master, cài Helm rồi cài Cilium qua Helm:
+
+``` bash
+sudo snap install helm --classic
+helm repo add cilium https://helm.cilium.io/
+helm repo update
+helm install cilium cilium/cilium --version 1.20.5 --namespace kube-system \
+  --set ipam.mode=kubernetes \
+  --set kubeProxyReplacement=false \
+  --set k8sServiceHost=10.1.16.234 \
+  --set k8sServicePort=6443 \
+  --set operator.replicas=1 \
+  --set hubble.relay.enabled=true \
+  --set hubble.ui.enabled=true \
+  --set hubble.relay.tls.server.enabled=true \
+  --set hubble.relay.tls.server.mtls=false \
+  --set cni.exclusive=false \
   --wait --timeout 15m
-# hubble-relay cần TLS phía server
-helm upgrade cilium cilium/cilium --version 1.20.5 -n kube-system --reuse-values \
-  --set hubble.relay.tls.server.enabled=true --set hubble.relay.tls.server.mtls=false --wait --timeout 10m
 ```
 
-Sau khi cài Istio CNI (mục 7) thêm `--set cni.exclusive=false` để Cilium không ghi đè cấu hình CNI của Istio:
+`cni.exclusive=false` để Cilium không ghi đè cấu hình CNI của Istio (bước 7).
+
+Kiểm tra: 4 node `Ready`, 4 pod `cilium` `Running`.
 
 ``` bash
-helm upgrade cilium cilium/cilium --version 1.20.5 -n kube-system --reuse-values --set cni.exclusive=false --wait --timeout 10m
+kubectl get nodes
+kubectl -n kube-system get pods -l k8s-app=cilium
 ```
 
-Kiểm mạng giữa node: một pod busybox `httpd` trên worker2, một pod `wget` qua Service từ worker1 (namespace `net-smoke`, xoá sau khi đạt).
+#### Bước 5. Lưu trữ trên NFS (StorageClass `nfs-aims`) {#bước-5-lưu-trữ-trên-nfs-storageclass-nfs-aims}
 
-#### 5. Lưu trữ: NFS CSI và StorageClass `nfs-aims` {#5-lưu-trữ-nfs-csi-và-storageclass-nfs-aims}
-
-Trên NFS `.233`: thư mục `/srv/nfs/aims` cho dữ liệu AIMS (không đụng thư mục dữ liệu cũ):
+**Trên máy NFS 10.1.16.233**, tạo thư mục cho dữ liệu của cụm (không đổi cấu hình export):
 
 ``` bash
-test -d /srv/nfs/aims || mkdir /srv/nfs/aims; chmod 0777 /srv/nfs/aims
+sudo mkdir -p /srv/nfs/aims
+sudo chmod 0777 /srv/nfs/aims
 ```
 
-Trên master:
+**Trên master**, cài driver NFS CSI:
 
 ``` bash
-helm repo add nfs-csi https://kubernetes-csi.github.io/csi-driver-nfs --force-update && helm repo update nfs-csi
-helm upgrade --install csi-driver-nfs nfs-csi/csi-driver-nfs --version 4.13.6 -n kube-system --set controller.replicas=1 --wait --timeout 8m
-cat <<'EOF' | kubectl apply -f -
+helm repo add nfs-csi https://kubernetes-csi.github.io/csi-driver-nfs
+helm repo update
+helm install csi-driver-nfs nfs-csi/csi-driver-nfs --version 4.13.6 -n kube-system --set controller.replicas=1 --wait --timeout 8m
+```
+
+Tạo file `nfs-aims.yaml`. Export `/srv/nfs` của máy NFS là gốc NFSv4 (`fsid=0`), nên `share` là `/` và dữ liệu nằm ở `/srv/nfs/aims/<namespace>/<pvc>`:
+
+``` yaml
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
@@ -899,11 +1014,24 @@ volumeBindingMode: Immediate
 allowVolumeExpansion: true
 mountOptions:
   - nfsvers=4.1
-EOF
+```
+
+Áp file, rồi tắt việc đổi group của ổ (export dùng `root_squash` nên kubelet không đổi được group):
+
+``` bash
+kubectl apply -f nfs-aims.yaml
 kubectl patch csidriver nfs.csi.k8s.io --type=merge -p '{"spec":{"fsGroupPolicy":"None"}}'
 ```
 
-#### 6. Operator và CRD {#6-operator-và-crd}
+Kiểm tra: có StorageClass `nfs-aims`.
+
+``` bash
+kubectl get storageclass
+```
+
+#### Bước 6. Operator cho dữ liệu và chứng chỉ {#bước-6-operator-cho-dữ-liệu-và-chứng-chỉ}
+
+Operator quản lý PostgreSQL (CloudNativePG), Redis, Kafka (Strimzi), MinIO, RabbitMQ, canary (Argo Rollouts) và chứng chỉ (cert-manager).
 
 ``` bash
 helm repo add cnpg https://cloudnative-pg.github.io/charts
@@ -911,80 +1039,109 @@ helm repo add redis-operator https://ot-container-kit.github.io/helm-charts/
 helm repo add argo https://argoproj.github.io/argo-helm
 helm repo add minio https://operator.min.io/
 helm repo update
-helm upgrade --install cnpg cnpg/cloudnative-pg -n cnpg-system --create-namespace --wait --timeout 5m
-helm upgrade --install redis-operator redis-operator/redis-operator -n redis-operator --create-namespace --wait --timeout 5m
-helm upgrade --install argo-rollouts argo/argo-rollouts -n argo-rollouts --create-namespace --wait --timeout 5m
-helm upgrade --install minio-operator minio/operator -n minio-operator --create-namespace --wait --timeout 5m
-helm upgrade --install strimzi-operator oci://quay.io/strimzi-helm/strimzi-kafka-operator --version 0.51.0 \
-  -n strimzi-system --create-namespace --wait --timeout 5m
-helm upgrade strimzi-operator oci://quay.io/strimzi-helm/strimzi-kafka-operator --version 0.51.0 -n strimzi-system \
-  --reuse-values --set watchAnyNamespace=true --wait --timeout 5m          # để operator thấy Kafka trong production
-helm upgrade --install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
-  -n cert-manager --create-namespace --set crds.enabled=true --wait --timeout 5m
-curl -fsSL -o /tmp/rabbitmq-cluster-operator-latest.yaml https://github.com/rabbitmq/cluster-operator/releases/latest/download/cluster-operator.yml
-kubectl apply --server-side -f /tmp/rabbitmq-cluster-operator-latest.yaml
-curl -fsSL -o /tmp/rabbitmq-topology-operator.yaml \
-  https://github.com/rabbitmq/messaging-topology-operator/releases/latest/download/messaging-topology-operator-with-certmanager.yaml
-kubectl apply --server-side -f /tmp/rabbitmq-topology-operator.yaml
+helm install cnpg cnpg/cloudnative-pg -n cnpg-system --create-namespace --wait
+helm install redis-operator redis-operator/redis-operator -n redis-operator --create-namespace --wait
+helm install argo-rollouts argo/argo-rollouts -n argo-rollouts --create-namespace --wait
+helm install minio-operator minio/operator -n minio-operator --create-namespace --wait
 ```
 
-Các chart không ghim `--version` (cnpg, redis-operator, argo-rollouts, minio) lấy bản mới nhất lúc cài; phiên bản thực tế ghi trong báo cáo dựng lại. Hai manifest RabbitMQ lấy `latest`.
-
-#### 7. Gateway API và Istio ambient 1.32.0 {#7-gateway-api-và-istio-ambient-1320}
+Strimzi phải thấy Kafka ở mọi namespace (Kafka nằm trong `production`):
 
 ``` bash
-curl -fsSL -o /tmp/gateway-api-standard.yaml https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
-kubectl apply --server-side -f /tmp/gateway-api-standard.yaml
-helm repo add istio https://blob.istio.io/istio-release/charts && helm repo update istio
-helm upgrade --install istio-base istio/base --version 1.32.0 -n istio-system --create-namespace --set defaultRevision=default --wait --timeout 5m
-helm upgrade --install istiod istio/istiod --version 1.32.0 -n istio-system --set profile=ambient --wait --timeout 5m
-helm upgrade --install istio-cni istio/cni --version 1.32.0 -n kube-system --set profile=ambient --wait --timeout 5m
-helm upgrade --install ztunnel istio/ztunnel --version 1.32.0 -n istio-system --wait --timeout 5m
-kubectl create namespace istio-ingress --dry-run=client -o yaml | kubectl apply -f -
+helm install strimzi-operator oci://quay.io/strimzi-helm/strimzi-kafka-operator --version 0.51.0 \
+  -n strimzi-system --create-namespace --set watchAnyNamespace=true --wait
+helm install cert-manager oci://quay.io/jetstack/charts/cert-manager --version v1.21.3 \
+  -n cert-manager --create-namespace --set crds.enabled=true --wait
 ```
 
-#### 8. AIMS: namespace, secret, dữ liệu {#8-aims-namespace-secret-dữ-liệu}
-
-Manifest lấy từ repo AIMS (`/home/tndat/An-Internet-Media-Store/Programming/k8s`, đọc, không sửa).
+RabbitMQ cluster operator và topology operator (bản mới nhất):
 
 ``` bash
+kubectl apply --server-side -f https://github.com/rabbitmq/cluster-operator/releases/latest/download/cluster-operator.yml
+kubectl apply --server-side -f https://github.com/rabbitmq/messaging-topology-operator/releases/latest/download/messaging-topology-operator-with-certmanager.yaml
+```
+
+Kiểm tra: các release ở trạng thái `deployed`, pod operator `Running`.
+
+``` bash
+helm list -A
+kubectl get pods -A | grep -E 'operator|cnpg|cert-manager|rollouts'
+```
+
+#### Bước 7. Gateway API và Istio ambient 1.32.0 {#bước-7-gateway-api-và-istio-ambient-1320}
+
+Istio ambient mã hoá traffic giữa pod (mTLS) qua ztunnel trên mỗi node, không cần sidecar.
+
+``` bash
+kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.6.1/standard-install.yaml
+helm repo add istio https://blob.istio.io/istio-release/charts
+helm repo update
+helm install istio-base istio/base --version 1.32.0 -n istio-system --create-namespace --set defaultRevision=default --wait
+helm install istiod istio/istiod --version 1.32.0 -n istio-system --set profile=ambient --wait
+helm install istio-cni istio/cni --version 1.32.0 -n kube-system --set profile=ambient --wait
+helm install ztunnel istio/ztunnel --version 1.32.0 -n istio-system --wait
+kubectl create namespace istio-ingress
+```
+
+Kiểm tra: `istiod` `Running`, DaemonSet `ztunnel` và `istio-cni-node` đủ 4/4.
+
+``` bash
+kubectl -n istio-system get pods
+kubectl -n kube-system get ds istio-cni-node
+```
+
+#### Bước 8. AIMS: namespace, secret, dữ liệu {#bước-8-aims-namespace-secret-dữ-liệu}
+
+Trên master, clone repo AIMS và tạo namespace:
+
+``` bash
+git clone https://github.com/tndat-dev/An-Internet-Media-Store ~/An-Internet-Media-Store
+cd ~/An-Internet-Media-Store/Programming/k8s
 kubectl apply -f platform/00-namespace.yaml
 ```
 
-Secret khôi phục có chọn lọc từ `/home/tndat/lab-backup-20261204/k8s-master-234/cluster-export.tgz` (`lab-export-1204/cluster/secrets/secrets.yaml`), chỉ các secret của `production`: `ghcr-pull`, `aims-runtime`, `aims-rabbitmq-app-credentials`, `aims-redis-auth`, `aims-minio-env`, bỏ metadata cũ (uid, resourceVersion...), ghi ra file tạm quyền 0600 trên master, `kubectl apply -f` rồi xoá file. Không khôi phục secret của Vault, etcd hay PKI cũ.
+**Secret của `production`.** Lấy từ bản sao lưu cụm cũ (`cluster-export.tgz`, file `secrets.yaml`) đúng 5 secret: `ghcr-pull`, `aims-runtime`, `aims-rabbitmq-app-credentials`, `aims-redis-auth`, `aims-minio-env`. Bỏ metadata cũ (`uid`, `resourceVersion`, `creationTimestamp`), ghi ra file tạm quyền 600 trên master, áp rồi xoá:
 
 ``` bash
-kubectl label secret aims-rabbitmq-app-credentials -n production rabbitmq.com/topology-operator=true --overwrite
+kubectl apply -f /tmp/production-secrets.yaml
+rm /tmp/production-secrets.yaml
+kubectl -n production label secret aims-rabbitmq-app-credentials rabbitmq.com/topology-operator=true
 ```
 
-Dữ liệu và messaging: `platform/10-data-messaging.yaml` sau khi đổi mọi `storageClassName: longhorn` thành `nfs-aims` (đổi trên bản tạm, không sửa repo):
+**PostgreSQL, Kafka, RabbitMQ, Redis.** Manifest gốc dùng ổ Longhorn; cụm mới dùng `nfs-aims`, nên đổi tên StorageClass trên một bản tạm rồi áp:
 
 ``` bash
+sed 's/storageClassName: longhorn/storageClassName: nfs-aims/' platform/10-data-messaging.yaml > /tmp/aims-data-nfs.yaml
 kubectl apply --server-side --force-conflicts -f /tmp/aims-data-nfs.yaml
 ```
 
-Database `aims`: lấy riêng phần `\connect aims` trong `aims-postgres-cnpg-pg_dumpall.sql.gz` (kiểm có đúng 46 `CREATE TABLE`), nạp vào primary của CNPG; `DATABASE_URL` và mật khẩu Postgres trong `aims-runtime` được viết lại bằng mật khẩu của secret `aims-postgres-cnpg-app` mới:
+**Database `aims`.** Lấy phần của database `aims` (bắt đầu từ dòng `\connect aims`) trong bản dump `aims-postgres-cnpg-pg_dumpall.sql.gz` của cụm cũ, ghi ra `/tmp/aims-db.sql`, rồi nạp vào primary:
 
 ``` bash
-kubectl exec -i -n production aims-postgres-cnpg-1 -- psql -v ON_ERROR_STOP=1 -U postgres -d postgres < /tmp/aims-db.sql
-kubectl exec -n production aims-postgres-cnpg-1 -- psql -U postgres -d aims -Atqc \
-  "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"     # 46
+kubectl -n production exec -i aims-postgres-cnpg-1 -- psql -v ON_ERROR_STOP=1 -U postgres -d postgres < /tmp/aims-db.sql
 ```
 
-Kafka trong ambient: Kafka dùng TLS riêng, nên broker và Entity Operator ra khỏi mesh:
+Sửa `DATABASE_URL` và mật khẩu Postgres trong secret `aims-runtime` theo mật khẩu của secret `aims-postgres-cnpg-app` mà CloudNativePG vừa sinh.
+
+Kiểm tra: database có 46 bảng.
 
 ``` bash
-kubectl patch kafkanodepool -n production dual-role --type=merge \
+kubectl -n production exec aims-postgres-cnpg-1 -- psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
+```
+
+**Kafka ra khỏi mesh.** Kafka tự mã hoá TLS, nên broker và Entity Operator không đi qua Istio:
+
+``` bash
+kubectl -n production patch kafkanodepool dual-role --type=merge \
   -p '{"spec":{"template":{"pod":{"metadata":{"labels":{"istio.io/dataplane-mode":"none"}}}}}}'
-kubectl patch kafka -n production aims-kafka --type=merge \
+kubectl -n production patch kafka aims-kafka --type=merge \
   -p '{"spec":{"entityOperator":{"template":{"pod":{"metadata":{"labels":{"istio.io/dataplane-mode":"none"}}}}}}}'
-kubectl rollout restart deployment -n production aims-kafka-entity-operator
+kubectl -n production rollout restart deployment aims-kafka-entity-operator
 ```
 
-Topic mà security-telemetry thực sự đọc (manifest nền chỉ tạo `aims-security-telemetry`):
+**Topic Kafka mà `security-telemetry` đọc.** Tạo file `telemetry-topic.yaml`:
 
-``` bash
-cat <<'EOF' | kubectl apply -f -
+``` yaml
 apiVersion: kafka.strimzi.io/v1
 kind: KafkaTopic
 metadata:
@@ -1000,188 +1157,295 @@ spec:
     min.insync.replicas: 2
     cleanup.policy: delete
     retention.ms: 604800000
-EOF
 ```
 
-#### 9. AIMS: nền production và Helm chart {#9-aims-nền-production-và-helm-chart}
+``` bash
+kubectl apply -f telemetry-topic.yaml
+```
+
+Kiểm tra: Kafka và topic `Ready`.
+
+``` bash
+kubectl -n production get kafka,kafkatopic
+```
+
+#### Bước 9. AIMS: nền production và Helm chart {#bước-9-aims-nền-production-và-helm-chart}
+
+Trên master, trong `~/An-Internet-Media-Store/Programming/k8s`. Chart chạy dạng Deployment (canary `Rollout` bật sau, ở bước 10 của mục 12.2), HPA bật (cần Metrics Server ở bước 10):
 
 ``` bash
 kubectl apply --server-side --force-conflicts -f platform/00-namespace.yaml
 kubectl apply --server-side --force-conflicts -f platform/00-foundation.yaml
-# chart đóng gói từ Programming/k8s/aims-chart (không sửa)
-helm upgrade --install aims ./aims-chart -n production \
-  --set workloadKind=Deployment --set autoscaling.enabled=false --set analysis.enabled=false --wait=false
-# sau khi có Metrics Server: bật HPA
-helm upgrade aims ./aims-chart -n production \
-  --set workloadKind=Deployment --set autoscaling.enabled=true --set analysis.enabled=false --wait=false
+helm install aims ./aims-chart -n production \
+  --set workloadKind=Deployment \
+  --set autoscaling.enabled=true \
+  --set analysis.enabled=false
 ```
 
-`workloadKind=Deployment`: chưa dùng canary `Rollout`; `analysis.enabled=false`: chưa có truy vấn SLO đáng tin để làm cổng.
+Kiểm tra: pod của frontend và 10 microservice `Running`.
 
-#### 10. Metrics Server và giám sát {#10-metrics-server-và-giám-sát}
+``` bash
+kubectl -n production get pods
+```
+
+#### Bước 10. Metrics Server và giám sát {#bước-10-metrics-server-và-giám-sát}
+
+Metrics Server cho `kubectl top` và HPA:
 
 ``` bash
 kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.8.1/components.yaml
-# certificate của kubelet không có IP SAN: nhượng bộ lab, cần thay bằng serving certificate hợp lệ
-kubectl patch deployment metrics-server -n kube-system --type=json \
-  -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts && helm repo update prometheus-community
-helm upgrade --install monitoring prometheus-community/kube-prometheus-stack --version 94.5.0 -n monitoring --create-namespace \
-  --set prometheus.prometheusSpec.retention=24h --set prometheus.prometheusSpec.retentionSize=8GB \
-  --set prometheus.prometheusSpec.resources.requests.cpu=200m --set prometheus.prometheusSpec.resources.requests.memory=512Mi \
-  --set prometheus.prometheusSpec.resources.limits.cpu=1 --set prometheus.prometheusSpec.resources.limits.memory=2Gi \
-  --set grafana.persistence.enabled=false --wait=false
+kubectl -n kube-system edit deployment metrics-server
 ```
 
-Khác cụm cũ: Prometheus chỉ giữ 24 giờ (8 GB), Grafana không có ổ lưu, không đặt NodePort 32090/32300 như trước.
+Certificate của kubelet không có IP, nên thêm vào danh sách `args` của container:
 
-#### Sau bước dựng cụm
+``` text
+- --kubelet-insecure-tls
+```
 
-Các công nghệ còn lại (Tetragon, Falco, Vault/External Secrets, Keycloak, Kyverno, Gatekeeper, Argo CD, Velero, Loki, Tempo, OpenSearch) và MinIO (image Chainguard) đã khôi phục ngày 06/12 bằng các script trong `testbed/cluster-restore/` (PROJECT_DETAIL.docx Phần II mục 12.2--12.3). Việc riêng cho Pulse: Phần II mục 13.
+Prometheus và Grafana (kube-prometheus-stack): Prometheus giữ 24 giờ, tối đa 8 GB; Grafana không có ổ lưu. Tạo file `monitoring-values.yaml`:
+
+``` yaml
+prometheus:
+  prometheusSpec:
+    retention: 24h
+    retentionSize: 8GB
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 1
+        memory: 2Gi
+grafana:
+  persistence:
+    enabled: false
+```
+
+``` bash
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+helm install monitoring prometheus-community/kube-prometheus-stack --version 94.5.0 -n monitoring --create-namespace -f monitoring-values.yaml
+```
+
+Kiểm tra:
+
+``` bash
+kubectl top nodes
+kubectl -n monitoring get pods
+```
 
 ### 12.2 Khôi phục nền tảng (06/12/2026) {#122-khôi-phục-nền-tảng-06122026}
 
-#### `testbed/cluster-restore/01-helm-repos.sh` {#testbedcluster-restore01-helm-repossh}
-
-01: Helm repo cho các thành phần còn thiếu (theo danh sách repo của cụm cũ)
+Các công nghệ còn lại so với cụm cũ, mỗi bước một nhóm. Chạy trên master, trừ bước 07. Trước hết tạo thư mục cho các file đã sửa và vào thư mục manifest của AIMS:
 
 ``` bash
-set -euo pipefail
-helm repo add kyverno https://kyverno.github.io/kyverno/ --force-update
-helm repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts --force-update
-helm repo add external-secrets https://charts.external-secrets.io --force-update
-helm repo add hashicorp https://helm.releases.hashicorp.com --force-update
-helm repo add cilium https://helm.cilium.io --force-update
-helm repo add falcosecurity https://falcosecurity.github.io/charts --force-update
-helm repo add grafana https://grafana.github.io/helm-charts --force-update
-helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts --force-update
-helm repo add opensearch https://opensearch-project.github.io/helm-charts/ --force-update
-helm repo add argo https://argoproj.github.io/argo-helm --force-update
-helm repo add codecentric https://codecentric.github.io/helm-charts --force-update
-helm repo add aqua https://aquasecurity.github.io/helm-charts/ --force-update
-helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts --force-update
-helm repo add minio-operator https://operator.min.io --force-update
+mkdir -p ~/restore-1206
+cd ~/An-Internet-Media-Store/Programming/k8s/platform
+```
+
+#### Bước 01. Helm repo {#bước-01-helm-repo}
+
+``` bash
+helm repo add kyverno https://kyverno.github.io/kyverno/
+helm repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts
+helm repo add external-secrets https://charts.external-secrets.io
+helm repo add hashicorp https://helm.releases.hashicorp.com
+helm repo add falcosecurity https://falcosecurity.github.io/charts
+helm repo add grafana https://grafana.github.io/helm-charts
+helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
+helm repo add opensearch https://opensearch-project.github.io/helm-charts/
+helm repo add codecentric https://codecentric.github.io/helm-charts
+helm repo add aqua https://aquasecurity.github.io/helm-charts/
+helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts
+helm repo add minio-operator https://operator.min.io
 helm repo update
 ```
 
-#### `testbed/cluster-restore/02-runtime-security.sh` {#testbedcluster-restore02-runtime-securitysh}
+#### Bước 02. Tetragon và Falco {#bước-02-tetragon-và-falco}
 
-02: Tetragon và Falco (cụm cũ: tetragon 1.6.1, falco 9.1.0 driver modern_ebpf).
+Hai công cụ bảo mật runtime dựa trên eBPF. Falco dùng driver `modern_ebpf`:
 
 ``` bash
-set -euo pipefail
-helm upgrade --install tetragon cilium/tetragon --version 1.8.0 -n kube-system --wait --timeout 10m
-helm upgrade --install falco falcosecurity/falco --version 9.2.2 -n falco --create-namespace \
-  --set driver.kind=modern_ebpf --set falcosidekick.enabled=false --set tty=true --wait --timeout 10m
+helm install tetragon cilium/tetragon --version 1.8.0 -n kube-system --wait --timeout 10m
+helm install falco falcosecurity/falco --version 9.2.2 -n falco --create-namespace \
+  --set driver.kind=modern_ebpf \
+  --set falcosidekick.enabled=false \
+  --set tty=true \
+  --wait --timeout 10m
 ```
 
-#### `testbed/cluster-restore/03-policy-secrets-otel.sh` {#testbedcluster-restore03-policy-secrets-otelsh}
-
-03: Kyverno, Gatekeeper, External Secrets, OpenTelemetry operator, Trivy operator.
+Kiểm tra: DaemonSet `tetragon` và `falco` đủ 4/4.
 
 ``` bash
-set -euo pipefail
-P=~/An-Internet-Media-Store/Programming/k8s/platform
-R=~/restore-1206
-grep -v "aims.io/node-pool" $P/gatekeeper-values.yaml > $R/gatekeeper-values.yaml
-helm upgrade --install kyverno kyverno/kyverno --version 3.9.2 -n kyverno --create-namespace \
-  --set admissionController.replicas=2 --set backgroundController.replicas=2 \
-  --set cleanupController.replicas=2 --set reportsController.replicas=2 --wait --timeout 10m
-helm upgrade --install gatekeeper gatekeeper/gatekeeper --version 3.23.1 -n gatekeeper-system --create-namespace \
-  -f $R/gatekeeper-values.yaml --set replicas=2 --wait --timeout 5m
-helm upgrade --install external-secrets external-secrets/external-secrets --version 2.15.0 \
-  -n external-secrets --create-namespace --set installCRDs=true --wait --timeout 5m
-helm upgrade --install opentelemetry-operator open-telemetry/opentelemetry-operator --version 0.130.0 \
-  -n opentelemetry-operator --create-namespace \
-  --set manager.collectorImage.repository=otel/opentelemetry-collector-k8s --wait --timeout 5m
-helm upgrade --install trivy-operator aqua/trivy-operator --version 0.38.1 -n trivy-system --create-namespace \
-  -f $P/trivy-operator-values.yaml --history-max 10 --wait --timeout 5m
+kubectl -n kube-system get ds tetragon
+kubectl -n falco get ds
 ```
 
-#### `testbed/cluster-restore/04-observability.sh` {#testbedcluster-restore04-observabilitysh}
+#### Bước 03. Kyverno, Gatekeeper, External Secrets, OpenTelemetry, Trivy {#bước-03-kyverno-gatekeeper-external-secrets-opentelemetry-trivy}
 
-04: Loki, Tempo, OpenSearch và OpenTelemetry Collector (platform/30-observability.yaml).
+Cụm mới không có node pool `system`, nên bỏ hai dòng `aims.io/node-pool` trong values của Gatekeeper. Kyverno dùng chart 3.9.2 (Kyverno 1.19), vì policy của AIMS viết theo `kyverno.io/v1`.
 
 ``` bash
-set -euo pipefail
-P=~/An-Internet-Media-Store/Programming/k8s/platform
-R=~/restore-1206
-for f in loki tempo opensearch; do sed 's/longhorn/nfs-aims/' $P/$f-values.yaml > $R/$f-values.yaml; done
-helm upgrade --install loki grafana/loki --version 7.1.0 -n observability --create-namespace \
-  -f $R/loki-values.yaml --wait --timeout 10m
-helm upgrade --install tempo grafana/tempo --version 1.24.4 -n observability \
-  -f $R/tempo-values.yaml --wait --timeout 10m
-kubectl create namespace opensearch --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n opensearch get secret aims-opensearch-admin >/dev/null 2>&1 || \
-  kubectl -n opensearch create secret generic aims-opensearch-admin \
-    --from-literal=OPENSEARCH_INITIAL_ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=')Aa1!"
-helm upgrade --install opensearch opensearch/opensearch --version 3.7.0 -n opensearch --create-namespace \
-  -f $R/opensearch-values.yaml --wait --timeout 15m
-kubectl apply --server-side --force-conflicts -f $P/30-observability.yaml
+grep -v "aims.io/node-pool" gatekeeper-values.yaml > ~/restore-1206/gatekeeper-values.yaml
+helm install kyverno kyverno/kyverno --version 3.9.2 -n kyverno --create-namespace \
+  --set admissionController.replicas=2 \
+  --set backgroundController.replicas=2 \
+  --set cleanupController.replicas=2 \
+  --set reportsController.replicas=2 \
+  --wait --timeout 10m
+helm install gatekeeper gatekeeper/gatekeeper --version 3.23.1 -n gatekeeper-system --create-namespace \
+  -f ~/restore-1206/gatekeeper-values.yaml --set replicas=2 --wait
+helm install external-secrets external-secrets/external-secrets --version 2.15.0 -n external-secrets --create-namespace \
+  --set installCRDs=true --wait
+helm install opentelemetry-operator open-telemetry/opentelemetry-operator --version 0.130.0 -n opentelemetry-operator --create-namespace \
+  --set manager.collectorImage.repository=otel/opentelemetry-collector-k8s --wait
+helm install trivy-operator aqua/trivy-operator --version 0.38.1 -n trivy-system --create-namespace \
+  -f trivy-operator-values.yaml --history-max 10 --wait
 ```
 
-#### `testbed/cluster-restore/05-vault-eso.sh` {#testbedcluster-restore05-vault-esosh}
+#### Bước 04. Loki, Tempo, OpenSearch, OpenTelemetry Collector {#bước-04-loki-tempo-opensearch-opentelemetry-collector}
 
-05: Vault HA (raft, 3 pod) + nạp secret AIMS + ExternalSecrets (platform/15-external-secrets.yaml).
+Values của AIMS dùng ổ Longhorn; đổi sang `nfs-aims`:
 
 ``` bash
-set -euo pipefail
-P=~/An-Internet-Media-Store/Programming/k8s/platform
-R=~/restore-1206
-INIT=${VAULT_INIT_FILE:?đặt VAULT_INIT_FILE tới file 600 ngoài repo}
-grep -v "aims.io/" $P/vault-values.yaml | sed 's/longhorn/nfs-aims/' > $R/vault-values.yaml
-helm upgrade --install vault hashicorp/vault --version 0.35.0 -n vault --create-namespace \
-  -f $R/vault-values.yaml --timeout 10m
-for i in 0 1 2; do kubectl -n vault wait --for=jsonpath='{.status.phase}'=Running pod/vault-$i --timeout=10m; done
-v(){ kubectl -n vault exec -i "$1" -c vault -- "${@:2}"; }
-if ! v vault-0 vault status -format=json | jq -e .initialized >/dev/null; then
-  umask 077; v vault-0 vault operator init -key-shares=5 -key-threshold=3 -format=json > "$INIT"
-fi
-unseal(){ for k in 0 1 2; do v "$1" vault operator unseal "$(jq -r ".unseal_keys_b64[$k]" "$INIT")" >/dev/null; done; }
-unseal vault-0
-for i in 1 2; do
-  v vault-$i vault status -format=json | jq -e '.initialized' >/dev/null || \
-    v vault-$i vault operator raft join http://vault-0.vault-internal:8200 >/dev/null
-  unseal vault-$i
-done
-T=$(jq -r .root_token "$INIT")
-vt(){ kubectl -n vault exec -i vault-0 -c vault -- env VAULT_TOKEN="$T" vault "$@"; }
-vt secrets list -format=json | jq -e '."aims/"' >/dev/null || vt secrets enable -path=aims kv-v2
-vt auth list -format=json | jq -e '."kubernetes/"' >/dev/null || vt auth enable kubernetes
-vt write auth/kubernetes/config kubernetes_host=https://kubernetes.default.svc:443 >/dev/null
-printf 'path "aims/data/*" { capabilities = ["read"] }\npath "aims/metadata/*" { capabilities = ["read","list"] }\n' \
-  | vt policy write external-secrets -
-vt write auth/kubernetes/role/external-secrets bound_service_account_names=external-secrets \
-  bound_service_account_namespaces=external-secrets policies=external-secrets ttl=1h >/dev/null
-{
-  kubectl -n production get secret aims-runtime -o json | jq '.data | map_values(@base64d)'
-  kubectl -n production get secret aims-minio-env -o json | jq -r '.data["config.env"] | @base64d' \
-    | sed -n 's/^export \(MINIO_ROOT_[A-Z]*\)="\(.*\)"$/\1 \2/p' | jq -R 'split(" ") | {(.[0]): .[1]}'
-  kubectl -n opensearch get secret aims-opensearch-admin -o json | jq '.data | map_values(@base64d)'
-} | jq -s 'add' | vt kv put aims/production - >/dev/null
-vt kv metadata get -format=json aims/production | jq '{current_version: .data.current_version}'
-kubectl apply --server-side --force-conflicts -f $P/15-external-secrets.yaml
-kubectl wait --for=condition=Ready clustersecretstore/vault --timeout=2m
+sed 's/longhorn/nfs-aims/' loki-values.yaml > ~/restore-1206/loki-values.yaml
+sed 's/longhorn/nfs-aims/' tempo-values.yaml > ~/restore-1206/tempo-values.yaml
+sed 's/longhorn/nfs-aims/' opensearch-values.yaml > ~/restore-1206/opensearch-values.yaml
+helm install loki grafana/loki --version 7.1.0 -n observability --create-namespace -f ~/restore-1206/loki-values.yaml --wait --timeout 10m
+helm install tempo grafana/tempo --version 1.24.4 -n observability -f ~/restore-1206/tempo-values.yaml --wait --timeout 10m
+```
+
+OpenSearch cần mật khẩu admin; sinh ngẫu nhiên và giữ trong Secret, không in ra:
+
+``` bash
+kubectl create namespace opensearch
+kubectl -n opensearch create secret generic aims-opensearch-admin \
+  --from-literal=OPENSEARCH_INITIAL_ADMIN_PASSWORD="$(openssl rand -base64 18 | tr -d '/+=')Aa1!"
+helm install opensearch opensearch/opensearch --version 3.7.0 -n opensearch -f ~/restore-1206/opensearch-values.yaml --wait --timeout 15m
+kubectl apply --server-side --force-conflicts -f 30-observability.yaml
+```
+
+Kiểm tra:
+
+``` bash
+kubectl -n observability get pods
+kubectl -n opensearch get pods
+```
+
+#### Bước 05. Vault và External Secrets {#bước-05-vault-và-external-secrets}
+
+Vault giữ bí mật của AIMS; External Secrets chép chúng thành Secret của Kubernetes. Vault cụm mới được khởi tạo mới (không dùng lại khoá của cụm cũ).
+
+**Cài Vault** (3 pod, lưu trữ raft):
+
+``` bash
+grep -v "aims.io/" vault-values.yaml | sed 's/longhorn/nfs-aims/' > ~/restore-1206/vault-values.yaml
+helm install vault hashicorp/vault --version 0.35.0 -n vault --create-namespace -f ~/restore-1206/vault-values.yaml --timeout 10m
+kubectl -n vault get pods
+```
+
+Đợi `vault-0`, `vault-1`, `vault-2` ở `Running` (chưa Ready vì chưa unseal).
+
+**Khởi tạo Vault** (chỉ lần đầu). File kết quả chứa 5 khoá unseal và root token: chỉ lưu trên master, quyền 600, ngoài repo.
+
+``` bash
+umask 077
+kubectl -n vault exec vault-0 -c vault -- vault operator init -key-shares=5 -key-threshold=3 -format=json > <file init Vault>
+```
+
+**Unseal.** Mỗi pod cần 3 trong 5 khoá. Xem khoá thứ nhất (đổi `0` thành `1`, `2` cho khoá sau):
+
+``` bash
+jq -r '.unseal_keys_b64[0]' <file init Vault>
+```
+
+Chạy lệnh unseal 3 lần, mỗi lần dán một khoá:
+
+``` bash
+kubectl -n vault exec -it vault-0 -c vault -- vault operator unseal
+```
+
+`vault-1` và `vault-2` nhập vào cụm raft của `vault-0`, rồi unseal như trên (mỗi pod 3 lần):
+
+``` bash
+kubectl -n vault exec vault-1 -c vault -- vault operator raft join http://vault-0.vault-internal:8200
+kubectl -n vault exec -it vault-1 -c vault -- vault operator unseal
+kubectl -n vault exec vault-2 -c vault -- vault operator raft join http://vault-0.vault-internal:8200
+kubectl -n vault exec -it vault-2 -c vault -- vault operator unseal
+```
+
+**Cấu hình Vault.** Vào shell của `vault-0`:
+
+``` bash
+kubectl -n vault exec -it vault-0 -c vault -- sh
+```
+
+Trong shell của pod: đăng nhập bằng root token (trong file init), bật kho `aims`, cho External Secrets đăng nhập bằng service account của nó và chỉ được đọc:
+
+``` bash
+vault login
+vault secrets enable -path=aims kv-v2
+vault auth enable kubernetes
+vault write auth/kubernetes/config kubernetes_host=https://kubernetes.default.svc:443
+vault policy write external-secrets - <<EOF
+path "aims/data/*" { capabilities = ["read"] }
+path "aims/metadata/*" { capabilities = ["read","list"] }
+EOF
+vault write auth/kubernetes/role/external-secrets \
+  bound_service_account_names=external-secrets \
+  bound_service_account_namespaces=external-secrets \
+  policies=external-secrets ttl=1h
+rm ~/.vault-token
+exit
+```
+
+**Nạp bí mật vào Vault** (`aims/production`): gộp các khoá của secret `aims-runtime`, tài khoản root của MinIO và mật khẩu admin OpenSearch vào một file tạm quyền 600, nạp, rồi xoá file:
+
+``` bash
+umask 077
+kubectl -n production get secret aims-runtime -o json | jq '.data | map_values(@base64d)' > /tmp/v-runtime.json
+kubectl -n production get secret aims-minio-env -o jsonpath='{.data.config\.env}' | base64 -d \
+  | sed -n 's/^export \(MINIO_ROOT_[A-Z]*\)="\(.*\)"$/\1 \2/p' | jq -R 'split(" ") | {(.[0]): .[1]}' > /tmp/v-minio.json
+kubectl -n opensearch get secret aims-opensearch-admin -o json | jq '.data | map_values(@base64d)' > /tmp/v-opensearch.json
+jq -s add /tmp/v-runtime.json /tmp/v-minio.json /tmp/v-opensearch.json > /tmp/aims-production.json
+kubectl -n vault exec -i vault-0 -c vault -- env VAULT_TOKEN="$(jq -r .root_token <file init Vault>)" \
+  vault kv put aims/production - < /tmp/aims-production.json
+rm /tmp/v-runtime.json /tmp/v-minio.json /tmp/v-opensearch.json /tmp/aims-production.json
+```
+
+**Áp ExternalSecret của AIMS:**
+
+``` bash
+kubectl apply --server-side --force-conflicts -f 15-external-secrets.yaml
+```
+
+Kiểm tra: ClusterSecretStore `vault` `Ready`, mọi ExternalSecret `SecretSynced` / `True`.
+
+``` bash
+kubectl get clustersecretstore vault
 kubectl get externalsecret -A
 ```
 
-#### `testbed/cluster-restore/06-argocd-keycloak.sh` {#testbedcluster-restore06-argocd-keycloaksh}
+#### Bước 06. Argo CD và Keycloak {#bước-06-argo-cd-và-keycloak}
 
-06: Argo CD (UI NodePort 30081) và Keycloak (keycloakx, start-dev như cụm cũ) + realm aims.
+Argo CD (giao diện ở NodePort 30081):
 
 ``` bash
-set -euo pipefail
-P=~/An-Internet-Media-Store/Programming/k8s/platform
-S=~/An-Internet-Media-Store/Programming/k8s/scripts
-R=~/restore-1206
-grep -v "aims.io/" $P/argocd-values.yaml > $R/argocd-values.yaml
-helm upgrade --install argocd argo/argo-cd --version 10.20.4 -n argocd --create-namespace \
-  -f $R/argocd-values.yaml --history-max 10 --wait --timeout 10m
-kubectl create namespace keycloak --dry-run=client -o yaml | kubectl apply -f -
-kubectl -n keycloak get secret keycloak-admin >/dev/null 2>&1 || \
-  kubectl -n keycloak create secret generic keycloak-admin \
-    --from-literal=password="$(openssl rand -base64 24 | tr -d '/+=')"
-cat > $R/keycloak-values.yaml <<'V'
+grep -v "aims.io/" argocd-values.yaml > ~/restore-1206/argocd-values.yaml
+helm install argocd argo/argo-cd --version 10.20.4 -n argocd --create-namespace -f ~/restore-1206/argocd-values.yaml --history-max 10 --wait --timeout 10m
+```
+
+Keycloak (đăng nhập OIDC cho AIMS) chạy `start-dev` như cụm cũ. Mật khẩu admin sinh ngẫu nhiên, giữ trong Secret:
+
+``` bash
+kubectl create namespace keycloak
+kubectl -n keycloak create secret generic keycloak-admin --from-literal=password="$(openssl rand -base64 24 | tr -d '/+=')"
+```
+
+Tạo file `~/restore-1206/keycloak-values.yaml`:
+
+``` yaml
 args:
   - start-dev
 extraEnv: |
@@ -1192,404 +1456,466 @@ extraEnv: |
       secretKeyRef:
         name: keycloak-admin
         key: password
-V
-helm upgrade --install keycloak codecentric/keycloakx --version 7.4.0 -n keycloak \
-  -f $R/keycloak-values.yaml --wait --timeout 10m
+```
+
+``` bash
+helm install keycloak codecentric/keycloakx --version 7.4.0 -n keycloak -f ~/restore-1206/keycloak-values.yaml --wait --timeout 10m
 kubectl -n keycloak wait --for=condition=Ready pod/keycloak-keycloakx-0 --timeout=10m
-KEYCLOAK_ADMIN_PASSWORD="$(kubectl -n keycloak get secret keycloak-admin -o jsonpath='{.data.password}' | base64 -d)" \
-AIMS_CLIENT_SECRET="$(kubectl -n production get secret aims-runtime -o jsonpath='{.data.KEYCLOAK_CLIENT_SECRET}' | base64 -d)" \
-  bash $S/bootstrap-keycloak-realm.sh
 ```
 
-#### `testbed/cluster-restore/07-node-runtime.sh` {#testbedcluster-restore07-node-runtimesh}
-
-07: gVisor (runsc) trên 3 worker và audit log kube-apiserver trên master, như cụm cũ.
+Tạo realm `aims` và client `aims-app` bằng script của AIMS; client secret phải trùng `KEYCLOAK_CLIENT_SECRET` trong `aims-runtime`:
 
 ``` bash
-set -euo pipefail
-: "${LAB_SUDO_PASSWORD:?}"
-K=An-Internet-Media-Store/Programming/k8s
-rs(){ local ip=$1; shift; printf '%s\n' "$LAB_SUDO_PASSWORD" | ssh "10.1.16.$ip" "sudo -S -p '' $*"; }
-AA=/tmp/aims-restricted.apparmor
-for ip in 235 236 237; do
-  ssh 10.1.16.$ip "test -d $K || git clone -q https://github.com/tndat-dev/An-Internet-Media-Store; \
-    sed 's#^  /proc/\*\* r,#&\n\n  signal (receive) peer=runc,\n  signal (receive) peer=unconfined,#' \
-    $K/node-profiles/aims-restricted.apparmor > $AA"
-  rs $ip bash $K/scripts/install-node-security-profiles.sh $K/node-profiles/aims-runtime.json $AA
-done
-declare -A NODE=([235]=worker1 [236]=worker2 [237]=worker3)
-for ip in 235 236 237; do                       # lần lượt từng worker (restart containerd + kubelet)
-  ssh 10.1.16.$ip "test -d $K || git clone -q https://github.com/tndat-dev/An-Internet-Media-Store"
-  rs $ip bash $K/scripts/configure-gvisor-worker.sh
-  ssh 10.1.16.234 "kubectl wait --for=condition=Ready node/${NODE[$ip]} --timeout=5m && \
-    kubectl label node ${NODE[$ip]} runtime.gvisor.dev/enabled=true --overwrite"
-  ssh 10.1.16.234 "kubectl -n kube-system delete pod -l k8s-app=istio-cni-node --field-selector spec.nodeName=${NODE[$ip]} --wait && \
-    kubectl -n kube-system rollout status ds/istio-cni-node --timeout=3m"
-done
-rs 234 bash $K/scripts/configure-audit-node.sh /home/dat/$K/audit/audit-policy.yaml
-for _ in $(seq 1 60); do ssh 10.1.16.234 'kubectl get --raw=/readyz' >/dev/null 2>&1 && break; sleep 5; done
-ssh 10.1.16.234 'kubectl get --raw=/readyz; echo; kubectl get nodes'
+export KEYCLOAK_ADMIN_PASSWORD="$(kubectl -n keycloak get secret keycloak-admin -o jsonpath='{.data.password}' | base64 -d)"
+export AIMS_CLIENT_SECRET="$(kubectl -n production get secret aims-runtime -o jsonpath='{.data.KEYCLOAK_CLIENT_SECRET}' | base64 -d)"
+bash ../scripts/bootstrap-keycloak-realm.sh
+unset KEYCLOAK_ADMIN_PASSWORD AIMS_CLIENT_SECRET
 ```
 
-#### `testbed/cluster-restore/08-policy-rbac.sh` {#testbedcluster-restore08-policy-rbacsh}
+#### Bước 07. gVisor, AppArmor và audit log {#bước-07-gvisor-apparmor-và-audit-log}
 
-08: RBAC, Kyverno/Gatekeeper/Cilium/Tetragon policy, supply-chain policy, kube-bench
+gVisor là sandbox cho pod chọn `runtimeClassName: sandbox`; AppArmor giới hạn container của AIMS; audit log ghi mọi yêu cầu tới kube-apiserver.
+
+**Trên từng worker, lần lượt worker1 → worker3** (script của AIMS khởi động lại containerd và kubelet, nên không làm song song):
 
 ``` bash
-set -euo pipefail
-K=~/An-Internet-Media-Store/Programming/k8s
-P=$K/platform
-ap(){ kubectl apply --server-side --force-conflicts -f "$1"; }
-ap $P/05-rbac.yaml
-sed 's/^      return: true$/&\n      returnArg:\n        index: 0\n        type: int/' $P/20-policy-security.yaml \
-  > ~/restore-1206/20-policy-security.yaml
-ap ~/restore-1206/20-policy-security.yaml
-ap $P/22-supply-chain-policy.yaml
-ap $P/25-kube-bench.yaml
-for _ in $(seq 1 40); do
-  [[ "$(kubectl get constrainttemplate k8srequiredruntimehardening -o jsonpath='{.status.created}' 2>/dev/null)" == true ]] && break
-  sleep 3
-done
-ap $P/21-gatekeeper-constraint.yaml
+git clone https://github.com/tndat-dev/An-Internet-Media-Store ~/An-Internet-Media-Store
+cd ~/An-Internet-Media-Store/Programming/k8s
+cp node-profiles/aims-restricted.apparmor /tmp/aims-restricted.apparmor
+nano /tmp/aims-restricted.apparmor
+```
+
+Thêm hai dòng sau dòng `  /proc/** r,`, để kubelet dừng được container chạy với profile này (Ubuntu 26.04 chạy `runc` dưới profile AppArmor `runc`):
+
+``` text
+  signal (receive) peer=runc,
+  signal (receive) peer=unconfined,
+```
+
+Cài profile và gVisor:
+
+``` bash
+sudo bash scripts/install-node-security-profiles.sh node-profiles/aims-runtime.json /tmp/aims-restricted.apparmor
+sudo bash scripts/configure-gvisor-worker.sh
+```
+
+**Trên master**, sau mỗi worker (ví dụ `worker1`): đợi node Ready, gắn nhãn gVisor, rồi tạo lại pod `istio-cni` của node để pod trên node trở lại ambient mesh sau khi containerd khởi động lại:
+
+``` bash
+kubectl wait --for=condition=Ready node/worker1 --timeout=5m
+kubectl label node worker1 runtime.gvisor.dev/enabled=true
+kubectl -n kube-system delete pod -l k8s-app=istio-cni-node --field-selector spec.nodeName=worker1
+kubectl -n kube-system rollout status ds/istio-cni-node
+```
+
+**Trên master**, bật audit log (kube-apiserver khởi động lại, chờ khoảng một phút):
+
+``` bash
+cd ~/An-Internet-Media-Store/Programming/k8s
+sudo bash scripts/configure-audit-node.sh /home/dat/An-Internet-Media-Store/Programming/k8s/audit/audit-policy.yaml
+```
+
+Kiểm tra: API server in `ok`, 4 node `Ready`.
+
+``` bash
+kubectl get --raw=/readyz
+kubectl get nodes
+```
+
+#### Bước 08. RBAC và policy {#bước-08-rbac-và-policy}
+
+Trên master, trong thư mục `platform` của AIMS. Policy của Tetragon 1.8 cần `returnArg` khi có `return: true`; sửa trên một bản sao:
+
+``` bash
+cp 20-policy-security.yaml ~/restore-1206/20-policy-security.yaml
+nano ~/restore-1206/20-policy-security.yaml
+```
+
+Dưới mỗi dòng `      return: true` thêm:
+
+``` text
+      returnArg:
+        index: 0
+        type: int
+```
+
+Áp theo thứ tự (RBAC, policy bảo mật, chuỗi cung ứng image, kube-bench, ràng buộc Gatekeeper, chế độ bắt buộc của production, guardrail cho namespace thực hành CKS):
+
+``` bash
+kubectl apply --server-side --force-conflicts -f 05-rbac.yaml
+kubectl apply --server-side --force-conflicts -f ~/restore-1206/20-policy-security.yaml
+kubectl apply --server-side --force-conflicts -f 22-supply-chain-policy.yaml
+kubectl apply --server-side --force-conflicts -f 25-kube-bench.yaml
+kubectl wait --for=jsonpath='{.status.created}'=true constrainttemplate/k8srequiredruntimehardening --timeout=2m
+kubectl apply --server-side --force-conflicts -f 21-gatekeeper-constraint.yaml
+```
+
+Tạo lại waypoint để policy gắn seccomp `RuntimeDefault` cho nó (production chạy Pod Security `restricted`), rồi áp phần còn lại:
+
+``` bash
 kubectl -n production rollout restart deployment/aims-waypoint
 kubectl -n production rollout status deployment/aims-waypoint --timeout=5m
-ap $P/40-production-enforcement.yaml
-ap $K/cks-lab/00-lab-guardrails.yaml
+kubectl apply --server-side --force-conflicts -f 40-production-enforcement.yaml
+kubectl apply --server-side --force-conflicts -f ../cks-lab/00-lab-guardrails.yaml
+```
+
+Kiểm tra: 4 ClusterPolicy Kyverno `Ready`, ràng buộc Gatekeeper có mặt.
+
+``` bash
 kubectl get clusterpolicy
 kubectl get constraints
 ```
 
-#### `testbed/cluster-restore/09-velero.sh` {#testbedcluster-restore09-velerosh}
+#### Bước 09. Nhãn mesh, MinIO và Velero {#bước-09-nhãn-mesh-minio-và-velero}
 
-09: MinIO (S3 cho Velero) và Velero (backup production vào MinIO, hằng ngày 02:00, giữ 720 h).
+**Đưa các namespace operator, sao lưu và giám sát vào ambient mesh**, như cụm cũ. Production dùng mTLS bắt buộc, nên các thành phần gọi vào production phải ở trong mesh:
 
 ``` bash
-set -euo pipefail
-P=~/An-Internet-Media-Store/Programming/k8s/platform
-MINIO_IMAGE=cgr.dev/chainguard/minio@sha256:7cba7a29c46ea160cf4680fec4071732fb46837c2ef403bd322cd8ed8a7c2589
+kubectl create namespace velero
+kubectl label ns cnpg-system minio-operator observability opensearch rabbitmq-system redis-operator strimzi-system velero istio.io/dataplane-mode=ambient
+kubectl label ns default istio-injection=enabled
+kubectl label ns istio-system istio-injection=disabled
+```
 
-for ns in cnpg-system minio-operator observability opensearch rabbitmq-system redis-operator strimzi-system velero; do
-  kubectl create namespace $ns --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-  kubectl label ns $ns istio.io/dataplane-mode=ambient --overwrite
-done
-kubectl label ns default istio-injection=enabled --overwrite
-kubectl label ns istio-system istio-injection=disabled --overwrite
+Service bootstrap của Kafka không đi qua waypoint, để Strimzi nói chuyện thẳng với broker (vẫn mTLS qua ztunnel):
 
+``` bash
 kubectl -n production patch kafka aims-kafka --type merge \
   -p '{"spec":{"kafka":{"template":{"bootstrapService":{"metadata":{"labels":{"istio.io/use-waypoint":"none"}}}}}}}'
+```
 
-helm upgrade --install minio-operator minio-operator/operator --version 7.1.1 -n minio-operator \
-  --reuse-values -f $P/minio-operator-values.yaml --wait --timeout 5m
-kubectl -n production patch tenant aims-minio --type merge \
-  -p "{\"spec\":{\"image\":\"$MINIO_IMAGE\",\"buckets\":[{\"name\":\"velero\"}]}}"
-if [[ $(kubectl -n production get sts aims-minio-pool-0 -o jsonpath='{.spec.template.spec.containers[?(@.name=="minio")].image}') != "$MINIO_IMAGE" ]]; then
-  kubectl -n production set image sts/aims-minio-pool-0 minio=$MINIO_IMAGE
-  kubectl -n production delete pod -l v1.min.io/tenant=aims-minio
-fi
+**MinIO** (kho S3 cho Velero). Operator nối với Prometheus theo values của AIMS:
+
+``` bash
+helm upgrade minio-operator minio-operator/operator --version 7.1.1 -n minio-operator --reuse-values -f minio-operator-values.yaml --wait
+```
+
+Tenant dùng image MinIO của Chainguard, ghim digest (MinIO RELEASE.2026-11-23), và tạo sẵn bucket `velero`:
+
+``` bash
+MINIO_IMAGE=cgr.dev/chainguard/minio@sha256:7cba7a29c46ea160cf4680fec4071732fb46837c2ef403bd322cd8ed8a7c2589
+kubectl -n production patch tenant aims-minio --type merge -p "{\"spec\":{\"image\":\"$MINIO_IMAGE\",\"buckets\":[{\"name\":\"velero\"}]}}"
+kubectl -n production set image sts/aims-minio-pool-0 minio=$MINIO_IMAGE
+kubectl -n production delete pod -l v1.min.io/tenant=aims-minio
 kubectl -n production rollout status sts/aims-minio-pool-0 --timeout=10m
-for _ in $(seq 1 60); do
-  s=$(kubectl -n production get tenant aims-minio -o jsonpath='{.status.currentState}/{.status.provisionedBuckets}')
-  echo "$(date -u +%T) tenant $s"; [[ $s == Initialized/true ]] && break; sleep 10
-done
+```
 
-kubectl apply --server-side --force-conflicts -f $P/15-external-secrets.yaml   # thêm ExternalSecret velero/cloud-credentials
+Kiểm tra: Tenant ở `Initialized`.
+
+``` bash
+kubectl -n production get tenant aims-minio
+```
+
+**Velero** sao lưu namespace production vào bucket `velero`, hằng ngày lúc 02:00, giữ 720 giờ. Áp lại ExternalSecret (có thêm `velero/cloud-credentials`), cài Velero và lịch sao lưu:
+
+``` bash
+kubectl apply --server-side --force-conflicts -f 15-external-secrets.yaml
 kubectl -n velero wait --for=condition=Ready externalsecret/cloud-credentials --timeout=2m
-helm upgrade --install velero vmware-tanzu/velero --version 12.2.5 -n velero \
-  -f $P/velero-values.yaml --wait --timeout 10m
-kubectl apply --server-side --force-conflicts -f $P/60-backup-schedule.yaml
-for _ in $(seq 1 30); do
-  [[ $(kubectl -n velero get backupstoragelocation default -o jsonpath='{.status.phase}') == Available ]] && break; sleep 10
-done
+helm install velero vmware-tanzu/velero --version 12.2.5 -n velero -f velero-values.yaml --wait --timeout 10m
+kubectl apply --server-side --force-conflicts -f 60-backup-schedule.yaml
+```
+
+Kiểm tra: BackupStorageLocation `Available`, lịch `production-daily` `Enabled`.
+
+``` bash
 kubectl -n velero get backupstoragelocation,schedule
 ```
 
-#### `testbed/cluster-restore/10-gitops-aims.sh` {#testbedcluster-restore10-gitops-aimssh}
+#### Bước 10. GitOps cho AIMS {#bước-10-gitops-cho-aims}
 
-10: GitOps cho AIMS như cụm cũ: Argo CD Application aims-production theo dõi nhánh main của repo AIMS
+Argo CD theo dõi nhánh `main` của repo AIMS và thay các Deployment của bước 9 (mục 12.1) bằng 10 Argo Rollout canary 20 % → 50 % → 100 %:
 
 ``` bash
-set -euo pipefail
-K=~/An-Internet-Media-Store/Programming/k8s
-kubectl -n argocd rollout status deployment/argocd-server --timeout=5m
-kubectl -n argocd rollout status deployment/argocd-repo-server --timeout=5m
-kubectl apply --server-side --force-conflicts -f $K/platform/argocd-application.yaml
-for _ in $(seq 1 60); do
-  s=$(kubectl -n argocd get application aims-production -o jsonpath='{.status.sync.status}/{.status.health.status}')
-  echo "$(date -u +%T) $s"; [[ $s == Synced/Healthy ]] && break; sleep 20
-done
+kubectl apply --server-side --force-conflicts -f argocd-application.yaml
+kubectl -n argocd get application aims-production
+```
+
+Đợi cột SYNC STATUS `Synced` và HEALTH STATUS `Healthy`. Khi mọi Rollout đã có pod Available, xoá các Deployment cũ cùng tên (chúng không thuộc Argo CD nên không tự bị xoá, và chiếm quota CPU của production):
+
+``` bash
 kubectl -n production get rollouts
-kubectl -n production get deploy
-for d in api-gateway auth-service cart-service catalog-service inventory-service notification-service \
-         order-service payment-service search-recommendation-service security-telemetry-service; do
-  kubectl -n production get deploy $d >/dev/null 2>&1 || continue
-  [[ $(kubectl -n production get rollout $d -o jsonpath='{.status.availableReplicas}') -ge 1 ]] || { echo "rollout $d chưa sẵn sàng"; exit 1; }
-  kubectl -n production delete deploy $d
-done
-for r in $(kubectl -n production get rollouts -o name); do kubectl -n production wait --for=condition=Available $r --timeout=10m; done
+kubectl -n production delete deploy api-gateway auth-service cart-service catalog-service inventory-service \
+  notification-service order-service payment-service search-recommendation-service security-telemetry-service
+```
+
+Kiểm tra: 10 Rollout, mỗi cái 4/4.
+
+``` bash
 kubectl -n production get rollouts
-```
-
-#### `testbed/cluster-restore/11-recover-after-node-restart.sh` {#testbedcluster-restore11-recover-after-node-restartsh}
-
-11: Phục hồi sau khi restart containerd/kubelet trên worker (đã gặp ở bước 07 ngày 06/12).
-
-``` bash
-set -euo pipefail
-R=~/restore-1206
-PRIMARY=$(kubectl -n production get cluster.postgresql.cnpg.io aims-postgres-cnpg -o jsonpath='{.status.currentPrimary}')
-kubectl -n production exec -i "$PRIMARY" -c postgres -- psql -U postgres -v ON_ERROR_STOP=1 < $R/cnpg-rewind-grants.sql
-for n in $(kubectl get nodes -o name | cut -d/ -f2); do
-  kubectl -n kube-system delete pod -l k8s-app=istio-cni-node --field-selector spec.nodeName=$n --wait
-  kubectl -n kube-system rollout status ds/istio-cni-node --timeout=3m
-done
-kubectl -n production get pods --no-headers | awk '/CrashLoop|Error/{print $1}' | xargs -r kubectl -n production delete pod --wait=false
-kubectl -n production get cluster.postgresql.cnpg.io
-for u in / /api/health/ /api/products/; do
-  curl -sS -o /dev/null -w "$u HTTP %{http_code} %{time_total}s\n" http://10.1.16.234:30573$u
-done
-```
-
-#### `testbed/cluster-restore/12-verify.sh` {#testbedcluster-restore12-verifysh}
-
-12: Kiểm tra sau khôi phục (chỉ đọc, trừ một pod thử gVisor được xoá ngay). Chạy trên master.
-
-``` bash
-set -uo pipefail
-echo "== node";          kubectl get nodes -o wide --no-headers | awk '{print $1, $2, $5, $6, $9}'
-echo "== helm";          helm list -A --no-headers | awk '{print $2"/"$1, $8, $9, $10}' | column -t
-echo "== pod chưa Running/Completed"; kubectl get pods -A --no-headers | grep -vE 'Running|Completed' || echo "(không có)"
-echo "== pod Running nhưng chưa Ready"; kubectl get pods -A --no-headers | awk '$4=="Running" {split($3,a,"/"); if (a[1]!=a[2]) print}' || true
-echo "== Vault";         for i in 0 1 2; do kubectl -n vault exec vault-$i -c vault -- vault status -format=json | jq -r '"vault-'$i' sealed=\(.sealed) ha=\(.ha_enabled)"'; done
-echo "== ESO";           kubectl get clustersecretstore,externalsecret -A --no-headers | awk '{print $1, $2, $(NF-1), $NF}'
-echo "== dữ liệu";       kubectl -n production get cluster.postgresql.cnpg.io,kafka,rabbitmqcluster --no-headers 2>/dev/null
-kubectl -n production get statefulset --no-headers | awk '{print "statefulset", $1, $2}'
-echo "== policy";        kubectl get clusterpolicy --no-headers | awk '{print "kyverno", $1, $4}'; kubectl get constraints --no-headers 2>/dev/null | awk '{print "gatekeeper", $1, $2}'
-kubectl get tracingpolicy,tracingpolicynamespaced -A --no-headers 2>/dev/null | awk '{print "tetragon", $1, $2}'
-kubectl get ns production -o jsonpath='{"PSA enforce="}{.metadata.labels.pod-security\.kubernetes\.io/enforce}{"\n"}'
-echo "== GitOps";        kubectl -n argocd get application --no-headers 2>/dev/null; kubectl -n production get rollouts --no-headers 2>/dev/null | awk '{print "rollout", $1, $2, $3, $4}'
-echo "== Velero";        kubectl -n velero get backupstoragelocation,schedule --no-headers
-echo "== gVisor";        kubectl -n default delete pod gvisor-check --ignore-not-found >/dev/null
-kubectl -n default run gvisor-check --restart=Never --image=busybox:1.37 \
-  --labels=sidecar.istio.io/inject=false \
-  --overrides='{"spec":{"runtimeClassName":"sandbox","nodeSelector":{"runtime.gvisor.dev/enabled":"true"}}}' -- dmesg >/dev/null
-kubectl -n default wait --for=jsonpath='{.status.phase}'=Succeeded pod/gvisor-check --timeout=120s >/dev/null
-echo "node $(kubectl -n default get pod gvisor-check -o jsonpath='{.spec.nodeName}'): $(kubectl -n default logs gvisor-check | head -1)"
-kubectl -n default delete pod gvisor-check --wait=false >/dev/null
-echo "== audit";         kubectl -n kube-system get pod -l component=kube-apiserver -o jsonpath='{.items[0].spec.containers[0].command}' \
-  | tr ',' '\n' | grep -E 'audit-(policy-file|log-path)' | tr -d '"'
-echo "== HTTP";          for u in / /api/health/ /api/products/; do curl -sS -o /dev/null -w "$u HTTP %{http_code} %{time_total}s\n" http://10.1.16.234:30573$u; done
-```
-
-#### `testbed/cluster-restore/13-pulse-node-prep.sh` {#testbedcluster-restore13-pulse-node-prepsh}
-
-13: Chuẩn bị node cho Pulse trên cụm mới (Phần II mục 12.4.1). Chạy từ máy trạm, cần LAB_SUDO_PASSWORD.
-
-``` bash
-set -euo pipefail
-: "${LAB_SUDO_PASSWORD:?đặt LAB_SUDO_PASSWORD}"
-MASTER=234
-WORKERS=(235 236 237)
-FSTAB='10.1.16.233:/sentinel-pulse /mnt/sentinel-pulse-archive nfs4 noauto,x-systemd.automount,x-systemd.idle-timeout=0,_netdev,hard,timeo=600 0 0'
-
-rs() { local ip=$1; shift; printf '%s\n' "$LAB_SUDO_PASSWORD" | ssh "10.1.16.$ip" "sudo -S -p '' bash -c $(printf '%q' "$*")"; }
-
-nfs() {
-  local ip=$1
-  rs "$ip" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q nfs-common python3-venv >/dev/null
-    mkdir -p /mnt/sentinel-pulse-archive
-    grep -q ' /mnt/sentinel-pulse-archive ' /etc/fstab || echo '$FSTAB' >> /etc/fstab
-    systemctl daemon-reload
-    u=\$(systemd-escape --path --suffix=automount /mnt/sentinel-pulse-archive)
-    systemctl restart \"\$u\"
-    ls /mnt/sentinel-pulse-archive >/dev/null && findmnt -n -o SOURCE,FSTYPE -T /mnt/sentinel-pulse-archive"
-}
-
-worker() {
-  local ip=$1
-  ssh "10.1.16.$ip" 'git -C ~/eBPF-project pull -q --ff-only'
-  rs "$ip" "set -e
-    install -d -m 0755 /opt/sentinel-pulse
-    install -d -m 0755 /etc/sentinel-pulse   # install_services.py ghi config worker của lượt vào đây
-    rm -rf /opt/sentinel-pulse/sentinel_pulse
-    cp -r /home/dat/eBPF-project/sentinel_pulse /opt/sentinel-pulse/sentinel_pulse
-    git -C /home/dat/eBPF-project rev-parse HEAD > /opt/sentinel-pulse/SOURCE_COMMIT
-    test -x /opt/sentinel-pulse/venv/bin/python || python3 -m venv /opt/sentinel-pulse/venv
-    test -x /opt/sentinel-pulse/runtime-venv/bin/python || python3 -m venv /opt/sentinel-pulse/runtime-venv
-    /opt/sentinel-pulse/runtime-venv/bin/pip install -q --disable-pip-version-check \$(grep -E '^numpy==' /opt/sentinel-pulse/sentinel_pulse/requirements-lock.txt)
-    install -m 0644 /opt/sentinel-pulse/sentinel_pulse/systemd/sentinel-pulse-resolver.service /etc/systemd/system/
-    systemctl daemon-reload
-    systemctl enable -q sentinel-pulse-resolver.service
-    systemctl restart sentinel-pulse-resolver.service
-    for _ in \$(seq 30); do test -s /run/sentinel-pulse/allowed-cgroups && break; sleep 1; done
-    echo \"\$(hostname): commit \$(cut -c1-7 /opt/sentinel-pulse/SOURCE_COMMIT), numpy \$(/opt/sentinel-pulse/runtime-venv/bin/python -c 'import numpy; print(numpy.__version__)'), \$(wc -l < /run/sentinel-pulse/allowed-cgroups) cgroup production\""
-}
-
-master() {
-  rs "$MASTER" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q gcc libc6-dev sshpass >/dev/null"
-  ssh "10.1.16.$MASTER" 'set -e; git -C ~/eBPF-project pull -q --ff-only
-    lock=~/eBPF-project/sentinel_pulse/requirements-lock.txt
-    for v in ~/ml-venv ~/.venvs/sentinel-pulse; do
-      test -x $v/bin/python || python3 -m venv $v
-      $v/bin/pip install -q --disable-pip-version-check -r $lock
-    done
-    install -d -m 700 ~/.ssh; touch ~/.ssh/known_hosts
-    for w in '"${WORKERS[*]}"'; do ssh-keygen -F 10.1.16.$w >/dev/null || ssh-keyscan -t ed25519 10.1.16.$w 2>/dev/null >> ~/.ssh/known_hosts; done
-    echo "master: gcc $(gcc -dumpversion), $(~/ml-venv/bin/python -c "import numpy, scipy; print(\"numpy\", numpy.__version__, \"scipy\", scipy.__version__)"), known_hosts $(grep -c . ~/.ssh/known_hosts)"'
-}
-
-for ip in "$MASTER" "${WORKERS[@]}"; do echo "== NFS .$ip"; nfs "$ip"; done
-echo "== master .$MASTER"; master
-for ip in "${WORKERS[@]}"; do echo "== worker .$ip"; worker "$ip"; done
-```
-
-#### `testbed/cluster-restore/vault-unseal.sh` {#testbedcluster-restorevault-unsealsh}
-
-Unseal Vault sau khi pod khởi động lại (Vault không tự unseal). Chạy trên master.
-
-``` bash
-set -euo pipefail
-INIT=${VAULT_INIT_FILE:?}
-for i in 0 1 2; do
-  if kubectl -n vault exec vault-$i -c vault -- vault status -format=json | jq -e '.sealed == false' >/dev/null; then
-    echo "vault-$i: đã unseal"; continue
-  fi
-  for k in 0 1 2; do
-    kubectl -n vault exec vault-$i -c vault -- vault operator unseal "$(jq -r ".unseal_keys_b64[$k]" "$INIT")" >/dev/null || true
-  done
-  kubectl -n vault exec vault-$i -c vault -- vault status -format=json | jq -r '"vault-'$i': sealed=\(.sealed)"'
-done
 ```
 
 ### 12.3 Kiểm tra sau khôi phục (06/12/2026, 07:45 UTC) {#123-kiểm-tra-sau-khôi-phục-06122026-0745-utc}
 
-Chạy trên master: `bash ~/restore-1206/12-verify.sh` (nội dung ở 12.2). Kết quả:
+Chạy trên master; mọi lệnh chỉ đọc, trừ pod thử gVisor được xoá ngay.
 
-  Hạng mục                            Kết quả
-  ----------------------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  Node                                4/4 `Ready`, v1.37.3, Ubuntu 26.04.1
-  Helm                                28 release, tất cả `deployed` (phiên bản ở mục 11.3)
-  Pod lỗi                             Không có; không pod `Running` nào chưa Ready
-  Vault                               vault-0/1/2 `sealed=false`, HA
-  External Secrets                    ClusterSecretStore `vault` Ready; 6/6 ExternalSecret `True`
-  Dữ liệu                             CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 2/2, Tenant `Initialized`
-  Chính sách                          4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13); PSA `enforce=restricted`
-  GitOps                              Argo CD `aims-production` `Synced` / `Healthy`; 10 Rollout đều 4/4
-  gVisor                              Pod `runtimeClassName: sandbox` trên `worker3` in `Starting gVisor...`
-  Audit                               kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log`
-  Velero                              BackupStorageLocation `Available`; lịch `production-daily` `Enabled`; bản sao lưu thử ns `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm
-  HTTP qua Gateway (NodePort 30573)   `/`, `/api/health/`, `/api/products/` đều 200
+- **Node**: `kubectl get nodes -o wide` → 4/4 `Ready`, v1.37.3, Ubuntu 26.04.1.
+- **Helm**: `helm list -A` → 28 release, tất cả `deployed` (phiên bản ở mục 11.3).
+- **Pod lỗi**: `kubectl get pods -A | grep -vE 'Running|Completed'` → không có; không pod `Running` nào chưa Ready.
+- **Vault**: `kubectl -n vault exec vault-0 -c vault -- vault status` (cả `vault-1`, `vault-2`) → `Sealed false`, HA bật.
+- **External Secrets**: `kubectl get clustersecretstore,externalsecret -A` → ClusterSecretStore `vault` Ready; 6/6 ExternalSecret `True`.
+- **Dữ liệu**: `kubectl -n production get cluster.postgresql.cnpg.io,kafka,rabbitmqcluster,statefulset` → CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 2/2, Tenant `Initialized`.
+- **Chính sách**: `kubectl get clusterpolicy`, `kubectl get constraints`, `kubectl get tracingpolicy` → 4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13); `kubectl get ns production --show-labels` có `pod-security.kubernetes.io/enforce=restricted`.
+- **GitOps**: `kubectl -n argocd get application` và `kubectl -n production get rollouts` → `aims-production` `Synced` / `Healthy`; 10 Rollout đều 4/4.
+- **Audit**: `kubectl -n kube-system get pod -l component=kube-apiserver -o yaml | grep audit` → kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log`.
+- **Velero**: `kubectl -n velero get backupstoragelocation,schedule` → `Available`; lịch `production-daily` `Enabled`. Bản sao lưu thử namespace `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm.
+- **HTTP qua Gateway** (NodePort 30573): `curl -s -o /dev/null -w "%{http_code}\n" http://10.1.16.234:30573/api/health/` → `/`, `/api/health/`, `/api/products/` đều 200.
+- **gVisor**: chạy một pod `busybox` với `runtimeClassName: sandbox` trên node có gVisor, xem dòng log đầu, rồi xoá:
+
+``` bash
+kubectl run gvisor-check --restart=Never --image=busybox:1.37 \
+  --labels=sidecar.istio.io/inject=false \
+  --overrides='{"spec":{"runtimeClassName":"sandbox","nodeSelector":{"runtime.gvisor.dev/enabled":"true"}}}' \
+  -- dmesg
+kubectl logs gvisor-check | head -1
+kubectl delete pod gvisor-check
+```
+
+Kết quả: pod trên `worker3` in `Starting gVisor...`.
 
 #### 12.3.1 Sau khi một node hoặc cả cụm khởi động lại {#1231-sau-khi-một-node-hoặc-cả-cụm-khởi-động-lại}
 
+Chạy trên master, theo thứ tự.
+
+**1. Unseal Vault.** Vault không tự unseal sau khi pod khởi động lại. Với mỗi pod `vault-0`, `vault-1`, `vault-2`, chạy 3 lần, mỗi lần dán một khoá trong file init (bước 05):
+
 ``` bash
-# trên master
-VAULT_INIT_FILE=<file init Vault, quyền 600, ngoài repo> bash ~/restore-1206/vault-unseal.sh
+kubectl -n vault exec -it vault-0 -c vault -- vault operator unseal
+```
+
+**2. Cho External Secrets đồng bộ lại ngay:**
+
+``` bash
 kubectl annotate clustersecretstore vault force-sync=$(date +%s) --overwrite
-kubectl annotate es -A --all force-sync=$(date +%s) --overwrite
-bash ~/restore-1206/11-recover-after-node-restart.sh   # grant CNPG, enroll lại ambient, xoá pod crash, thử HTTP
-bash ~/restore-1206/12-verify.sh
+kubectl annotate externalsecret -A --all force-sync=$(date +%s) --overwrite
+```
+
+**3. Cấp lại quyền `pg_rewind` cho replica PostgreSQL** (quyền này mất khi nạp database từ bản dump; thiếu nó replica cũ không theo lại được primary mới). Xem pod primary ở cột PRIMARY, rồi mở `psql` trên pod đó:
+
+``` bash
+kubectl -n production get cluster.postgresql.cnpg.io aims-postgres-cnpg
+kubectl -n production exec -it <pod primary> -c postgres -- psql -U postgres
+```
+
+Trong `psql`:
+
+``` sql
+GRANT EXECUTE ON FUNCTION pg_catalog.pg_ls_dir(text, boolean, boolean) TO streaming_replica;
+GRANT EXECUTE ON FUNCTION pg_catalog.pg_stat_file(text, boolean) TO streaming_replica;
+GRANT EXECUTE ON FUNCTION pg_catalog.pg_read_binary_file(text) TO streaming_replica;
+GRANT EXECUTE ON FUNCTION pg_catalog.pg_read_binary_file(text, bigint, bigint, boolean) TO streaming_replica;
+\q
+```
+
+**4. Đưa pod trở lại ambient mesh.** Khi containerd khởi động lại, pod vẫn Ready nhưng rời ztunnel; tạo lại `istio-cni` lần lượt từng node:
+
+``` bash
+kubectl -n kube-system rollout restart ds/istio-cni-node
+kubectl -n kube-system rollout status ds/istio-cni-node
+```
+
+**5. Tạo lại pod đang lỗi:**
+
+``` bash
+kubectl -n production get pods | grep -E 'CrashLoop|Error'
+kubectl -n production delete pod <tên pod>
+```
+
+**6. Kiểm tra lại** như mục 12.3, ít nhất:
+
+``` bash
+kubectl -n production get cluster.postgresql.cnpg.io
+curl -s -o /dev/null -w "%{http_code}\n" http://10.1.16.234:30573/api/health/
 ```
 
 ### 12.4 Chạy Pulse và lấy kết quả {#124-chạy-pulse-và-lấy-kết-quả}
 
+Lệnh `kubectl` và các script của Pulse chạy trên master, trong checkout `~/eBPF-project`, trừ khi ghi khác. Repo `eBPF-project` đã clone ở `~/eBPF-project` trên cả 4 node.
+
 #### 12.4.1 Chuẩn bị Pulse trên cụm {#1241-chuẩn-bị-pulse-trên-cụm}
 
-**NFS** (trên master và mỗi worker): mount `10.1.16.233:/sentinel-pulse` vào `/mnt/sentinel-pulse-archive`, dạng automount systemd. Kiểm:
+**NFS cho dữ liệu Pulse** (trên master và mỗi worker). Mọi dữ liệu của lượt chạy nằm trên `10.1.16.233:/sentinel-pulse`, mount tự động ở `/mnt/sentinel-pulse-archive`:
 
 ``` bash
-u=$(systemd-escape --path --suffix=automount /mnt/sentinel-pulse-archive)
-sudo systemctl start "$u"; findmnt -T /mnt/sentinel-pulse-archive
+sudo apt install -y nfs-common python3-venv
+sudo mkdir -p /mnt/sentinel-pulse-archive
+sudo nano /etc/fstab
 ```
 
-**Code và môi trường** trên mỗi worker: `/opt/sentinel-pulse` giữ mã nguồn, `venv` (resolver) và `runtime-venv` (worker), gói Python theo bản ghim của repo.
+Thêm vào cuối file:
 
-**Resolver** (mỗi worker):
-
-``` bash
-sudo install -m 0644 sentinel_pulse/systemd/sentinel-pulse-resolver.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now sentinel-pulse-resolver.service
-cat /run/sentinel-pulse/allowed-cgroups | wc -l      # số container production trên node
+``` text
+10.1.16.233:/sentinel-pulse /mnt/sentinel-pulse-archive nfs4 noauto,x-systemd.automount,x-systemd.idle-timeout=0,_netdev,hard,timeo=600 0 0
 ```
 
-**Tetragon policy và tài nguyên:**
+Nạp lại cấu hình và bật automount:
 
 ``` bash
-kubectl apply -f sentinel_pulse/k8s/tetragon-rca-runtime-policy.yaml     # runtime + fork
+sudo systemctl daemon-reload
+sudo systemctl restart "$(systemd-escape --path --suffix=automount /mnt/sentinel-pulse-archive)"
+```
+
+Kiểm tra: nguồn là `10.1.16.233:/sentinel-pulse`, kiểu `nfs4`.
+
+``` bash
+ls /mnt/sentinel-pulse-archive
+findmnt -T /mnt/sentinel-pulse-archive
+```
+
+**Mã nguồn và môi trường Python** (trên mỗi worker). `/opt/sentinel-pulse` giữ bản sao mã nguồn, `venv` cho resolver và `runtime-venv` (có numpy) cho worker:
+
+``` bash
+git -C ~/eBPF-project pull --ff-only
+sudo mkdir -p /opt/sentinel-pulse /etc/sentinel-pulse
+sudo rm -rf /opt/sentinel-pulse/sentinel_pulse
+sudo cp -r ~/eBPF-project/sentinel_pulse /opt/sentinel-pulse/
+git -C ~/eBPF-project rev-parse HEAD | sudo tee /opt/sentinel-pulse/SOURCE_COMMIT
+sudo python3 -m venv /opt/sentinel-pulse/venv
+sudo python3 -m venv /opt/sentinel-pulse/runtime-venv
+sudo /opt/sentinel-pulse/runtime-venv/bin/pip install numpy==2.5.2
+```
+
+**Resolver** (trên mỗi worker): dịch cgroup của container sang pod và workload, ghi danh sách cgroup production mà probe được theo dõi:
+
+``` bash
+sudo cp /opt/sentinel-pulse/sentinel_pulse/systemd/sentinel-pulse-resolver.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now sentinel-pulse-resolver.service
+```
+
+Kiểm tra: số dòng là số container production trên node.
+
+``` bash
+wc -l /run/sentinel-pulse/allowed-cgroups
+```
+
+**Công cụ trên master**: `gcc` (dựng lượt chạy cần biên dịch file thử), `sshpass`, hai venv Python cho các script chạy lượt và phân tích, và khoá SSH của 3 worker trong `known_hosts`:
+
+``` bash
+sudo apt install -y gcc libc6-dev sshpass
+python3 -m venv ~/ml-venv
+~/ml-venv/bin/pip install -r ~/eBPF-project/sentinel_pulse/requirements-lock.txt
+python3 -m venv ~/.venvs/sentinel-pulse
+~/.venvs/sentinel-pulse/bin/pip install -r ~/eBPF-project/sentinel_pulse/requirements-lock.txt
+ssh-keyscan -t ed25519 10.1.16.235 >> ~/.ssh/known_hosts
+ssh-keyscan -t ed25519 10.1.16.236 >> ~/.ssh/known_hosts
+ssh-keyscan -t ed25519 10.1.16.237 >> ~/.ssh/known_hosts
+```
+
+**TracingPolicy của Tetragon cho RCA** (runtime, fork, luồng mạng, dòng dõi exec) và CPU request của Tetragon:
+
+``` bash
+cd ~/eBPF-project
+kubectl apply -f sentinel_pulse/k8s/tetragon-rca-runtime-policy.yaml
 kubectl apply -f sentinel_pulse/k8s/tetragon-rca-flow-policy.yaml
 kubectl apply -f testbed/k8s/tetragon-sentinel-pulse-exec-provenance.yaml
-kubectl -n kube-system patch ds tetragon --type strategic --patch-file testbed/k8s/tetragon-cpu-request.yaml   # từ 03/12; helm upgrade sau đó sẽ bỏ patch này
+kubectl -n kube-system patch ds tetragon --type strategic --patch-file testbed/k8s/tetragon-cpu-request.yaml
 ```
 
-**Bộ phát tải và giám sát:**
+Lệnh `helm upgrade tetragon` về sau sẽ bỏ patch CPU này; khi đó chạy lại dòng cuối.
+
+**Bộ phát tải, luật cảnh báo và dashboard:**
 
 ``` bash
 kubectl apply -f testbed/k8s/aims-sentinel-loadgen.yaml
 kubectl apply -f testbed/k8s/production-loadgens.yaml
-bash testbed/traffic/set_aims_traffic_regime.sh steady      # đặt tay một chế độ; lượt chạy tự áp theo lịch
 kubectl apply -f testbed/k8s/monitoring/sentinel-pulse-alerting.yaml
 kubectl apply -f testbed/k8s/monitoring/sentinel-pulse-infinity-datasource.yaml
 python3 scripts/ops/build_pulse_dashboard.py --bridge http://10.1.16.234:9478 > testbed/k8s/monitoring/sentinel-pulse-dashboard.json
 ```
 
-#### 12.4.2 Build và proof probe (mỗi worker) {#1242-build-và-proof-probe-mỗi-worker}
-
-Cần `clang`, `bpftool`, `libbpf-dev` và BTF của kernel (`/sys/kernel/btf/vmlinux`).
+Đặt tay một chế độ tải (lượt chạy tự đổi chế độ theo lịch):
 
 ``` bash
-cd sentinel_pulse/ebpf
-make tokens TOKENS_BUILD_DIR=/home/dat/pulse-tokens-prog-bee57bf/build
-sudo python3 scripts/token_probe_proof.py --build /home/dat/pulse-tokens-prog-bee57bf/build \
-     --proof /home/dat/pulse-tokens-prog-bee57bf/proof --source-commit <commit bee57bf…>
-sudo python3 scripts/lineage_probe_proof.py ...          # 8 kiểm tra thẻ dòng dõi trên pod thử
+bash testbed/traffic/set_aims_traffic_regime.sh steady
 ```
 
-Trên cụm mới (kernel 7.0), build `pulse-tokens-prog-efdf8c9` đạt proof token và proof dòng dõi trên cả 3 worker ngày 06/12 (mục 13). Trên cụm cũ, proof của build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11. `CONFIG.json` của lượt cuối trỏ tới:
+Kiểm tra: 4 TracingPolicy `enabled`.
 
-- `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`;
-- `.../build/pulse_counter_tokens.bpf.o`;
-- `.../proof`.
+``` bash
+kubectl get tracingpolicy
+```
+
+#### 12.4.2 Build và proof probe (mỗi worker) {#1242-build-và-proof-probe-mỗi-worker}
+
+Cần `clang`, `bpftool`, `libbpf-dev` và BTF của kernel (`/sys/kernel/btf/vmlinux`). Build probe vào thư mục mang tên commit, ví dụ `efdf8c9` trên cụm mới:
+
+``` bash
+cd ~/eBPF-project/sentinel_pulse/ebpf
+make tokens TOKENS_BUILD_DIR=/home/dat/pulse-tokens-prog-efdf8c9/build
+```
+
+Proof token: probe ghi đúng một token cho mỗi syscall, đường seccomp đúng, token mẫu đúng:
+
+``` bash
+cd ~/eBPF-project
+sudo python3 scripts/token_probe_proof.py \
+  --build /home/dat/pulse-tokens-prog-efdf8c9/build \
+  --proof /home/dat/pulse-tokens-prog-efdf8c9/proof \
+  --source-commit <commit đầy đủ>
+```
+
+Proof dòng dõi: kiểm thẻ dòng dõi exec trên một container thử (pod busybox, lấy ID container bằng `crictl ps`):
+
+``` bash
+sudo python3 scripts/lineage_probe_proof.py \
+  --build /home/dat/pulse-tokens-prog-efdf8c9/build \
+  --container-id <ID container thử> \
+  --out <thư mục kết quả>
+```
+
+Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
 
 #### 12.4.3 Snapshot code của lượt {#1243-snapshot-code-của-lượt}
 
-Sau khi push commit lên `main`, tạo một bản clone của commit đó trên NFS tại `/mnt/sentinel-pulse-archive/runtime-<commit>-<ngày>/source` (lượt cuối: `runtime-da78519-20261128`). Checkout làm việc trên các VM được đồng bộ bằng:
+Mỗi lượt chạy từ một bản clone cố định của commit trên NFS, `/mnt/sentinel-pulse-archive/runtime-<commit>-<ngày>/source` (lượt cuối: `runtime-da78519-20261128`), để code không đổi giữa lượt. Sau khi push lên `main`, đồng bộ checkout trên các VM:
 
 ``` bash
 LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/sync_cluster_checkouts.sh
 ```
 
-#### 12.4.4 Capture normal {#1244-capture-normal}
+#### 12.4.4 Thu dữ liệu normal {#1244-thu-dữ-liệu-normal}
 
-Trên .234, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì là capture; `traffic` chỉ chạy bộ sinh tải. Lệnh của lượt thu trên cụm mới:
+Trên master, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì lượt chỉ thu dữ liệu, không chấm. Lệnh của lượt thu trên cụm mới (24 giờ, profile tải diurnal, ghi event Kubernetes):
 
 ``` bash
 cd /mnt/sentinel-pulse-archive/runtime-e89ad5a-20261206/source
-export LAB_SSH_PASSWORD=<mật khẩu lab> RUN=pulse-token-capture-diurnal-newcluster-1206 SNAP=$PWD \
-  TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9 SECONDS_TOTAL=86400 TRAFFIC_PROFILE=diurnal K8S_EVENTS=1
-bash scripts/launch_run.sh plan
-bash scripts/launch_run.sh workers
-bash scripts/launch_run.sh traffic
-# lệnh vận hành định kỳ chạy song song, làm unit có giới hạn bộ nhớ:
-sudo systemd-run --unit=pulse-routine-$RUN --uid=dat --gid=dat -p Environment=HOME=/home/dat \
-  -p Environment=KUBECONFIG=/home/dat/.kube/config -p MemoryMax=300M -p OOMPolicy=continue --collect \
+export LAB_SSH_PASSWORD=<mật khẩu lab>
+export RUN=pulse-token-capture-diurnal-newcluster-1206
+export SNAP=$PWD
+export TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9
+export SECONDS_TOTAL=86400
+export TRAFFIC_PROFILE=diurnal
+export K8S_EVENTS=1
+bash scripts/launch_run.sh plan        # dựng CONFIG.json của lượt
+bash scripts/launch_run.sh workers     # cài unit thu trên 3 worker
+bash scripts/launch_run.sh traffic     # chạy bộ sinh tải theo lịch
+```
+
+Lệnh vận hành định kỳ (`kubectl` như người quản trị) chạy song song, trong một unit giới hạn 300 MB bộ nhớ:
+
+``` bash
+sudo systemd-run --unit=pulse-routine-$RUN --uid=dat --gid=dat \
+  -p Environment=HOME=/home/dat -p Environment=KUBECONFIG=/home/dat/.kube/config \
+  -p MemoryMax=300M -p OOMPolicy=continue --collect \
   /usr/bin/python3 -u $SNAP/scripts/routine_operations.py \
   --output /mnt/sentinel-pulse-archive/$RUN/ROUTINE.jsonl --seconds 86400 --seed 20261206
 ```
 
-Lượt này chạy 06/12 14:57:53 → 07/12 14:57:53 (+07), diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
+Lượt này chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
 
-Nén frame thô để tiết kiệm NFS (đã làm với capture sale ngày 28/11, giữ niêm phong):
+Khi lượt xong, nén file thô để tiết kiệm NFS (không mất dữ liệu, giữ SHA-256 gốc để kiểm):
 
 ``` bash
-python3 scripts/compress_raw_frames.py ...
+python3 scripts/compress_raw_frames.py --run-root /mnt/sentinel-pulse-archive/<tên lượt>
 ```
 
 #### 12.4.5 Fit mô hình {#1245-fit-mô-hình}
 
-Trên .234, root; mỗi bước là một unit `systemd-run` có giới hạn bộ nhớ, tổng khoảng 9 giờ.
+Trên master, quyền root. Mỗi bước chạy trong một unit `systemd-run` có giới hạn bộ nhớ, tổng khoảng 9 giờ. Xem trước các lệnh sẽ chạy (`DRY=1`), rồi chạy thật:
 
 ``` bash
+DRY=1 OUT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128 bash scripts/fit_final_models.sh
 OUT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128 bash scripts/fit_final_models.sh
-DRY=1 OUT=... bash scripts/fit_final_models.sh            # in lệnh, không chạy
 ```
 
 Script làm lần lượt:
@@ -1607,29 +1933,38 @@ Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích),
 
 #### 12.4.7 Lượt live cuối {#1247-lượt-live-cuối}
 
-Biến môi trường suy ra từ `CONFIG.json` của lượt (945 cặp; tốc độ, PAD, bật--tắt, 10 lệnh quản trị, LOTL, event-generator, diurnal):
+Trên master, từ thư mục snapshot. Các biến lấy từ `CONFIG.json` của lượt: 945 cặp tấn công, 7 tốc độ, PAD, bật--tắt, 10 lệnh quản trị, LOTL, event-generator, tải diurnal.
 
 ``` bash
 cd /mnt/sentinel-pulse-archive/runtime-da78519-20261128/source
-LAB_SSH_PASSWORD=<mật khẩu lab> RUN=pulse-live-diurnal-final-1128 SNAP=$PWD \
-  TOKEN_BUILD=/home/dat/pulse-tokens-prog-bee57bf \
-  TOKEN_MODELS=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/MODELS.json \
-  TOKEN_SESSION=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/SESSION-S1a-A6.json \
-  SECONDS_TOTAL=180000 ATTACK_RATES=0.1,0.5,1,3,6,12,24 ADMIN_COMMANDS=v6 RANDOM_ORDER=1 LOTL_ATTACK=1 \
-  DILUTION_PADS=300 ON_OFF=10 EVENTGEN=/mnt/sentinel-pulse-archive/tools/event-generator-0.13.0-static \
-  TRAFFIC_PROFILE=diurnal K8S_EVENTS=1 \
-  bash scripts/launch_run.sh all          # plan → workers → rca → bridge → master
+export LAB_SSH_PASSWORD=<mật khẩu lab>
+export RUN=pulse-live-diurnal-final-1128
+export SNAP=$PWD
+export TOKEN_BUILD=/home/dat/pulse-tokens-prog-bee57bf
+export TOKEN_MODELS=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/token/MODELS.json
+export TOKEN_SESSION=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/SESSION-S1a-A6.json
+export SECONDS_TOTAL=180000
+export ATTACK_RATES=0.1,0.5,1,3,6,12,24
+export ADMIN_COMMANDS=v6
+export RANDOM_ORDER=1
+export LOTL_ATTACK=1
+export DILUTION_PADS=300
+export ON_OFF=10
+export EVENTGEN=/mnt/sentinel-pulse-archive/tools/event-generator-0.13.0-static
+export TRAFFIC_PROFILE=diurnal
+export K8S_EVENTS=1
+bash scripts/launch_run.sh all
 ```
 
 Bước `all` làm lần lượt:
 
-- `plan`: dựng `CONFIG.json`, biên dịch fixture;
+- `plan`: dựng `CONFIG.json`, biên dịch file thử;
 - `workers`: cài unit worker trên 3 node;
 - `rca`: chờ worker chạy, cài unit `rca-<run>`;
 - `bridge`: dựng alert bridge;
-- `master`: unit traffic và campaign.
+- `master`: unit sinh tải và chiến dịch tấn công.
 
-Lượt thu normal chỉ chạy `plan`, `workers` và `traffic` (không mô hình, không campaign).
+Lượt thu normal chỉ chạy `plan`, `workers` và `traffic` (không mô hình, không tấn công).
 
 Theo dõi:
 
@@ -1641,13 +1976,14 @@ Không chạy job nặng cho tới khi lượt xong.
 
 #### 12.4.8 Phân tích và biên nhận {#1248-phân-tích-và-biên-nhận}
 
-Trên .234, root:
+Trên master, quyền root:
 
 ``` bash
-RUN=pulse-live-diurnal-final-1128 FIT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128 \
-  PROTOCOL=sentinel_pulse/protocol/pulse-live-diurnal-final-v1.json \
-  PROG=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/session-prog \
-  bash scripts/analyze_live_run.sh
+export RUN=pulse-live-diurnal-final-1128
+export FIT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128
+export PROTOCOL=sentinel_pulse/protocol/pulse-live-diurnal-final-v1.json
+export PROG=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128/session-prog
+bash scripts/analyze_live_run.sh
 ```
 
 Script:
@@ -1659,19 +1995,38 @@ Script:
 
 Kết quả chép vào thư mục biên nhận của lượt trong `validation-evidence/`.
 
-#### 12.4.9 Dataset {#1249-dataset}
+#### 12.4.9 Dataset công khai {#1249-dataset-công-khai}
+
+Tải LID-DS 2021 (liệt kê archive, rồi tải archive cần dùng):
 
 ``` bash
-python scripts/lidds_fetch.py <URL chia sẻ> list                       # liệt kê archive LID-DS
-python scripts/lidds_fetch.py <URL chia sẻ> get <tên archive>...       # tải
-# nghiên cứu thiết kế (mục 9.2), development:
+python scripts/lidds_fetch.py <URL chia sẻ> list
+python scripts/lidds_fetch.py <URL chia sẻ> get <tên archive>
+```
+
+Nghiên cứu thiết kế trên phần development (mục 9.2), trong unit giới hạn 30 GB bộ nhớ:
+
+``` bash
 systemd-run --unit=token-study --uid=dat -p MemoryMax=30G -p OOMPolicy=continue -p Nice=10 \
-  env SRC=/var/tmp/lid-ds-2021/source-<sha> bash $SRC/scripts/lidds_token_study_run.sh
-# ma trận cross-fit theo kịch bản:
+  env SRC=/var/tmp/lid-ds-2021/source-<sha> bash /var/tmp/lid-ds-2021/source-<sha>/scripts/lidds_token_study_run.sh
+```
+
+Ma trận cross-fit theo kịch bản:
+
+``` bash
 SRC=/var/tmp/lid-ds-2021/source-<sha> bash scripts/lidds_token_crossfit_run.sh
-# chấm official một lần theo protocol:
-PART=official OUT=.../token-study-official STEPS="cache official" SPEC_FROM=.../q1.json bash scripts/lidds_token_study_run.sh
-# LID-DS 2019 development và chấm một lần 70 %:
+```
+
+Chấm phần official một lần, theo protocol, với cấu hình đã chọn trên development:
+
+``` bash
+PART=official OUT=<thư mục kết quả official> STEPS="cache official" SPEC_FROM=<q1.json của nghiên cứu thiết kế> \
+  bash scripts/lidds_token_study_run.sh
+```
+
+LID-DS 2019: development, rồi chấm một lần trên 70 % còn lại:
+
+``` bash
 bash scripts/lidds2019_dev_run.sh
 bash scripts/lidds2019_amendment1_run.sh
 systemd-run --unit lidds2019-v2 -p MemoryMax=24G -p OOMPolicy=continue --uid=dat --gid=dat \
@@ -1682,27 +2037,43 @@ Bản chấm trên dataset cho cùng xác suất với bản trên cụm (mục 
 
 #### 12.4.10 Đo chi phí {#12410-đo-chi-phí}
 
+Chi phí của probe trên một worker (microbenchmark syscall, chỉ khi không có lượt chạy), rồi tổng hợp:
+
 ``` bash
-# microbenchmark probe trên một worker, khi không có lượt chạy:
-BENCH=.../syscall_bench LOADER=.../pulse_counter_tokens_loader OBJECT=.../pulse_counter_tokens.bpf.o \
+sudo BENCH=<syscall_bench> LOADER=<build>/pulse_counter_tokens_loader OBJECT=<build>/pulse_counter_tokens.bpf.o \
   OUT=/var/tmp/overhead-ab/<node>.jsonl ROUNDS=5 bash scripts/overhead_ab.sh
-python3 scripts/analysis/overhead_ab.py ...
-# sức chứa map:
-sudo python3 scripts/map_capacity_test.py --build <thư mục build> --out <thư mục kết quả> --levels 50000,100000,200000,300000,400000   # tải từ testbed/bench/gram_stress.c
-# chi phí trên request của ứng dụng:
-python3 scripts/app_overhead_ab.py ...
-# chi phí toàn bộ worker theo mức tải (load-cost-v1):
-LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/load_cost_run.sh all     # config → install → levels → cleanup
-python3 scripts/analysis/load_cost.py ...
+python3 scripts/analysis/overhead_ab.py /var/tmp/overhead-ab/*.jsonl --output <file kết quả>
+```
+
+Sức chứa map của probe (tải từ chương trình thử `testbed/bench/gram_stress.c`):
+
+``` bash
+sudo python3 scripts/map_capacity_test.py --build <thư mục build> --out <thư mục kết quả> --levels 50000,100000,200000,300000,400000
+```
+
+Chi phí trên mỗi request của ứng dụng:
+
+``` bash
+python3 scripts/app_overhead_ab.py --credential <file chứa mật khẩu lab, quyền 600> --output <thư mục kết quả>
+```
+
+Chi phí toàn bộ worker theo mức tải (protocol `load-cost-v1`; các pha config → install → levels → cleanup):
+
+``` bash
+LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/load_cost_run.sh all
 ```
 
 #### 12.4.11 Kiểm số, test và tài liệu {#12411-kiểm-số-test-và-tài-liệu}
 
+Kiểm lại các con số chính từ biên nhận, chạy test, build đồ án và bài báo:
+
 ``` bash
 python3 scripts/audit/headline_numbers.py --markdown docs/AUDIT.md
 uv run --with pytest --with numpy --with scikit-learn --with scipy python -m pytest -q tests
-cd thesis && tectonic main.tex            # đồ án
-cd paper/latex && tectonic paper.tex      # bài báo USENIX Security '27
+cd thesis
+tectonic main.tex
+cd ../paper/latex
+tectonic paper.tex
 ```
 
 ## 13. Pulse trên cụm mới {#13-pulse-trên-cụm-mới}
@@ -1718,7 +2089,7 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
     - Proof token đạt trên cả 3 worker: một token cho mỗi syscall (441.852, 456.188, 455.164 sự kiện, khớp từng cái), đường seccomp đúng, 5 token mẫu đúng.
     - Proof dòng dõi đạt 12/12 kiểm tra trên cả 3 worker (pod thử busybox, `crictl exec`).
 
-3.  **Chuẩn bị node: xong ngày 06/12/2026** (script 13 ở mục 12.2):
+3.  **Chuẩn bị node: xong ngày 06/12/2026** (mục 12.4.1):
 
     - NFS `10.1.16.233:/sentinel-pulse` automount ở `/mnt/sentinel-pulse-archive` trên master và 3 worker;
     - `/opt/sentinel-pulse` (mã nguồn, `venv`, `runtime-venv` với numpy 2.5.2) và resolver chạy trên 3 worker; cả 3 worker thấy đủ 21/21 workload của hệ thống cuối;
