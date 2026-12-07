@@ -47,8 +47,8 @@ def num(x, digits=2):
 
 
 def when(unix, ms=True):
-    t = datetime.datetime.fromtimestamp(unix, TZ)
-    return t.strftime('%d/%m %H:%M:%S') + (f'.{int(t.microsecond / 1000):03d}' if ms else '') + ' (+07)'
+    t = datetime.datetime.fromtimestamp(round(unix, 3) if ms else unix, TZ)
+    return t.strftime('%d/%m %H:%M:%S') + (f'.{round(t.microsecond / 1000):03d}' if ms else '') + ' (+07)'
 
 
 def ok(flag):
@@ -100,10 +100,11 @@ def thresholds(a):
     models = load(f'{FINAL_FIT}/token/MODELS.json')
     scale = load(f'{FINAL_FIT}/a6-scale.json')
     print(f'Hệ thống cuối, fit pulse-live-burst-fit-1128: {len(models)} workload model')
-    print(f'  {"workload":<58} {"ngưỡng":>7}  top  hệ số workload ồn')
+    print(f'  {"workload (namespace production)":<52} {"ngưỡng":>7}  top  hệ số workload ồn')
     for key, m in models.items():
         s = scale.get(key, 1.0)
-        print(f'  {key:<58} {num(m["threshold"]):>7}  {m["top"]:>3}  {num(s) if s < 1 else "-"}')
+        name = key.removeprefix('production/')
+        print(f'  {name:<52} {num(m["threshold"]):>7}  {m["top"]:>3}  {num(s) if s < 1 else "-"}')
 
 
 def config(a):
