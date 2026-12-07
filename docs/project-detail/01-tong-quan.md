@@ -205,7 +205,7 @@ Lượt cuối có 945 cặp trial: 21 workload × 5 kịch bản × 9 dạng. B
 | **Precision theo tỉ lệ của dataset** | Trên LID-DS, tính với đúng tỉ lệ bản ghi tấn công và normal của tập test. Precision phụ thuộc mạnh vào tỉ lệ tấn công thật (Arp và cộng sự 2022), nên đồ án luôn báo kèm gánh cảnh báo. |
 | **Báo nhầm trên dataset** | Một bản ghi normal có bất kỳ cảnh báo nào. |
 | **Độ trễ** | Ba mốc: (1) từ sự kiện kernel đầu tiên của tấn công tới **cuối cửa sổ báo** đầu tiên; (2) thời gian worker chấm cửa sổ (sau khi cửa sổ đóng); (3) từ sự kiện kernel tới lúc **Alertmanager nhận** cảnh báo. Báo theo p50 và p95. |
-| **Đợt cảnh báo** | Các cửa sổ báo của cùng container cách nhau dưới 15 s, gộp thành một. Bridge gộp với khoảng im 3 s; gánh trong đồ án gộp theo 15 s. |
+| **Đợt cảnh báo** | Các cửa sổ báo của cùng container cách nhau dưới 15 s, gộp thành một. Bridge gộp với khoảng im 3 s; gánh trong đồ án gộp theo 15 s. Cả hai chỉ quyết định cách đếm và lúc đợt kết thúc, không làm chậm cảnh báo đầu tiên. |
 | **Replica-giờ** | Một giờ dữ liệu đã chấm của một container. Worker ghi một dòng `container-window` cho mỗi container mỗi 0,5 s để làm mẫu số. |
 | **Gánh cảnh báo** | Số đợt cảnh báo trên mỗi replica-giờ normal, đo trên đuôi normal. Ngân sách tham chiếu 0,1. Đây là thước đo người trực phải đọc bao nhiêu cảnh báo khi không có tấn công. |
 | **Benign trigger** | Cảnh báo đúng về một sự kiện có thật nhưng hợp lệ (Alahmadi và cộng sự 2022). Binary vô hại và lệnh quản trị bị gắn cờ thuộc dạng này. |
@@ -225,7 +225,7 @@ Lượt cuối có 945 cặp trial: 21 workload × 5 kịch bản × 9 dạng. B
 
 | Khái niệm | Giải thích |
 |---|---|
-| **Bridge** | Dịch vụ trên master. Bám luồng decision trên đĩa local của ba worker qua SSH, gom thành đợt, đẩy vào Alertmanager. Đợt lỗi được giữ trên đĩa và thử lại tới 1 giờ. Có `/metrics` cho Prometheus và trang case ở cổng 9478. |
+| **Bridge** | Dịch vụ trên master. Bám luồng decision trên đĩa local của ba worker qua SSH. Decision báo đầu tiên của một container mở đợt và được đẩy **ngay** vào Alertmanager (route `group_wait` 0 s); các decision sau trong đợt chỉ làm mới cùng cảnh báo, đợt đóng khi container im 3 s. Đợt lỗi được giữ trên đĩa và thử lại tới 1 giờ. Có `/metrics` cho Prometheus và trang case ở cổng 9478. |
 | **Hai mức cảnh báo** | Từ 03/12, sau lượt cuối. Mọi đợt gửi ở mức **info**. Đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước, gửi thêm ở mức **critical**. |
 | **RCA** | Truy nguyên nguyên nhân. Dựng cây bằng chứng process quanh mỗi cảnh báo từ sự kiện Tetragon, để trả lời: process nào đang chạy, nó làm gì, process nào nên điều tra trước. |
 | **Case** | Một hồ sơ điều tra. Mọi cảnh báo của cùng container trong 300 s vào một case. Nếu trong khoảng đó container chạy một binary mới thì mở case tiếp nối. |
