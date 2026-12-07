@@ -58,13 +58,15 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo tự
   - MinIO (2 server, image Chainguard).
 - Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
 
-**Ảnh 12.2 — Pod của AIMS trên ba worker** (cần chụp). Chụp trên master:
+**Ảnh 12.2 — Workload của AIMS trên ba worker** (cần chụp). Chụp trên master:
 
 ```bash
-kubectl -n production get pods -o wide
+kubectl -n production get deploy,statefulset,rollout
+kubectl -n production get cluster.postgresql.cnpg.io,kafka
+kubectl -n production get pods -o custom-columns=NODE:.spec.nodeName --no-headers | sort | uniq -c
 ```
 
-Trên ảnh: mọi pod `Running`; cột `NODE` có cả `worker1`, `worker2`, `worker3`. Đây là các workload mà Pulse giám sát.
+Trên ảnh: mỗi workload một dòng, đều đủ pod (frontend 2/2, waypoint 3/3, 10 Rollout 4/4, các StatefulSet 2/2–3/3, PostgreSQL `Cluster in healthy state`, Kafka `True`); số pod trên `worker1`, `worker2`, `worker3`.
 
 **Ảnh 12.3 — Trang web AIMS** (cần chụp). Mở `http://10.1.16.234:30573/` trên trình duyệt, chụp trang chủ. Trên ảnh: cửa hàng AIMS với danh sách sản phẩm.
 

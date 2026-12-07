@@ -878,7 +878,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 
 Trên ảnh: ứng dụng `aims-production` `Synced` và `Healthy`, cây tài nguyên của AIMS.
 
-### 11.3 Kiểm tra (06/12/2026, 07:45 UTC)
+### 11.3 Kiểm tra (06/12/2026)
 
 Chạy trên master; mọi lệnh chỉ đọc.
 

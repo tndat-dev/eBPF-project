@@ -1,6 +1,6 @@
 # Lệnh chụp ảnh demo
 
-Mọi lệnh để chụp 45 ảnh đã đánh dấu trong PROJECT_DETAIL (**Ảnh 11.n, 12.n, 13.n**), gom theo nơi chạy. Mỗi ảnh ghi: mã ảnh, lệnh, và những gì phải thấy trên ảnh. Ảnh về kết quả và proof dùng `scripts/demo/show.py`: script chỉ đọc biên nhận và dữ liệu, in ra bảng; `python3 scripts/demo/show.py --help` liệt kê các mục. Chụp xong, dán ảnh vào đúng chỗ có cùng mã trong PROJECT_DETAIL.
+Mọi lệnh để chụp 45 ảnh đã đánh dấu trong PROJECT_DETAIL (**Ảnh 11.n, 12.n, 13.n**), gom theo nơi chạy. Mỗi ảnh ghi: mã ảnh, lệnh, và những gì phải thấy trên ảnh. Chụp xong, dán ảnh vào đúng chỗ có cùng mã trong PROJECT_DETAIL.
 
 Thứ tự:
 1. Chuẩn bị (mục 0).
@@ -128,13 +128,15 @@ kubectl get nodes -o wide
 
 Thấy: 4 node `Ready`, IP `.234`–`.237`, `Ubuntu 26.04.1 LTS`, kernel `7.0.0-44-generic`, `containerd://2.2.2`.
 
-### Ảnh 12.2 — Pod của AIMS trên ba worker
+### Ảnh 12.2 — Workload của AIMS trên ba worker
 
 ```bash
-kubectl -n production get pods -o wide
+kubectl -n production get deploy,statefulset,rollout
+kubectl -n production get cluster.postgresql.cnpg.io,kafka
+kubectl -n production get pods -o custom-columns=NODE:.spec.nodeName --no-headers | sort | uniq -c
 ```
 
-Thấy: mọi pod `Running`; cột `NODE` có `worker1`, `worker2`, `worker3`.
+Thấy: mỗi workload một dòng, đều đủ pod (frontend 2/2, waypoint 3/3, 10 Rollout 4/4, các StatefulSet 2/2–3/3, PostgreSQL `Cluster in healthy state`, Kafka `True`); số pod trên `worker1`, `worker2`, `worker3`.
 
 ### Ảnh 13.1 — NFS của Pulse
 
@@ -157,10 +159,13 @@ Thấy: `sentinel-rca-runtime-v1`, `sentinel-rca-fork-v1`, `sentinel-rca-flow-v1
 ### Ảnh 13.6 — Kiểm lượt thu normal trên cụm mới
 
 ```bash
-python3 scripts/demo/show.py capture
+cd ~/eBPF-project/validation-evidence/results-20261207/newcluster-capture-1206
+jq '.Q1_coverage.all_pass' capture-checks.json
+jq '.Q3_regimes.hours' capture-checks.json
+jq '.Q4_routine | {attempted, succeeded}' capture-checks.json
 ```
 
-Thấy: Q1 đạt, 21 workload, 100 % khối 60 s; 3 worker `completed_capture`, 48 segment, 0 lỗi; số giờ 6 chế độ tải so với kế hoạch; 127/142 lệnh vận hành thành công.
+Thấy: Q1 `true`; số giờ của 6 chế độ tải so với kế hoạch; 142 lệnh vận hành, 127 thành công.
 
 ### Ảnh 13.7 — Fit trên cụm mới
 
@@ -177,66 +182,82 @@ Thấy: khi đang chạy, unit `active (running)` và log có `start`, `end ... 
 ### Ảnh 13.8 — Ngưỡng của 21 workload model trong hệ thống cuối
 
 ```bash
-python3 scripts/demo/show.py thresholds
+cd /mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128
+jq -r 'to_entries[] | [.key, .value.threshold] | @tsv' token/MODELS.json | column -t
+jq . a6-scale.json
 ```
 
-Thấy: 21 workload, ngưỡng 14,27–23,13, top 3; 9 workload ồn có hệ số 0,71–0,96.
+Thấy: 21 workload, mỗi cái một ngưỡng (14,27–23,13); hệ số noisy-workload threshold: 9 workload ồn dưới 1 (0,71–0,96), các workload khác 1.
 
 ### Ảnh 13.9 — Cấu hình đã khoá của lượt cuối
 
 ```bash
-python3 scripts/demo/show.py config
+cd ~/eBPF-project/validation-evidence/results-20261201/pulse-live-diurnal-final-1128
+jq '{run_id, seconds, source_commit, model_hash}' CONFIG.json
 ```
 
-Thấy: lượt `pulse-live-diurnal-final-1128`, 180.000 s (50 giờ), commit `da78519…`, mã băm mô hình, tải `diurnal`, 945 cặp tấn công.
+Thấy: lượt `pulse-live-diurnal-final-1128`, 180000 s (50 giờ), commit `da78519…`, mã băm của mô hình.
 
 ### Ảnh 13.22 — Một trial: từ sự kiện kernel tới cảnh báo
 
 ```bash
-python3 scripts/demo/show.py trial
+cd /mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128
+jq '{kernel_event_at, pod_name, binary}' pulse-development-matrix/trials/0001/KERNEL_EVENT.json
+zcat workers/k8s-worker1.local/segments/s00004/decisions.jsonl.gz | grep 24b7eeee | \
+  jq -c 'select(.candidate_alert_preview and .window_end > 1795867192.77) | {window_end, token_score, token_threshold}' | head -n 3
+cd ~/eBPF-project/validation-evidence/results-20261201/pulse-live-diurnal-final-1128
+zcat alert-delivery.json.gz | jq '.trials[0] | {push: .push_kernel_to_recipient_seconds, pull_5s: ."pull-fast_kernel_to_recipient_seconds", pull_30s: ."pull-default_kernel_to_recipient_seconds"}'
 ```
 
-Thấy: sự kiện kernel lúc 18:59:52.771 ngày 28/11; cửa sổ báo đầu tiên đóng lúc 18:59:53.118 (+0,35 s), điểm 41,91 > ngưỡng 17,09; Alertmanager nhận sau 0,53 s theo đường đẩy, so với 5,91 s và 64,80 s theo hai đường kéo.
+Thấy: sự kiện kernel `1795867192.77`; cửa sổ báo đầu tiên đóng lúc `1795867193.118`, tức 0,35 s sau, điểm 41,9 so với ngưỡng 17,09; Alertmanager nhận sau 0,53 s theo đường đẩy (`push`), so với 5,9 s và 64,8 s theo hai đường kéo.
 
 ### Ảnh 13.23 — Kết quả theo kỳ vọng đăng ký (H0)
 
+Ảnh 13.23–13.27 chạy trong cùng một terminal, sau lệnh `cd` này:
+
 ```bash
-python3 scripts/demo/show.py h0
+cd ~/eBPF-project/validation-evidence/results-20261201/pulse-live-diurnal-final-1128
 ```
 
-Thấy: 311/311, control 0/311, precision 311/311, p50/p95 0,24/0,48 s; cả bốn dòng `đạt`.
+```bash
+jq -c '.arms.system.primary | {attack: (.attack | {hits, n}), control: (.control | {hits, n}), precision: (.precision | {hits, n}), p95_s: (.latency_p95 * 100 | round / 100)}' pulse-live-final.json
+jq -r '.arms.system.expectations | to_entries[] | "\(.key)  \(.value)"' pulse-live-final.json
+```
+
+Thấy: `"attack":{"hits":311,"n":311}`, `"control":{"hits":0,"n":311}`, `"precision":{"hits":311,"n":311}`, `"p95_s":0.48`; năm dòng kỳ vọng đều `true`.
 
 ### Ảnh 13.24 — Recall theo tốc độ tấn công
 
 ```bash
-python3 scripts/demo/show.py rates
+jq -r '.arms.system.recall_by_rate | to_entries | sort_by(.key | tonumber)[] | "\(.key)/s  \(.value.hits)/\(.value.n)"' pulse-live-final.json
 ```
 
-Thấy: mọi tốc độ từ 0,1 tới 24 thao tác mỗi giây đều 100 %.
+Thấy: 7 dòng từ `0.1/s  105/105` tới `24/s  104/104`; ở mọi tốc độ, số bắt được bằng số trial.
 
 ### Ảnh 13.25 — Độ trễ tới Alertmanager theo đường
 
 ```bash
-python3 scripts/demo/show.py latency
+zcat alert-delivery.json.gz | jq -r '.summary | {push, "pull-fast", "pull-default"} | to_entries[] | "\(.key)  p50 \(.value.p50 * 100 | round / 100) s  p95 \(.value.p95 * 100 | round / 100) s"'
 ```
 
-Thấy: đẩy p50/p95 0,49/0,75 s; kéo 5 s 5,56/7,85 s; kéo 30 s 59,54/67,92 s.
+Thấy: `push  p50 0.49 s  p95 0.75 s`, `pull-fast  p50 5.56 s  p95 7.85 s`, `pull-default  p50 59.54 s  p95 67.92 s`.
 
 ### Ảnh 13.26 — Gánh cảnh báo trên đuôi normal
 
 ```bash
-python3 scripts/demo/show.py burden
+jq -c '.arms.system.burden | {episodes, replica_hours: (.replica_hours * 10 | round / 10), per_replica_hour: (.value * 100 | round / 100)}' pulse-live-final.json
 ```
 
-Thấy: 297 đợt / 850,2 replica-giờ = 0,35 đợt mỗi replica-giờ.
+Thấy: `{"episodes":297,"replica_hours":850.2,"per_replica_hour":0.35}`.
 
 ### Ảnh 13.27 — RCA: thứ hạng binary tấn công
 
 ```bash
-python3 scripts/demo/show.py rca
+zcat ../rca-rank/rca-rank-pulse-live-diurnal-final-1128.json.gz | jq -c '.top1 | {cases, top1, share: (.share * 1000 | round / 1000)}'
+zcat ../rca-rank/rca-rank-pulse-live-diurnal-final-1128.json.gz | jq '.rows[0]'
 ```
 
-Thấy: 846 case, hạng 1 ở 550 case (65,0 %); trial 0001 hạng 1 trong 11 nghi ngờ, lý do `novel_binary`, `started_in_window`.
+Thấy: `{"cases":846,"top1":550,"share":0.65}`; case của trial 0001: `rank` 1, binary `/tmp/sentinel-runtime-attack-blind`, lý do `novel_binary` và `started_in_window`, 11 nghi phạm.
 
 ### Ảnh 13.28 — Mọi con số khớp biên nhận
 
@@ -276,19 +297,19 @@ Thấy: unit `active (running)`; số container production trên node mà probe 
 ### Ảnh 13.4 — Proof token của probe trên kernel 7.0
 
 ```bash
-cd ~/eBPF-project
-python3 scripts/demo/show.py proof
+uname -r
+jq '.valid, .checks' /home/dat/pulse-tokens-prog-efdf8c9/proof/RESULTS.json
 ```
 
-Thấy: kernel `7.0.0-44-generic`; `valid: True`; mọi kiểm tra ✓.
+Thấy: kernel `7.0.0-44-generic`; `true`; mọi kiểm tra `true`, gồm `one_token_per_syscall`, đường seccomp và 5 token mẫu.
 
 ### Ảnh 13.5 — Proof dòng dõi exec
 
 ```bash
-python3 scripts/demo/show.py lineage
+jq '.valid, .checks' /home/dat/pulse-tokens-prog-efdf8c9/lineage-proof/RESULTS.json
 ```
 
-Thấy: `valid: True`; 12 kiểm tra dòng dõi đều ✓.
+Thấy: `true`; 12 kiểm tra dòng dõi đều `true`.
 
 ## 3. Trình duyệt (qua VPN)
 
@@ -398,11 +419,12 @@ Thấy: `pulse_sys_enter` (raw tracepoint `sys_enter`) và `pulse_seccomp_s…` 
 ### Ảnh 13.13 — Decision báo trên worker (trên worker có trial, ngay sau trial)
 
 ```bash
-cd ~/eBPF-project
-sudo python3 scripts/demo/show.py alerts --run pulse-demo-newcluster-<ngày>
+export RUN=pulse-demo-newcluster-<ngày>
+sudo tail -q -n 2000 /var/lib/sentinel-pulse-live/$RUN/segments/*/decisions.jsonl | \
+  jq -c 'select(.candidate_alert_preview) | {workload_key, window_end, token_score, token_threshold}' | tail -n 5
 ```
 
-Thấy: các cửa sổ 0,5 s vượt ngưỡng của workload đang có trial, kèm điểm và ngưỡng.
+Thấy: các cửa sổ 0,5 s vượt ngưỡng (`token_score` > `token_threshold`) của workload đang có trial.
 
 ### Ảnh 13.14 — Dashboard Grafana, phần đầu (sau trial đầu)
 

@@ -120,7 +120,7 @@ Mỗi khái niệm có nghĩa và lý do cần dùng.
 | **Segment** | Dữ liệu của worker được cắt thành đoạn 30 phút, mỗi đoạn được **niêm phong** bằng SHA-256 khi đóng. |
 | **`decisions.jsonl`, `tokens.jsonl`** | Quyết định của từng cửa sổ (điểm, ngưỡng, có báo hay không, luồng gây báo, tên chương trình), và cửa sổ token để huấn luyện hoặc phân tích lại. |
 | **Pha chọn** | 90 phút đầu của mỗi lượt live, chỉ có tải normal chạy qua mọi chế độ. Trong pha này RCA ghi danh sách binary mà mỗi workload chạy bình thường (**baseline binary**). Hết pha, danh sách bị **đóng băng**: không thêm binary nào nữa. Đóng băng để binary của tấn công chạy sau đó không lọt vào baseline; binary xuất hiện lần đầu sau mốc này được cộng 4 điểm nghi phạm (mục 6.1). Tấn công chỉ bắt đầu sau mốc này 120 s. |
-| **Đuôi normal** | Đoạn cuối lượt live, sau khi campaign xong, chỉ có tải normal. Ở lượt cuối, đuôi dài khoảng 12,8 giờ (30/11 06:35 → 19:23), tức 850,2 replica-giờ. Gánh cảnh báo được đo trên đoạn này. |
+| **Đuôi normal** | Đoạn cuối lượt live, sau khi campaign xong, chỉ có tải normal. Ở lượt cuối, đuôi dài khoảng 12,8 giờ (30/11), tức 850,2 replica-giờ. Gánh cảnh báo được đo trên đoạn này. |
 
 ### 2.5 Tải normal: chế độ tải và diurnal
 

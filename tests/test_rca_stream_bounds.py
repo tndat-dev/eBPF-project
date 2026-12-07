@@ -277,8 +277,27 @@ def test_a_stream_is_kubectl_and_its_own_parser_with_large_pipes(monkeypatch):
     svc.start_stream('n1', 'tetragon-x', 'policy')
     (kubectl, kw), (reader, reader_kw) = seen
     assert kw['pipesize'] == reader_kw['pipesize'] == service.STREAM_PIPE_BYTES == 1024**2
-    assert kubectl[kubectl.index('--namespace')+1] == 'production' and 'PROCESS_KPROBE,PROCESS_TRACEPOINT' in kubectl
+    assert kubectl[kubectl.index('--namespace')+1] == 'production'
     assert reader[1:4] == ['-u', '-m', 'sentinel_pulse.rca.event_reader'] and reader[4] == 'n1'
+
+
+def _event_types(args):
+    return [args[i+1] for i, a in enumerate(args) if a == '--event-types']
+
+
+def test_event_types_are_one_flag_each_because_tetra_rejects_a_comma_list(monkeypatch):
+    # tetra v1.8.0: --event-types PROCESS_EXEC,PROCESS_EXIT is an invalid argument, the stream exits at once (07/12)
+    seen = []
+    monkeypatch.setattr(service.subprocess, 'Popen', lambda args, **kw: seen.append(args) or FakeChild())
+    svc = service.Service.__new__(service.Service)
+    svc.cfg = dict(kubeconfig='/dev/null', runtime_events=True, connect_policy='p', runtime_policies=['a', 'b'])
+    svc.streams = {}; svc.issue = lambda *a, **k: None
+    svc.start_stream('n1', 'tetragon-x', 'policy'); svc.start_stream('n1', 'tetragon-x', 'lifecycle')
+    policy, lifecycle = seen[0], seen[2]
+    assert _event_types(policy) == ['PROCESS_KPROBE', 'PROCESS_TRACEPOINT']
+    assert policy[policy.index('--policy-names')+1] == 'a,b'
+    assert _event_types(lifecycle) == ['PROCESS_EXEC', 'PROCESS_EXIT']
+    assert not any(',' in t for t in _event_types(policy) + _event_types(lifecycle))
 
 
 def test_the_parser_process_gives_the_service_the_rows_of_ingest_event():

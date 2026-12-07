@@ -147,7 +147,7 @@ Mỗi khái niệm có nghĩa và lý do cần dùng.
   **Segment**                             Dữ liệu của worker được cắt thành đoạn 30 phút, mỗi đoạn được **niêm phong** bằng SHA-256 khi đóng.
   **`decisions.jsonl`, `tokens.jsonl`**   Quyết định của từng cửa sổ (điểm, ngưỡng, có báo hay không, luồng gây báo, tên chương trình), và cửa sổ token để huấn luyện hoặc phân tích lại.
   **Pha chọn**                            90 phút đầu của mỗi lượt live, chỉ có tải normal chạy qua mọi chế độ. Trong pha này RCA ghi danh sách binary mà mỗi workload chạy bình thường (**baseline binary**). Hết pha, danh sách bị **đóng băng**: không thêm binary nào nữa. Đóng băng để binary của tấn công chạy sau đó không lọt vào baseline; binary xuất hiện lần đầu sau mốc này được cộng 4 điểm nghi phạm (mục 6.1). Tấn công chỉ bắt đầu sau mốc này 120 s.
-  **Đuôi normal**                         Đoạn cuối lượt live, sau khi campaign xong, chỉ có tải normal. Ở lượt cuối, đuôi dài khoảng 12,8 giờ (30/11 06:35 → 19:23), tức 850,2 replica-giờ. Gánh cảnh báo được đo trên đoạn này.
+  **Đuôi normal**                         Đoạn cuối lượt live, sau khi campaign xong, chỉ có tải normal. Ở lượt cuối, đuôi dài khoảng 12,8 giờ (30/11), tức 850,2 replica-giờ. Gánh cảnh báo được đo trên đoạn này.
 
 ### 2.5 Tải normal: chế độ tải và diurnal {#25-tải-normal-chế-độ-tải-và-diurnal}
 
@@ -539,7 +539,7 @@ Ma trận nhầm lẫn trên official:
 
 ### 9.3 Lượt live cuối `pulse-live-diurnal-final-1128` {#93-lượt-live-cuối-pulse-live-diurnal-final-1128}
 
-- **Thời gian:** 28/11 17:23 → 30/11 19:23, tức 50 giờ (180.000 s).
+- **Thời gian:** 28/11-30/11, tức 50 giờ (180.000 s).
 - **Vì sao 50 giờ:** độ dài tính từ lịch của lượt: 1,5 giờ pha chọn, khoảng 36,4 giờ campaign (945 cặp trial, mỗi cặp khoảng 137--139 s), rồi khoảng 12 giờ đuôi normal không có campaign để đo gánh cảnh báo. 50 giờ cũng phủ hai ngày diurnal (lượt diurnal phải dài ít nhất 24 giờ).
 - **Protocol:** `pulse-live-diurnal-final-v1`.
 - **Cấu hình:** hệ thống cuối, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`, snapshot `runtime-da78519-20261128`; tải diurnal suốt lượt.
@@ -1548,7 +1548,7 @@ kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.pas
 
 Trên ảnh: ứng dụng `aims-production` `Synced` và `Healthy`, cây tài nguyên của AIMS.
 
-### 11.3 Kiểm tra (06/12/2026, 07:45 UTC) {#113-kiểm-tra-06122026-0745-utc}
+### 11.3 Kiểm tra (06/12/2026) {#113-kiểm-tra-06122026}
 
 Chạy trên master; mọi lệnh chỉ đọc.
 
@@ -1860,7 +1860,7 @@ sudo systemd-run --unit=pulse-routine-$RUN --uid=dat --gid=dat \
   --output /mnt/sentinel-pulse-archive/$RUN/ROUTINE.jsonl --seconds 86400 --seed 20261206
 ```
 
-Lượt này chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
+Lượt này chạy 06/12-07/12, diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
 
 **Ảnh 13.6 --- Kiểm lượt thu normal trên cụm mới** (cần chụp). Chụp trong repo (master hoặc host):
 
@@ -1914,7 +1914,7 @@ Trên ảnh: 21 workload, mỗi cái một ngưỡng (14,27--23,13) và top 3; 9
 
 ### 13.6 Đăng ký protocol {#136-đăng-ký-protocol}
 
-Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14, lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
+Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký ngày 28/11, trước khi lượt bắt đầu. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký ngày 06/12, trước khi lượt bắt đầu.
 
 ### 13.7 Lượt live cuối {#137-lượt-live-cuối}
 
@@ -2062,7 +2062,7 @@ Kết quả chép vào thư mục biên nhận của lượt trong `validation-e
 python3 scripts/demo/show.py trial
 ```
 
-Trên ảnh: sự kiện kernel lúc 18:59:52.771 ngày 28/11; cửa sổ báo đầu tiên đóng lúc 18:59:53.118, tức 0,35 s sau, điểm 41,91 so với ngưỡng 17,09; Alertmanager nhận sau 0,53 s theo đường đẩy, so với 5,91 s và 64,80 s theo hai đường kéo.
+Trên ảnh: sự kiện kernel ngày 28/11; cửa sổ báo đầu tiên đóng 0,35 s sau, điểm 41,91 so với ngưỡng 17,09; Alertmanager nhận sau 0,53 s theo đường đẩy, so với 5,91 s và 64,80 s theo hai đường kéo.
 
 **Ảnh 13.23 --- Kết quả theo kỳ vọng đăng ký (H0)** (cần chụp). Tốc độ 6, 12, 24 mỗi giây.
 
@@ -2210,20 +2210,20 @@ Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có b�
     - đã áp bộ phát tải và luật cảnh báo (datasource Infinity); dashboard được tạo khi chạy lượt live;
     - master có `gcc`, `sshpass`, hai venv phân tích (numpy, scipy) và known_hosts của `dat` có 3 worker.
 
-4.  **Huấn luyện lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Protocol `new-cluster-normal-capture-v1` (đăng ký 06/12 14:51 +07, chủ đồ án duyệt) gồm:
+4.  **Huấn luyện lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Protocol `new-cluster-normal-capture-v1` (đăng ký ngày 06/12, chủ đồ án duyệt) gồm:
 
     - **thu normal** `pulse-token-capture-diurnal-newcluster-1206`: 24 giờ, profile diurnal, ghi event Kubernetes, lệnh vận hành định kỳ; không chạy việc nặng nào khác trong lúc thu;
     - **fit** workload model, exec-session model và noisy-workload threshold, tham số đã đăng ký, chỉ trên capture này (80 % đầu để huấn luyện, 20 % cuối để kiểm). Master có 30 GB nên các bước fit chạy lần lượt;
     - **kiểm capture:** đủ 21 workload trong ít nhất 95 % block 60 s; worker chạy hết lượt; số giờ mỗi chế độ tải; số lệnh vận hành.
 
-    **Lượt thu** chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), code `e89ad5a` (snapshot `runtime-e89ad5a-20261206`), diurnal seed 43873. Kết quả kiểm:
+    **Lượt thu** chạy 06/12-07/12, code `e89ad5a` (snapshot `runtime-e89ad5a-20261206`), diurnal seed 43873. Kết quả kiểm:
 
     - **độ phủ:** cả 21 workload có dữ liệu trong 100 % khối 60 s;
     - **worker:** 3 worker chạy đủ 24 giờ, 48 segment mỗi worker, không restart, không lỗi;
     - **chế độ tải (giờ):** night 6,23, steady 6,42, peak 5,46, toolmix 2,65, recovery 2,67, burst 0,56;
     - **lệnh vận hành:** 142 lần thử, 127 thành công; 15 lần lỗi đều ở container không có công cụ đó trong image.
 
-    **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07), exec-session model lúc 20:25; lúc 20:48 bước `session-prog` đang chạy.
+    **Fit** `pulse-fit-newcluster-1207` bắt đầu ngày 07/12: 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model và exec-session model đã huấn luyện xong; bước `session-prog` đang chạy.
 
     Kết quả trên cụm mới là một môi trường thứ hai, không thay số đo trên cụm cũ. Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
 
@@ -2338,4 +2338,4 @@ Chỉ giữ những gì còn hiệu lực.
 
 - **Cụm cũ** (.234--.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 13.13).
 - **Cụm mới** (master .234, worker .235--.237, kernel 7.0) dựng ngày 05--06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 11.2--11.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn).
-- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13.12).
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy 06/12-07/12; sau đó fit mô hình cho cụm mới (Phần II mục 13.12).

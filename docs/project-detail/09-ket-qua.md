@@ -39,7 +39,7 @@ Ma trận nhầm lẫn trên official:
 
 ### 9.3 Lượt live cuối `pulse-live-diurnal-final-1128`
 
-- **Thời gian:** 28/11 17:23 → 30/11 19:23, tức 50 giờ (180.000 s).
+- **Thời gian:** 28/11-30/11, tức 50 giờ (180.000 s).
 - **Vì sao 50 giờ:** độ dài tính từ lịch của lượt: 1,5 giờ pha chọn, khoảng 36,4 giờ campaign (945 cặp trial, mỗi cặp khoảng 137–139 s), rồi khoảng 12 giờ đuôi normal không có campaign để đo gánh cảnh báo. 50 giờ cũng phủ hai ngày diurnal (lượt diurnal phải dài ít nhất 24 giờ).
 - **Protocol:** `pulse-live-diurnal-final-v1`.
 - **Cấu hình:** hệ thống cuối, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`, snapshot `runtime-da78519-20261128`; tải diurnal suốt lượt.

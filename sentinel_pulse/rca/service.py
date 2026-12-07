@@ -256,12 +256,15 @@ class Service:
         if self.cfg.get('runtime_events'):
             # the service keeps production events only; the sensor drops the others before they cost a transfer
             args += ['--namespace', 'production']
+        # one --event-types per type: tetra v1.8.0 rejects a comma list and the stream exits at once (07/12)
         if self.cfg.get('runtime_events') and channel == 'lifecycle':
-            args += ['--event-types', 'PROCESS_EXEC,PROCESS_EXIT']
+            types = ['PROCESS_EXEC', 'PROCESS_EXIT']
         else:
             policies = self.cfg.get('runtime_policies', [self.cfg['connect_policy']])
-            args += ['--policy-names', ','.join(policies), '--event-types',
-                     'PROCESS_KPROBE,PROCESS_TRACEPOINT' if self.cfg.get('runtime_events') else 'PROCESS_KPROBE']
+            args += ['--policy-names', ','.join(policies)]
+            types = ['PROCESS_KPROBE', 'PROCESS_TRACEPOINT'] if self.cfg.get('runtime_events') else ['PROCESS_KPROBE']
+        for event_type in types:
+            args += ['--event-types', event_type]
         child = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             env=dict(os.environ, KUBECONFIG=self.cfg['kubeconfig']), start_new_session=True, pipesize=STREAM_PIPE_BYTES)
         reader = subprocess.Popen([sys.executable, '-u', '-m', 'sentinel_pulse.rca.event_reader', node,
