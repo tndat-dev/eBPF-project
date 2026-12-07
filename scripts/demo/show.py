@@ -16,6 +16,7 @@ Mục (ảnh trong PROJECT_DETAIL):
     burden      13.26 gánh cảnh báo trên đuôi normal
     rca         13.27 thứ hạng binary tấn công trong case RCA
     alerts      13.13 các cửa sổ báo gần nhất của lượt đang chạy (chạy trên worker; --run <tên lượt>)
+    workloads   12.2  workload của AIMS: pod sẵn sàng, phân bố trên worker, có được Pulse giám sát (chạy trên master)
 """
 import argparse
 import datetime
@@ -23,6 +24,7 @@ import glob
 import gzip
 import json
 import os
+import subprocess
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ARCHIVE = '/mnt/sentinel-pulse-archive'
@@ -30,6 +32,7 @@ FINAL_RUN = 'pulse-live-diurnal-final-1128'
 FINAL_FIT = f'{ARCHIVE}/pulse-live-burst-fit-1128'
 RECEIPT = f'{REPO}/validation-evidence/results-20261201/{FINAL_RUN}'
 RCA_RANK = f'{REPO}/validation-evidence/results-20261201/rca-rank/rca-rank-{FINAL_RUN}.json.gz'
+NEW_CAPTURE = f'{ARCHIVE}/pulse-token-capture-diurnal-newcluster-1206/CONFIG.json'
 CAPTURE = f'{REPO}/validation-evidence/results-20261207/newcluster-capture-1206/capture-checks.json'
 PROBE = '/home/dat/pulse-tokens-prog-efdf8c9'
 LIVE = '/var/lib/sentinel-pulse-live'
@@ -214,10 +217,37 @@ def alerts(a):
         print('  (chưa có)')
 
 
+def workloads(a):
+    pods = json.loads(subprocess.check_output(['kubectl', '-n', 'production', 'get', 'pods', '-o', 'json']))['items']
+    watched = set()
+    if os.path.exists(NEW_CAPTURE):                # workload Pulse giám sát: các workload key của lượt thu trên cụm mới
+        watched = {k.split('/', 1)[1].split(':')[0] for k in load(NEW_CAPTURE)['workload_keys']}
+    nodes = sorted({p['spec'].get('nodeName', '-') for p in pods})
+    table = {}
+    for p in pods:
+        owner = (p['metadata'].get('ownerReferences') or [{}])[0]
+        name = owner.get('name', p['metadata']['name'])
+        if owner.get('kind') == 'ReplicaSet':
+            name = name.rsplit('-', 1)[0]
+        ready = any(c['type'] == 'Ready' and c['status'] == 'True' for c in p['status'].get('conditions', []))
+        row = table.setdefault(name, dict(ready=0, total=0, nodes={}))
+        row['total'] += 1; row['ready'] += ready
+        node = p['spec'].get('nodeName', '-'); row['nodes'][node] = row['nodes'].get(node, 0) + 1
+    print(f'Workload trong namespace production, {datetime.datetime.now(TZ).strftime("%d/%m %H:%M")} (+07)')
+    print(f'  {"workload":<34} {"sẵn sàng":>8}  ' + '  '.join(f'{n:>7}' for n in nodes) + '  Pulse')
+    for name in sorted(table, key=lambda n: (n not in watched, n)):
+        row = table[name]
+        cells = '  '.join(f'{row["nodes"].get(n, 0):>7}' for n in nodes)
+        print(f'  {name:<34} {row["ready"]:>3}/{row["total"]:<4}  {cells}  {"✓" if name in watched else ""}')
+    total = sum(r['total'] for r in table.values()); ready = sum(r['ready'] for r in table.values())
+    print(f'Tổng: {len(table)} workload, {ready}/{total} pod sẵn sàng; Pulse giám sát {len(watched & set(table))} workload'
+          f' ({len([k for k in watched])} trong lượt thu trên cụm mới)')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('item', choices=['proof', 'lineage', 'capture', 'thresholds', 'config', 'trial', 'h0', 'rates',
-                                     'latency', 'burden', 'rca', 'alerts'])
+                                     'latency', 'burden', 'rca', 'alerts', 'workloads'])
     ap.add_argument('--trial', default='0001')
     ap.add_argument('--run', default=os.environ.get('RUN'))
     a = ap.parse_args()
