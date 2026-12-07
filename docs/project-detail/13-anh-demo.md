@@ -3,10 +3,13 @@
 Mục này liệt kê các ảnh cần chụp cho buổi demo: chụp gì, bằng lệnh hay địa chỉ nào, lúc nào, và trên ảnh phải thấy gì. Đặt tên file theo mã ảnh, ví dụ `A1-nodes.png`.
 
 **Ba thời điểm chụp:**
-- **Chụp ngay:** nhóm A và B, cùng C1–C2. Cụm, probe và lượt thu normal đã có trên cụm mới.
+- **Chụp ngay:**
+  - nhóm A, B và C1–C2: cụm, probe và lượt thu normal trên cụm mới;
+  - nhóm F: bằng chứng của hệ thống cuối (fit `pulse-live-burst-fit-1128`, lượt cuối `pulse-live-diurnal-final-1128`), đọc từ biên nhận trong repo và dữ liệu của lượt trên NFS.
 - **Sau khi fit xong:** C3 (fit `pulse-fit-newcluster-1207`).
 - **Trong lượt demo:** nhóm D và E. Cảnh báo, dashboard và case RCA chỉ có khi Pulse chạy với mô hình. Lượt demo là một lượt rehearsal ngắn: 2 phút chọn, mỗi loại trial một lần (xem "Lượt demo" ở cuối mục).
-- **Không chụp được:** ảnh của lượt cuối và của exploit thật (mục 9.7). Các lượt đó chạy trên cụm cũ, đã xoá. Kết quả của chúng nằm trong bảng ở mục 9.
+
+**Lượt cuối không chụp lại được trên Grafana, Alertmanager hay trang case RCA.** Prometheus chỉ giữ 24 giờ, còn file case RCA nằm trên master của cụm cũ, đã xoá. Nhóm F thay bằng ảnh terminal của chính các bản ghi đó. Exploit thật (mục 9.7) cũng chạy trên cụm cũ; kết quả nằm ở mục 9.7.
 
 **Không để lộ mật khẩu trên ảnh.** Đặt mật khẩu lab bằng `read -s` trước khi chụp terminal; không chụp lệnh lấy mật khẩu Grafana:
 
@@ -62,6 +65,16 @@ Trên máy cá nhân mở:
 | E6 | Cây bằng chứng RCA cỡ lớn | Lượt demo, sau trial đầu |
 | E7 | Sự kiện Tetragon của trial | Lượt demo, trong lúc trial chạy |
 | E8 | Cảnh báo đường kéo trong Prometheus | Lượt demo |
+| F1 | Cấu hình đã khoá của lượt cuối | Ngay |
+| F2 | 21 workload model và ngưỡng của chúng | Ngay |
+| F3 | Một trial: từ sự kiện kernel tới cảnh báo | Ngay |
+| F4 | Kết quả theo kỳ vọng đăng ký | Ngay |
+| F5 | Recall theo tốc độ tấn công | Ngay |
+| F6 | Độ trễ tới Alertmanager theo đường | Ngay |
+| F7 | Gánh cảnh báo trên đuôi normal | Ngay |
+| F8 | RCA: thứ hạng binary tấn công | Ngay |
+| F9 | Mọi con số khớp biên nhận | Ngay |
+| F10 | Test của code | Ngay |
 
 #### Nhóm A. Cụm và ứng dụng được bảo vệ (mục 12)
 
@@ -205,6 +218,106 @@ kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra getevents -o compac
 Trên ảnh: các sự kiện `process`, `exit` và kprobe của pod đang có trial. Đây là nguồn sự kiện của RCA, không phải của mô hình.
 
 **E8. Cảnh báo đường kéo trong Prometheus:** mở `http://localhost:9090/alerts`, chụp `SentinelPulseAnomalyPull`. Trên ảnh: cùng một cảnh báo đi theo đường kéo, để so với E2.
+
+#### Nhóm F. Bằng chứng của hệ thống cuối (chụp ngay)
+
+Chạy trên master, trong `~/eBPF-project`. Đặt trước ba biến:
+
+```bash
+cd ~/eBPF-project
+R=validation-evidence/results-20261201/pulse-live-diurnal-final-1128
+FIT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128
+T=/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/pulse-development-matrix/trials/0001
+```
+
+**F1. Cấu hình đã khoá của lượt cuối:**
+
+```bash
+jq '{run_id, seconds, source_commit, model_hash, traffic: .traffic_profile.name}' $R/CONFIG.json
+```
+
+Trên ảnh: lượt `pulse-live-diurnal-final-1128`, 180.000 s (50 giờ), commit `da78519…`, mã băm của mô hình, tải `diurnal`.
+
+**F2. 21 workload model và ngưỡng** (mục 5.3):
+
+```bash
+jq -r 'to_entries[] | "\(.key)  threshold \(.value.threshold * 100 | round / 100)  top \(.value.top)"' $FIT/token/MODELS.json
+jq -r 'to_entries[] | select(.value < 1) | "\(.key)  \(.value * 100 | round / 100)"' $FIT/a6-scale.json
+```
+
+Trên ảnh: 21 workload, mỗi cái một ngưỡng (14,27–23,13) và top 3; 9 workload ồn có hệ số noisy-workload threshold 0,71–0,96.
+
+**F3. Một trial: từ sự kiện kernel tới cảnh báo.** Trial 0001: binary tấn công trong pod `catalog-service`, 24 thao tác mỗi giây. Ba lệnh, chụp chung một ảnh:
+
+```bash
+jq '{kernel_event_rfc3339, kernel_event_at, node_name, pod_name, binary}' $T/KERNEL_EVENT.json
+zcat /mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/workers/k8s-worker1.local/segments/s00004/decisions.jsonl.gz | \
+  grep -F 24b7eeee-b536 | \
+  jq -c 'select(.candidate_alert_preview and .window_end > 1795867192 and .window_end < 1795867195) | {workload_key, window_end, token_score, token_threshold, candidate_alert_preview}'
+zcat $R/alert-delivery.json.gz | jq '.trials[] | select(.trial_id == "1:attack") | {trial_id, scenario, rate_per_second, push_kernel_to_recipient_seconds, "pull-fast_kernel_to_recipient_seconds", "pull-default_kernel_to_recipient_seconds"}'
+```
+
+Trên ảnh:
+- sự kiện kernel lúc `1795867192.771`;
+- cửa sổ báo đầu tiên đóng lúc `1795867193.118`, tức 0,35 s sau; điểm 41,9 so với ngưỡng 17,09 của `catalog-service`;
+- Alertmanager nhận cảnh báo 0,53 s sau sự kiện kernel theo đường đẩy, so với 5,9 s và 64,8 s theo hai đường kéo.
+
+**F4. Kết quả theo kỳ vọng đăng ký** (H0, tốc độ 6, 12, 24 mỗi giây; mục 9.3):
+
+```bash
+jq '.arms.system | {attack: "\(.primary.attack.hits)/\(.primary.attack.n)", control: "\(.primary.control.hits)/\(.primary.control.n)", precision: "\(.primary.precision.hits)/\(.primary.precision.n)", latency_p50: .primary.latency_p50, latency_p95: .primary.latency_p95, expectations}' $R/pulse-live-final.json
+```
+
+Trên ảnh: tấn công 311/311, control 0/311, precision 311/311, p50/p95 từ kernel tới cuối cửa sổ báo 0,24/0,48 s; mọi kỳ vọng `true`.
+
+**F5. Recall theo tốc độ tấn công:**
+
+```bash
+jq '.arms.system.recall_by_rate | with_entries(.value |= "\(.hits)/\(.n)")' $R/pulse-live-final.json
+```
+
+Trên ảnh: mọi tốc độ từ 0,1 tới 24 thao tác mỗi giây đều bắt đủ.
+
+**F6. Độ trễ tới Alertmanager theo đường** (mục 6.2, 9.6):
+
+```bash
+zcat $R/alert-delivery.json.gz | jq '.summary | {push: .push | {trials_alerted, p50, p95}, "pull-fast": ."pull-fast" | {trials_alerted, p50, p95}, "pull-default": ."pull-default" | {trials_alerted, p50, p95}}'
+```
+
+Trên ảnh: đường đẩy p50/p95 0,49/0,75 s; đường kéo nhanh 5,6/7,9 s; đường kéo mặc định 59,5/67,9 s. Đây là ảnh thay cho panel độ trễ của Grafana.
+
+**F7. Gánh cảnh báo trên đuôi normal** (mục 9.3):
+
+```bash
+jq '.arms.system.burden | {episodes_per_replica_hour: .value, episodes, replica_hours}' $R/pulse-live-final.json
+```
+
+Trên ảnh: 297 đợt trong 850,2 replica-giờ, tức 0,35 đợt mỗi replica-giờ.
+
+**F8. RCA: thứ hạng binary tấn công** (mục 6.1):
+
+```bash
+zcat validation-evidence/results-20261201/rca-rank/rca-rank-pulse-live-diurnal-final-1128.json.gz | \
+  jq '{cases, top1: .top1.top1, share: .top1.share, first_case: .rows[0]}'
+```
+
+Trên ảnh: 846 case tấn công, binary tấn công đứng hạng 1 ở 550 case (65 %); case của trial 0001 có binary tấn công hạng 1, lý do `novel_binary` và `started_in_window`, 11 nghi ngờ.
+
+**F9. Mọi con số khớp biên nhận:**
+
+```bash
+python3 scripts/audit/headline_numbers.py --markdown /tmp/audit.md
+```
+
+Trên ảnh: dòng `227/227 claims match their receipts`. Mỗi con số trong đồ án được tính lại từ biên nhận.
+
+**F10. Test của code** (trên máy có `uv`, khoảng 4 phút):
+
+```bash
+uv run --with pytest --with numpy --with scikit-learn --with scipy python -m pytest -q tests
+```
+
+Trên ảnh: `375 passed, 7 skipped`.
 
 #### Lượt demo
 
