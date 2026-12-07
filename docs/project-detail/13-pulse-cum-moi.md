@@ -1,6 +1,6 @@
 ## 13. Pulse trên cụm mới
 
-Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có bốn nhóm việc, theo thứ tự; nhóm 1–3 đã xong, nhóm 4 đang chạy.
+Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có bốn nhóm việc, theo thứ tự; nhóm 1–3 đã xong; ở nhóm 4, lượt thu đã xong và đạt cả bốn điều kiện kiểm, fit đang chạy.
 
 1. **Sửa IP và hostname worker trong code: xong ngày 06/12/2026** (chủ đồ án đồng ý). Worker mới là `worker1/2/3` = `.235/.236/.237`; master vẫn là `.234`. Bridge cảnh báo vẫn ở `10.1.16.234:9478`, vì master không đổi. Protocol đã đăng ký giữ nguyên IP cũ: đó là bản ghi của các lượt trên cụm cũ.
 2. **Build và proof probe trên kernel 7.0: xong ngày 06/12/2026.**
@@ -19,6 +19,12 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
    - **fit** workload model, exec-session model và noisy-workload threshold, tham số đã đăng ký, chỉ trên capture này (80 % đầu để học, 20 % cuối để kiểm). Master có 30 GB nên các bước fit chạy lần lượt;
    - **kiểm capture:** đủ 21 workload trong ít nhất 95 % block 60 s; worker chạy hết lượt; số giờ mỗi chế độ tải; số lệnh vận hành.
 
-   **Lượt thu đang chạy** từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), code `e89ad5a` (snapshot `runtime-e89ad5a-20261206`), diurnal seed 43873. Lúc 17:07 (+07): 3 worker chạy, chưa restart lần nào, mỗi worker khoảng 4–5 GB dữ liệu; bộ sinh tải, bộ ghi event Kubernetes và lệnh vận hành định kỳ đều chạy.
+   **Lượt thu** chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), code `e89ad5a` (snapshot `runtime-e89ad5a-20261206`), diurnal seed 43873. Kết quả kiểm:
+   - **độ phủ:** cả 21 workload có dữ liệu trong 100 % khối 60 s;
+   - **worker:** 3 worker chạy đủ 24 giờ, 48 segment mỗi worker, không restart, không lỗi;
+   - **chế độ tải (giờ):** night 6,23, steady 6,42, peak 5,46, toolmix 2,65, recovery 2,67, burst 0,56;
+   - **lệnh vận hành:** 142 lần thử, 127 thành công; 15 lần lỗi đều ở container không có công cụ đó trong image.
+
+   **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để học, 20 % cuối để kiểm, các bước chạy lần lượt.
 
    Kết quả trên cụm mới là một môi trường thứ hai, không thay số đo trên cụm cũ. Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
