@@ -1,0 +1,340 @@
+{
+ "Q1_coverage": {
+  "all_pass": true,
+  "workloads": {
+   "production/aims-frontend:web": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-kafka-dual-role:kafka": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-kafka-entity-operator:topic-operator": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-kafka-entity-operator:user-operator": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-minio-pool-0:minio": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-minio-pool-0:sidecar": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-postgres-cnpg:postgres": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-rabbitmq-server:rabbitmq": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-redis-sentinel-sentinel:aims-redis-sentinel-sentinel": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-redis:aims-redis": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/aims-waypoint:istio-proxy": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/api-gateway:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/auth-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/cart-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/catalog-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/inventory-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/notification-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/order-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/payment-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/search-recommendation-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   },
+   "production/security-telemetry-service:app": {
+    "blocks": 1437,
+    "covered": 1437,
+    "missing": 0,
+    "missing_with_pod_event": 0,
+    "passes": true,
+    "share": 1.0,
+    "share_excluding_restart_blocks": 1.0
+   }
+  }
+ },
+ "Q2_workers": {
+  "worker1": {
+   "completed_seconds": 86400.49813771248,
+   "data_end": 1796630124.3956437,
+   "first_window_end": 1796543725.256,
+   "frames": 172849,
+   "frames_expected": 172801,
+   "gaps_over_2s": 47,
+   "issue_events": {},
+   "largest_gap_seconds": 14.504,
+   "last_window_end": 1796630602.761,
+   "resolver_metadata_events": 5760,
+   "segments": 48,
+   "started_at": 1796543723.897506,
+   "state": "completed_capture",
+   "status_issues": 0
+  },
+  "worker2": {
+   "completed_seconds": 86400.0222299099,
+   "data_end": 1796630127.67611,
+   "first_window_end": 1796543728.77,
+   "frames": 172848,
+   "frames_expected": 172800,
+   "gaps_over_2s": 47,
+   "issue_events": {},
+   "largest_gap_seconds": 14.501,
+   "last_window_end": 1796630641.769,
+   "resolver_metadata_events": 5761,
+   "segments": 48,
+   "started_at": 1796543727.6538801,
+   "state": "completed_capture",
+   "status_issues": 0
+  },
+  "worker3": {
+   "completed_seconds": 86400.02468633652,
+   "data_end": 1796630131.7433507,
+   "first_window_end": 1796543732.738,
+   "frames": 172848,
+   "frames_expected": 172800,
+   "gaps_over_2s": 47,
+   "issue_events": {},
+   "largest_gap_seconds": 16.49,
+   "last_window_end": 1796630698.739,
+   "resolver_metadata_events": 5761,
+   "segments": 48,
+   "started_at": 1796543731.7186644,
+   "state": "completed_capture",
+   "status_issues": 0
+  }
+ },
+ "Q3_regimes": {
+  "hours": {
+   "burst": {
+    "hours": 0.56,
+    "plan": 0.6
+   },
+   "night": {
+    "hours": 6.23,
+    "plan": 5.9
+   },
+   "peak": {
+    "hours": 5.46,
+    "plan": 5.4
+   },
+   "recovery": {
+    "hours": 2.67,
+    "plan": 2.7
+   },
+   "steady": {
+    "hours": 6.42,
+    "plan": 6.5
+   },
+   "toolmix": {
+    "hours": 2.65,
+    "plan": 2.9
+   }
+  },
+  "phases": 19,
+  "phases_not_applied": []
+ },
+ "Q4_routine": {
+  "attempted": 142,
+  "per_command": {
+   "find": {
+    "attempted": 31,
+    "failures": {
+     "istio-proxy: error: Internal error occurred: Internal error occurred: error executi": 1,
+     "minio: error: Internal error occurred: Internal error occurred: error executi": 2,
+     "sidecar: error: Internal error occurred: Internal error occurred: error executi": 2
+    },
+    "succeeded": 26
+   },
+   "grep": {
+    "attempted": 27,
+    "failures": {
+     "istio-proxy: error: Internal error occurred: Internal error occurred: error executi": 1,
+     "minio: error: Internal error occurred: Internal error occurred: error executi": 1,
+     "sidecar: error: Internal error occurred: Internal error occurred: error executi": 1
+    },
+    "succeeded": 24
+   },
+   "sleep": {
+    "attempted": 28,
+    "failures": {
+     "istio-proxy: error: Internal error occurred: Internal error occurred: error executi": 2
+    },
+    "succeeded": 26
+   },
+   "stat": {
+    "attempted": 22,
+    "failures": {
+     "istio-proxy: error: Internal error occurred: Internal error occurred: error executi": 2
+    },
+    "succeeded": 20
+   },
+   "wc": {
+    "attempted": 34,
+    "failures": {
+     "istio-proxy: error: Internal error occurred: Internal error occurred: error executi": 3
+    },
+    "succeeded": 31
+   }
+  },
+  "succeeded": 127
+ },
+ "fit_spans": {
+  "train": [
+   1796543873.7910395,
+   1796612993.7910395
+  ],
+  "validation": [
+   1796612993.7910395,
+   1796630273.7910395
+  ]
+ },
+ "q1_span": [
+  1796543873.7910395,
+  1796630093.7910395
+ ],
+ "run": "pulse-token-capture-diurnal-newcluster-1206",
+ "span": [
+  1796543873.7910395,
+  1796630273.7910395
+ ]
+}
