@@ -1,6 +1,6 @@
 ## 13. Chạy Pulse và lấy kết quả
 
-Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới ở 13.12; dữ liệu và bản sao lưu ở 13.13.
+Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới ở 13.12; dữ liệu và bản sao lưu ở 13.13; ảnh chụp cho demo ở 13.14.
 
 Lệnh `kubectl` và các script của Pulse chạy trên master, trong checkout `~/eBPF-project`, trừ khi ghi khác. Repo `eBPF-project` đã clone ở `~/eBPF-project` trên cả 4 node.
 
@@ -102,10 +102,11 @@ python3 scripts/ops/build_pulse_dashboard.py --bridge http://10.1.16.234:9478 > 
 bash testbed/traffic/set_aims_traffic_regime.sh steady
 ```
 
-Kiểm tra: 4 TracingPolicy `enabled`.
+Kiểm tra: các TracingPolicy nằm trong namespace `production` (loại namespaced); 4 policy của Pulse có `STATE` là `enabled`.
 
 ```bash
-kubectl get tracingpolicy
+kubectl -n production get tracingpolicynamespaced
+kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra tracingpolicy list
 ```
 
 ### 13.2 Build và proof probe (mỗi worker)

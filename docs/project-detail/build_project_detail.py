@@ -5,7 +5,7 @@ Cấu trúc và nguồn (docs/project-detail/):
   Mở đầu       00-mo-dau.md
   Phần I       01-tong-quan.md (mục 1-8), 09-ket-qua.md (mục 9-10)
   Phần II      11-dung-cum.md (mục 11: dựng cụm, cài nền tảng, kiểm tra), 12-cum-hien-tai.md (mục 12),
-               13-chay-pulse.md + 13-pulse-cum-moi.md + 13-du-lieu-repo.md (mục 13: chạy Pulse và lấy kết quả)
+               13-chay-pulse.md + 13-pulse-cum-moi.md + 13-du-lieu-repo.md + 13-anh-demo.md (mục 13: chạy Pulse và lấy kết quả)
                Thứ tự do chủ đồ án đặt 07/12: dựng cụm lên đầu Phần II; phần chạy Pulse là một mục riêng ở cuối.
                Mục 11 và 13 viết tay theo từng bước (lệnh dễ đọc, mỗi dòng một lệnh, có bước kiểm tra), tương đương
                docs/CLUSTER_REBUILD_COMMANDS.md và testbed/cluster-restore/*.sh; hai nguồn này giữ bản đầy đủ (log, sự cố,
@@ -83,7 +83,7 @@ def main():
     part1 = "# Phần I. Tổng quan\n\n" + read("01-tong-quan.md") + "\n" + read("09-ket-qua.md")
     part2 = "# Phần II. Cụm, lệnh và dữ liệu\n\n" + "\n".join(
         read(f) for f in ("11-dung-cum.md", "12-cum-hien-tai.md", "13-chay-pulse.md", "13-pulse-cum-moi.md",
-                          "13-du-lieu-repo.md"))
+                          "13-du-lieu-repo.md", "13-anh-demo.md"))
     part3 = read("30-trang-thai.md")
     doc = [to_markdown(plain_links(no_ci(p))) for p in (intro, add_figures(part1), part2, part3)]
     OUT_MD.write_text("\n\n".join(d.rstrip() + "\n" for d in doc))
