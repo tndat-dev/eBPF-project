@@ -8,10 +8,9 @@ Hệ thống cuối, kết quả cuối, cụm hiện tại và các lệnh đ�
   - kiến trúc và mô hình, chi tiết tới công thức;
   - kết quả và giới hạn của hệ thống cuối.
 - **Phần II. Cụm, lệnh và dữ liệu:**
+  - dựng cụm và cài nền tảng, có bước kiểm tra;
   - cụm hiện tại và các công nghệ chạy AIMS;
-  - các lệnh, theo thứ tự: dựng cụm → cài từng công nghệ → kiểm tra → chạy Pulse → lấy kết quả;
-  - Pulse trên cụm mới;
-  - dữ liệu và bản sao lưu.
+  - chạy Pulse và lấy kết quả: build probe, thu normal, huấn luyện, lượt live, phân tích, Pulse trên cụm mới, dữ liệu và bản sao lưu.
 - **Phần III. Trạng thái và các quyết định đang áp dụng.**
 
 **Hệ thống cuối** gồm ba phần, gọi theo tên dùng trong suốt tài liệu:

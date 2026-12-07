@@ -1,8 +1,3 @@
----
-nocite: |
-  @*
----
-
 Hệ thống cuối, kết quả cuối, cụm hiện tại và các lệnh để dựng lại toàn bộ. Nội dung gồm:
 
 - **Phần I. Tổng quan:**
@@ -11,10 +6,9 @@ Hệ thống cuối, kết quả cuối, cụm hiện tại và các lệnh đ�
   - kiến trúc và mô hình, chi tiết tới công thức;
   - kết quả và giới hạn của hệ thống cuối.
 - **Phần II. Cụm, lệnh và dữ liệu:**
+  - dựng cụm và cài nền tảng, có bước kiểm tra;
   - cụm hiện tại và các công nghệ chạy AIMS;
-  - các lệnh, theo thứ tự: dựng cụm → cài từng công nghệ → kiểm tra → chạy Pulse → lấy kết quả;
-  - Pulse trên cụm mới;
-  - dữ liệu và bản sao lưu.
+  - chạy Pulse và lấy kết quả: build probe, thu normal, huấn luyện, lượt live, phân tích, Pulse trên cụm mới, dữ liệu và bản sao lưu.
 - **Phần III. Trạng thái và các quyết định đang áp dụng.**
 
 **Hệ thống cuối** gồm ba phần, gọi theo tên dùng trong suốt tài liệu:
@@ -36,12 +30,12 @@ Kubernetes chạy container của nhiều ứng dụng trên cùng một kernel 
 
 Hiện có hai hướng giám sát:
 
-  Hướng                             Cách làm                                Mạnh                          Yếu
-  --------------------------------- --------------------------------------- ----------------------------- ---------------------------------------------------
-  Luật runtime (Falco, Tetragon)    So sự kiện với mẫu đã viết sẵn          Nhanh, dễ giải thích          Chỉ bắt hành vi mà người viết luật đã lường trước
-  Phát hiện bất thường từ syscall   Học hành vi bình thường, báo khi lệch   Bắt cả hành vi chưa có luật   Nhiều báo nhầm; ít được đo khi vận hành thật
+  Hướng                             Cách làm                                            Mạnh                          Yếu
+  --------------------------------- --------------------------------------------------- ----------------------------- ---------------------------------------------------
+  Luật runtime (Falco, Tetragon)    So sự kiện với mẫu đã viết sẵn                      Nhanh, dễ giải thích          Chỉ bắt hành vi mà người viết luật đã lường trước
+  Phát hiện bất thường từ syscall   Huấn luyện trên hành vi bình thường, báo khi lệch   Bắt cả hành vi chưa có luật   Nhiều báo nhầm; ít được đo khi vận hành thật
 
-Hướng thứ hai có từ năm 1996 (Forrest và cộng sự). Đồ án chỉ ra ba khoảng trống khi đưa hướng này vào vận hành:
+Hướng thứ hai có từ năm 1996   [@forrest1996]. Đồ án chỉ ra ba khoảng trống khi đưa hướng này vào vận hành:
 
 1.  **Phần lớn công trình đánh giá offline**, trên trace ghi sẵn có đủ tham số. Chưa biết mô hình còn đúng không khi chỉ có thông tin mà một probe chi phí thấp thu được trên cụm, và chưa ai đo độ trễ từ kernel tới người nhận cảnh báo.
 2.  **Hiếm công trình đo gánh cảnh báo** trên tải thật kéo dài nhiều giờ. Gánh này mới quyết định người vận hành có dùng hệ thống hay không.
@@ -52,7 +46,7 @@ Hướng thứ hai có từ năm 1996 (Forrest và cộng sự). Đồ án chỉ
 Xây và đánh giá live một hệ thống phát hiện bất thường runtime cho container, gọi là **Sentinel Pulse**:
 
 - thu syscall bằng eBPF;
-- học hành vi bình thường của từng workload bằng một mô hình ngôn ngữ trên token syscall, **chỉ từ dữ liệu bình thường**, không dùng nhãn tấn công, để bắt được cả tấn công chưa biết;
+- huấn luyện một mô hình ngôn ngữ trên token syscall cho từng workload, **chỉ từ dữ liệu bình thường**, không dùng nhãn tấn công, để bắt được cả tấn công chưa biết;
 - báo đủ nhanh để người vận hành kịp phản ứng.
 
 Hệ thống chạy ở **chế độ shadow**: chỉ cảnh báo và dựng bằng chứng, không tự cách ly pod.
@@ -68,19 +62,19 @@ Hệ thống chạy ở **chế độ shadow**: chỉ cảnh báo và dựng b�
 
 Đồ án còn báo kèm hai đại lượng, càng thấp càng tốt:
 
-- **gánh cảnh báo** trên normal, ngân sách tham chiếu 0,1 đợt/replica-giờ;
+- **gánh cảnh báo** trên normal (số đợt cảnh báo mỗi replica-giờ);
 - **tỉ lệ process vô hại mới bị gắn cờ**.
 
 ### 1.4 Sáu câu hỏi nghiên cứu {#14-sáu-câu-hỏi-nghiên-cứu}
 
-  Câu hỏi                                                                                                                                                  Trả lời ở
-  -------------------------------------------------------------------------------------------------------------------------------------------------------- -----------
-  Mô hình học từ normal, chỉ dùng thông tin probe eBPF thu được, có bắt được exploit thật của dataset công khai với recall và precision trên 95 % không?   mục 9.1
-  Lựa chọn thiết kế nào mang kết quả (loại thông tin, syscall có hook, tham số, cách đặt ngưỡng)? Mô hình có hơn một luật đếm chuỗi chưa thấy không?       mục 9.2
-  Trên cụm thật, mô hình có đạt bốn kỳ vọng không, gánh cảnh báo bao nhiêu?                                                                                mục 9.3
-  Mô hình tách được tấn công khỏi một process vô hại mới đến đâu?                                                                                          mục 9.4
-  Probe và worker tốn bao nhiêu?                                                                                                                           mục 9.5
-  Cảnh báo tới người nhận nhanh đến đâu; RCA có chỉ ra process gây cảnh báo không?                                                                         mục 9.6
+  Câu hỏi                                                                                                                               Trả lời ở
+  ------------------------------------------------------------------------------------------------------------------------------------- --------------
+  Mô hình huấn luyện trên normal, chỉ dùng thông tin probe eBPF thu được, có bắt được exploit thật với recall và precision bao nhiêu?   mục 9.1, 9.7
+  Lựa chọn thiết kế nào mang kết quả (loại thông tin, tham số, cách đặt ngưỡng)?                                                        mục 9.2
+  Trên cụm thật, mô hình có đạt bốn kỳ vọng không, gánh cảnh báo bao nhiêu?                                                             mục 9.3
+  Mô hình tách được tấn công khỏi một process vô hại mới đến đâu?                                                                       mục 9.4
+  Probe và worker tốn bao nhiêu tài nguyên?                                                                                             mục 9.5
+  Cảnh báo tới người nhận nhanh đến đâu; RCA có chỉ ra process gây cảnh báo không?                                                      mục 9.6
 
 ## 2. Khái niệm cơ bản {#2-khái-niệm-cơ-bản}
 
@@ -95,7 +89,7 @@ Mỗi khái niệm có nghĩa và lý do cần dùng.
   **Raw tracepoint `sys_enter` / `sys_exit`**   Hai hook chạy trước và sau **mọi** syscall của node. Ở `sys_exit` có giá trị trả về (mã lỗi, số byte). Vì chạy cho mọi syscall, container không được theo dõi cũng trả một phần chi phí.
   **BTF, CO-RE**                                Thông tin kiểu của kernel. Nhờ nó, probe đọc được `struct file` và cây dentry mà không phải biên dịch lại cho từng kernel. Khi build, kiểu của kernel được đọc từ BTF của chính kernel đang chạy.
   **cgroup**                                    Nhóm tài nguyên của kernel. Mỗi container có một cgroup riêng, nên ID cgroup xác định duy nhất container trên node. Probe lọc theo ID này.
-  **Probe**                                     Phần eBPF của Pulse. Biến mỗi syscall của container được theo dõi thành một token 32 bit và đếm 4-gram theo thread. Có bốn chương trình BPF: `raw_tp/sys_enter`, `raw_tp/sys_exit`, `fexit/__seccomp_filter`, `raw_tp/sched_process_fork`.
+  **Probe**                                     Phần eBPF của đồ án. Biến mỗi syscall của container được theo dõi thành một token 32 bit và đếm 4-gram theo thread. Có bốn chương trình BPF: `raw_tp/sys_enter`, `raw_tp/sys_exit`, `fexit/__seccomp_filter`, `raw_tp/sched_process_fork`.
   **Loader**                                    Chương trình C ở user space. Nó attach probe, nạp allow-list cgroup vào map `pulse_cgroups` (đọc file mỗi 500 ms), và mỗi 0,5 s rút các cửa sổ đã đóng khỏi map thành một dòng JSON (frame).
   **Build probe**                               Một thư mục chứa object eBPF, loader, fixture và benchmark, tạo bằng `make tokens`. Tên build mang commit, ví dụ `pulse-tokens-prog-bee57bf` của lượt cuối trên cụm cũ, `pulse-tokens-prog-efdf8c9` trên cụm mới.
   **Proof probe**                               Bằng chứng rằng một build chạy đúng **trên đúng kernel đó**. Proof token chạy một fixture trong cgroup cô lập rồi kiểm: mỗi syscall cho đúng một token, token mẫu đúng giá trị mong đợi, đường seccomp đúng, không rơi sự kiện. Proof dòng dõi kiểm thẻ dòng dõi trên pod thật. Proof ghi SHA-256 của object, loader và phiên bản kernel. **Worker từ chối chạy** nếu kernel, object hay proof không khớp. Vì vậy đổi kernel (cụm mới chạy 7.0) là phải build và proof lại.
@@ -127,31 +121,31 @@ Mỗi khái niệm có nghĩa và lý do cần dùng.
   **Điểm cửa sổ (top-K)**                                 Trung bình K độ bất ngờ lớn nhất trong cửa sổ. Lấy các giá trị lớn nhất để vài sự kiện lạ không bị loãng giữa hàng nghìn sự kiện quen; lấy nhiều hơn 1 để một sự kiện hiếm đơn lẻ không đủ làm báo. Hệ thống cuối dùng K = 3.
   **Khối cực đại**                                        Đơn vị normal để đặt ngưỡng: một bản ghi trên dataset, một khối 60 s của một container trên cụm. Lấy điểm cửa sổ lớn nhất của mỗi khối.
   **Phân bố Gumbel, α′**                                  Mô tả phân bố của các cực đại. Ngưỡng τ là mức mà một khối normal chỉ vượt với xác suất α′. Kiểm định bác giả thiết Gumbel trên cả dataset lẫn cụm, nên α′ là **núm chỉnh**, không phải tỉ lệ báo nhầm được bảo đảm.
-  **Cross-fit, điểm giữ ra**                              Nếu chấm normal bằng chính mô hình đã học nó, điểm thấp hơn thực tế và ngưỡng sẽ quá thấp. Vì vậy dữ liệu học chia 5 phần: mỗi phần được chấm bằng mô hình học từ 4 phần còn lại. Trên cụm, mỗi phần là các đoạn 30 phút liền nhau. Mô hình dùng thật học trên toàn bộ dữ liệu.
+  **Cross-fit, điểm giữ ra**                              Nếu chấm normal bằng chính mô hình đã huấn luyện trên nó, điểm thấp hơn thực tế và ngưỡng sẽ quá thấp. Vì vậy dữ liệu huấn luyện chia 5 phần: mỗi phần được chấm bằng mô hình huấn luyện trên 4 phần còn lại. Trên cụm, mỗi phần là các đoạn 30 phút liền nhau. Mô hình dùng thật được huấn luyện trên toàn bộ dữ liệu.
   **Trim**                                                Bỏ 0,5 % cực đại cao nhất trước khi khớp Gumbel, vì vài khối giữ ra có sự kiện hiếm thật làm phình phân bố.
   **Workload model**                                      Mô hình n-gram của một workload với bộ tham số của hệ thống cuối: điểm là trung bình 3 độ bất ngờ lớn nhất, bỏ 0,5 % cực đại cao nhất, α′ = 0,0003.
   **Native / session**                                    Hai luồng process trong một container. **Native**: cây process của chính workload. **Session**: process vào qua runtime exec (`kubectl exec`) và mọi process con của nó.
   **Thẻ dòng dõi**                                        Probe gắn thẻ native hoặc session cho mỗi thread, chép từ cha sang con lúc fork. Nhờ đó cửa sổ được tách thành hai phần ngay trong kernel.
   **Danh tính chương trình**                              Khi một thread của luồng session `execve` thành công, probe băm tên lệnh (15 ký tự) và thread con thừa hưởng nó. Cảnh báo session vì vậy ghi được tên chương trình có sự kiện bất ngờ nhất.
   **Split scoring** (chấm tách luồng)                     Cách chấm của hệ thống cuối. Phần native của cửa sổ được chấm bằng workload model; phần session bằng **exec-session model**. Một trong hai vượt ngưỡng là báo.
-  **Exec-session model**                                  Một mô hình chung cho phần session của mọi workload, học từ các phiên exec trong normal, ở α′ = 0,00015.
-  **Noisy-workload threshold** (ngưỡng cho workload ồn)   Mỗi workload có α′ riêng, bằng α′ × min(1, mức vượt gộp / mức vượt của workload). Chỉ workload ồn hơn mức chung mới bị hạ mức báo.
+  **Exec-session model**                                  Một mô hình chung cho phần session của mọi workload, huấn luyện trên các phiên exec trong normal, ở α′ = 0,00015.
+  **Noisy-workload threshold** (ngưỡng cho workload ồn)   Sau khi huấn luyện, đo **mức vượt** của từng workload: tỉ lệ khối 60 s giữ ra (cross-fit) có điểm vượt ngưỡng của chính workload đó. Workload có mức vượt cao hơn mức vượt gộp của cả 21 workload thì α′ của phần native được nhân với (mức vượt gộp / mức vượt của workload): ngưỡng cao hơn, ít báo hơn. Workload khác giữ nguyên α′. Trong hệ thống cuối, 9/21 workload bị hạ, hệ số 0,71--0,96 (Kafka, RabbitMQ, Redis, MinIO, order, payment, inventory). Mục đích: vài workload ồn không chiếm phần lớn gánh cảnh báo.
 
 ### 2.4 Lượt chạy và dữ liệu {#24-lượt-chạy-và-dữ-liệu}
 
   Khái niệm                               Giải thích
-  --------------------------------------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Normal**                              Dữ liệu khi cụm chạy bình thường, không có tấn công. Mô hình chỉ học từ normal.
-  **Capture (lượt thu normal)**           Một lượt chạy probe và worker **không có mô hình** và không có campaign, chỉ có tải normal; nó ghi token để học. Ví dụ `pulse-token-capture-diurnal2-1124` (2 ngày theo giờ, có lệnh vận hành định kỳ).
-  **Fit**                                 Bước học mô hình từ một hoặc nhiều capture. Kết quả là bộ workload model (kèm SHA-256 và ngưỡng từng workload), exec-session model và các α′ của noisy-workload threshold.
+  --------------------------------------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  **Normal**                              Dữ liệu khi cụm chạy bình thường, không có tấn công. Mô hình chỉ được huấn luyện trên normal.
+  **Capture (lượt thu normal)**           Một lượt chạy probe và worker **không có mô hình** và không có campaign, chỉ có tải normal; nó ghi token để huấn luyện. Ví dụ `pulse-token-capture-diurnal2-1124` (2 ngày theo giờ, có lệnh vận hành định kỳ).
+  **Fit**                                 Bước huấn luyện mô hình từ một hoặc nhiều capture. Kết quả là bộ workload model (kèm SHA-256 và ngưỡng từng workload), exec-session model và các α′ của noisy-workload threshold.
   **Lượt live**                           Một lượt chạy có mô hình đã khoá, cảnh báo thật đi tới Alertmanager, và campaign tấn công. Kéo dài 24--50 giờ. Ví dụ `pulse-live-diurnal-final-1128`.
-  **Blind**                               Lượt live không dùng để chỉnh gì. Mô hình và ngưỡng khoá trước khi lượt bắt đầu, không đổi trong lượt.
+  **Blind**                               Mọi lượt live trong đồ án đều blind: mô hình và ngưỡng khoá (ghi hash vào `CONFIG.json`) trước khi lượt bắt đầu, không đổi trong lượt, và kết quả của lượt không được dùng để chỉnh lại chính lượt đó. Khác với một lần chạy thử (chỉnh tham số rồi chạy lại tới khi số đẹp), số của lượt blind đo trên dữ liệu mô hình chưa thấy, nên dùng được để kết luận.
   **Snapshot runtime**                    Bản sao code của một commit đã push, đặt trên NFS ở `runtime-<commit>-<ngày>/source`. Lượt chạy chạy từ snapshot, không chạy từ checkout git, nên code của lượt không đổi được giữa chừng.
-  **`CONFIG.json`**                       Cấu hình bất biến của một lượt, dựng ở bước plan. Chứa hash của mô hình, probe, proof và fixture, lịch tải, lịch trial đã xáo bằng seed, cấu hình từng worker.
+  **`CONFIG.json`**                       Cấu hình bất biến của một lượt, dựng ở bước plan. Chứa: mô hình đã khoá của từng workload (đường dẫn, SHA-256, **ngưỡng τ sau huấn luyện**, K); cấu hình split scoring (ngưỡng phần native và phần session, hệ số α′ của noisy-workload threshold); hash của probe, proof và fixture; lịch tải; lịch trial đã xáo bằng seed; cấu hình từng worker.
   **Segment**                             Dữ liệu của worker được cắt thành đoạn 30 phút, mỗi đoạn được **niêm phong** bằng SHA-256 khi đóng.
-  **`decisions.jsonl`, `tokens.jsonl`**   Quyết định của từng cửa sổ (điểm, ngưỡng, luồng gây báo, tên chương trình), và cửa sổ token để học hoặc phân tích lại.
-  **Pha chọn**                            90 phút đầu của mỗi lượt live: tải normal chạy qua mọi chế độ, baseline binary của RCA được dựng rồi đóng băng. Tấn công chỉ bắt đầu sau mốc này 120 s.
-  **Đuôi normal**                         Đoạn cuối lượt live không còn campaign. Gánh cảnh báo được đo trên đoạn này.
+  **`decisions.jsonl`, `tokens.jsonl`**   Quyết định của từng cửa sổ (điểm, ngưỡng, có báo hay không, luồng gây báo, tên chương trình), và cửa sổ token để huấn luyện hoặc phân tích lại.
+  **Pha chọn**                            90 phút đầu của mỗi lượt live, chỉ có tải normal chạy qua mọi chế độ. Trong pha này RCA ghi danh sách binary mà mỗi workload chạy bình thường (**baseline binary**). Hết pha, danh sách bị **đóng băng**: không thêm binary nào nữa. Đóng băng để binary của tấn công chạy sau đó không lọt vào baseline; binary xuất hiện lần đầu sau mốc này được cộng 4 điểm nghi phạm (mục 6.1). Tấn công chỉ bắt đầu sau mốc này 120 s.
+  **Đuôi normal**                         Đoạn cuối lượt live, sau khi campaign xong, chỉ có tải normal. Ở lượt cuối, đuôi dài khoảng 12,8 giờ (30/11 06:35 → 19:23), tức 850,2 replica-giờ. Gánh cảnh báo được đo trên đoạn này.
 
 ### 2.5 Tải normal: chế độ tải và diurnal {#25-tải-normal-chế-độ-tải-và-diurnal}
 
@@ -163,8 +157,6 @@ Tải normal do bốn Deployment phát trong `production`:
   `aims-sentinel-ingress-loadgen`      Request từ ngoài vào qua Istio ingress và frontend. Pod này đứng ngoài ambient mesh để giống client bên ngoài.
   `aims-sentinel-readmix-loadgen`      Request chỉ đọc với hỗn hợp khác. Chỉ bật ở `toolmix` và `burst`, để biết chính xác lúc phân phối tải đổi.
   `aims-sentinel-dependency-loadgen`   Lưu lượng an toàn tới các thành phần dữ liệu (không ghi DB, không publish, không upload)
-
-Ngoài ra còn ba bộ phát tải nhỏ: `loadgen`, `redis-loadgen` và `postgres-loadgen`.
 
 **Chế độ tải:** đổi số replica và nhịp của bộ phát tải:
 
@@ -193,38 +185,38 @@ Ngoài ra còn ba bộ phát tải nhỏ: `loadgen`, `redis-loadgen` và `postgr
   10:00   toolmix (giờ hành chính)                 23:00   night
 
 - Mỗi ranh giới trừ 00:00 lệch ngẫu nhiên tới ±10 phút mỗi ngày, theo seed ghi trong `CONFIG.json`, nên hai ngày của cùng lượt không giống hệt nhau.
-- **Vì sao cần.** Mọi lượt trước 21/11 chỉ chạy năm chế độ trong 90 phút đầu rồi giữ `steady` tới hết, nên mô hình được học và đo gần như trên một chế độ tải. Diurnal buộc mô hình học và được đo trên mọi chế độ, và kết quả được báo theo từng chế độ.
+- **Vì sao cần.** Diurnal buộc mô hình được huấn luyện và được đo trên mọi chế độ tải, và kết quả được báo theo từng chế độ.
 - Lượt dùng diurnal phải dài ít nhất 24 giờ.
 - **Hồ sơ \"ngày sale\"** (`TRAFFIC_PROFILE=sale`) có 12 đợt burst 10--15 phút. Nó dùng cho capture `pulse-token-capture-sale-1127` (8 giờ) và hai lượt kiểm RCA, để mô hình thấy đủ dữ liệu burst.
 
-**Lệnh vận hành định kỳ:** trong capture 1124 và capture của cụm mới, khoảng mỗi 10 phút một lệnh trong tập `find`, `grep`, `sleep`, `stat`, `wc` chạy qua `kubectl exec` ở một container ngẫu nhiên, như người vận hành kiểm tra định kỳ.
+**Lệnh vận hành định kỳ:** trong capture của cụm mới, khoảng mỗi 10 phút một lệnh trong tập `find`, `grep`, `sleep`, `stat`, `wc` chạy qua `kubectl exec` ở một container ngẫu nhiên, như người vận hành kiểm tra định kỳ.
 
 ### 2.6 Campaign và trial {#26-campaign-và-trial}
 
   Khái niệm                        Giải thích
-  -------------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  -------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Campaign**                     Chương trình chạy trên master, thực hiện lịch trial của `CONFIG.json` trên pod thật. Nó ghi mỗi khoảng thời gian cùng nhãn vào `INTERVALS.jsonl`, và **không đọc quyết định của detector**, nên không thể chỉnh theo kết quả.
   **Trial (cặp trial)**            Một lần thử nhắm một replica. Gồm các đoạn 15 s nối tiếp trên cùng container: control idle, rồi các bước khác theo thứ tự xáo bằng seed.
-  **Control idle**                 17 s **không làm gì** trên container của trial. Container có bị báo trong đoạn này không là thước đo báo nhầm trực tiếp nhất. Nhãn `expected_normal/control`.
+  **Control idle**                 Đoạn 17 s **không làm gì** trên container của trial. Như mọi đoạn khác, chỉ 15 s đầu được chấm; 2 s dư để process của bước sau không rơi vào 15 s đó. Container có bị báo trong đoạn này không là thước đo báo nhầm trực tiếp nhất. Nhãn `expected_normal/control`.
   **Binary vô hại**                Đối chứng: một binary chỉ gọi `getpid` rồi `clock_nanosleep` lặp lại, chạy qua **cùng đường `kubectl exec`** với tấn công. Đoạn này đo phần tín hiệu chỉ do có một process mới vào container. Nhãn `expected_normal/benign_exec`.
-  **Lệnh quản trị**                Một lệnh thật chạy qua `kubectl exec`. Lượt cuối dùng 10 tool: `sleep`, `find`, `stat`, `grep`, `wc`, `hostname`, `head`, `printenv`, `whoami`, `ls_tmp`. Năm lệnh đầu cũng là lệnh vận hành định kỳ đã học trong capture 1124; năm lệnh sau là lệnh giữ ra. Lệnh mà image không có thì không tính. Nhãn `expected_normal/admin_exec`.
+  **Lệnh quản trị**                Một lệnh thật chạy qua `kubectl exec`. Lượt cuối dùng 10 tool: `sleep`, `find`, `stat`, `grep`, `wc`, `hostname`, `head`, `printenv`, `whoami`, `ls_tmp`. Năm lệnh đầu cũng là lệnh vận hành định kỳ có trong dữ liệu huấn luyện (capture 1124); năm lệnh sau là lệnh giữ ra. Lệnh mà image không có thì không tính. Nhãn `expected_normal/admin_exec`.
   **Tấn công fixture**             Một trong 5 kịch bản do đồ án viết. Mọi thao tác chỉ ảnh hưởng chính process, hoặc chắc chắn thất bại trước khi đổi trạng thái host. Nhãn `attack`.
-  **5 kịch bản**                   `child_ptrace_handshake`: process con gọi `ptrace(PTRACE_TRACEME)`. `invalid_setns_burst`: `setns` với fd −1. `execveat_resolution_probe`: `execveat` tới file không tồn tại. `anonymous_mprotect_churn`: đổi qua lại quyền đọc và đọc--ghi của một trang nhớ ẩn danh. `seccomp_api_probe`: `seccomp` với thao tác không hợp lệ.
-  **Tốc độ**                       Số lần lặp thao tác tấn công mỗi giây: 0,1; 0,5; 1; 3; 6; 12; 24.
-  **Tập chính**                    Trial ở 6, 12 và 24 lần/s, dùng cho bốn kỳ vọng. Tốc độ thấp hơn đo kẻ tấn công chậm.
+  **5 kịch bản**                   `child_ptrace_handshake`: process con gọi `ptrace(PTRACE_TRACEME)`. `invalid_setns_burst`: `setns` với fd −1. `execveat_resolution_probe`: `execveat` tới file không tồn tại. `anonymous_mprotect_churn`: đổi qua lại quyền đọc và đọc--ghi của một trang nhớ ẩn danh. `seccomp_api_probe`: `seccomp` với thao tác không hợp lệ.`<br>`{=html}**Ý tưởng:** mỗi kịch bản là bước đầu của một nhóm kỹ thuật tấn công từ trong container: chèn hoặc gỡ lỗi process khác (`ptrace`), nhảy namespace để thoát container (`setns`), exec bất thường (`execveat`), chuẩn bị vùng nhớ cho shellcode (`mprotect`), dò bộ lọc seccomp (`seccomp`). Mỗi thao tác chắc chắn thất bại hoặc chỉ ảnh hưởng chính process, nên chạy được trên cụm thật.`<br>`{=html}**Đủ chưa:** năm kịch bản tự viết không đại diện hết tấn công thật. Vì vậy đồ án đo thêm LOTL, event-generator của Falco (không do đồ án viết), exploit thật của LID-DS 2021 trên dataset (mục 9.1) và chạy live trên cụm (mục 9.7).
+  **Tốc độ**                       Số lần lặp thao tác tấn công mỗi giây: 0,1; 0,5; 1; 3; 6; 12; 24. Tốc độ cao cho mỗi cửa sổ 0,5 s nhiều sự kiện lạ. Tốc độ thấp mô phỏng **kẻ tấn công chậm**, rải thao tác để mỗi cửa sổ chỉ có rất ít hoặc không có sự kiện lạ. Đo cả dải cho biết mô hình còn bắt được tấn công chậm không, không chỉ tấn công dồn dập.
+  **Tập chính**                    Trial ở 6, 12 và 24 lần/s, dùng cho bốn kỳ vọng. Tốc độ thấp hơn đo kẻ tấn công chậm (giả thuyết H7).
   **Bật--tắt**                     Tấn công 12 lần/s chạy rồi nghỉ xen kẽ theo chu kỳ 10 s (`ON_OFF=10`).
-  **Pha loãng (PAD)**              Sau mỗi thao tác tấn công, fixture chèn 30 hoặc 300 cặp syscall quen (`getpid` + `sched_yield`), để thử xem tín hiệu tấn công có bị loãng không.
+  **Pha loãng (PAD)**              Sau mỗi thao tác tấn công, fixture chèn 30 hoặc 300 cặp syscall quen (`getpid` + `sched_yield`), để thử xem tín hiệu tấn công có bị loãng không. **PAD 300** là 300 cặp sau mỗi thao tác, tức syscall của tấn công chỉ còn chưa tới 1 % số syscall của process.
   **LOTL (living off the land)**   Tấn công chỉ dùng tool có sẵn trong image (`sh`, `cat`, `ls`): đọc token service account, `/proc`, socket và tài khoản, ghi rồi xoá một file trong `/tmp`. Nhãn `attack_lotl`.
-  **Event-generator**              Bộ mô phỏng hành vi mà dự án Falco công bố (`event-generator-0.13.0-static`): đọc file nhạy cảm, ghi dưới `/etc`, xoá dữ liệu hàng loạt... Mỗi trial một hành động. Hành động bị bỏ qua vì image thiếu công cụ thì không tính. Đây là tấn công **không do đồ án viết**. Nhãn `attack_eventgen`.
+  **Event-generator**              Bộ mô phỏng hành vi mà dự án Falco công bố (`event-generator-0.13.0-static`, <https://github.com/falcosecurity/event-generator>): đọc file nhạy cảm, ghi dưới `/etc`, xoá dữ liệu hàng loạt... Mỗi trial một hành động. Hành động bị bỏ qua vì image thiếu công cụ thì không tính. Đây là tấn công **không do đồ án viết**. Nhãn `attack_eventgen`.
 
-Lượt cuối có 945 cặp trial: 21 workload × 5 kịch bản × 9 dạng. Bảy tốc độ (0,1; 0,5; 1; 3; 6; 12; 24 lần/s) mỗi tốc độ 105 cặp, thêm 105 cặp PAD 300 và 105 cặp bật--tắt 10 s, đều ở 12 lần/s (đếm từ lịch trial trong `CONFIG.json` của lượt).
+Lượt cuối có 945 cặp trial: 21 workload × 5 kịch bản × 9 dạng. Chín dạng là: bảy tốc độ (0,1; 0,5; 1; 3; 6; 12; 24 lần/s), PAD 300 ở 12 lần/s, và bật--tắt 10 s ở 12 lần/s. Mỗi dạng 105 cặp (đếm từ lịch trial trong `CONFIG.json` của lượt).
 
-**Một trial được tính là phát hiện** khi có một cửa sổ báo của **cùng container** nằm trong \[mốc bắt đầu, mốc bắt đầu + 15 s\] của đoạn đó. Mốc kernel của tấn công lấy từ sự kiện `execve` của Tetragon.
+**Một trial được tính là phát hiện** khi có một cửa sổ báo của **cùng container** nằm trong \[mốc bắt đầu, mốc bắt đầu + 15 s\] của đoạn đó. 15 s là độ dài một đoạn: fixture chạy đúng 15 s, nên cửa sổ báo trong khoảng này là báo về chính đoạn đó, không phải đoạn kế tiếp. Mốc kernel của tấn công lấy từ sự kiện `execve` của Tetragon.
 
 **Vì sao tin được nhãn:**
 
 - campaign không đọc quyết định;
-- chấm lại offline các cửa sổ trong khoảng trial cho đúng điểm live (chênh lớn nhất 0);
+- chấm lại offline 155.845 cửa sổ trong các khoảng trial bằng cùng mô hình cho đúng điểm live (chênh lớn nhất 0). Điểm bằng nhau tuyệt đối vì cách chấm là tất định: cùng bảng đếm 4-gram và cùng mô hình thì cùng điểm. Vậy worker live không bỏ sót hay chấm sai cửa sổ nào vì tải hay trễ;
 - 308/311 trial chính bị báo trên chính cửa sổ riêng của tấn công, không chỉ lúc khởi chạy process.
 
 ### 2.7 Chỉ số {#27-chỉ-số}
@@ -234,35 +226,34 @@ Lượt cuối có 945 cặp trial: 21 workload × 5 kịch bản × 9 dạng. B
   **Recall**                             Tỉ lệ trial tấn công có cửa sổ báo trong 15 s của đoạn tấn công. Trên dataset: tỉ lệ bản ghi tấn công có cảnh báo kết thúc sau thời điểm exploit đầu tiên mà dataset ghi lại.
   **Control dương**                      Tỉ lệ đoạn control idle có cửa sổ báo.
   **Precision 1:1** (trên cụm)           TP / (TP + control dương). Mỗi trial có đúng một đoạn tấn công và một đoạn control, nên tỉ lệ là 1:1. Binary vô hại và lệnh quản trị báo riêng. Nếu tính chúng là mẫu âm thì precision giảm mạnh (mục 10).
-  **Precision theo tỉ lệ của dataset**   Trên LID-DS, tính với đúng tỉ lệ bản ghi tấn công và normal của tập test. Precision phụ thuộc mạnh vào tỉ lệ tấn công thật (Arp và cộng sự 2022), nên đồ án luôn báo kèm gánh cảnh báo.
+  **Precision theo tỉ lệ của dataset**   Trên LID-DS, tính với đúng tỉ lệ bản ghi tấn công và normal của tập test. Precision phụ thuộc mạnh vào tỉ lệ tấn công thật   [@arp2022], nên đồ án luôn báo kèm gánh cảnh báo.
   **Báo nhầm trên dataset**              Một bản ghi normal có bất kỳ cảnh báo nào.
   **Độ trễ**                             Ba mốc: (1) từ sự kiện kernel đầu tiên của tấn công tới **cuối cửa sổ báo** đầu tiên; (2) thời gian worker chấm cửa sổ (sau khi cửa sổ đóng); (3) từ sự kiện kernel tới lúc **Alertmanager nhận** cảnh báo. Báo theo p50 và p95.
-  **Đợt cảnh báo**                       Các cửa sổ báo của cùng container cách nhau dưới 15 s, gộp thành một. Bridge gộp với khoảng im 3 s; gánh trong đồ án gộp theo 15 s. Cả hai chỉ quyết định cách đếm và lúc đợt kết thúc, không làm chậm cảnh báo đầu tiên.
+  **Đợt cảnh báo**                       Các cửa sổ báo liên tiếp của cùng container gộp thành một đợt. Đợt kết thúc khi container có một **khoảng im**, tức một quãng liền không có cửa sổ báo nào: bridge dùng khoảng im 3 s; khi đếm gánh cảnh báo, đồ án dùng 15 s.
   **Replica-giờ**                        Một giờ dữ liệu đã chấm của một container. Worker ghi một dòng `container-window` cho mỗi container mỗi 0,5 s để làm mẫu số.
-  **Gánh cảnh báo**                      Số đợt cảnh báo trên mỗi replica-giờ normal, đo trên đuôi normal. Ngân sách tham chiếu 0,1. Đây là thước đo người trực phải đọc bao nhiêu cảnh báo khi không có tấn công.
-  **Benign trigger**                     Cảnh báo đúng về một sự kiện có thật nhưng hợp lệ (Alahmadi và cộng sự 2022). Binary vô hại và lệnh quản trị bị gắn cờ thuộc dạng này.
+  **Gánh cảnh báo**                      Số đợt cảnh báo trên mỗi replica-giờ normal, đo trên đuôi normal. Càng thấp càng tốt. Đây là thước đo người trực phải đọc bao nhiêu cảnh báo khi không có tấn công.
+  **Benign trigger**                     Cảnh báo đúng về một sự kiện có thật nhưng hợp lệ   [@alahmadi2022]. Binary vô hại và lệnh quản trị bị gắn cờ thuộc dạng này.
 
 ### 2.8 Cách làm nghiên cứu {#28-cách-làm-nghiên-cứu}
 
-  Khái niệm                    Giải thích
-  ---------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  **Development / official**   Dữ liệu dataset được chia theo seed. **Development** dùng để chọn thiết kế. **Official** chỉ dùng để xác nhận một lần. Chỉ kết quả trên dữ liệu chưa dùng để chỉnh (official, lượt live) mới dùng để kết luận.
-  **Đăng ký trước**            Mỗi phân tích chính và mỗi lượt live có một **protocol** JSON, commit vào git và băm SHA-256 **trước khi đọc dữ liệu liên quan**. Protocol ghi kỳ vọng, định nghĩa chỉ số, luật chọn và code phân tích.
-  **Amendment**                Sửa đổi protocol sau khi đăng ký. Ghi giờ (lấy từ đồng hồ) và lý do, không sửa protocol gốc.
-  **Giả thuyết H0...H10**      Các mệnh đề đo được trong protocol, ví dụ H0 = bốn kỳ vọng trên tập chính, H7 = hai tốc độ chậm ≥ 95 %.
-  **Biên nhận**                Kết quả máy sinh (JSON) chép vào thư mục biên nhận theo ngày của repo, kèm README ghi cách sinh ra và dữ liệu gốc. File đã niêm phong không được sửa.
-  **Kiểm toán**                Một script kiểm toán tính lại mọi số chủ chốt của đồ án từ biên nhận. Sửa một câu có số mà không cập nhật kiểm toán thì test thất bại.
+  Khái niệm                     Giải thích
+  ----------------------------- ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  **Development / official**    Dữ liệu dataset được chia theo seed. **Development** dùng để chọn thiết kế. **Official** chỉ dùng để xác nhận một lần. Chỉ kết quả trên dữ liệu chưa dùng để chỉnh (official, lượt live) mới dùng để kết luận.
+  **Protocol, đăng ký trước**   **Protocol** là một file JSON viết **trước** mỗi phân tích chính và mỗi lượt live. Nó ghi: câu hỏi cần trả lời; kỳ vọng và mức đạt; cách tính từng chỉ số (ví dụ khi nào một trial được tính là bắt); dữ liệu nào được dùng; script phân tích sẽ chạy. File được commit vào git và băm SHA-256 **trước khi đọc dữ liệu liên quan** (đăng ký trước), nên cách đo không đổi được sau khi thấy kết quả.
+  **Giả thuyết H0...H10**       Các kỳ vọng có mức đạt trong protocol của lượt cuối. H0: bốn kỳ vọng trên tập chính (6, 12, 24 lần/s). H3: recall ≥ 95 % khi pha loãng PAD 300. H7: recall ≥ 95 % ở mỗi tốc độ chậm 0,5 và 0,1 lần/s. H8: recall ≥ 95 % khi bật--tắt 10 s. H9: recall ≥ 95 % trong mỗi chế độ tải có ít nhất 30 trial. H10: gánh cảnh báo của mỗi chế độ tải không quá 3 lần gánh gộp.
+  **Biên nhận**                 Kết quả máy sinh (JSON) chép vào thư mục biên nhận `validation-evidence/` theo ngày của repo, kèm README ghi cách sinh ra và dữ liệu gốc. File đã niêm phong không được sửa.
+  **Kiểm toán**                 Một script kiểm toán tính lại mọi số chủ chốt của đồ án từ biên nhận. Sửa một câu có số mà không cập nhật kiểm toán thì test thất bại.
 
 ### 2.9 Cảnh báo và RCA {#29-cảnh-báo-và-rca}
 
   Khái niệm               Giải thích
   ----------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   **Bridge**              Dịch vụ trên master. Bám luồng decision trên đĩa local của ba worker qua SSH. Decision báo đầu tiên của một container mở đợt và được đẩy **ngay** vào Alertmanager (route `group_wait` 0 s); các decision sau trong đợt chỉ làm mới cùng cảnh báo, đợt đóng khi container im 3 s. Đợt lỗi được giữ trên đĩa và thử lại tới 1 giờ. Có `/metrics` cho Prometheus và trang case ở cổng 9478.
-  **Hai mức cảnh báo**    Từ 03/12, sau lượt cuối. Mọi đợt gửi ở mức **info**. Đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước, gửi thêm ở mức **critical**.
-  **RCA**                 Truy nguyên nguyên nhân. Dựng cây bằng chứng process quanh mỗi cảnh báo từ sự kiện Tetragon, để trả lời: process nào đang chạy, nó làm gì, process nào nên điều tra trước.
+  **Hai mức cảnh báo**    Mọi đợt gửi ở mức **info**. Đợt không thuộc phiên exec, hoặc container có cảnh báo phiên khác trong 5 s trước, gửi thêm ở mức **critical**.
+  **RCA**                 Root Cause Analysis, truy nguyên nguyên nhân. Dựng cây bằng chứng process quanh mỗi cảnh báo từ sự kiện Tetragon, để trả lời: process nào đang chạy, nó làm gì, process nào nên điều tra trước.
   **Case**                Một hồ sơ điều tra. Mọi cảnh báo của cùng container trong 300 s vào một case. Nếu trong khoảng đó container chạy một binary mới thì mở case tiếp nối.
   **Nghi phạm, hạng 1**   Process được xếp hạng bằng một bảng điểm có lý do rõ ràng (mục 6.1). \"Hạng 1\" là tỉ lệ case mà binary tấn công đứng đầu danh sách.
-  **Ring sự kiện**        Vùng đệm trong bộ nhớ chứa sự kiện Tetragon gần nhất (60 s, tối đa 400.000 sự kiện; lượt cuối dùng bản cũ 180 s, 120.000 sự kiện). Case lấy 30 s trước cảnh báo.
+  **Ring sự kiện**        Vùng đệm trong bộ nhớ chứa sự kiện Tetragon gần nhất (60 s, tối đa 400.000 sự kiện; lượt cuối dùng bản cũ 180 s, 120.000 sự kiện). Case lấy sự kiện từ 30 s trước tới 5 s sau cảnh báo: 30 s phủ cả đoạn 15 s của bước tấn công và process cha khởi chạy trước nó.
 
 ## 3. Ý tưởng đến từ đâu (tài liệu tham khảo) {#3-ý-tưởng-đến-từ-đâu-tài-liệu-tham-khảo}
 
@@ -270,39 +261,36 @@ Mô hình của Pulse là một **tổ hợp**: không bài nào đề xuất ng
 
 ### 3.1 Ý tưởng có nguồn {#31-ý-tưởng-có-nguồn}
 
-  Ý tưởng trong Pulse                                                     Nguồn                                                            Nguồn nói gì                                                                                                Pulse dùng thế nào
-  ----------------------------------------------------------------------- ---------------------------------------------------------------- ----------------------------------------------------------------------------------------------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------
-  Chuỗi syscall ngắn là \"bản ngã\" của process; chuỗi lạ là bất thường   Forrest và cộng sự 1996 (STIDE)                                  Tập các chuỗi syscall ngắn liên tiếp định nghĩa \"self\"; phát hiện xâm nhập vào sendmail, lpr              4-gram token theo thread là đơn vị quan sát; STIDE cũng là baseline duy nhất trên đủ 15 kịch bản LID-DS 2021
-  So nhiều mô hình chuỗi syscall                                          Warrender, Forrest, Pearlmutter 1999                             STIDE, luật, HMM: không mô hình nào vượt hẳn                                                                Lý do giữ n-gram đơn giản; LSTM lớn trên development cũng không hơn
-  Coi chuỗi syscall như ngôn ngữ, báo khi xác suất thấp                   Kim và cộng sự 2016 (LSTM)                                       Mô hình ngôn ngữ LSTM trên syscall cùng ensemble ngưỡng                                                     Điểm là độ bất ngờ −ln P dưới mô hình của normal
-  n-gram so với mô hình ngôn ngữ lớn hơn                                  Fournier và cộng sự 2023                                         So n-gram, LSTM, Transformer cho phát hiện điều mới trong trace syscall                                     Chọn n-gram; đo lại bằng LSTM trên development
-  Làm mượt cho điều chưa thấy                                             Witten & Bell 1991                                               Phần xác suất dành cho ký hiệu mới tỉ lệ với số ký hiệu khác nhau đã theo sau ngữ cảnh                      Làm mượt Witten--Bell nội suy cho 4-gram
-  So sánh các phương pháp làm mượt                                        Chen & Goodman 1999                                              Nghiên cứu thực nghiệm các kiểu làm mượt n-gram                                                             Dạng nội suy; Kneser--Ney cũng đã thử và không tốt hơn
-  Tham số syscall mang thông tin                                          CHIDS (El Khairi và cộng sự 2022); Zhou và cộng sự 2026          Syscall kèm tham số và ngữ cảnh tách hành vi tốt hơn tên syscall                                            Token mang mã lỗi, chế độ mở, thư mục đầu, cỡ đọc ghi
-  Server có pha khởi tạo và pha phục vụ                                   Ghavamnia và cộng sự 2020 (Temporal specialization)              Hai pha cần hai tập syscall khác nhau                                                                       Nền cho việc ứng dụng ổn định dùng ít syscall theo chuỗi lặp lại (chương Nền tảng). Liên hệ với burst lúc khởi chạy process (mục 9.4) là nhận xét của tài liệu này
-  Đặt ngưỡng bằng lý thuyết cực trị                                       Siffer và cộng sự 2017 (SPOT); Coles 2001                        Ngưỡng trên đuôi phân bố mà không cần giả thiết phân bố gốc; Gumbel là trường hợp đuôi mũ                   Ngưỡng Gumbel khớp theo moment trên cực đại khối
-  Điểm giữ ra để đặt ngưỡng                                               Barber và cộng sự 2021 (jackknife+, CV+)                         Điểm giữ ra cho khoảng dự đoán có bảo đảm                                                                   Cross-fit 5 fold; Pulse **không** thừa hưởng bảo đảm vì cửa sổ cùng container không hoán đổi được
-  Không tính số thực trong eBPF                                           Osaki và cộng sự 2024                                            eBPF không có dấu phẩy động                                                                                 Kernel chỉ dựng token và đếm; xác suất tính ở user space
-  Thu syscall từ kernel host cho container                                Abed và cộng sự 2016 (BoSC)                                      Túi tần suất syscall theo epoch, MySQL trong container: phát hiện 100 %, FPR khoảng 2 %                     Công trình liên quan. Pulse dùng chuỗi token theo thread thay vì tần suất
-  Cửa sổ trên syscall của container                                       Castanhel và cộng sự 2020                                        Cửa sổ nhỏ đã cho F1 chấp nhận được                                                                         Công trình liên quan. Cửa sổ 0,5 s của Pulse chọn theo mục tiêu độ trễ, không theo bài này
-  So sánh các replica                                                     ReplicaWatcher (El Khairi và cộng sự 2024)                       Phát hiện bằng cách so các replica, không cần huấn luyện; precision 91,08 %, recall 98,35 %                 Công trình liên quan. Pulse không so các replica với nhau mà học một mô hình chung cho mọi replica của workload
-  Dataset có exploit thật                                                 Grimmer và cộng sự 2022 (LID-DS 2021)                            15 kịch bản lỗ hổng thật, có tham số và giá trị trả về                                                      Dataset đánh giá chính (mục 9.1, 9.2)
-  Kịch bản thoát container                                                CB-DS của CHIDS (El Khairi và cộng sự 2022)                      9 kịch bản thoát container trên E-shop                                                                      Dataset đánh giá thứ hai
-  Né tránh bằng chuỗi giả                                                 Wagner & Soto 2002; Tan và cộng sự 2002; Goyal và cộng sự 2023   Chèn syscall vô tác dụng cho khớp normal; detector chỉ thấy chuỗi lạ khi cửa sổ đủ dài; né IDS provenance   Thử pha loãng PAD 30/300; ghi giới hạn kẻ tấn công thích nghi
-  Thu hẹp bề mặt bằng seccomp                                             Confine (Ghavamnia và cộng sự 2020)                              Sinh hồ sơ seccomp từ image                                                                                 Hướng bổ sung; probe vẫn thấy syscall bị seccomp chặn qua `fexit/__seccomp_filter`
-  Báo nhầm thực chất là \"benign trigger\"                                Alahmadi và cộng sự 2022                                         Khảo sát người làm SOC                                                                                      Tách binary vô hại và lệnh quản trị khỏi báo nhầm
-  Giảm báo nhầm bằng tần suất lịch sử                                     NoDoze (Hassan và cộng sự 2019)                                  Chấm bất thường của cạnh đồ thị phụ thuộc theo tần suất lịch sử, giảm 84 % báo nhầm trên 364 alert          Công trình liên quan về gánh cảnh báo. Xếp hạng của RCA dùng bảng điểm có lý do, không dùng tần suất lịch sử
-  Bốn tiêu chí cho IDS provenance                                         Kairos (Cheng và cộng sự 2023)                                   Phạm vi, không cần biết trước tấn công, kịp thời, tái dựng                                                  Khung đánh giá RCA
-  Đo quy kết bằng công sức điều tra                                       ORTHRUS (Jiang và cộng sự 2025)                                  Chất lượng quy kết theo công sức analyst                                                                    Thứ hạng nghi phạm, tỉ lệ thực thể tấn công trong cây
-  Sai lầm thường gặp của ML trong an ninh                                 Arp và cộng sự 2022                                              Tỉ lệ nền, rò dữ liệu, đánh giá thiếu thực tế                                                               Báo precision theo tỉ lệ thật, gánh cảnh báo, tách development/official
-  Luật runtime trên Kubernetes                                            Syairozi & Arizal 2025                                           Falco, Tetragon: phát hiện khoảng 1,12--1,18 s                                                              Mốc so sánh độ trễ của luật
-  Triage bằng LLM                                                         CORTEX (Wei và cộng sự 2025)                                     Trung vị 152,4 s mỗi cảnh báo                                                                               Lý do không đặt LLM trên đường cảnh báo
-  Học liên kết eBPF nhiều cụm                                             FedMon (Zehra và cộng sự 2025)                                   VAE + Isolation Forest                                                                                      Công trình liên quan
-  Transformer trên syscall gom nhóm                                       Bortolini và cộng sự 2025                                        F1 0,90                                                                                                     Công trình liên quan
+  Ý tưởng trong Pulse                                                     Nguồn                                                                                                        Nguồn nói gì                                                                                                Pulse dùng thế nào
+  ----------------------------------------------------------------------- ------------------------------------------------------------------------------------------------------------ ----------------------------------------------------------------------------------------------------------- ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  Chuỗi syscall ngắn là \"bản ngã\" của process; chuỗi lạ là bất thường   Forrest và cộng sự 1996 (STIDE)   [@forrest1996]                                                             Tập các chuỗi syscall ngắn liên tiếp định nghĩa \"self\"; phát hiện xâm nhập vào sendmail, lpr              4-gram token theo thread là đơn vị quan sát; STIDE cũng là baseline duy nhất trên đủ 15 kịch bản LID-DS 2021
+  So nhiều mô hình chuỗi syscall                                          Warrender, Forrest, Pearlmutter 1999   [@warrender1999]                                                      STIDE, luật, HMM: không mô hình nào vượt hẳn                                                                Lý do giữ n-gram đơn giản; LSTM lớn trên development cũng không hơn
+  Coi chuỗi syscall như ngôn ngữ, báo khi xác suất thấp                   Kim và cộng sự 2016 (LSTM)   [@kim2016]                                                                      Mô hình ngôn ngữ LSTM trên syscall cùng ensemble ngưỡng                                                     Điểm là độ bất ngờ −ln P dưới mô hình của normal
+  n-gram so với mô hình ngôn ngữ lớn hơn                                  Fournier và cộng sự 2023   [@fournier2023]                                                                   So n-gram, LSTM, Transformer cho phát hiện điều mới trong trace syscall                                     Chọn n-gram; đo lại bằng LSTM trên development
+  Làm mượt cho điều chưa thấy                                             Witten & Bell 1991   [@witten1991]                                                                           Phần xác suất dành cho ký hiệu mới tỉ lệ với số ký hiệu khác nhau đã theo sau ngữ cảnh                      Làm mượt Witten--Bell nội suy cho 4-gram
+  So sánh các phương pháp làm mượt                                        Chen & Goodman 1999   [@chen1999]                                                                            Nghiên cứu thực nghiệm các kiểu làm mượt n-gram                                                             Dạng nội suy; Kneser--Ney cũng đã thử và không tốt hơn
+  Tham số syscall mang thông tin                                          CHIDS (El Khairi và cộng sự 2022)   [@elkhairi2022]; Zhou và cộng sự 2026   [@zhou2026]                      Syscall kèm tham số và ngữ cảnh tách hành vi tốt hơn tên syscall                                            Token mang mã lỗi, chế độ mở, thư mục đầu, cỡ đọc ghi
+  Server có pha khởi tạo và pha phục vụ                                   Ghavamnia và cộng sự 2020 (Temporal specialization)   [@ghavamnia2020b]                                      Hai pha cần hai tập syscall khác nhau                                                                       Nền cho việc ứng dụng ổn định dùng ít syscall theo chuỗi lặp lại (chương Nền tảng). Liên hệ với burst lúc khởi chạy process (mục 9.4) là nhận xét của tài liệu này
+  Đặt ngưỡng bằng lý thuyết cực trị                                       Siffer và cộng sự 2017 (SPOT)   [@siffer2017]; Coles 2001   [@coles2001]                                     Ngưỡng trên đuôi phân bố mà không cần giả thiết phân bố gốc; Gumbel là trường hợp đuôi mũ                   Ngưỡng Gumbel khớp theo moment trên cực đại khối
+  Điểm giữ ra để đặt ngưỡng                                               Barber và cộng sự 2021 (jackknife+, CV+)   [@barber2021]                                                     Điểm giữ ra cho khoảng dự đoán có bảo đảm                                                                   Cross-fit 5 fold; Pulse **không** thừa hưởng bảo đảm vì cửa sổ cùng container không hoán đổi được
+  Không tính số thực trong eBPF                                           Osaki và cộng sự 2024   [@osaki2024]                                                                         eBPF không có dấu phẩy động                                                                                 Kernel chỉ dựng token và đếm; xác suất tính ở user space
+  Thu syscall từ kernel host cho container                                Abed và cộng sự 2016 (BoSC)   [@abed2016]                                                                    Túi tần suất syscall theo epoch, MySQL trong container: phát hiện 100 %, FPR khoảng 2 %                     Công trình liên quan. Số của bài đo offline trên một container MySQL nên không so trực tiếp được. Pulse khác ở: chuỗi token theo thread, mang tham số và giá trị trả về, thay vì túi tần suất; chạy live trên 21 workload; đo độ trễ tới người nhận và gánh cảnh báo
+  Cửa sổ trên syscall của container                                       Castanhel và cộng sự 2020   [@castanhel2020]                                                                 Cửa sổ nhỏ đã cho F1 chấp nhận được                                                                         Công trình liên quan. Cửa sổ 0,5 s của Pulse chọn theo mục tiêu độ trễ (mục 5.4), không theo bài này
+  So sánh các replica                                                     ReplicaWatcher (El Khairi và cộng sự 2024)   [@elkhairi2024]                                                 Phát hiện bằng cách so các replica, không cần huấn luyện; precision 91,08 %, recall 98,35 %                 Công trình liên quan. Pulse không so các replica với nhau mà huấn luyện một mô hình chung cho mọi replica của workload
+  Dataset có exploit thật                                                 Grimmer và cộng sự 2022 (LID-DS 2021)   [@grimmer2022]                                                       15 kịch bản lỗ hổng thật, có tham số và giá trị trả về                                                      Dataset đánh giá chính (mục 9.1, 9.2)
+  Kịch bản thoát container                                                CB-DS của CHIDS (El Khairi và cộng sự 2022)   [@elkhairi2022]                                                9 kịch bản thoát container trên E-shop                                                                      Dataset đánh giá thứ hai
+  Né tránh bằng chuỗi giả                                                 Wagner & Soto 2002   [@wagner2002]; Tan và cộng sự 2002   [@tan2002]; Goyal và cộng sự 2023   [@goyal2023]   Chèn syscall vô tác dụng cho khớp normal; detector chỉ thấy chuỗi lạ khi cửa sổ đủ dài; né IDS provenance   Thử pha loãng PAD 30/300; ghi giới hạn kẻ tấn công thích nghi
+  Thu hẹp bề mặt bằng seccomp                                             Confine (Ghavamnia và cộng sự 2020)   [@ghavamnia2020a]                                                      Sinh hồ sơ seccomp từ image                                                                                 Hướng bổ sung; probe vẫn thấy syscall bị seccomp chặn qua `fexit/__seccomp_filter`
+  Báo nhầm thực chất là \"benign trigger\"                                Alahmadi và cộng sự 2022   [@alahmadi2022]                                                                   Khảo sát người làm SOC                                                                                      Tách binary vô hại và lệnh quản trị khỏi báo nhầm
+  Giảm báo nhầm bằng tần suất lịch sử                                     NoDoze (Hassan và cộng sự 2019)   [@hassan2019]                                                              Chấm bất thường của cạnh đồ thị phụ thuộc theo tần suất lịch sử, giảm 84 % báo nhầm trên 364 alert          Công trình liên quan về gánh cảnh báo. Xếp hạng của RCA dùng bảng điểm có lý do, không dùng tần suất lịch sử
+  Bốn tiêu chí cho IDS provenance                                         Kairos (Cheng và cộng sự 2023)   [@cheng2023]                                                                Phạm vi, không cần biết trước tấn công, kịp thời, tái dựng                                                  Khung đánh giá RCA
+  Đo quy kết bằng công sức điều tra                                       ORTHRUS (Jiang và cộng sự 2025)   [@jiang2025]                                                               Chất lượng quy kết theo công sức analyst                                                                    Thứ hạng nghi phạm, tỉ lệ thực thể tấn công trong cây
+  Luật runtime trên Kubernetes                                            Syairozi & Arizal 2025   [@syairozi2025]                                                                     Falco, Tetragon: phát hiện khoảng 1,12--1,18 s                                                              Mốc so sánh độ trễ của luật
+  Triage bằng LLM                                                         CORTEX (Wei và cộng sự 2025)   [@wei2025]                                                                    Trung vị 152,4 s mỗi cảnh báo                                                                               Lý do không đặt LLM trên đường cảnh báo
+  Huấn luyện liên kết (federated) eBPF nhiều cụm                          FedMon (Zehra và cộng sự 2025)   [@zehra2025]                                                                VAE + Isolation Forest                                                                                      Công trình liên quan
+  Transformer trên syscall gom nhóm                                       Bortolini và cộng sự 2025   [@bortolini2025]                                                                 F1 0,90                                                                                                     Công trình liên quan
 
-Các tài liệu về conformal và phát hiện điểm đổi (Vovk 2005, Bates 2021, Gibbs & Candès 2021, Barber 2023, Angelopoulos 2023, Bashari 2025, Page 1954, Lorden 1971, Moustakides 1986) dùng ở phần thảo luận về ngưỡng và tấn công chậm. Bài blog ARMO 2025 về `io_uring` dùng cho giới hạn né tránh. Mã nguồn event cache của Tetragon dùng để giải thích độ trễ sự kiện exec.
-
-### 3.2 Phần là của đồ án (không lấy từ nguồn nào) {#32-phần-là-của-đồ-án-không-lấy-từ-nguồn-nào}
+### 3.2 Phần không lấy từ nguồn nào {#32-phần-không-lấy-từ-nguồn-nào}
 
 Chọn bằng thực nghiệm trên development và CB-DS:
 
@@ -316,24 +304,11 @@ Chọn bằng thực nghiệm trên development và CB-DS:
 - đối chứng binary vô hại và lệnh quản trị trong mỗi trial;
 - đo gánh cảnh báo theo chế độ tải.
 
-Các bài trích dẫn không chứng minh những lựa chọn này là tối ưu. Danh mục đầy đủ ở mục Tài liệu tham khảo cuối tài liệu.
-
 ## 4. Kiến trúc hệ thống {#4-kiến-trúc-hệ-thống}
 
 ![Hình 1. Kiến trúc tổng thể](docs/architecture/export/1-tong-quan.png){width="16cm"}
 
 Hình 1 là kiến trúc tổng thể của hệ thống.
-
-                           mỗi worker (worker1/2/3)                                       master .234
-     ┌──────────────────────────────────────────────────────────────┐        ┌──────────────────────────────────────┐
-     │ kernel: probe eBPF ── map 4-gram (cgroup, cửa sổ, 4 token)   │        │ alert bridge ── Alertmanager ── người│
-     │            ▲ allow-list cgroup                                │        │      │ (đợt, info/critical)    trực  │
-     │ resolver (crictl → cgroup → workload)                         │  SSH   │      ▼                               │
-     │ loader: 0,5 s một frame ──► ML: split scoring ───────────────┼───────►│ RCA: case + cây bằng chứng (Tetragon)│
-     │                              decisions (đĩa local + NFS)      │        │ campaign (chỉ khi đánh giá)          │
-     │ Tetragon (exec, fork, file, mạng) ────────────────────────────┼───────►│ traffic: chế độ tải theo lịch        │
-     └──────────────────────────────────────────────────────────────┘        └──────────────────────────────────────┘
-                         NFS .233: /mnt/sentinel-pulse-archive (CONFIG, segment, token, decision, mô hình, snapshot)
 
   Thành phần                   Chạy ở đâu                                         Làm gì
   ---------------------------- -------------------------------------------------- --------------------------------------------------------------------------------------
@@ -347,15 +322,15 @@ Hình 1 là kiến trúc tổng thể của hệ thống.
   Campaign                     master, chỉ khi đánh giá                           Thực hiện lịch trial
   Traffic                      master                                             Áp chế độ tải theo lịch
   Planner + launcher           master                                             Dựng `CONFIG.json`, cài unit
-  Dashboard, luật cảnh báo     kube-prometheus-stack                              Dashboard Pulse (uid `sentinel-pulse-alerts`), luật Prometheus
+  Dashboard, luật cảnh báo     kube-prometheus-stack                              Dashboard Grafana (uid `sentinel-pulse-alerts`), luật Prometheus
 
 ### 4.1 Đường đi của một syscall {#41-đường-đi-của-một-syscall}
 
 1.  Process trong container gọi `openat`. `raw_tp/sys_enter` chạy, tra cgroup của task trong allow-list. Process ngoài allow-list thoát sau một lần tra map.
 2.  `openat` cần giá trị trả về, nên probe chờ `raw_tp/sys_exit`. Ở đó nó lấy fd vừa mở, đi ngược cây dentry tới gốc của container (tối đa 64 bước qua `bpf_loop`), băm thư mục đầu, dựng token `openat:r:/etc`.
 3.  Syscall bị seccomp chặn không bao giờ tới `sys_exit`, nên `fexit/__seccomp_filter` phát tên của nó. Mỗi syscall vì vậy cho đúng một token.
-4.  Token đẩy vào 4 ô lịch sử của thread. 4-gram (3 token trước + token này) được cộng 1 vào map với khoá (cgroup, cửa sổ 0,5 s, 4 token, thẻ dòng dõi, mã chương trình).
-5.  Cứ 0,5 s loader đọc map theo lô, lấy các cửa sổ đã đóng, xoá chúng, in một dòng JSON cho mỗi (cgroup, cửa sổ).
+4.  Token đẩy vào 4 ô lịch sử của thread. 4-gram (3 token trước + token này) được cộng 1 vào map với khoá (cgroup, cửa sổ 0,5 s, 4 token, thẻ dòng dõi native/session, mã chương trình).
+5.  Cứ 0,5 s loader đọc map theo lô, lấy các cửa sổ đã đóng, xoá chúng, in ra stdout một dòng JSON cho mỗi (cgroup, cửa sổ).
 6.  Worker đọc dòng đó, gắn workload từ metadata của resolver, chấm phần native và phần session, ghi decision vào đĩa local và NFS.
 7.  Bridge thấy decision vượt ngưỡng, mở hoặc nối đợt, đẩy vào Alertmanager.
 8.  RCA nhận cảnh báo từ Alertmanager, lấy sự kiện Tetragon 30 s trước đó, dựng case.
@@ -379,7 +354,7 @@ Bản chấm trên cụm và bản chấm trên dataset cho cùng xác suất t�
 Ba quan sát trên development của LID-DS 2021:
 
 1.  **Thông tin phân biệt nằm ở tham số và giá trị trả về.** Nhiều exploit giữ nguyên tập syscall và chỉ đổi đường dẫn, số byte, mã lỗi. Token chỉ là tên syscall bắt 89,5 % bản ghi tấn công development; token mang cỡ đọc ghi, chế độ mở và thư mục bắt 97,4 %.
-2.  **Thứ tự trong thread mang tín hiệu.** Thứ tự mở, đọc, đóng chỉ có nghĩa trong cùng thread, nên mô hình học chuỗi theo thread.
+2.  **Thứ tự trong thread mang tín hiệu.** Thứ tự mở, đọc, đóng chỉ có nghĩa trong cùng thread, nên mô hình được huấn luyện trên chuỗi theo thread.
 3.  **Nhiều exploit chỉ lộ trong một cửa sổ, và lộ sớm.** Vì vậy một cửa sổ vượt ngưỡng là đủ để báo.
 
 ### 5.2 Xác suất {#52-xác-suất}
@@ -393,14 +368,17 @@ Gọi c(h, w) là số lần token w theo sau ngữ cảnh h, c(h) = Σ_w c(h, w
 - Thừa số thứ hai là xác suất của biến thể (mã lỗi, cỡ, thư mục) khi đã biết tên.
 - Nếu chính tên syscall chưa từng thấy, thừa số thứ hai được thay bằng trung bình xác suất \"biến thể chưa thấy\" trên mọi tên đã biết.
 - Nhờ vậy một `openat!13` chưa thấy vẫn có xác suất cao hơn nhiều so với một syscall chưa từng gọi như `ptrace`.
+- Hai xác suất này không cho ngang nhau là có chủ ý. `openat` được gọi hàng nghìn lần trong normal và đã có nhiều mã lỗi khác nhau, nên một mã lỗi mới của nó là chuyện dễ xảy ra. `ptrace` chưa từng được gọi trong workload, nên lần gọi đầu tiên là dấu hiệu mạnh hơn nhiều (dò hoặc chèn vào process khác). Cho hai trường hợp cùng xác suất thì mô hình mất đúng tín hiệu này.
 
-**Witten--Bell nội suy**, với h_k là k token ngay trước w, k = 1, 2, 3:
+**Witten--Bell nội suy**, với h_k là k token ngay trước w, k = 1, 2, 3, và P_0 là mức nền ở trên:
 
     P_k(w | h_k) = (c(h_k, w) + T(h_k) · P_{k-1}(w | h_{k-1})) / (c(h_k) + T(h_k))
 
-P_k = P\_{k−1} nếu h_k chưa từng thấy. Xác suất dùng để chấm là P_3.
+P_k = P\_{k−1} nếu h_k chưa từng thấy. Xác suất dùng để chấm là P_3. Mức nền có được dùng: P_1 nội suy với P_0, P_2 với P_1, P_3 với P_2, nên mọi xác suất đều chứa một phần của P_0, và một token chưa thấy vẫn có xác suất khác 0.
 
 ### 5.3 Điểm, ngưỡng, quyết định {#53-điểm-ngưỡng-quyết-định}
+
+Ngưỡng τ của từng workload ghi trong bộ mô hình của fit và được chép vào `CONFIG.json` của lượt chạy. Điểm và quyết định của mỗi cửa sổ ghi vào `decisions.jsonl`.
 
 - **Điểm:** `s(W) = (1/K) Σ (K sự kiện bất ngờ nhất của W) −ln P_3(e)`, mỗi gram tính theo số lần xuất hiện; K = 3. Cửa sổ ít hơn K sự kiện thì lấy trung bình mọi sự kiện; cửa sổ rỗng có s = 0.
 - **Ngưỡng:**
@@ -418,9 +396,9 @@ Mô hình đo độ lạ và mật độ của độ lạ, không đo ý đồ.
 ### 5.4 Tham số và nguồn gốc {#54-tham-số-và-nguồn-gốc}
 
   Tham số                     Giá trị      Chọn thế nào
-  --------------------------- ------------ ----------------------------------------------------------------------------------------------------------------------
+  --------------------------- ------------ -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
   Độ dài gram                 4            Development; LSTM lớn không hơn
-  Cửa sổ                      0,5 s        Cố định từ đầu, theo mục tiêu độ trễ
+  Cửa sổ                      0,5 s        Cố định từ đầu, theo mục tiêu độ trễ. Cửa sổ quyết định phần trễ tối thiểu, vì báo ở cuối cửa sổ. Với 0,5 s, p95 từ kernel tới Alertmanager là 0,75 s, đã dưới mục tiêu 2 s. Cửa sổ 0,1 hoặc 0,2 s làm được nhưng chưa đo: chỉ bớt tối đa 0,3--0,4 s, trong khi mỗi cửa sổ có ít sự kiện hơn (điểm top-3 dao động hơn, phải huấn luyện và đặt ngưỡng lại) và loader phải rút map 5--10 lần mỗi giây
   K                           3            LID-DS 2021 development (so 1, 3, 5, 10, 20), rồi LID-DS 2019 development; K = 3 bắt được Heartbleed của LID-DS 2019
   Bảng chữ                    `select1f`   Development có nhãn tấn công
   Nhóm cỡ đọc ghi             16 (log₂)    Development
@@ -434,7 +412,7 @@ Quanh bộ tham số đang dùng kết quả phẳng; chỉ hỏng ở các cự
 
 ### 5.5 Khác nhau giữa LID-DS và cụm {#55-khác-nhau-giữa-lid-ds-và-cụm}
 
-- **Đơn vị học:** LID-DS có một mô hình mỗi kịch bản (học từ training + validation); cụm có một mô hình mỗi workload (học từ normal của cụm).
+- **Đơn vị huấn luyện:** LID-DS có một mô hình mỗi kịch bản (huấn luyện trên training + validation); cụm có một mô hình mỗi workload (huấn luyện trên normal của cụm).
 - **Đơn vị cực đại:** bản ghi trên LID-DS, khối 60 s trên cụm.
 - **Thứ tự token:** khác như mô tả ở `probe1f`.
 - **Kích thước:** bộ mô hình cuối có 21 workload model, 2,0 MB.
@@ -466,7 +444,7 @@ Thêm ba quy tắc:
 - `containerd-shim`, `runc` không được xếp hạng;
 - khi bằng điểm, process khởi chạy gần cảnh báo nhất đứng trước.
 
-Sau lượt cuối thêm: nghi phạm cùng tên với chương trình gây cảnh báo đứng trước mọi process khác (`rca-attribution-v1`).
+Quy tắc ưu tiên tên chương trình (`rca-attribution-v1`, thêm sau lượt cuối): cảnh báo session ghi tên chương trình có sự kiện bất ngờ nhất (danh tính chương trình, mục 2.3). Process nào có đúng tên đó được xếp hạng 1, bất kể điểm của các process khác.
 
 Cây bằng chứng cho thấy liên quan theo định danh và thời gian, **không chứng minh nhân quả**.
 
@@ -474,17 +452,22 @@ Cây bằng chứng cho thấy liên quan theo định danh và thời gian, **k
 
 Worker ghi decision → bridge bám luồng qua SSH (xoay vòng mỗi giờ) → đợt đóng khi container im 3 s → Alertmanager API v2 → RCA dựng case từ đúng cảnh báo đã nhận, nên mã đợt và mã case là một.
 
-Pulse không dùng đường Prometheus kéo theo chu kỳ. Đo trên cụm cũ, đường kéo chu kỳ nhanh có p50 5,29 s; chu kỳ mặc định có p50 60,3 s và chỉ kịp ở 143/522 trial. Đường đẩy có p50 0,51 s.
+Có hai cách đưa cảnh báo tới Alertmanager:
+
+- **Đường kéo (pull):** worker xuất metric; Prometheus đọc (scrape) metric theo chu kỳ, luật cảnh báo được đánh giá theo chu kỳ, rồi Prometheus mới gửi cho Alertmanager. Mỗi chu kỳ cộng thêm độ trễ.
+- **Đường đẩy (push):** bridge gửi cảnh báo thẳng vào API của Alertmanager ngay khi đọc được decision báo.
+
+Pulse dùng đường đẩy. Đo trên cụm cũ: đường kéo với chu kỳ ngắn (đường kéo nhanh) có p50 5,29 s, với chu kỳ mặc định p50 60,3 s; đường đẩy p50 0,51 s.
 
 ## 7. Dữ liệu {#7-dữ-liệu}
 
-  Dữ liệu                                     Nội dung                                                                                                                                                                                                                                                                                                  Dùng để                                                                                                                             Ở đâu
-  ------------------------------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------
-  **LID-DS 2021** (Grimmer và cộng sự 2022)   15 kịch bản lỗ hổng thật. Mỗi kịch bản có ba vai container: kẻ tấn công, nạn nhân, người dùng. Syscall kèm tham số và giá trị trả về. Chia sẵn training, validation, test normal, test có tấn công; file `.json` của mỗi bản ghi có `exploit` và `time.exploit`                                           Development (30 % test: 544 tấn công, 3.403 normal) và official (70 %: 1.271 tấn công, 7.938 normal), chia theo seed của protocol   Công khai, phải tải lại; bản trên master cũ đã mất cùng VM
-  **CB-DS** (CHIDS, 2022)                     1.700 bản ghi normal của container E-shop; 9 kịch bản thoát container, mỗi kịch bản 99 bản ghi. Normal chia 210 training, 60 validation, còn lại test (1.410 có cửa sổ). Không có thời điểm exploit                                                                                                       Đánh giá; tính phát hiện khi có bất kỳ cửa sổ nào báo, không đo độ trễ                                                              Công khai; bản sao trong `/home/tndat/lab-backup-20261204/k8s-master-234/var-tmp-outputs.tgz`
-  **LID-DS 2019**                             10 kịch bản, bố cục khác (được chuyển sang bố cục 2021)                                                                                                                                                                                                                                                   Bằng chứng trên dataset thứ hai: 30 % development, 70 % chấm một lần                                                                Công khai; phải tải lại
-  **Capture của cụm**                         Cụm cũ, dùng cho fit cuối: `pulse-token-capture-diurnal-1121` (24 h diurnal, 22 GB), `pulse-token-capture-diurnal2-1124` (48 h diurnal + lệnh định kỳ, 53 GB), `pulse-token-capture-sale-1127` (8 h ngày sale, 9,8 GB). Cụm mới: `pulse-token-capture-diurnal-newcluster-1206` (24 h diurnal, đang thu)   Học mô hình cụm                                                                                                                     NFS `.233`
-  **Lượt live**                               Mục 9.3; lượt cuối 63 GB                                                                                                                                                                                                                                                                                  Đánh giá blind trên cụm, và đuôi normal để học tiếp                                                                                 NFS `.233`
+  Dữ liệu                               Nội dung                                                                                                                                                                                                                                                                                                       Dùng để
+  ------------------------------------- -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------
+  **LID-DS 2021**   [@grimmer2022]      15 kịch bản lỗ hổng thật. Mỗi kịch bản có ba vai container: kẻ tấn công, nạn nhân, người dùng. Syscall kèm tham số và giá trị trả về. Chia sẵn training, validation, test normal, test có tấn công; file `.json` của mỗi bản ghi có `exploit` (true/false) và `time.exploit`                                   Development (30 % test: 544 tấn công, 3.403 normal) và official (70 %: 1.271 tấn công, 7.938 normal), chia theo seed của protocol
+  **CB-DS** (CHIDS)   [@elkhairi2022]   1.700 bản ghi normal của container E-shop; 9 kịch bản thoát container, mỗi kịch bản 99 bản ghi. Normal chia 210 training, 60 validation, còn lại test (1.410 có cửa sổ). Không có thời điểm exploit                                                                                                            Đánh giá; tính phát hiện khi có bất kỳ cửa sổ nào báo, không đo độ trễ
+  **LID-DS 2019**                       10 kịch bản, bố cục khác (được chuyển sang bố cục 2021)                                                                                                                                                                                                                                                        Bằng chứng trên dataset thứ hai: 30 % development, 70 % chấm một lần
+  **Capture của cụm**                   Cụm cũ, dùng cho fit cuối: `pulse-token-capture-diurnal-1121` (24 h diurnal, 22 GB), `pulse-token-capture-diurnal2-1124` (48 h diurnal + lệnh định kỳ, 53 GB), `pulse-token-capture-sale-1127` (8 h ngày sale, 9,8 GB). Cụm mới: `pulse-token-capture-diurnal-newcluster-1206` (24 h diurnal + lệnh định kỳ)   Huấn luyện mô hình cụm
+  **Lượt live**                         Mục 9.3; lượt cuối 63 GB                                                                                                                                                                                                                                                                                       Đánh giá blind trên cụm, và đuôi normal để huấn luyện tiếp
 
 **Nhãn trên LID-DS:**
 
@@ -495,7 +478,7 @@ Pulse không dùng đường Prometheus kéo theo chu kỳ. Đo trên cụm cũ,
 
 1.  **Chọn trên development** của dataset: bảng chữ, tham số, ngưỡng.
 2.  **Xác nhận một lần trên official**, theo protocol đã đăng ký.
-3.  **Học mô hình cụm** từ capture normal, khoá bằng SHA-256.
+3.  **Huấn luyện mô hình cụm** từ capture normal, băm bằng SHA-256.
 4.  **Chạy live blind 24--50 giờ** với campaign, protocol đăng ký trước khi lượt bắt đầu.
 5.  **Phân tích** theo đúng code trong protocol, chép biên nhận vào repo.
 6.  **Kiểm toán** mọi số bằng script kiểm toán.
@@ -510,14 +493,11 @@ Protocol chính của hệ thống cuối:
   `load-diurnal-v1`, `session-stream-v1`, `burst-round-v1`, `exec-identity-v1`                   Tải diurnal, split scoring, dữ liệu burst, lệnh vận hành định kỳ
   `token-probe-overhead-v1`, `app-overhead-v1`, `map-capacity-v1`, `load-cost-v1`                Chi phí
   `rca-tree-quality-v1`, `rca-attribution-v1`, `rca-ring-check-v1`, `rca-stream-throughput-v1`   RCA
-  `exec-rule-baseline-v1`                                                                        So với luật
   `new-cluster-normal-capture-v1`                                                                Lượt thu normal và fit trên cụm mới
-
-Không job nặng nào chạy cùng lúc với lượt live, để điều kiện đo không đổi.
 
 ## 9. Kết quả của hệ thống cuối {#9-kết-quả-của-hệ-thống-cuối}
 
-Hệ thống cuối gồm ba phần: **workload model** cho từng workload, **split scoring** (phần session chấm bằng **exec-session model**) và **noisy-workload threshold**. Mô hình lấy từ fit `pulse-live-burst-fit-1128`, probe từ build `pulse-tokens-prog-bee57bf`. Mọi số dưới đây đo trên cụm cũ (sáu VM, kernel 6.8, đã xoá ngày 04/12/2026) và có biên nhận trong repo.
+Hệ thống cuối gồm ba phần: **workload model** cho từng workload, **split scoring** (phần session chấm bằng **exec-session model**) và **noisy-workload threshold**. Mô hình lấy từ fit `pulse-live-burst-fit-1128`, probe từ build `pulse-tokens-prog-bee57bf`.
 
 ### 9.1 Exploit thật trên dataset công khai {#91-exploit-thật-trên-dataset-công-khai}
 
@@ -553,24 +533,23 @@ Ma trận nhầm lẫn trên official:
 ### 9.2 Những lựa chọn thiết kế được giữ {#92-những-lựa-chọn-thiết-kế-được-giữ}
 
 - **Cỡ đọc/ghi lúc syscall trả về** mang nhiều thông tin nhất. Bỏ nó thì mất 37/544 bản ghi tấn công của tập development.
-- **Chỉ cần 5 trong 39 syscall có hook.** Trên official, tập 5 syscall cho cùng 1.238 phát hiện, với 17 thay vì 26 báo nhầm.
 - **Ngưỡng Gumbel.** Gumbel không khớp đúng như một phân bố. Dù vậy, nó là quy tắc ngưỡng tốt nhất trong các quy tắc chỉ dùng dữ liệu normal đã thử.
-- **Mô hình hơn luật đếm 4-gram chưa thấy** khi ngân sách báo nhầm thấp. Với 6 báo nhầm, mô hình bắt 530 bản ghi và luật đếm bắt 444.
 
 ### 9.3 Lượt live cuối `pulse-live-diurnal-final-1128` {#93-lượt-live-cuối-pulse-live-diurnal-final-1128}
 
-- **Thời gian:** 28/11 17:23 → 30/11 19:23 (+07), tức 180.000 s.
+- **Thời gian:** 28/11 17:23 → 30/11 19:23, tức 50 giờ (180.000 s).
+- **Vì sao 50 giờ:** độ dài tính từ lịch của lượt: 1,5 giờ pha chọn, khoảng 36,4 giờ campaign (945 cặp trial, mỗi cặp khoảng 137--139 s), rồi khoảng 12 giờ đuôi normal không có campaign để đo gánh cảnh báo. 50 giờ cũng phủ hai ngày diurnal (lượt diurnal phải dài ít nhất 24 giờ).
 - **Protocol:** `pulse-live-diurnal-final-v1`.
 - **Cấu hình:** hệ thống cuối, fit `pulse-live-burst-fit-1128`, probe `pulse-tokens-prog-bee57bf`, snapshot `runtime-da78519-20261128`; tải diurnal suốt lượt.
 
-  Giả thuyết                  Kết quả
-  --------------------------- ------------------------------------------------------------------------------------------------------------------------
-  H0 tập chính                311/311; control 0/311; precision 100 %; p95 0,48 s
-  H3 PAD 300                  104/104
-  H7 tốc độ chậm              0,1 lần/s: 105/105; 0,5 lần/s: 103/103
-  H8 bật--tắt 10 s            103/103 (control 1/103)
-  H9 recall theo chế độ tải   100 % ở night 100/100, peak 67/67, steady 60/60, recovery 43/43, toolmix 35/35. Burst 6/6, dưới 30 trial nên không xét
-  H10 gánh theo chế độ        Gộp 0,350; cao nhất ở burst 0,72 (gấp 2,07 lần), dưới mức 3 lần
+  Giả thuyết                                                                     Kết quả
+  ------------------------------------------------------------------------------ ------------------------------------------------------------------------------------------------------------------------
+  H0 tập chính                                                                   311/311; control 0/311; precision 100 %; p95 0,48 s
+  H3 PAD 300 (300 cặp `getpid` + `sched_yield` chèn sau mỗi thao tác tấn công)   104/104
+  H7 tốc độ chậm                                                                 0,1 lần/s: 105/105; 0,5 lần/s: 103/103
+  H8 bật--tắt 10 s                                                               103/103 (control 1/103)
+  H9 recall theo chế độ tải                                                      100 % ở night 100/100, peak 67/67, steady 60/60, recovery 43/43, toolmix 35/35. Burst 6/6, dưới 30 trial nên không xét
+  H10 gánh theo chế độ                                                           Gộp 0,350; cao nhất ở burst 0,72 (gấp 2,07 lần), dưới mức 3 lần
 
 Mọi tốc độ gộp lại:
 
@@ -596,27 +575,23 @@ Sức khoẻ của lượt:
 - **Nguyên nhân** có hai phần:
   - đợt syscall dựng process lúc khởi chạy (`mprotect`, `prlimit64`, `arch_prctl`, `brk`, `seccomp`, `setuid`...);
   - chính vòng lặp `getpid`/`clock_nanosleep` của binary, chưa từng xuất hiện trong normal.
-- **Chỉ xét phần native:** lệnh quản trị 0/662 và binary vô hại 0/728. Nhưng tấn công cũng 0/728, vì tấn công vào qua exec nên thuộc luồng session.
-- **So với luật tên chương trình trong phiên exec** (`exec-rule-baseline-v1`; hai luật chỉ để so sánh, không đưa vào hệ thống), đo trên tập chính:
-
-                  Hệ thống cuối   Luật: báo chương trình mà workload chưa từng chạy   Luật: báo mọi phiên exec
-  --------------- --------------- --------------------------------------------------- --------------------------
-  Tấn công        311/311         306/311                                             311/311
-  Control idle    0/311           0/311                                               191/311
-  Lệnh quản trị   209/282         156/282                                             282/282
-  Gánh            0,349           0                                                   1,44
-
-Vì vậy recall trên cụm chỉ là bằng chứng **yếu** cho việc cần mô hình: với tấn công vào qua exec, một tên chương trình lạ đã đủ trong hầu hết trial. Bằng chứng chính cho mô hình là LID-DS, nơi exploit đi qua chính process của dịch vụ.
+- Với tấn công vào qua exec, chính việc có một chương trình mới chạy trong container đã đủ gây báo. Vì vậy recall trên cụm chưa chứng minh mô hình bắt được hành vi tấn công; bằng chứng chính là LID-DS (mục 9.1 và 9.7), nơi exploit đi qua chính process của dịch vụ.
 
 ### 9.5 Chi phí {#95-chi-phí}
 
-- **Microbenchmark** (`token-probe-overhead-v1`):
-  - container được theo dõi: mỗi syscall đơn giản thêm 0,4--0,5 µs; `open` + `close` thêm 1,8--2,1 µs;
-  - container **không** được theo dõi vẫn thêm 0,2--0,3 µs mỗi syscall.
-- **Thẻ dòng dõi:** không có chi phí đo được.
-- **Map 4-gram** (262.144 mục): không rơi gram nào cho tới 300.000 syscall/s trên một cgroup. Cửa sổ nặng nhất của tải thật chỉ có 6.901 gram, cách giới hạn khoảng 20 lần.
-- **Request của ứng dụng thật** (8 req/s, 12 vòng tắt/bật): p50 thêm 10,5 ms, p95 thêm 15,9 ms (+5,7 %).
-- **Toàn bộ worker theo mức tải** (`load-cost-v1`, 04/12):
+Mỗi phép đo có protocol đăng ký trước và so **có Pulse** với **không có Pulse** trên cùng cụm, xen kẽ theo vòng để tải nền ảnh hưởng hai bên như nhau.
+
+- **Microbenchmark** (`token-probe-overhead-v1`).
+  - Cách đo: một chương trình benchmark gọi lặp từng loại syscall (`getpid`, đọc 4 KB, `open` + `close`, `mmap` + `munmap`, `futex`), 10 s mỗi loại, trong một cgroup riêng. So thời gian mỗi lần gọi khi không có probe, khi có probe nhưng cgroup không được theo dõi, và khi cgroup được theo dõi. 5 vòng trên cả ba worker, thứ tự các điều kiện đổi mỗi vòng.
+  - Kết quả: container được theo dõi, mỗi syscall đơn giản thêm 0,4--0,5 µs, `open` + `close` thêm 1,8--2,1 µs. Container **không** được theo dõi vẫn thêm 0,2--0,3 µs mỗi syscall.
+- **Map 4-gram** (262.144 mục, `map-capacity-v1`).
+  - Cách đo: một chương trình 8 thread gọi syscall ngẫu nhiên sao cho gần như mỗi lần gọi là một 4-gram mới (trường hợp xấu nhất), tăng dần từ 50.000 tới 1.200.000 lần gọi mỗi giây, 10 s mỗi mức. Đếm số lần chèn vào map thất bại, theo bộ đếm của chính probe.
+  - Kết quả: không rơi gram nào cho tới 300.000 syscall/s trên một cgroup. Cửa sổ nặng nhất của tải thật chỉ có 6.901 gram, cách giới hạn khoảng 20 lần.
+- **Request của ứng dụng thật** (`app-overhead-v1`).
+  - Cách đo: client trên master gửi 8 request/s theo nhịp cố định (không chờ request trước xong) tới 4 endpoint của AIMS qua Istio ingress. 12 vòng, mỗi vòng một khối 300 s có probe và một khối không có, thứ tự đảo mỗi vòng. Độ trễ tính từ lúc request được lên lịch tới lúc nhận xong trả lời.
+  - Kết quả: p50 thêm 10,5 ms, p95 thêm 15,9 ms (+5,7 %).
+- **Toàn bộ worker theo mức tải** (`load-cost-v1`).
+  - Cách đo: chạy đủ worker như lượt cuối (probe, loader, chấm điểm, ghi decision và token) ở ba mức 8, 16, 24 request/s. Mỗi mức 8 vòng, mỗi vòng một khối 300 s bật Pulse và một khối tắt. Đo độ trễ request theo endpoint, CPU của node và CPU của unit worker.
   - worker dùng 0,29--0,39 core mỗi node;
   - chấm điểm p95 0,25--0,28 s;
   - ở 8 req/s, p95 của `/` thêm 0,8 ms và của `/api/products/` thêm 50 ms;
@@ -624,21 +599,55 @@ Vì vậy recall trên cụm chỉ là bằng chứng **yếu** cho việc cần
 
 ### 9.6 Đường tới người nhận và RCA (lượt cuối) {#96-đường-tới-người-nhận-và-rca-lượt-cuối}
 
+**Cách đo.**
+
+- Mốc kernel của mỗi trial tấn công là sự kiện `execve` của binary tấn công do Tetragon ghi.
+- Trial được ghép với đợt cảnh báo của cùng container (node, Pod UID, container) bắt đầu trong 15 s của trial. Độ trễ tới người nhận là lúc Alertmanager nhận đợt đó (bridge ghi lại lúc gửi thành công) trừ mốc kernel.
+- RCA: campaign ghi binary tấn công của mỗi trial; phân tích tìm binary đó trong danh sách nghi phạm của case tương ứng và ghi thứ hạng.
+
+**Kết quả.**
+
 - **Kernel → Alertmanager:** p95 0,75 s.
 - **Case riêng:** 846/935 tấn công có case của riêng nó.
 - **Binary tấn công đứng hạng 1:** 65,0 % (lọt top 5: 86,4 %).
 - **RCA hiện tại** (lượt kiểm `pulse-live-rca-stream-1203`): 0/32 case ở peak và burst thiếu binary tấn công.
 - Xếp nghi phạm theo tên chương trình của cảnh báo thì binary tấn công đứng hạng 1 ở 780/780 case có binary đó.
 
+### 9.7 Exploit thật trên cụm (lượt `pulse-live-lidds-1115`) {#97-exploit-thật-trên-cụm-lượt-pulse-live-lidds-1115}
+
+Lượt này chạy exploit thật vào chính process của dịch vụ trên cụm, điều mà campaign của lượt cuối không làm. Nó chạy trên cụm cũ ngày 15--16/11/2026, **trước khi có hệ thống cuối**: mô hình là mô hình LID-DS của thời điểm đó (cùng cách token hoá và cách đặt ngưỡng Gumbel, chưa có split scoring và noisy-workload threshold). Vì vậy các số dưới đây không phải số của hệ thống cuối.
+
+**Cách làm:**
+
+- 15 kịch bản LID-DS 2021. Mỗi kịch bản có một Deployment nạn nhân chạy đúng image dịch vụ có lỗ hổng của dataset, trong namespace riêng `lidds-live`, cô lập mạng bằng NetworkPolicy (chỉ cho lưu lượng trong namespace và DNS).
+- Client normal và exploit chạy từ pod riêng, gọi nạn nhân qua mạng. Chỉ nạn nhân được probe theo dõi. Exploit vì vậy hiện ra trong cây process của chính dịch vụ, không qua `kubectl exec`.
+- 15 exploit được viết thành request HTTP trực tiếp, và đã kiểm trước rằng cả 15 đều chạy thành công.
+- Capture normal 8 giờ để huấn luyện mô hình và đặt ngưỡng cho từng nạn nhân, rồi live 4 giờ: 48 chu kỳ exploit và 47 chu kỳ chỉ có normal.
+- Protocol `pulse-live-lidds-v1`, đăng ký trước khi chạy.
+
+  Chỉ số                                                                          Kỳ vọng     Kết quả
+  ------------------------------------------------------------------------------- ----------- -----------------------------------------------------------------
+  Kịch bản bắt đủ mọi chu kỳ exploit                                                          14/15
+  Mọi chu kỳ exploit                                                                          43/48
+  Recall đăng ký (các kịch bản mô hình bắt 100 % trên official, trừ Juice-Shop)   ≥ 95 %      39/44 = 88,6 %, **không đạt**; mọi chu kỳ lọt đều là Heartbleed
+  Chu kỳ normal bị báo                                                            ≤ 5 %       10/47 = 21,3 %, **không đạt**
+  Độ trễ p50 / p95                                                                p95 ≤ 3 s   1,23 s / 1,87 s, đạt
+  Luồng của cảnh báo                                                                          native ở mọi kịch bản bắt được (phần session 0)
+
+- **Heartbleed (CVE-2014-0160) lọt 0/5.** Exploit đọc lố bộ nhớ của OpenSSL qua một gói heartbeat dị dạng. Nạn nhân không gọi syscall nào lạ, nên mô hình token không có gì để thấy.
+- **Báo nhầm dồn ở các dịch vụ web:** Tomcat 2/3, DVWA SQL injection 2/4, Juice-Shop 2/2, PHP upload 2/3, CouchDB 1/6, nginx 1/5 chu kỳ normal. Mỗi kịch bản chỉ có 1--6 chu kỳ normal trong 4 giờ, nên tỉ lệ của từng kịch bản dao động mạnh.
+- Cảnh báo đều nằm ở luồng native, vì exploit chạy trong process của dịch vụ chứ không qua phiên exec. Đây đúng là trường hợp mà thẻ dòng dõi được thiết kế để tách.
+- Namespace, image và dữ liệu của lượt đã xoá khỏi cụm ngày 16/11. Biên nhận nằm ngoài repo, ở `/home/tndat/exploit-CVE` trên máy của chủ đồ án.
+
 ## 10. Kết luận và giới hạn {#10-kết-luận-và-giới-hạn}
 
-**Kết luận.** Một mô hình ngôn ngữ đơn giản trên token syscall, học chỉ từ dữ liệu normal:
+**Kết luận.** Một mô hình ngôn ngữ đơn giản trên token syscall, huấn luyện chỉ trên dữ liệu normal:
 
 - bắt được exploit thật của dataset công khai (97,25 % trên LID-DS 2021 official);
 - bắt được mọi tấn công trên cụm (728/728), với độ trễ dưới 1 giây;
 - chạy bằng một probe eBPF đủ rẻ để bật liên tục.
 
-Mô hình chưa phân biệt được ác ý với một process vô hại mới, và gánh cảnh báo còn gấp khoảng 3,5 lần ngân sách.
+Mô hình chưa phân biệt được ác ý với một process vô hại mới, và gánh cảnh báo trên normal còn 0,35 đợt mỗi replica-giờ.
 
 **Precision tuỳ cách tính mẫu âm:**
 
@@ -648,10 +657,7 @@ Mô hình chưa phân biệt được ác ý với một process vô hại mới
 **Giới hạn:**
 
 - Mô hình phát hiện **sự mới lạ, không phải ác ý**.
-- Gánh 0,35 đợt/replica-giờ, trên ngân sách 0,1.
-- Tấn công trên cụm là fixture tự viết, vào qua `kubectl exec`. Không có exploit thật vào process của dịch vụ trên cụm, vì chủ đồ án quyết định không đưa image có lỗ hổng hay exploit lên cụm.
-- Mới đo trên một cụm và một ứng dụng.
-- Kẻ tấn công thích nghi, chỉ dùng chuỗi syscall đã thấy, nằm ngoài phạm vi.
+- Tấn công trên cụm của hệ thống cuối là fixture tự viết, vào qua `kubectl exec`. Exploit thật vào process của dịch vụ chỉ chạy một lần trên cụm, với mô hình LID-DS của ngày 16/11 chứ không phải hệ thống cuối (mục 9.7): 14/15 kịch bản bắt đủ, Heartbleed lọt, 21,3 % chu kỳ normal bị báo.
 - Làm đầy map là một đường né.
 - α′ không phải tỉ lệ báo nhầm được bảo đảm.
 
@@ -660,105 +666,17 @@ Phân tích đầy đủ ở chương Thảo luận của đồ án.
 
 # Phần II. Cụm, lệnh và dữ liệu {#phần-ii-cụm-lệnh-và-dữ-liệu}
 
-## 11. Cụm hiện tại và công nghệ chạy AIMS {#11-cụm-hiện-tại-và-công-nghệ-chạy-aims}
+## 11. Dựng cụm và cài nền tảng {#11-dựng-cụm-và-cài-nền-tảng}
 
-### 11.1 Hạ tầng {#111-hạ-tầng}
-
-Một host ESXi 256 GB RAM, quản lý bằng vCenter; vào lab qua VPN. Cụm dựng lại ngày 05--06/12/2026 bằng kubeadm: một control-plane và ba worker. Đây **không** phải cụm HA, vì chỉ có một control-plane.
-
-  Node                           IP            Vai trò                                       Hệ điều hành / kernel               Tài nguyên cấp phát được
-  ------------------------------ ------------- --------------------------------------------- ----------------------------------- --------------------------
-  `master`                       10.1.16.234   control-plane, etcd; nơi chạy lệnh quản trị   Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
-  `worker1`                      10.1.16.235   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
-  `worker2`                      10.1.16.236   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
-  `worker3`                      10.1.16.237   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
-  `k8s-nfs` (hostname `tndat`)   10.1.16.233   NFS server, export `/srv/nfs` (685 GB)                                            
-
-- Kubernetes v1.37.3, containerd 2.2.2. Người dùng lab là `dat`.
-
-- **Lưu trữ:** mọi PVC nằm trên NFS `.233`, qua NFS CSI driver và StorageClass mặc định `nfs-aims`:
-
-  - thư mục con `aims/<namespace>/<pvc>`;
-  - `mountPermissions 0777`, reclaim `Retain`.
-
-  Đây là một NFS server đơn, không phải lưu trữ HA. Cụm cũ dùng Longhorn.
-
-- **Dữ liệu cũ của Pulse** vẫn nằm ở `/srv/nfs/sentinel-pulse` trên cùng NFS. Không xoá và không dời thư mục đó.
-
-### 11.2 Ứng dụng AIMS {#112-ứng-dụng-aims}
-
-AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo, do nhóm môn ISD.20252-18 (HUST) xây dựng.
-
-- Nguồn: `https://github.com/tndat-dev/An-Internet-Media-Store`; bản dùng để dựng lại là commit `4b79184`, clone tại `/home/dat/An-Internet-Media-Store` trên master.
-- Kiến trúc và lý do chọn công nghệ: `AIMS_KUBERNETES_DEPLOYMENT_REPORT.md` trong repo đó.
-
-  Service                           Trách nhiệm                                Dữ liệu chính       Bất đồng bộ
-  --------------------------------- ------------------------------------------ ------------------- ---------------------------------------
-  `api-gateway`                     Điểm vào API, routing                      Redis               Kafka
-  `auth-service`                    Đăng nhập, phân quyền, OIDC với Keycloak   PostgreSQL          Kafka audit
-  `catalog-service`                 Sản phẩm, metadata media                   PostgreSQL          Kafka
-  `cart-service`                    Giỏ hàng                                   Redis, PostgreSQL   Kafka
-  `order-service`                   Vòng đời đơn hàng                          PostgreSQL          Kafka
-  `payment-service`                 Điều phối thanh toán (PayPal, VietQR)      PostgreSQL          Kafka → RabbitMQ `payment.tasks`
-  `inventory-service`               Tồn kho, giữ hàng                          PostgreSQL          Kafka
-  `notification-service`            Email, thông báo                           PostgreSQL          Kafka → RabbitMQ `notification.tasks`
-  `search-recommendation-service`   Tìm kiếm, gợi ý                            PostgreSQL          Kafka
-  `security-telemetry-service`      Audit, đặc trưng bất thường                OpenSearch, Kafka   Topic `aims.security.telemetry.v1`
-
-- Frontend Next.js; 10 microservice. Image `ghcr.io/tndat-dev/aims-*` ghim theo digest, ký bằng Cosign.
-- Dữ liệu:
-  - PostgreSQL (CloudNativePG, 3 instance), khôi phục từ dump ngày 04/12 (46 bảng);
-  - Redis (3 replica, 3 Sentinel);
-  - Kafka KRaft (3 broker/controller, qua Strimzi);
-  - RabbitMQ (3 node);
-  - OpenSearch (3 node);
-  - MinIO (2 server, image Chainguard, xem 11.3).
-- Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
-
-### 11.3 Các công nghệ trên cụm và phiên bản {#113-các-công-nghệ-trên-cụm-và-phiên-bản}
-
-Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 (script kiểm tra ở mục 12.3). Cột \"Cài ở\" chỉ mục lệnh trong mục 12.
-
-  Nhóm                 Công nghệ (phiên bản)                                                                                                                                     Namespace                                   Vai trò                                                                                                              Cài ở
-  -------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------- -------------------------------------------------------------------------------------------------------------------- ----------------------------
-  Nền                  kubeadm / Kubernetes 1.37.3, containerd 2.2.2                                                                                                                                                         Control-plane, kubelet, container runtime                                                                            12.1 (2--3)
-  Mạng                 Cilium 1.20.5 (chart 1.20.5), Hubble relay                                                                                                                `kube-system`                               CNI, NetworkPolicy L3/L4, quan sát luồng mạng                                                                        12.1 (4)
-  Lưu trữ              NFS CSI 4.13.6, StorageClass `nfs-aims`                                                                                                                   `kube-system`                               PVC trên NFS `.233`                                                                                                  12.1 (5)
-  Service mesh         Istio ambient 1.32.0 (base, istiod, istio-cni, ztunnel), Gateway API 1.6.1                                                                                `istio-system`, `kube-system`               mTLS STRICT qua ztunnel (HBONE 15008), waypoint L7, Gateway `aims-ingress`                                           12.1 (7)
-  Chứng chỉ            cert-manager 1.21.3                                                                                                                                       `cert-manager`                              Chứng chỉ TLS nội bộ                                                                                                 12.1 (6)
-  Operator dữ liệu     CloudNativePG 1.30.2 (chart 0.29.2), Strimzi 0.51.0, RabbitMQ cluster operator 2.23.3, Redis operator 0.27.0, MinIO operator 7.1.1                        các ns `*-system`                           Quản lý PostgreSQL, Kafka, RabbitMQ, Redis, MinIO                                                                    12.1 (6)
-  Dữ liệu              PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO RELEASE.2026-11-23 (2)   `production`, `opensearch`                  Dữ liệu của AIMS                                                                                                     12.1 (8--9), 12.2 (04, 09)
-  Ứng dụng             AIMS chart `aims-0.3.0`, 10 Argo Rollout × 4 replica                                                                                                      `production`                                Frontend và 10 microservice                                                                                          12.1 (9), 12.2 (10)
-  GitOps, triển khai   Argo CD 3.6.4 (chart 10.20.4), Argo Rollouts 1.10.2 (chart 2.43.12)                                                                                       `argocd`, `argo-rollouts`                   Đồng bộ chart AIMS từ GitHub `main`; canary có phân tích                                                             12.2 (06, 10)
-  Danh tính            Keycloak 26.8.1 (keycloakx 7.4.0)                                                                                                                         `keycloak`                                  OIDC cho `auth-service`, realm AIMS                                                                                  12.2 (06)
-  Bí mật               Vault 2.2.2 (chart 0.35.0, HA raft 3 pod), External Secrets 2.15.0                                                                                        `vault`, `external-secrets`                 Vault giữ bí mật ở kv-v2 `aims`; ESO đồng bộ 6 ExternalSecret về Kubernetes Secret                                   12.2 (05)
-  Chính sách           Kyverno 1.19.2 (chart 3.9.2), Gatekeeper 3.23.1, Pod Security Admission `restricted`                                                                      `kyverno`, `gatekeeper-system`              Chỉ nhận image ký Cosign/SLSA, baseline và hardening production, seccomp cho waypoint; ràng buộc Gatekeeper `deny`   12.2 (03, 08)
-  Runtime security     Tetragon 1.8.0, Falco 0.45.2 (chart 9.2.2, `modern_ebpf`), gVisor `runsc` release-20261130.0 (RuntimeClass `sandbox`), AppArmor `aims-restricted`         `kube-system`, `falco`                      Theo dõi exec nhạy cảm (TracingPolicy `aims-sensitive-exec`), luật Falco, sandbox cho pod chọn chạy gVisor           12.2 (02, 07, 08)
-  Quét cấu hình        Trivy operator 0.36.1 (chart 0.38.1), kube-bench (DaemonSet control-plane và worker)                                                                      `trivy-system`, `security-system`           Trivy quét image và cấu hình workload; kube-bench chấm node theo CIS Benchmark                                       12.2 (03, 08)
-  Audit                Audit log của kube-apiserver                                                                                                                              node `master`                               `/var/log/kubernetes/audit/audit.log` theo `audit-policy.yaml` của AIMS                                              12.2 (07)
-  Giám sát             kube-prometheus-stack 94.5.0 (Prometheus operator 0.95.2, Grafana 13.3.2), Metrics Server 0.8.1                                                           `monitoring`, `kube-system`                 Metric, dashboard, HPA                                                                                               12.1 (10)
-  Log, trace           Loki 3.6.8 (chart 7.1.0), Tempo 2.9.0 (chart 1.24.4), OpenTelemetry operator 0.164.0 (chart 0.130.0)                                                      `observability`, `opentelemetry-operator`   Log, trace và collector OTel của AIMS                                                                                12.2 (03, 04)
-  Sao lưu              Velero 1.18.2 (chart 12.2.5), lịch `production-daily` 02:00                                                                                               `velero`                                    Sao lưu namespace production lên bucket `velero` của MinIO                                                           12.2 (09)
-
-**Khác với cụm cũ.**
-
-- Một control-plane thay vì HA; NFS thay Longhorn.
-- Phiên bản chart mới hơn, trừ Kyverno: ghim chart 3.9.2, vì bản 1.20 bỏ `kyverno.io/v1 ClusterPolicy` mà chính sách AIMS còn dùng.
-- Vault được khởi tạo lại, nên có root token và unseal key mới (file `600` trên master, ngoài repo).
-- Mật khẩu admin Keycloak và OpenSearch sinh mới, và chỉ nằm trong Secret.
-- **MinIO dùng image Chainguard** (`cgr.dev/chainguard/minio`, ghim digest, MinIO RELEASE.2026-11-23; chủ đồ án chọn ngày 06/12).
-- Bucket `velero` tạo qua `spec.buckets` của Tenant.
-
-## 12. Các lệnh, từ dựng cụm tới kết quả {#12-các-lệnh-từ-dựng-cụm-tới-kết-quả}
-
-### 12.0 Cách đọc {#120-cách-đọc}
+### 11.0 Cách đọc {#110-cách-đọc}
 
 Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng.
 
-1.  **Dựng cụm** (12.1): Ubuntu, Kubernetes, Cilium, NFS, operator, Istio, AIMS lần đầu.
-2.  **Khôi phục nền tảng** (12.2): bảo mật runtime, chính sách, bí mật, giám sát, sao lưu, GitOps.
-3.  **Kiểm tra** (12.3) và việc cần làm sau khi node khởi động lại (12.3.1).
-4.  **Pulse** (12.4): chuẩn bị node, build probe, thu normal, fit, lượt live, phân tích.
+1.  **Dựng cụm** (11.1): Ubuntu, Kubernetes, Cilium, NFS, operator, Istio, AIMS lần đầu.
+2.  **Cài nền tảng** (11.2): Tetragon, bí mật, log và trace, GitOps, chính sách của AIMS.
+3.  **Kiểm tra** (11.3).
+
+Chạy Pulse trên cụm này ở mục 13.
 
   Node       Địa chỉ IP    Hostname
   ---------- ------------- --------------------------------
@@ -768,15 +686,7 @@ Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệ
   Worker 3   10.1.16.237   `worker3`
   NFS        10.1.16.233   (máy lưu trữ, không thuộc cụm)
 
-Quy ước:
-
-- Đăng nhập mọi node bằng user `dat` (ví dụ `ssh dat@10.1.16.234`); lệnh cần quyền root có `sudo`.
-- Mật khẩu lab ghi là `<mật khẩu lab>`. Mật khẩu, khoá và token sinh trên cụm không in ra màn hình và không ghi vào tài liệu.
-- Từ bước 3 của mục 12.1, mọi lệnh `kubectl` và `helm` chạy trên master.
-- Manifest và values của ứng dụng AIMS lấy từ repo AIMS (clone ở bước 8); repo này không sửa, bản cần đổi được ghi ra thư mục riêng `~/restore-1206`.
-- Các bước của mục 12.2 cũng có dạng script cùng số trong thư mục `testbed/cluster-restore/` của repo, để chạy tự động.
-
-### 12.1 Dựng cụm (05--06/12/2026) {#121-dựng-cụm-0506122026}
+### 11.1 Dựng cụm (05--06/12/2026) {#111-dựng-cụm-0506122026}
 
 Tạo 4 VM trong vCenter và cài Ubuntu 24.04 làm tay (master đĩa 250 GB, mỗi worker đĩa 100 GB). Bước 1 và 2 chạy trên **tất cả 4 node**.
 
@@ -1235,9 +1145,9 @@ kubectl top nodes
 kubectl -n monitoring get pods
 ```
 
-### 12.2 Khôi phục nền tảng (06/12/2026) {#122-khôi-phục-nền-tảng-06122026}
+### 11.2 Cài nền tảng (06/12/2026) {#112-cài-nền-tảng-06122026}
 
-Các công nghệ còn lại so với cụm cũ, mỗi bước một nhóm. Chạy trên master, trừ bước 07. Trước hết tạo thư mục cho các file đã sửa và vào thư mục manifest của AIMS:
+Các công nghệ còn lại mà AIMS và Pulse cần, mỗi bước một nhóm. Chạy trên master, trừ bước 07. Trước hết tạo thư mục cho các file đã sửa và vào thư mục manifest của AIMS:
 
 ``` bash
 mkdir -p ~/restore-1206
@@ -1251,40 +1161,31 @@ helm repo add kyverno https://kyverno.github.io/kyverno/
 helm repo add gatekeeper https://open-policy-agent.github.io/gatekeeper/charts
 helm repo add external-secrets https://charts.external-secrets.io
 helm repo add hashicorp https://helm.releases.hashicorp.com
-helm repo add falcosecurity https://falcosecurity.github.io/charts
 helm repo add grafana https://grafana.github.io/helm-charts
 helm repo add open-telemetry https://open-telemetry.github.io/opentelemetry-helm-charts
 helm repo add opensearch https://opensearch-project.github.io/helm-charts/
 helm repo add codecentric https://codecentric.github.io/helm-charts
-helm repo add aqua https://aquasecurity.github.io/helm-charts/
-helm repo add vmware-tanzu https://vmware-tanzu.github.io/helm-charts
 helm repo add minio-operator https://operator.min.io
 helm repo update
 ```
 
-#### Bước 02. Tetragon và Falco {#bước-02-tetragon-và-falco}
+#### Bước 02. Tetragon {#bước-02-tetragon}
 
-Hai công cụ bảo mật runtime dựa trên eBPF. Falco dùng driver `modern_ebpf`:
+Công cụ an ninh runtime dựa trên eBPF; Pulse dùng sự kiện của nó cho RCA:
 
 ``` bash
 helm install tetragon cilium/tetragon --version 1.8.0 -n kube-system --wait --timeout 10m
-helm install falco falcosecurity/falco --version 9.2.2 -n falco --create-namespace \
-  --set driver.kind=modern_ebpf \
-  --set falcosidekick.enabled=false \
-  --set tty=true \
-  --wait --timeout 10m
 ```
 
-Kiểm tra: DaemonSet `tetragon` và `falco` đủ 4/4.
+Kiểm tra: DaemonSet `tetragon` đủ 4/4.
 
 ``` bash
 kubectl -n kube-system get ds tetragon
-kubectl -n falco get ds
 ```
 
-#### Bước 03. Kyverno, Gatekeeper, External Secrets, OpenTelemetry, Trivy {#bước-03-kyverno-gatekeeper-external-secrets-opentelemetry-trivy}
+#### Bước 03. Kyverno, Gatekeeper, External Secrets, OpenTelemetry {#bước-03-kyverno-gatekeeper-external-secrets-opentelemetry}
 
-Cụm mới không có node pool `system`, nên bỏ hai dòng `aims.io/node-pool` trong values của Gatekeeper. Kyverno dùng chart 3.9.2 (Kyverno 1.19), vì policy của AIMS viết theo `kyverno.io/v1`.
+Manifest chính sách của AIMS (bước 08) chứa ClusterPolicy của Kyverno và ConstraintTemplate của Gatekeeper, nên cần hai công cụ này. Cụm mới không có node pool `system`, nên bỏ hai dòng `aims.io/node-pool` trong values của Gatekeeper. Kyverno dùng chart 3.9.2 (Kyverno 1.19), vì policy của AIMS viết theo `kyverno.io/v1`.
 
 ``` bash
 grep -v "aims.io/node-pool" gatekeeper-values.yaml > ~/restore-1206/gatekeeper-values.yaml
@@ -1300,8 +1201,6 @@ helm install external-secrets external-secrets/external-secrets --version 2.15.0
   --set installCRDs=true --wait
 helm install opentelemetry-operator open-telemetry/opentelemetry-operator --version 0.130.0 -n opentelemetry-operator --create-namespace \
   --set manager.collectorImage.repository=otel/opentelemetry-collector-k8s --wait
-helm install trivy-operator aqua/trivy-operator --version 0.38.1 -n trivy-system --create-namespace \
-  -f trivy-operator-values.yaml --history-max 10 --wait
 ```
 
 #### Bước 04. Loki, Tempo, OpenSearch, OpenTelemetry Collector {#bước-04-loki-tempo-opensearch-opentelemetry-collector}
@@ -1316,7 +1215,7 @@ helm install loki grafana/loki --version 7.1.0 -n observability --create-namespa
 helm install tempo grafana/tempo --version 1.24.4 -n observability -f ~/restore-1206/tempo-values.yaml --wait --timeout 10m
 ```
 
-OpenSearch cần mật khẩu admin; sinh ngẫu nhiên và giữ trong Secret, không in ra:
+OpenSearch cần mật khẩu admin; sinh ngẫu nhiên và giữ trong Secret:
 
 ``` bash
 kubectl create namespace opensearch
@@ -1354,7 +1253,7 @@ umask 077
 kubectl -n vault exec vault-0 -c vault -- vault operator init -key-shares=5 -key-threshold=3 -format=json > <file init Vault>
 ```
 
-**Unseal.** Mỗi pod cần 3 trong 5 khoá. Xem khoá thứ nhất (đổi `0` thành `1`, `2` cho khoá sau):
+**Unseal.**
 
 ``` bash
 jq -r '.unseal_keys_b64[0]' <file init Vault>
@@ -1414,7 +1313,7 @@ kubectl -n vault exec -i vault-0 -c vault -- env VAULT_TOKEN="$(jq -r .root_toke
 rm /tmp/v-runtime.json /tmp/v-minio.json /tmp/v-opensearch.json /tmp/aims-production.json
 ```
 
-**Áp ExternalSecret của AIMS:**
+**Áp ExternalSecret của AIMS.** File còn một ExternalSecret `velero/cloud-credentials` cho công cụ sao lưu Velero, không cài trong hướng dẫn này; lệnh báo lỗi namespace `velero` không tồn tại cho riêng đối tượng đó, các đối tượng khác vẫn được tạo:
 
 ``` bash
 kubectl apply --server-side --force-conflicts -f 15-external-secrets.yaml
@@ -1472,9 +1371,9 @@ bash ../scripts/bootstrap-keycloak-realm.sh
 unset KEYCLOAK_ADMIN_PASSWORD AIMS_CLIENT_SECRET
 ```
 
-#### Bước 07. gVisor, AppArmor và audit log {#bước-07-gvisor-apparmor-và-audit-log}
+#### Bước 07. Profile AppArmor của AIMS {#bước-07-profile-apparmor-của-aims}
 
-gVisor là sandbox cho pod chọn `runtimeClassName: sandbox`; AppArmor giới hạn container của AIMS; audit log ghi mọi yêu cầu tới kube-apiserver.
+Chart AIMS bật `appArmorEnabled`, nên pod frontend chạy với profile AppArmor `aims-restricted`; thiếu profile này trên node thì pod không khởi động được.
 
 **Trên từng worker, lần lượt worker1 → worker3** (script của AIMS khởi động lại containerd và kubelet, nên không làm song song):
 
@@ -1492,33 +1391,23 @@ Thêm hai dòng sau dòng `  /proc/** r,`, để kubelet dừng được contain
   signal (receive) peer=unconfined,
 ```
 
-Cài profile và gVisor:
+Cài profile:
 
 ``` bash
 sudo bash scripts/install-node-security-profiles.sh node-profiles/aims-runtime.json /tmp/aims-restricted.apparmor
-sudo bash scripts/configure-gvisor-worker.sh
 ```
 
-**Trên master**, sau mỗi worker (ví dụ `worker1`): đợi node Ready, gắn nhãn gVisor, rồi tạo lại pod `istio-cni` của node để pod trên node trở lại ambient mesh sau khi containerd khởi động lại:
+**Trên master**, sau mỗi worker (ví dụ `worker1`): đợi node Ready, rồi tạo lại pod `istio-cni` của node để pod trên node trở lại ambient mesh sau khi containerd khởi động lại:
 
 ``` bash
 kubectl wait --for=condition=Ready node/worker1 --timeout=5m
-kubectl label node worker1 runtime.gvisor.dev/enabled=true
 kubectl -n kube-system delete pod -l k8s-app=istio-cni-node --field-selector spec.nodeName=worker1
 kubectl -n kube-system rollout status ds/istio-cni-node
 ```
 
-**Trên master**, bật audit log (kube-apiserver khởi động lại, chờ khoảng một phút):
+Kiểm tra: 4 node `Ready`.
 
 ``` bash
-cd ~/An-Internet-Media-Store/Programming/k8s
-sudo bash scripts/configure-audit-node.sh /home/dat/An-Internet-Media-Store/Programming/k8s/audit/audit-policy.yaml
-```
-
-Kiểm tra: API server in `ok`, 4 node `Ready`.
-
-``` bash
-kubectl get --raw=/readyz
 kubectl get nodes
 ```
 
@@ -1539,13 +1428,11 @@ Dưới mỗi dòng `      return: true` thêm:
         type: int
 ```
 
-Áp theo thứ tự (RBAC, policy bảo mật, chuỗi cung ứng image, kube-bench, ràng buộc Gatekeeper, chế độ bắt buộc của production, guardrail cho namespace thực hành CKS):
+Áp theo thứ tự (RBAC, policy bảo mật gồm NetworkPolicy của Cilium và TracingPolicy của Tetragon, ràng buộc Gatekeeper, chế độ bắt buộc của production):
 
 ``` bash
 kubectl apply --server-side --force-conflicts -f 05-rbac.yaml
 kubectl apply --server-side --force-conflicts -f ~/restore-1206/20-policy-security.yaml
-kubectl apply --server-side --force-conflicts -f 22-supply-chain-policy.yaml
-kubectl apply --server-side --force-conflicts -f 25-kube-bench.yaml
 kubectl wait --for=jsonpath='{.status.created}'=true constrainttemplate/k8srequiredruntimehardening --timeout=2m
 kubectl apply --server-side --force-conflicts -f 21-gatekeeper-constraint.yaml
 ```
@@ -1556,23 +1443,21 @@ Tạo lại waypoint để policy gắn seccomp `RuntimeDefault` cho nó (produc
 kubectl -n production rollout restart deployment/aims-waypoint
 kubectl -n production rollout status deployment/aims-waypoint --timeout=5m
 kubectl apply --server-side --force-conflicts -f 40-production-enforcement.yaml
-kubectl apply --server-side --force-conflicts -f ../cks-lab/00-lab-guardrails.yaml
 ```
 
-Kiểm tra: 4 ClusterPolicy Kyverno `Ready`, ràng buộc Gatekeeper có mặt.
+Kiểm tra: ClusterPolicy Kyverno của AIMS `Ready`, ràng buộc Gatekeeper có mặt.
 
 ``` bash
 kubectl get clusterpolicy
 kubectl get constraints
 ```
 
-#### Bước 09. Nhãn mesh, MinIO và Velero {#bước-09-nhãn-mesh-minio-và-velero}
+#### Bước 09. Nhãn mesh và MinIO {#bước-09-nhãn-mesh-và-minio}
 
-**Đưa các namespace operator, sao lưu và giám sát vào ambient mesh**, như cụm cũ. Production dùng mTLS bắt buộc, nên các thành phần gọi vào production phải ở trong mesh:
+**Đưa các namespace operator và giám sát vào ambient mesh**, như cụm cũ. Production dùng mTLS bắt buộc, nên các thành phần gọi vào production phải ở trong mesh:
 
 ``` bash
-kubectl create namespace velero
-kubectl label ns cnpg-system minio-operator observability opensearch rabbitmq-system redis-operator strimzi-system velero istio.io/dataplane-mode=ambient
+kubectl label ns cnpg-system minio-operator observability opensearch rabbitmq-system redis-operator strimzi-system istio.io/dataplane-mode=ambient
 kubectl label ns default istio-injection=enabled
 kubectl label ns istio-system istio-injection=disabled
 ```
@@ -1584,17 +1469,17 @@ kubectl -n production patch kafka aims-kafka --type merge \
   -p '{"spec":{"kafka":{"template":{"bootstrapService":{"metadata":{"labels":{"istio.io/use-waypoint":"none"}}}}}}}'
 ```
 
-**MinIO** (kho S3 cho Velero). Operator nối với Prometheus theo values của AIMS:
+**MinIO** (kho đối tượng S3 của AIMS). Operator nối với Prometheus theo values của AIMS:
 
 ``` bash
 helm upgrade minio-operator minio-operator/operator --version 7.1.1 -n minio-operator --reuse-values -f minio-operator-values.yaml --wait
 ```
 
-Tenant dùng image MinIO của Chainguard, ghim digest (MinIO RELEASE.2026-11-23), và tạo sẵn bucket `velero`:
+Tenant dùng image MinIO của Chainguard, ghim digest (MinIO RELEASE.2026-11-23):
 
 ``` bash
 MINIO_IMAGE=cgr.dev/chainguard/minio@sha256:7cba7a29c46ea160cf4680fec4071732fb46837c2ef403bd322cd8ed8a7c2589
-kubectl -n production patch tenant aims-minio --type merge -p "{\"spec\":{\"image\":\"$MINIO_IMAGE\",\"buckets\":[{\"name\":\"velero\"}]}}"
+kubectl -n production patch tenant aims-minio --type merge -p "{\"spec\":{\"image\":\"$MINIO_IMAGE\"}}"
 kubectl -n production set image sts/aims-minio-pool-0 minio=$MINIO_IMAGE
 kubectl -n production delete pod -l v1.min.io/tenant=aims-minio
 kubectl -n production rollout status sts/aims-minio-pool-0 --timeout=10m
@@ -1606,24 +1491,9 @@ Kiểm tra: Tenant ở `Initialized`.
 kubectl -n production get tenant aims-minio
 ```
 
-**Velero** sao lưu namespace production vào bucket `velero`, hằng ngày lúc 02:00, giữ 720 giờ. Áp lại ExternalSecret (có thêm `velero/cloud-credentials`), cài Velero và lịch sao lưu:
-
-``` bash
-kubectl apply --server-side --force-conflicts -f 15-external-secrets.yaml
-kubectl -n velero wait --for=condition=Ready externalsecret/cloud-credentials --timeout=2m
-helm install velero vmware-tanzu/velero --version 12.2.5 -n velero -f velero-values.yaml --wait --timeout 10m
-kubectl apply --server-side --force-conflicts -f 60-backup-schedule.yaml
-```
-
-Kiểm tra: BackupStorageLocation `Available`, lịch `production-daily` `Enabled`.
-
-``` bash
-kubectl -n velero get backupstoragelocation,schedule
-```
-
 #### Bước 10. GitOps cho AIMS {#bước-10-gitops-cho-aims}
 
-Argo CD theo dõi nhánh `main` của repo AIMS và thay các Deployment của bước 9 (mục 12.1) bằng 10 Argo Rollout canary 20 % → 50 % → 100 %:
+Argo CD theo dõi nhánh `main` của repo AIMS và thay các Deployment của bước 9 (mục 11.1) bằng 10 Argo Rollout canary 20 % → 50 % → 100 %:
 
 ``` bash
 kubectl apply --server-side --force-conflicts -f argocd-application.yaml
@@ -1644,94 +1514,104 @@ Kiểm tra: 10 Rollout, mỗi cái 4/4.
 kubectl -n production get rollouts
 ```
 
-### 12.3 Kiểm tra sau khôi phục (06/12/2026, 07:45 UTC) {#123-kiểm-tra-sau-khôi-phục-06122026-0745-utc}
+### 11.3 Kiểm tra (06/12/2026, 07:45 UTC) {#113-kiểm-tra-06122026-0745-utc}
 
-Chạy trên master; mọi lệnh chỉ đọc, trừ pod thử gVisor được xoá ngay.
+Chạy trên master; mọi lệnh chỉ đọc.
 
 - **Node**: `kubectl get nodes -o wide` → 4/4 `Ready`, v1.37.3, Ubuntu 26.04.1.
-- **Helm**: `helm list -A` → 28 release, tất cả `deployed` (phiên bản ở mục 11.3).
+- **Helm**: `helm list -A` → mọi release `deployed` (phiên bản ở mục 12.3).
 - **Pod lỗi**: `kubectl get pods -A | grep -vE 'Running|Completed'` → không có; không pod `Running` nào chưa Ready.
 - **Vault**: `kubectl -n vault exec vault-0 -c vault -- vault status` (cả `vault-1`, `vault-2`) → `Sealed false`, HA bật.
-- **External Secrets**: `kubectl get clustersecretstore,externalsecret -A` → ClusterSecretStore `vault` Ready; 6/6 ExternalSecret `True`.
+- **External Secrets**: `kubectl get clustersecretstore,externalsecret -A` → ClusterSecretStore `vault` Ready; mọi ExternalSecret của AIMS `True`.
 - **Dữ liệu**: `kubectl -n production get cluster.postgresql.cnpg.io,kafka,rabbitmqcluster,statefulset` → CNPG `Cluster in healthy state` (3/3, primary `aims-postgres-cnpg-2`); Kafka `True`; RabbitMQ 3/3; Redis 3/3 và Sentinel 3/3; MinIO 2/2, Tenant `Initialized`.
-- **Chính sách**: `kubectl get clusterpolicy`, `kubectl get constraints`, `kubectl get tracingpolicy` → 4 ClusterPolicy Kyverno `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13); `kubectl get ns production --show-labels` có `pod-security.kubernetes.io/enforce=restricted`.
+- **Chính sách**: `kubectl get clusterpolicy`, `kubectl get constraints`, `kubectl get tracingpolicy` → các ClusterPolicy Kyverno của AIMS `Ready`; Gatekeeper `production-runtime-hardening` ở chế độ `deny`; TracingPolicy `aims-sensitive-exec` và 4 TracingPolicy của Pulse (mục 13.1); `kubectl get ns production --show-labels` có `pod-security.kubernetes.io/enforce=restricted`.
 - **GitOps**: `kubectl -n argocd get application` và `kubectl -n production get rollouts` → `aims-production` `Synced` / `Healthy`; 10 Rollout đều 4/4.
-- **Audit**: `kubectl -n kube-system get pod -l component=kube-apiserver -o yaml | grep audit` → kube-apiserver chạy với `--audit-policy-file=/etc/kubernetes/audit-policy.yaml` và ghi `/var/log/kubernetes/audit/audit.log`.
-- **Velero**: `kubectl -n velero get backupstoragelocation,schedule` → `Available`; lịch `production-daily` `Enabled`. Bản sao lưu thử namespace `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm.
 - **HTTP qua Gateway** (NodePort 30573): `curl -s -o /dev/null -w "%{http_code}\n" http://10.1.16.234:30573/api/health/` → `/`, `/api/health/`, `/api/products/` đều 200.
-- **gVisor**: chạy một pod `busybox` với `runtimeClassName: sandbox` trên node có gVisor, xem dòng log đầu, rồi xoá:
 
-``` bash
-kubectl run gvisor-check --restart=Never --image=busybox:1.37 \
-  --labels=sidecar.istio.io/inject=false \
-  --overrides='{"spec":{"runtimeClassName":"sandbox","nodeSelector":{"runtime.gvisor.dev/enabled":"true"}}}' \
-  -- dmesg
-kubectl logs gvisor-check | head -1
-kubectl delete pod gvisor-check
-```
+## 12. Cụm hiện tại và công nghệ chạy AIMS {#12-cụm-hiện-tại-và-công-nghệ-chạy-aims}
 
-Kết quả: pod trên `worker3` in `Starting gVisor...`.
+### 12.1 Hạ tầng {#121-hạ-tầng}
 
-#### 12.3.1 Sau khi một node hoặc cả cụm khởi động lại {#1231-sau-khi-một-node-hoặc-cả-cụm-khởi-động-lại}
+Một host ESXi 256 GB RAM, quản lý bằng vCenter; vào lab qua VPN. Cụm dựng lại ngày 05--06/12/2026 bằng kubeadm: một control-plane và ba worker.
 
-Chạy trên master, theo thứ tự.
+  Node                           IP            Vai trò                                       Hệ điều hành / kernel               Tài nguyên cấp phát được
+  ------------------------------ ------------- --------------------------------------------- ----------------------------------- --------------------------
+  `master`                       10.1.16.234   control-plane, etcd; nơi chạy lệnh quản trị   Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
+  `worker1`                      10.1.16.235   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
+  `worker2`                      10.1.16.236   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
+  `worker3`                      10.1.16.237   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
+  `k8s-nfs` (hostname `tndat`)   10.1.16.233   NFS server, export `/srv/nfs` (685 GB)                                            
 
-**1. Unseal Vault.** Vault không tự unseal sau khi pod khởi động lại. Với mỗi pod `vault-0`, `vault-1`, `vault-2`, chạy 3 lần, mỗi lần dán một khoá trong file init (bước 05):
+- Kubernetes v1.37.3, containerd 2.2.2.
 
-``` bash
-kubectl -n vault exec -it vault-0 -c vault -- vault operator unseal
-```
+- **Lưu trữ:** mọi PVC nằm trên NFS `.233`, qua NFS CSI driver và StorageClass mặc định `nfs-aims`:
 
-**2. Cho External Secrets đồng bộ lại ngay:**
+  - thư mục con `aims/<namespace>/<pvc>`;
+  - `mountPermissions 0777`, reclaim `Retain`.
 
-``` bash
-kubectl annotate clustersecretstore vault force-sync=$(date +%s) --overwrite
-kubectl annotate externalsecret -A --all force-sync=$(date +%s) --overwrite
-```
+  Đây là một NFS server đơn, không phải lưu trữ HA. Cụm cũ dùng Longhorn.
 
-**3. Cấp lại quyền `pg_rewind` cho replica PostgreSQL** (quyền này mất khi nạp database từ bản dump; thiếu nó replica cũ không theo lại được primary mới). Xem pod primary ở cột PRIMARY, rồi mở `psql` trên pod đó:
+- **Dữ liệu cũ của Pulse** vẫn nằm ở `/srv/nfs/sentinel-pulse` trên cùng NFS. Không xoá và không dời thư mục đó.
 
-``` bash
-kubectl -n production get cluster.postgresql.cnpg.io aims-postgres-cnpg
-kubectl -n production exec -it <pod primary> -c postgres -- psql -U postgres
-```
+### 12.2 Ứng dụng AIMS {#122-ứng-dụng-aims}
 
-Trong `psql`:
+AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo tự xây dựng.
 
-``` sql
-GRANT EXECUTE ON FUNCTION pg_catalog.pg_ls_dir(text, boolean, boolean) TO streaming_replica;
-GRANT EXECUTE ON FUNCTION pg_catalog.pg_stat_file(text, boolean) TO streaming_replica;
-GRANT EXECUTE ON FUNCTION pg_catalog.pg_read_binary_file(text) TO streaming_replica;
-GRANT EXECUTE ON FUNCTION pg_catalog.pg_read_binary_file(text, bigint, bigint, boolean) TO streaming_replica;
-\q
-```
+- Nguồn: <https://github.com/tndat-dev/An-Internet-Media-Store>.
+- Kiến trúc và lý do chọn công nghệ: `AIMS_KUBERNETES_DEPLOYMENT_REPORT.md` trong repo đó.
 
-**4. Đưa pod trở lại ambient mesh.** Khi containerd khởi động lại, pod vẫn Ready nhưng rời ztunnel; tạo lại `istio-cni` lần lượt từng node:
+  Service                           Trách nhiệm                                Dữ liệu chính       Bất đồng bộ
+  --------------------------------- ------------------------------------------ ------------------- ---------------------------------------
+  `api-gateway`                     Điểm vào API, routing                      Redis               Kafka
+  `auth-service`                    Đăng nhập, phân quyền, OIDC với Keycloak   PostgreSQL          Kafka audit
+  `catalog-service`                 Sản phẩm, metadata media                   PostgreSQL          Kafka
+  `cart-service`                    Giỏ hàng                                   Redis, PostgreSQL   Kafka
+  `order-service`                   Vòng đời đơn hàng                          PostgreSQL          Kafka
+  `payment-service`                 Điều phối thanh toán (PayPal, VietQR)      PostgreSQL          Kafka → RabbitMQ `payment.tasks`
+  `inventory-service`               Tồn kho, giữ hàng                          PostgreSQL          Kafka
+  `notification-service`            Email, thông báo                           PostgreSQL          Kafka → RabbitMQ `notification.tasks`
+  `search-recommendation-service`   Tìm kiếm, gợi ý                            PostgreSQL          Kafka
+  `security-telemetry-service`      Audit, đặc trưng bất thường                OpenSearch, Kafka   Topic `aims.security.telemetry.v1`
 
-``` bash
-kubectl -n kube-system rollout restart ds/istio-cni-node
-kubectl -n kube-system rollout status ds/istio-cni-node
-```
+- Frontend Next.js; 10 microservice. Image `ghcr.io/tndat-dev/aims-*` ghim theo digest, ký bằng Cosign.
+- Dữ liệu:
+  - PostgreSQL (CloudNativePG, 3 instance), 46 bảng;
+  - Redis (3 replica, 3 Sentinel);
+  - Kafka KRaft (3 broker/controller, qua Strimzi);
+  - RabbitMQ (3 node);
+  - OpenSearch (3 node);
+  - MinIO (2 server, image Chainguard).
+- Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
 
-**5. Tạo lại pod đang lỗi:**
+### 12.3 Các công nghệ trên cụm và phiên bản {#123-các-công-nghệ-trên-cụm-và-phiên-bản}
 
-``` bash
-kubectl -n production get pods | grep -E 'CrashLoop|Error'
-kubectl -n production delete pod <tên pod>
-```
+  Nhóm                 Công nghệ (phiên bản)                                                                                                                                     Namespace                                   Vai trò
+  -------------------- --------------------------------------------------------------------------------------------------------------------------------------------------------- ------------------------------------------- -----------------------------------------------------------------------------------------------------------------------------------------
+  Nền                  kubeadm / Kubernetes 1.37.3, containerd 2.2.2                                                                                                                                                         Control-plane, kubelet, container runtime
+  Mạng                 Cilium 1.20.5 (chart 1.20.5), Hubble relay                                                                                                                `kube-system`                               CNI, NetworkPolicy L3/L4, quan sát luồng mạng
+  Lưu trữ              NFS CSI 4.13.6, StorageClass `nfs-aims`                                                                                                                   `kube-system`                               PVC trên NFS `.233`
+  Service mesh         Istio ambient 1.32.0 (base, istiod, istio-cni, ztunnel), Gateway API 1.6.1                                                                                `istio-system`, `kube-system`               mTLS STRICT qua ztunnel (HBONE 15008), waypoint L7, Gateway `aims-ingress`
+  Chứng chỉ            cert-manager 1.21.3                                                                                                                                       `cert-manager`                              Chứng chỉ TLS nội bộ
+  Operator dữ liệu     CloudNativePG 1.30.2 (chart 0.29.2), Strimzi 0.51.0, RabbitMQ cluster operator 2.23.3, Redis operator 0.27.0, MinIO operator 7.1.1                        các ns `*-system`                           Quản lý PostgreSQL, Kafka, RabbitMQ, Redis, MinIO
+  Dữ liệu              PostgreSQL 17 (3 instance), Kafka 4.2.0 KRaft (3), RabbitMQ 4.3.4 (3), Redis 8.2.1 (3 + 3 Sentinel), OpenSearch 3.7.0 (3), MinIO RELEASE.2026-11-23 (2)   `production`, `opensearch`                  Dữ liệu của AIMS
+  Ứng dụng             AIMS chart `aims-0.3.0`, 10 Argo Rollout × 4 replica                                                                                                      `production`                                Frontend và 10 microservice
+  GitOps, triển khai   Argo CD 3.6.4 (chart 10.20.4), Argo Rollouts 1.10.2 (chart 2.43.12)                                                                                       `argocd`, `argo-rollouts`                   Đồng bộ chart AIMS từ GitHub `main`; canary có phân tích
+  Danh tính            Keycloak 26.8.1 (keycloakx 7.4.0)                                                                                                                         `keycloak`                                  OIDC cho `auth-service`, realm AIMS
+  Bí mật               Vault 2.2.2 (chart 0.35.0, HA raft 3 pod), External Secrets 2.15.0                                                                                        `vault`, `external-secrets`                 Vault giữ bí mật ở kv-v2 `aims`; ESO đồng bộ 6 ExternalSecret về Kubernetes Secret
+  Chính sách           Kyverno 1.19.2 (chart 3.9.2), Gatekeeper 3.23.1, Pod Security Admission `restricted`                                                                      `kyverno`, `gatekeeper-system`              Policy baseline và hardening cho production, seccomp cho waypoint; ràng buộc Gatekeeper `deny`
+  Runtime security     Tetragon 1.8.0, AppArmor `aims-restricted`                                                                                                                `kube-system`                               Sự kiện runtime cho RCA của Pulse, theo dõi exec nhạy cảm (TracingPolicy `aims-sensitive-exec`); profile AppArmor cho frontend của AIMS
+  Giám sát             kube-prometheus-stack 94.5.0 (Prometheus operator 0.95.2, Grafana 13.3.2), Metrics Server 0.8.1                                                           `monitoring`, `kube-system`                 Metric, dashboard, HPA
+  Log, trace           Loki 3.6.8 (chart 7.1.0), Tempo 2.9.0 (chart 1.24.4), OpenTelemetry operator 0.164.0 (chart 0.130.0)                                                      `observability`, `opentelemetry-operator`   Log, trace và collector OTel của AIMS
 
-**6. Kiểm tra lại** như mục 12.3, ít nhất:
+Cụm còn chạy một số công cụ của AIMS không liên quan đến đồ án: Falco, Trivy operator, kube-bench, gVisor, audit log của kube-apiserver, Velero. Tài liệu không ghi cách cài chúng; chúng vẫn được giữ trên cụm.
 
-``` bash
-kubectl -n production get cluster.postgresql.cnpg.io
-curl -s -o /dev/null -w "%{http_code}\n" http://10.1.16.234:30573/api/health/
-```
+## 13. Chạy Pulse và lấy kết quả {#13-chạy-pulse-và-lấy-kết-quả}
 
-### 12.4 Chạy Pulse và lấy kết quả {#124-chạy-pulse-và-lấy-kết-quả}
+Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới ở 13.12; dữ liệu và bản sao lưu ở 13.13.
 
 Lệnh `kubectl` và các script của Pulse chạy trên master, trong checkout `~/eBPF-project`, trừ khi ghi khác. Repo `eBPF-project` đã clone ở `~/eBPF-project` trên cả 4 node.
 
-#### 12.4.1 Chuẩn bị Pulse trên cụm {#1241-chuẩn-bị-pulse-trên-cụm}
+### 13.1 Chuẩn bị Pulse trên cụm {#131-chuẩn-bị-pulse-trên-cụm}
 
 **NFS cho dữ liệu Pulse** (trên master và mỗi worker). Mọi dữ liệu của lượt chạy nằm trên `10.1.16.233:/sentinel-pulse`, mount tự động ở `/mnt/sentinel-pulse-archive`:
 
@@ -1835,7 +1715,7 @@ Kiểm tra: 4 TracingPolicy `enabled`.
 kubectl get tracingpolicy
 ```
 
-#### 12.4.2 Build và proof probe (mỗi worker) {#1242-build-và-proof-probe-mỗi-worker}
+### 13.2 Build và proof probe (mỗi worker) {#132-build-và-proof-probe-mỗi-worker}
 
 Cần `clang`, `bpftool`, `libbpf-dev` và BTF của kernel (`/sys/kernel/btf/vmlinux`). Build probe vào thư mục mang tên commit, ví dụ `efdf8c9` trên cụm mới:
 
@@ -1863,9 +1743,9 @@ sudo python3 scripts/lineage_probe_proof.py \
   --out <thư mục kết quả>
 ```
 
-Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
+Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13.12). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
 
-#### 12.4.3 Snapshot code của lượt {#1243-snapshot-code-của-lượt}
+### 13.3 Snapshot code của lượt {#133-snapshot-code-của-lượt}
 
 Mỗi lượt chạy từ một bản clone cố định của commit trên NFS, `/mnt/sentinel-pulse-archive/runtime-<commit>-<ngày>/source` (lượt cuối: `runtime-da78519-20261128`), để code không đổi giữa lượt. Sau khi push lên `main`, đồng bộ checkout trên các VM:
 
@@ -1873,7 +1753,7 @@ Mỗi lượt chạy từ một bản clone cố định của commit trên NFS,
 LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/sync_cluster_checkouts.sh
 ```
 
-#### 12.4.4 Thu dữ liệu normal {#1244-thu-dữ-liệu-normal}
+### 13.4 Thu dữ liệu normal {#134-thu-dữ-liệu-normal}
 
 Trên master, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì lượt chỉ thu dữ liệu, không chấm. Lệnh của lượt thu trên cụm mới (24 giờ, profile tải diurnal, ghi event Kubernetes):
 
@@ -1909,7 +1789,7 @@ Khi lượt xong, nén file thô để tiết kiệm NFS (không mất dữ li�
 python3 scripts/compress_raw_frames.py --run-root /mnt/sentinel-pulse-archive/<tên lượt>
 ```
 
-#### 12.4.5 Fit mô hình {#1245-fit-mô-hình}
+### 13.5 Fit mô hình {#135-fit-mô-hình}
 
 Trên master, quyền root. Mỗi bước chạy trong một unit `systemd-run` có giới hạn bộ nhớ, tổng khoảng 9 giờ. Xem trước các lệnh sẽ chạy (`DRY=1`), rồi chạy thật:
 
@@ -1925,13 +1805,13 @@ Script làm lần lượt:
 3.  tính α′ riêng cho noisy-workload threshold;
 4.  ghi cấu hình split scoring cho worker.
 
-Dữ liệu học của fit cuối trên cụm cũ: capture 1124 (học và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13).
+Dữ liệu huấn luyện của fit cuối trên cụm cũ: capture 1124 (huấn luyện và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13.12).
 
-#### 12.4.6 Đăng ký protocol {#1246-đăng-ký-protocol}
+### 13.6 Đăng ký protocol {#136-đăng-ký-protocol}
 
-Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14 (+07), lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
+Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14, lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
 
-#### 12.4.7 Lượt live cuối {#1247-lượt-live-cuối}
+### 13.7 Lượt live cuối {#137-lượt-live-cuối}
 
 Trên master, từ thư mục snapshot. Các biến lấy từ `CONFIG.json` của lượt: 945 cặp tấn công, 7 tốc độ, PAD, bật--tắt, 10 lệnh quản trị, LOTL, event-generator, tải diurnal.
 
@@ -1974,7 +1854,7 @@ Theo dõi:
 
 Không chạy job nặng cho tới khi lượt xong.
 
-#### 12.4.8 Phân tích và biên nhận {#1248-phân-tích-và-biên-nhận}
+### 13.8 Phân tích và biên nhận {#138-phân-tích-và-biên-nhận}
 
 Trên master, quyền root:
 
@@ -1995,7 +1875,7 @@ Script:
 
 Kết quả chép vào thư mục biên nhận của lượt trong `validation-evidence/`.
 
-#### 12.4.9 Dataset công khai {#1249-dataset-công-khai}
+### 13.9 Dataset công khai {#139-dataset-công-khai}
 
 Tải LID-DS 2021 (liệt kê archive, rồi tải archive cần dùng):
 
@@ -2035,7 +1915,7 @@ systemd-run --unit lidds2019-v2 -p MemoryMax=24G -p OOMPolicy=continue --uid=dat
 
 Bản chấm trên dataset cho cùng xác suất với bản trên cụm (mục 5).
 
-#### 12.4.10 Đo chi phí {#12410-đo-chi-phí}
+### 13.10 Đo chi phí {#1310-đo-chi-phí}
 
 Chi phí của probe trên một worker (microbenchmark syscall, chỉ khi không có lượt chạy), rồi tổng hợp:
 
@@ -2063,7 +1943,7 @@ Chi phí toàn bộ worker theo mức tải (protocol `load-cost-v1`; các pha c
 LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/load_cost_run.sh all
 ```
 
-#### 12.4.11 Kiểm số, test và tài liệu {#12411-kiểm-số-test-và-tài-liệu}
+### 13.11 Kiểm số, test và tài liệu {#1311-kiểm-số-test-và-tài-liệu}
 
 Kiểm lại các con số chính từ biên nhận, chạy test, build đồ án và bài báo:
 
@@ -2076,9 +1956,9 @@ cd ../paper/latex
 tectonic paper.tex
 ```
 
-## 13. Pulse trên cụm mới {#13-pulse-trên-cụm-mới}
+### 13.12 Pulse trên cụm mới {#1312-pulse-trên-cụm-mới}
 
-Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có bốn nhóm việc, theo thứ tự; nhóm 1--3 đã xong; ở nhóm 4, lượt thu đã xong và đạt cả bốn điều kiện kiểm, fit đang chạy.
+Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có bốn nhóm việc, theo thứ tự; nhóm 1--3 đã xong; ở nhóm 4, lượt thu đã xong và đạt cả bốn điều kiện kiểm, fit đang chạy.
 
 1.  **Sửa IP và hostname worker trong code: xong ngày 06/12/2026** (chủ đồ án đồng ý). Worker mới là `worker1/2/3` = `.235/.236/.237`; master vẫn là `.234`. Bridge cảnh báo vẫn ở `10.1.16.234:9478`, vì master không đổi. Protocol đã đăng ký giữ nguyên IP cũ: đó là bản ghi của các lượt trên cụm cũ.
 
@@ -2089,7 +1969,7 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
     - Proof token đạt trên cả 3 worker: một token cho mỗi syscall (441.852, 456.188, 455.164 sự kiện, khớp từng cái), đường seccomp đúng, 5 token mẫu đúng.
     - Proof dòng dõi đạt 12/12 kiểm tra trên cả 3 worker (pod thử busybox, `crictl exec`).
 
-3.  **Chuẩn bị node: xong ngày 06/12/2026** (mục 12.4.1):
+3.  **Chuẩn bị node: xong ngày 06/12/2026** (mục 13.1):
 
     - NFS `10.1.16.233:/sentinel-pulse` automount ở `/mnt/sentinel-pulse-archive` trên master và 3 worker;
     - `/opt/sentinel-pulse` (mã nguồn, `venv`, `runtime-venv` với numpy 2.5.2) và resolver chạy trên 3 worker; cả 3 worker thấy đủ 21/21 workload của hệ thống cuối;
@@ -2097,10 +1977,10 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
     - đã áp bộ phát tải và luật cảnh báo (datasource Infinity); dashboard được tạo khi chạy lượt live;
     - master có `gcc`, `sshpass`, hai venv phân tích (numpy, scipy) và known_hosts của `dat` có 3 worker.
 
-4.  **Học lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Protocol `new-cluster-normal-capture-v1` (đăng ký 06/12 14:51 +07, chủ đồ án duyệt) gồm:
+4.  **Huấn luyện lại mô hình.** Kernel, phiên bản nền tảng và ứng dụng đều đã khác, nên mô hình 1128 không dùng lại được. Protocol `new-cluster-normal-capture-v1` (đăng ký 06/12 14:51 +07, chủ đồ án duyệt) gồm:
 
     - **thu normal** `pulse-token-capture-diurnal-newcluster-1206`: 24 giờ, profile diurnal, ghi event Kubernetes, lệnh vận hành định kỳ; không chạy việc nặng nào khác trong lúc thu;
-    - **fit** workload model, exec-session model và noisy-workload threshold, tham số đã đăng ký, chỉ trên capture này (80 % đầu để học, 20 % cuối để kiểm). Master có 30 GB nên các bước fit chạy lần lượt;
+    - **fit** workload model, exec-session model và noisy-workload threshold, tham số đã đăng ký, chỉ trên capture này (80 % đầu để huấn luyện, 20 % cuối để kiểm). Master có 30 GB nên các bước fit chạy lần lượt;
     - **kiểm capture:** đủ 21 workload trong ít nhất 95 % block 60 s; worker chạy hết lượt; số giờ mỗi chế độ tải; số lệnh vận hành.
 
     **Lượt thu** chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), code `e89ad5a` (snapshot `runtime-e89ad5a-20261206`), diurnal seed 43873. Kết quả kiểm:
@@ -2110,11 +1990,11 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
     - **chế độ tải (giờ):** night 6,23, steady 6,42, peak 5,46, toolmix 2,65, recovery 2,67, burst 0,56;
     - **lệnh vận hành:** 142 lần thử, 127 thành công; 15 lần lỗi đều ở container không có công cụ đó trong image.
 
-    **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để học, 20 % cuối để kiểm, các bước chạy lần lượt.
+    **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07); lúc 19:11 bước exec-session model đang chạy.
 
     Kết quả trên cụm mới là một môi trường thứ hai, không thay số đo trên cụm cũ. Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
 
-## 14. Dữ liệu và bản sao lưu {#14-dữ-liệu-và-bản-sao-lưu}
+### 13.13 Dữ liệu và bản sao lưu {#1313-dữ-liệu-và-bản-sao-lưu}
 
 - **NFS `.233`** (`/srv/nfs/sentinel-pulse`, 378 GiB) giữ dữ liệu của cụm cũ: lượt cuối 1128, fit 1128, các lượt thu 1119/1121/1124/1127, các lượt sau 1128 (`pulse-live-b3-audit-1201`, `pulse-live-rca-ring-1202`, `pulse-live-rca-stream-1203`, `pulse-rca-rehearsal-1203`, `falco-logs-1203`), snapshot `runtime-*` của chúng, `pulse-live-v7-fit-1118`, `pulse-next-run-model`, `tools` (event-generator), `references`. Từ 06/12 cùng NFS này còn chứa PVC của AIMS trên cụm mới, nên không xoá hay dời thư mục dữ liệu cũ.
 - **Bản sao lưu cụm cũ trên host** `/home/tndat/lab-backup-20261204/` (1,7 GB, ngoài repo):
@@ -2132,7 +2012,7 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
 
 - **Không sao lưu:** LID-DS 2021/2019 (công khai, phải tải lại để chạy lại), các bản Velero trong MinIO và `/srv/longhorn-backup` (sao lưu của chính cụm cũ), venv.
 - **Đường lab → host qua VPN** đo được khoảng 1 MB/s (200 MB trong 191 s, 04/12), nên dataset để lại trên `.233`. Mô hình, CONFIG và snapshot runtime (khoảng 1 GB) nên được chép về host làm bản dự phòng.
-- Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay học lại mô hình thì cần `.233`.
+- Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay huấn luyện lại mô hình thì cần `.233`.
 
 
 # Phần III. Trạng thái và các quyết định đang áp dụng (06/12/2026) {#phần-iii-trạng-thái-và-các-quyết-định-đang-áp-dụng-06122026}
@@ -2153,7 +2033,7 @@ Chỉ giữ những gì còn hiệu lực.
   - Không tìm cải thiện mới.
   - Sửa code đang khoá phải được chủ đồ án đồng ý. Ví dụ: sửa IP worker cho cụm mới, đồng ý ngày 06/12.
 
-- **Mục tiêu:** ML học từ normal phát hiện tấn công blind, với recall ≥ 95 %, precision ≥ 95 % và p95 ≤ 3 s. Binary vô hại và gánh cảnh báo càng thấp càng tốt.
+- **Mục tiêu:** ML huấn luyện trên normal phát hiện tấn công blind, với recall ≥ 95 %, precision ≥ 95 % và p95 ≤ 3 s. Binary vô hại và gánh cảnh báo càng thấp càng tốt.
 
 - **Luật** (tripwire, novelty, bỏ phiếu) chỉ để so sánh \"có và không có luật\", không thay mô hình.
 
@@ -2176,12 +2056,6 @@ Chỉ giữ những gì còn hiệu lực.
 
   Hai mức cảnh báo đã áp và diễn tập đạt.
 
-- **Luật exec** (`exec-rule-baseline-v1`, 03/12):
-
-  - kết quả: 306/311 tấn công, control 0, gánh 0, so với 311/311 của hệ thống cuối;
-  - điều kiện đăng ký \"kém không quá 1 điểm\" không đạt, vì luật kém 1,6 điểm;
-  - đã đưa vào đồ án và bài báo.
-
 - **Tấn công chậm, offline** (`slow-attack-v1`, `slow-attack-defence-v1/v2`):
 
   - một thao tác lạ mỗi cửa sổ còn được bắt 5,5 %;
@@ -2200,6 +2074,6 @@ Chỉ giữ những gì còn hiệu lực.
 
 ## 18. Lab {#18-lab}
 
-- **Cụm cũ** (.234--.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 14).
-- **Cụm mới** (master .234, worker .235--.237, kernel 7.0) dựng ngày 05--06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 12.2--12.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn) và Velero sao lưu được từ cùng ngày.
-- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13).
+- **Cụm cũ** (.234--.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 13.13).
+- **Cụm mới** (master .234, worker .235--.237, kernel 7.0) dựng ngày 05--06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 11.2--11.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn).
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13.12).

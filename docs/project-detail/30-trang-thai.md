@@ -12,7 +12,7 @@ Chỉ giữ những gì còn hiệu lực.
   - Không sửa đồ án và bài báo tới khi chủ đồ án mở lại.
   - Không tìm cải thiện mới.
   - Sửa code đang khoá phải được chủ đồ án đồng ý. Ví dụ: sửa IP worker cho cụm mới, đồng ý ngày 06/12.
-- **Mục tiêu:** ML học từ normal phát hiện tấn công blind, với recall ≥ 95 %, precision ≥ 95 % và p95 ≤ 3 s. Binary vô hại và gánh cảnh báo càng thấp càng tốt.
+- **Mục tiêu:** ML huấn luyện trên normal phát hiện tấn công blind, với recall ≥ 95 %, precision ≥ 95 % và p95 ≤ 3 s. Binary vô hại và gánh cảnh báo càng thấp càng tốt.
 - **Luật** (tripwire, novelty, bỏ phiếu) chỉ để so sánh "có và không có luật", không thay mô hình.
 - **Quy trình chọn:**
   1. chọn trên LID-DS 2021 development và CB-DS;
@@ -30,10 +30,6 @@ Chỉ giữ những gì còn hiệu lực.
   - đường cảnh báo vẫn bắt 44/44 tấn công fixture.
 
   Hai mức cảnh báo đã áp và diễn tập đạt.
-- **Luật exec** (`exec-rule-baseline-v1`, 03/12):
-  - kết quả: 306/311 tấn công, control 0, gánh 0, so với 311/311 của hệ thống cuối;
-  - điều kiện đăng ký "kém không quá 1 điểm" không đạt, vì luật kém 1,6 điểm;
-  - đã đưa vào đồ án và bài báo.
 - **Tấn công chậm, offline** (`slow-attack-v1`, `slow-attack-defence-v1/v2`):
   - một thao tác lạ mỗi cửa sổ còn được bắt 5,5 %;
   - chèn có hiểu biết về mô hình: 0/544.
@@ -50,6 +46,6 @@ Chỉ giữ những gì còn hiệu lực.
 
 ## 18. Lab
 
-- **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 14).
-- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 12.2–12.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn) và Velero sao lưu được từ cùng ngày.
-- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13).
+- **Cụm cũ** (.234–.239, kernel 6.8) đã xoá ngày 04/12. Mọi kết quả của đồ án đo trên cụm này. Dữ liệu ở lại trên NFS `.233`; bản sao lưu nằm trên host (Phần II mục 13.13).
+- **Cụm mới** (master .234, worker .235–.237, kernel 7.0) dựng ngày 05–06/12. Nền tảng đã khôi phục ngày 06/12 (Phần II mục 11.2–11.3). MinIO chạy bằng image Chainguard (chủ đồ án chọn).
+- **Pulse trên cụm mới** (06/12): code đã trỏ sang worker mới; probe chạy trên kernel 7.0 và đạt proof ở cả 3 worker; resolver thấy đủ 21 workload. Lượt thu normal 24 giờ diurnal chạy từ 06/12 14:57 tới 07/12 14:57 (+07); sau đó fit mô hình cho cụm mới (Phần II mục 13.12).

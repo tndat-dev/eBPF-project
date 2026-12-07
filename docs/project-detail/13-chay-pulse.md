@@ -1,6 +1,10 @@
+## 13. Chạy Pulse và lấy kết quả
+
+Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới ở 13.12; dữ liệu và bản sao lưu ở 13.13.
+
 Lệnh `kubectl` và các script của Pulse chạy trên master, trong checkout `~/eBPF-project`, trừ khi ghi khác. Repo `eBPF-project` đã clone ở `~/eBPF-project` trên cả 4 node.
 
-#### 12.4.1 Chuẩn bị Pulse trên cụm
+### 13.1 Chuẩn bị Pulse trên cụm
 
 **NFS cho dữ liệu Pulse** (trên master và mỗi worker). Mọi dữ liệu của lượt chạy nằm trên `10.1.16.233:/sentinel-pulse`, mount tự động ở `/mnt/sentinel-pulse-archive`:
 
@@ -104,7 +108,7 @@ Kiểm tra: 4 TracingPolicy `enabled`.
 kubectl get tracingpolicy
 ```
 
-#### 12.4.2 Build và proof probe (mỗi worker)
+### 13.2 Build và proof probe (mỗi worker)
 
 Cần `clang`, `bpftool`, `libbpf-dev` và BTF của kernel (`/sys/kernel/btf/vmlinux`). Build probe vào thư mục mang tên commit, ví dụ `efdf8c9` trên cụm mới:
 
@@ -132,9 +136,9 @@ sudo python3 scripts/lineage_probe_proof.py \
   --out <thư mục kết quả>
 ```
 
-Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
+Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13.12). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
 
-#### 12.4.3 Snapshot code của lượt
+### 13.3 Snapshot code của lượt
 
 Mỗi lượt chạy từ một bản clone cố định của commit trên NFS, `/mnt/sentinel-pulse-archive/runtime-<commit>-<ngày>/source` (lượt cuối: `runtime-da78519-20261128`), để code không đổi giữa lượt. Sau khi push lên `main`, đồng bộ checkout trên các VM:
 
@@ -142,7 +146,7 @@ Mỗi lượt chạy từ một bản clone cố định của commit trên NFS,
 LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/sync_cluster_checkouts.sh
 ```
 
-#### 12.4.4 Thu dữ liệu normal
+### 13.4 Thu dữ liệu normal
 
 Trên master, user `dat`, từ thư mục snapshot. Không đặt `TOKEN_MODELS` thì lượt chỉ thu dữ liệu, không chấm. Lệnh của lượt thu trên cụm mới (24 giờ, profile tải diurnal, ghi event Kubernetes):
 
@@ -178,7 +182,7 @@ Khi lượt xong, nén file thô để tiết kiệm NFS (không mất dữ li�
 python3 scripts/compress_raw_frames.py --run-root /mnt/sentinel-pulse-archive/<tên lượt>
 ```
 
-#### 12.4.5 Fit mô hình
+### 13.5 Fit mô hình
 
 Trên master, quyền root. Mỗi bước chạy trong một unit `systemd-run` có giới hạn bộ nhớ, tổng khoảng 9 giờ. Xem trước các lệnh sẽ chạy (`DRY=1`), rồi chạy thật:
 
@@ -194,13 +198,13 @@ Script làm lần lượt:
 3. tính α′ riêng cho noisy-workload threshold;
 4. ghi cấu hình split scoring cho worker.
 
-Dữ liệu học của fit cuối trên cụm cũ: capture 1124 (học và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13).
+Dữ liệu huấn luyện của fit cuối trên cụm cũ: capture 1124 (huấn luyện và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13.12).
 
-#### 12.4.6 Đăng ký protocol
+### 13.6 Đăng ký protocol
 
-Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14 (+07), lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
+Viết protocol JSON (kỳ vọng, định nghĩa chỉ số, code phân tích), commit và push **trước** khi lượt bắt đầu. Lượt cuối: `pulse-live-diurnal-final-v1`, đăng ký 28/11 17:14, lượt bắt đầu 17:23. Lượt thu trên cụm mới: `new-cluster-normal-capture-v1`, đăng ký 06/12 14:51, lượt bắt đầu 14:57.
 
-#### 12.4.7 Lượt live cuối
+### 13.7 Lượt live cuối
 
 Trên master, từ thư mục snapshot. Các biến lấy từ `CONFIG.json` của lượt: 945 cặp tấn công, 7 tốc độ, PAD, bật–tắt, 10 lệnh quản trị, LOTL, event-generator, tải diurnal.
 
@@ -243,7 +247,7 @@ Theo dõi:
 
 Không chạy job nặng cho tới khi lượt xong.
 
-#### 12.4.8 Phân tích và biên nhận
+### 13.8 Phân tích và biên nhận
 
 Trên master, quyền root:
 
@@ -264,7 +268,7 @@ Script:
 
 Kết quả chép vào thư mục biên nhận của lượt trong `validation-evidence/`.
 
-#### 12.4.9 Dataset công khai
+### 13.9 Dataset công khai
 
 Tải LID-DS 2021 (liệt kê archive, rồi tải archive cần dùng):
 
@@ -304,7 +308,7 @@ systemd-run --unit lidds2019-v2 -p MemoryMax=24G -p OOMPolicy=continue --uid=dat
 
 Bản chấm trên dataset cho cùng xác suất với bản trên cụm (mục 5).
 
-#### 12.4.10 Đo chi phí
+### 13.10 Đo chi phí
 
 Chi phí của probe trên một worker (microbenchmark syscall, chỉ khi không có lượt chạy), rồi tổng hợp:
 
@@ -332,7 +336,7 @@ Chi phí toàn bộ worker theo mức tải (protocol `load-cost-v1`; các pha c
 LAB_SSH_PASSWORD=<mật khẩu lab> bash scripts/load_cost_run.sh all
 ```
 
-#### 12.4.11 Kiểm số, test và tài liệu
+### 13.11 Kiểm số, test và tài liệu
 
 Kiểm lại các con số chính từ biên nhận, chạy test, build đồ án và bài báo:
 

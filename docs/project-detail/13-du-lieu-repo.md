@@ -1,4 +1,4 @@
-## 14. Dữ liệu và bản sao lưu
+### 13.13 Dữ liệu và bản sao lưu
 
 - **NFS `.233`** (`/srv/nfs/sentinel-pulse`, 378 GiB) giữ dữ liệu của cụm cũ: lượt cuối 1128, fit 1128, các lượt thu 1119/1121/1124/1127, các
   lượt sau 1128 (`pulse-live-b3-audit-1201`, `pulse-live-rca-ring-1202`, `pulse-live-rca-stream-1203`, `pulse-rca-rehearsal-1203`,
@@ -21,4 +21,4 @@
   của chính cụm cũ), venv.
 - **Đường lab → host qua VPN** đo được khoảng 1 MB/s (200 MB trong 191 s, 04/12), nên dataset để lại trên `.233`. Mô hình, CONFIG và
   snapshot runtime (khoảng 1 GB) nên được chép về host làm bản dự phòng.
-- Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay học lại mô hình thì cần `.233`.
+- Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay huấn luyện lại mô hình thì cần `.233`.
