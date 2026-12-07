@@ -219,9 +219,8 @@ def alerts(a):
 
 def workloads(a):
     pods = json.loads(subprocess.check_output(['kubectl', '-n', 'production', 'get', 'pods', '-o', 'json']))['items']
-    watched = set()
-    if os.path.exists(NEW_CAPTURE):                # workload Pulse giám sát: các workload key của lượt thu trên cụm mới
-        watched = {k.split('/', 1)[1].split(':')[0] for k in load(NEW_CAPTURE)['workload_keys']}
+    keys = load(NEW_CAPTURE)['workload_keys'] if os.path.exists(NEW_CAPTURE) else []   # workload key của lượt thu trên cụm mới
+    watched = {k.split('/', 1)[1].split(':')[0] for k in keys}
     nodes = sorted({p['spec'].get('nodeName', '-') for p in pods})
     table = {}
     for p in pods:
@@ -238,10 +237,10 @@ def workloads(a):
     for name in sorted(table, key=lambda n: (n not in watched, n)):
         row = table[name]
         cells = '  '.join(f'{row["nodes"].get(n, 0):>7}' for n in nodes)
-        print(f'  {name:<34} {row["ready"]:>3}/{row["total"]:<4}  {cells}  {"✓" if name in watched else ""}')
+        print(f'  {name:<34} {row["ready"]:>3}/{row["total"]:<4}  {cells}  {"✓" if name in watched else "bộ phát tải" if "loadgen" in name else ""}')
     total = sum(r['total'] for r in table.values()); ready = sum(r['ready'] for r in table.values())
-    print(f'Tổng: {len(table)} workload, {ready}/{total} pod sẵn sàng; Pulse giám sát {len(watched & set(table))} workload'
-          f' ({len([k for k in watched])} trong lượt thu trên cụm mới)')
+    print(f'Tổng: {len(table)} workload, {ready}/{total} pod sẵn sàng')
+    print(f'Pulse giám sát {len(watched & set(table))} workload, {len(keys)} container (mỗi container một workload model)')
 
 
 def main():
