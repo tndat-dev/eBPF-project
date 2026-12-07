@@ -320,40 +320,36 @@ Các bài trích dẫn không chứng minh những lựa chọn này là tối �
 
 ## 4. Kiến trúc hệ thống {#4-kiến-trúc-hệ-thống}
 
-![Hình 1. Tổng quan Sentinel Pulse](docs/architecture/export/1-tong-quan.png){width="16cm"}
+![Hình 1. Kiến trúc tổng thể](docs/architecture/export/1-tong-quan.png){width="16cm"}
 
-![Hình 2. Phần học máy](docs/architecture/export/5-tong-quan-phan-ml.png){width="16cm"}
-
-Hình 1--5 là kiến trúc: toàn hệ thống, phần học máy, probe, worker và mô hình, học và đánh giá.
+Hình 1 là kiến trúc tổng thể của hệ thống.
 
                            mỗi worker (worker1/2/3)                                       master .234
      ┌──────────────────────────────────────────────────────────────┐        ┌──────────────────────────────────────┐
      │ kernel: probe eBPF ── map 4-gram (cgroup, cửa sổ, 4 token)   │        │ alert bridge ── Alertmanager ── người│
      │            ▲ allow-list cgroup                                │        │      │ (đợt, info/critical)    trực  │
      │ resolver (crictl → cgroup → workload)                         │  SSH   │      ▼                               │
-     │ loader: 0,5 s một frame ──► worker: split scoring ───────────┼───────►│ RCA: case + cây bằng chứng (Tetragon)│
+     │ loader: 0,5 s một frame ──► ML: split scoring ───────────────┼───────►│ RCA: case + cây bằng chứng (Tetragon)│
      │                              decisions (đĩa local + NFS)      │        │ campaign (chỉ khi đánh giá)          │
      │ Tetragon (exec, fork, file, mạng) ────────────────────────────┼───────►│ traffic: chế độ tải theo lịch        │
      └──────────────────────────────────────────────────────────────┘        └──────────────────────────────────────┘
                          NFS .233: /mnt/sentinel-pulse-archive (CONFIG, segment, token, decision, mô hình, snapshot)
 
-  Thành phần                 Chạy ở đâu                                         Làm gì
-  -------------------------- -------------------------------------------------- --------------------------------------------------------------------------------------
-  Probe eBPF                 kernel mỗi worker                                  Lọc cgroup, dựng token, đếm 4-gram theo thread, gắn thẻ dòng dõi và tên chương trình
-  Loader                     user space mỗi worker                              Attach, nạp allow-list, mỗi 0,5 s đọc map theo lô, xoá cửa sổ đã đóng, in frame JSON
-  Resolver                   unit thường trực mỗi worker                        cgroup → pod → workload, mỗi 15 s
-  Worker chấm điểm           unit theo lượt mỗi worker, giới hạn 3 core, 3 GB   Kiểm hợp đồng frame, gắn metadata, chấm, ghi decision
-  Alert bridge               master                                             Đợt, Alertmanager, `/metrics`, trang case (9478)
-  RCA                        master                                             Case, nghi phạm, cây bằng chứng
-  Tetragon policy            DaemonSet Tetragon                                 Sự kiện runtime, fork, flow, exec-provenance trong `production`
-  Campaign                   master, chỉ khi đánh giá                           Thực hiện lịch trial
-  Traffic                    master                                             Áp chế độ tải theo lịch
-  Planner, installer         master                                             Dựng `CONFIG.json`, cài unit
-  Dashboard, luật cảnh báo   kube-prometheus-stack                              Dashboard Pulse (uid `sentinel-pulse-alerts`), luật Prometheus
+  Thành phần                   Chạy ở đâu                                         Làm gì
+  ---------------------------- -------------------------------------------------- --------------------------------------------------------------------------------------
+  Probe eBPF                   kernel mỗi worker                                  Lọc cgroup, dựng token, đếm 4-gram theo thread, gắn thẻ dòng dõi và tên chương trình
+  Loader                       user space mỗi worker                              Attach, nạp allow-list, mỗi 0,5 s đọc map theo lô, xoá cửa sổ đã đóng, in frame JSON
+  Resolver                     unit thường trực mỗi worker                        cgroup → pod → workload, mỗi 15 s
+  ML: tính mức độ bất thường   unit theo lượt mỗi worker, giới hạn 3 core, 3 GB   Kiểm frame, gắn workload, chấm bằng mô hình đã khoá, ghi decision
+  Alert bridge                 master                                             Đợt, Alertmanager, `/metrics`, trang case (9478)
+  RCA                          master                                             Case, nghi phạm, cây bằng chứng
+  Tetragon policy              DaemonSet Tetragon                                 Sự kiện runtime, fork, flow, exec-provenance trong `production`
+  Campaign                     master, chỉ khi đánh giá                           Thực hiện lịch trial
+  Traffic                      master                                             Áp chế độ tải theo lịch
+  Planner + launcher           master                                             Dựng `CONFIG.json`, cài unit
+  Dashboard, luật cảnh báo     kube-prometheus-stack                              Dashboard Pulse (uid `sentinel-pulse-alerts`), luật Prometheus
 
 ### 4.1 Đường đi của một syscall {#41-đường-đi-của-một-syscall}
-
-![Hình 3. Probe eBPF](docs/architecture/export/2-probe-ebpf.png){width="16cm"}
 
 1.  Process trong container gọi `openat`. `raw_tp/sys_enter` chạy, tra cgroup của task trong allow-list. Process ngoài allow-list thoát sau một lần tra map.
 2.  `openat` cần giá trị trả về, nên probe chờ `raw_tp/sys_exit`. Ở đó nó lấy fd vừa mở, đi ngược cây dentry tới gốc của container (tối đa 64 bước qua `bpf_loop`), băm thư mục đầu, dựng token `openat:r:/etc`.
@@ -375,8 +371,6 @@ NFS có lúc chậm nhiều giây, nên vòng chấm không bao giờ chờ NFS:
 Token để phân tích chiếm khoảng 17--23 GB mỗi worker mỗi ngày (đo trên cụm cũ). Đây là chi phí của việc đánh giá; worker phát hiện chỉ cần mô hình và cửa sổ hiện tại.
 
 ## 5. Mô hình phát hiện, chi tiết {#5-mô-hình-phát-hiện-chi-tiết}
-
-![Hình 4. Worker và mô hình token](docs/architecture/export/3-worker-mo-hinh-token.png){width="16cm"}
 
 Bản chấm trên cụm và bản chấm trên dataset cho cùng xác suất tới sai số 10⁻¹², có test kiểm.
 
@@ -498,10 +492,6 @@ Pulse không dùng đường Prometheus kéo theo chu kỳ. Đo trên cụm cũ,
 - Bản ghi normal có bất kỳ cửa sổ báo nào là FP.
 
 ## 8. Phương pháp đánh giá {#8-phương-pháp-đánh-giá}
-
-![Hình 5. Học và đánh giá](docs/architecture/export/4-hoc-va-danh-gia.png){width="16cm"}
-
-Hình quy trình: Hình 5.
 
 1.  **Chọn trên development** của dataset: bảng chữ, tham số, ngưỡng.
 2.  **Xác nhận một lần trên official**, theo protocol đã đăng ký.

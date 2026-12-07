@@ -375,7 +375,7 @@ Các bài trích dẫn không chứng minh những lựa chọn này là tối �
 
 ## 4. Kiến trúc hệ thống
 
-Hình kiến trúc: `docs/architecture/sentinel-pulse-architecture.drawio` (xuất ra `docs/architecture/export/`). Trang 1 là toàn hệ thống, trang 2 là probe, trang 3 là worker và mô hình, trang 4 là quy trình đánh giá, trang 5 là học và dùng mô hình.
+Hình kiến trúc: `docs/architecture/sentinel-pulse-architecture.drawio` (xuất ra `docs/architecture/export/`). Một trang: kiến trúc tổng thể (từ 07/12/2026).
 
 ```
                        mỗi worker (k8s-worker1/3/4)                                   master .234

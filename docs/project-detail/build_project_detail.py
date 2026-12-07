@@ -45,12 +45,8 @@ def no_ci(text):
     return text
 
 
-FIGURES = {
-    "## 4. Kiến trúc hệ thống": [("1-tong-quan.png", "Hình 1. Tổng quan Sentinel Pulse"),
-                                  ("5-tong-quan-phan-ml.png", "Hình 2. Phần học máy")],
-    "### 4.1 Đường đi của một syscall": [("2-probe-ebpf.png", "Hình 3. Probe eBPF")],
-    "## 5. Mô hình phát hiện, chi tiết": [("3-worker-mo-hinh-token.png", "Hình 4. Worker và mô hình token")],
-    "## 8. Phương pháp đánh giá": [("4-hoc-va-danh-gia.png", "Hình 5. Học và đánh giá")],
+FIGURES = {   # chỉ hình tổng quan (trang 1 của drawio, chủ đồ án sửa 07/12)
+    "## 4. Kiến trúc hệ thống": [("1-tong-quan.png", "Hình 1. Kiến trúc tổng thể")],
 }
 
 

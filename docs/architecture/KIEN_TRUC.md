@@ -1,5 +1,7 @@
 # Kiến trúc Sentinel Pulse: từng thành phần trong hình và code tương ứng
 
+Ngày 07/12/2026 chủ đồ án rút hình kiến trúc còn một trang (trang 1, kiến trúc tổng thể); các mục trang 2–4 dưới đây mô tả bản 03/12 còn trong `export/sentinel-pulse-architecture.pdf`.
+
 Tài liệu đi theo đúng 4 trang đầu của hình kiến trúc (trang 5 là bản sao của trang 1, dừng ở phần ML)
 `docs/architecture/sentinel-pulse-architecture.drawio` (ảnh xuất trong `docs/architecture/export/`:
 `1-tong-quan.png`, `2-probe-ebpf.png`, `3-worker-mo-hinh-token.png`, `4-hoc-va-danh-gia.png`).

@@ -287,7 +287,7 @@ Các bài trích dẫn không chứng minh những lựa chọn này là tối �
 
 ## 4. Kiến trúc hệ thống
 
-Hình 1–5 là kiến trúc: toàn hệ thống, phần học máy, probe, worker và mô hình, học và đánh giá.
+Hình 1 là kiến trúc tổng thể của hệ thống.
 
 ```
                        mỗi worker (worker1/2/3)                                       master .234
@@ -295,7 +295,7 @@ Hình 1–5 là kiến trúc: toàn hệ thống, phần học máy, probe, work
  │ kernel: probe eBPF ── map 4-gram (cgroup, cửa sổ, 4 token)   │        │ alert bridge ── Alertmanager ── người│
  │            ▲ allow-list cgroup                                │        │      │ (đợt, info/critical)    trực  │
  │ resolver (crictl → cgroup → workload)                         │  SSH   │      ▼                               │
- │ loader: 0,5 s một frame ──► worker: split scoring ───────────┼───────►│ RCA: case + cây bằng chứng (Tetragon)│
+ │ loader: 0,5 s một frame ──► ML: split scoring ───────────────┼───────►│ RCA: case + cây bằng chứng (Tetragon)│
  │                              decisions (đĩa local + NFS)      │        │ campaign (chỉ khi đánh giá)          │
  │ Tetragon (exec, fork, file, mạng) ────────────────────────────┼───────►│ traffic: chế độ tải theo lịch        │
  └──────────────────────────────────────────────────────────────┘        └──────────────────────────────────────┘
@@ -307,13 +307,13 @@ Hình 1–5 là kiến trúc: toàn hệ thống, phần học máy, probe, work
 | Probe eBPF | kernel mỗi worker | Lọc cgroup, dựng token, đếm 4-gram theo thread, gắn thẻ dòng dõi và tên chương trình |
 | Loader | user space mỗi worker | Attach, nạp allow-list, mỗi 0,5 s đọc map theo lô, xoá cửa sổ đã đóng, in frame JSON |
 | Resolver | unit thường trực mỗi worker | cgroup → pod → workload, mỗi 15 s |
-| Worker chấm điểm | unit theo lượt mỗi worker, giới hạn 3 core, 3 GB | Kiểm hợp đồng frame, gắn metadata, chấm, ghi decision |
+| ML: tính mức độ bất thường | unit theo lượt mỗi worker, giới hạn 3 core, 3 GB | Kiểm frame, gắn workload, chấm bằng mô hình đã khoá, ghi decision |
 | Alert bridge | master | Đợt, Alertmanager, `/metrics`, trang case (9478) |
 | RCA | master | Case, nghi phạm, cây bằng chứng |
 | Tetragon policy | DaemonSet Tetragon | Sự kiện runtime, fork, flow, exec-provenance trong `production` |
 | Campaign | master, chỉ khi đánh giá | Thực hiện lịch trial |
 | Traffic | master | Áp chế độ tải theo lịch |
-| Planner, installer | master | Dựng `CONFIG.json`, cài unit |
+| Planner + launcher | master | Dựng `CONFIG.json`, cài unit |
 | Dashboard, luật cảnh báo | kube-prometheus-stack | Dashboard Pulse (uid `sentinel-pulse-alerts`), luật Prometheus |
 
 ### 4.1 Đường đi của một syscall
@@ -459,7 +459,6 @@ Pulse không dùng đường Prometheus kéo theo chu kỳ. Đo trên cụm cũ,
 
 ## 8. Phương pháp đánh giá
 
-Hình quy trình: Hình 5.
 
 1. **Chọn trên development** của dataset: bảng chữ, tham số, ngưỡng.
 2. **Xác nhận một lần trên official**, theo protocol đã đăng ký.
