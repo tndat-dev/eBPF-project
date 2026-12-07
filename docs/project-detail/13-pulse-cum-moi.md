@@ -25,6 +25,35 @@ Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có b�
    - **chế độ tải (giờ):** night 6,23, steady 6,42, peak 5,46, toolmix 2,65, recovery 2,67, burst 0,56;
    - **lệnh vận hành:** 142 lần thử, 127 thành công; 15 lần lỗi đều ở container không có công cụ đó trong image.
 
-   **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07); lúc 19:11 bước exec-session model đang chạy.
+   **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07), exec-session model lúc 20:25; lúc 20:48 bước `session-prog` đang chạy.
 
    Kết quả trên cụm mới là một môi trường thứ hai, không thay số đo trên cụm cũ. Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
+
+   **Lượt demo** (để chụp ảnh 13.10–13.21), chạy sau khi fit `pulse-fit-newcluster-1207` xong. Lượt demo là một lượt rehearsal: 2 phút chọn, tối đa 6 trial, mỗi loại một lần (các tốc độ, PAD, bật–tắt), trên frontend, Redis, waypoint, PostgreSQL, RabbitMQ và `api-gateway`. Nó không phải lượt đo: không đăng ký protocol, không đưa số của nó vào kết quả. Trong lúc chạy không làm việc nặng nào khác. Trên master, user `dat`, từ snapshot của lượt thu normal:
+
+   ```bash
+   cd /mnt/sentinel-pulse-archive/runtime-e89ad5a-20261206/source
+   read -s LAB_SSH_PASSWORD
+   export LAB_SSH_PASSWORD
+   export RUN=pulse-demo-newcluster-<ngày>
+   export SNAP=$PWD
+   export TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9
+   export TOKEN_MODELS=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/token/MODELS.json
+   export TOKEN_SESSION=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/SESSION-S1a-A6.json
+   export REHEARSAL=1
+   export SECONDS_TOTAL=3600
+   export ATTACK_RATES=0.1,0.5,1,3,6,12,24
+   export ADMIN_COMMANDS=v6
+   export LOTL_ATTACK=1
+   export DILUTION_PADS=300
+   export ON_OFF=10
+   export TRAFFIC_PROFILE=diurnal
+   bash scripts/launch_run.sh all
+   ```
+
+   Trial đầu bắt đầu khoảng 4 phút sau khi lượt chạy (2 phút chọn và 2 phút chờ). Chụp xong thì dừng các unit của lượt trên master; worker trên ba node tự dừng sau `SECONDS_TOTAL`:
+
+   ```bash
+   systemctl list-units --all --plain --no-legend "*$RUN*"
+   sudo systemctl stop $(systemctl list-units --all --plain --no-legend "*$RUN*" | awk '{print $1}')
+   ```

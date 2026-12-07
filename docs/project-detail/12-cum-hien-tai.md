@@ -12,6 +12,15 @@ Một host ESXi 256 GB RAM, quản lý bằng vCenter; vào lab qua VPN. Cụm d
 | `worker3` | 10.1.16.237 | worker | Ubuntu 26.04.1 / 7.0.0-44-generic | 16 CPU, 31,7 GB RAM |
 | `k8s-nfs` (hostname `tndat`) | 10.1.16.233 | NFS server, export `/srv/nfs` (685 GB) | | |
 
+**Ảnh 12.1 — Các node của cụm** (cần chụp). Chụp trên master:
+
+```bash
+kubectl get nodes -o wide
+```
+
+Trên ảnh: 4 node `Ready`, địa chỉ `.234`–`.237`, `Ubuntu 26.04.1 LTS`, kernel `7.0.0-44-generic`, `containerd://2.2.2`.
+
+
 - Kubernetes v1.37.3, containerd 2.2.2.
 - **Lưu trữ:** mọi PVC nằm trên NFS `.233`, qua NFS CSI driver và StorageClass mặc định `nfs-aims`:
   - thư mục con `aims/<namespace>/<pvc>`;
@@ -48,6 +57,16 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo tự
   - OpenSearch (3 node);
   - MinIO (2 server, image Chainguard).
 - Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
+
+**Ảnh 12.2 — Pod của AIMS trên ba worker** (cần chụp). Chụp trên master:
+
+```bash
+kubectl -n production get pods -o wide
+```
+
+Trên ảnh: mọi pod `Running`; cột `NODE` có cả `worker1`, `worker2`, `worker3`. Đây là các workload mà Pulse giám sát.
+
+**Ảnh 12.3 — Trang web AIMS** (cần chụp). Mở `http://10.1.16.234:30573/` trên trình duyệt, chụp trang chủ. Trên ảnh: cửa hàng AIMS với danh sách sản phẩm.
 
 ### 12.3 Các công nghệ trên cụm và phiên bản
 

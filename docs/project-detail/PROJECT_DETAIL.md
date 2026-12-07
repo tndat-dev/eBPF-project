@@ -8,7 +8,7 @@ Hệ thống cuối, kết quả cuối, cụm hiện tại và các lệnh đ�
 - **Phần II. Cụm, lệnh và dữ liệu:**
   - dựng cụm và cài nền tảng, có bước kiểm tra;
   - cụm hiện tại và các công nghệ chạy AIMS;
-  - chạy Pulse và lấy kết quả: build probe, thu normal, huấn luyện, lượt live, phân tích, Pulse trên cụm mới, dữ liệu và bản sao lưu, ảnh chụp cho demo.
+  - chạy Pulse và lấy kết quả: build probe, thu normal, huấn luyện, lượt live, phân tích, Pulse trên cụm mới, dữ liệu và bản sao lưu.
 - **Phần III. Trạng thái và các quyết định đang áp dụng.**
 
 **Hệ thống cuối** gồm ba phần, gọi theo tên dùng trong suốt tài liệu:
@@ -16,6 +16,8 @@ Hệ thống cuối, kết quả cuối, cụm hiện tại và các lệnh đ�
 - **workload model**: mô hình ngôn ngữ trên token syscall, một mô hình cho mỗi workload;
 - **split scoring**: tách mỗi cửa sổ thành luồng native và luồng session (process vào qua `kubectl exec`); luồng session được chấm bằng **exec-session model**, một mô hình chung cho mọi workload;
 - **noisy-workload threshold**: ngưỡng riêng cho workload ồn hơn mức chung.
+
+**Ảnh cần chụp** được đánh dấu ngay tại phần liên quan ở Phần II, dạng **Ảnh 11.n**, **Ảnh 12.n**, **Ảnh 13.n (cần chụp)**: chụp gì, bằng lệnh nào, trên ảnh phải thấy gì.
 
 **Nguồn.** Mọi con số lấy từ biên nhận trong `validation-evidence/`. Kết quả của hệ thống được đo trên cụm cũ, nay đã xoá (04/12/2026). Cụm hiện tại dựng ngày 05--06/12 và khôi phục nền tảng ngày 06/12 (Phần II).
 
@@ -670,7 +672,7 @@ Phân tích đầy đủ ở chương Thảo luận của đồ án.
 
 ### 11.0 Cách đọc {#110-cách-đọc}
 
-Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng.
+Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng. Dòng **Ảnh 11.n (cần chụp)** đánh dấu ảnh cần chụp ở đúng chỗ đó: chụp gì, lệnh nào, trên ảnh phải thấy gì.
 
 1.  **Dựng cụm** (11.1): Ubuntu, Kubernetes, Cilium, NFS, operator, Istio, AIMS lần đầu.
 2.  **Cài nền tảng** (11.2): Tetragon, bí mật, log và trace, GitOps, chính sách của AIMS.
@@ -729,6 +731,8 @@ cat /etc/os-release        # Ubuntu 26.04.1
 uname -r                   # 7.0.0-44-generic
 hostname
 ```
+
+**Ảnh 11.1 --- Ubuntu 26.04 và kernel 7.0 trên một node** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `Ubuntu 26.04.1`, kernel `7.0.0-44-generic`, hostname đúng tên node.
 
 #### Bước 2. Chuẩn bị node cho Kubernetes 1.37 {#bước-2-chuẩn-bị-node-cho-kubernetes-137}
 
@@ -889,6 +893,8 @@ kubectl get nodes
 kubectl -n kube-system get pods -l k8s-app=cilium
 ```
 
+**Ảnh 11.2 --- Bốn node Ready sau khi cài Cilium** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: 4 node `Ready`; 4 pod `cilium` `Running`.
+
 #### Bước 5. Lưu trữ trên NFS (StorageClass `nfs-aims`) {#bước-5-lưu-trữ-trên-nfs-storageclass-nfs-aims}
 
 **Trên máy NFS 10.1.16.233**, tạo thư mục cho dữ liệu của cụm (không đổi cấu hình export):
@@ -939,6 +945,8 @@ Kiểm tra: có StorageClass `nfs-aims`.
 kubectl get storageclass
 ```
 
+**Ảnh 11.3 --- StorageClass trên NFS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `nfs-aims (default)`, provisioner `nfs.csi.k8s.io`, reclaim `Retain`.
+
 #### Bước 6. Operator cho dữ liệu và chứng chỉ {#bước-6-operator-cho-dữ-liệu-và-chứng-chỉ}
 
 Operator quản lý PostgreSQL (CloudNativePG), Redis, Kafka (Strimzi), MinIO, RabbitMQ, canary (Argo Rollouts) và chứng chỉ (cert-manager).
@@ -978,6 +986,8 @@ helm list -A
 kubectl get pods -A | grep -E 'operator|cnpg|cert-manager|rollouts'
 ```
 
+**Ảnh 11.4 --- Các operator đã cài** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: các release `deployed`; pod của CloudNativePG, Strimzi, RabbitMQ, Redis, MinIO, cert-manager và Argo Rollouts `Running`.
+
 #### Bước 7. Gateway API và Istio ambient 1.32.0 {#bước-7-gateway-api-và-istio-ambient-1320}
 
 Istio ambient mã hoá traffic giữa pod (mTLS) qua ztunnel trên mỗi node, không cần sidecar.
@@ -999,6 +1009,8 @@ Kiểm tra: `istiod` `Running`, DaemonSet `ztunnel` và `istio-cni-node` đủ 4
 kubectl -n istio-system get pods
 kubectl -n kube-system get ds istio-cni-node
 ```
+
+**Ảnh 11.5 --- Istio ambient** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `istiod` `Running`; `ztunnel` và `istio-cni-node` đủ 4/4.
 
 #### Bước 8. AIMS: namespace, secret, dữ liệu {#bước-8-aims-namespace-secret-dữ-liệu}
 
@@ -1039,6 +1051,8 @@ Kiểm tra: database có 46 bảng.
 kubectl -n production exec aims-postgres-cnpg-1 -- psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
 ```
 
+**Ảnh 11.6 --- Cơ sở dữ liệu AIMS đã khôi phục** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: số `46`.
+
 **Kafka ra khỏi mesh.** Kafka tự mã hoá TLS, nên broker và Entity Operator không đi qua Istio:
 
 ``` bash
@@ -1078,6 +1092,8 @@ Kiểm tra: Kafka và topic `Ready`.
 ``` bash
 kubectl -n production get kafka,kafkatopic
 ```
+
+**Ảnh 11.7 --- Kafka và các topic của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: cluster Kafka và mọi topic `READY` là `True`.
 
 #### Bước 9. AIMS: nền production và Helm chart {#bước-9-aims-nền-production-và-helm-chart}
 
@@ -1145,6 +1161,8 @@ kubectl top nodes
 kubectl -n monitoring get pods
 ```
 
+**Ảnh 11.8 --- Tài nguyên node và các pod giám sát** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: CPU và RAM của 4 node; Prometheus, Alertmanager, Grafana `Running`.
+
 ### 11.2 Cài nền tảng (06/12/2026) {#112-cài-nền-tảng-06122026}
 
 Các công nghệ còn lại mà AIMS và Pulse cần, mỗi bước một nhóm. Chạy trên master, trừ bước 07. Trước hết tạo thư mục cho các file đã sửa và vào thư mục manifest của AIMS:
@@ -1182,6 +1200,8 @@ Kiểm tra: DaemonSet `tetragon` đủ 4/4.
 ``` bash
 kubectl -n kube-system get ds tetragon
 ```
+
+**Ảnh 11.9 --- Tetragon trên bốn node** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: DaemonSet `tetragon` `DESIRED 4`, `READY 4`.
 
 #### Bước 03. Kyverno, Gatekeeper, External Secrets, OpenTelemetry {#bước-03-kyverno-gatekeeper-external-secrets-opentelemetry}
 
@@ -1326,6 +1346,8 @@ kubectl get clustersecretstore vault
 kubectl get externalsecret -A
 ```
 
+**Ảnh 11.10 --- Vault và External Secrets** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: ClusterSecretStore `vault` `Valid`/`Ready`; mọi ExternalSecret `SecretSynced`, `True`.
+
 #### Bước 06. Argo CD và Keycloak {#bước-06-argo-cd-và-keycloak}
 
 Argo CD (giao diện ở NodePort 30081):
@@ -1452,6 +1474,8 @@ kubectl get clusterpolicy
 kubectl get constraints
 ```
 
+**Ảnh 11.11 --- Chính sách của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: các ClusterPolicy Kyverno `Ready`; ràng buộc Gatekeeper `production-runtime-hardening`.
+
 #### Bước 09. Nhãn mesh và MinIO {#bước-09-nhãn-mesh-và-minio}
 
 **Đưa các namespace operator và giám sát vào ambient mesh**, như cụm cũ. Production dùng mTLS bắt buộc, nên các thành phần gọi vào production phải ở trong mesh:
@@ -1514,6 +1538,16 @@ Kiểm tra: 10 Rollout, mỗi cái 4/4.
 kubectl -n production get rollouts
 ```
 
+**Ảnh 11.12 --- 10 Rollout của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: 10 Rollout, mỗi cái `4/4`.
+
+**Ảnh 11.13 --- Argo CD đồng bộ AIMS** (cần chụp). Mở `http://10.1.16.234:30081` (user `admin`, mật khẩu lấy bằng lệnh dưới, không chụp lệnh này), chụp ứng dụng `aims-production`.
+
+``` bash
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+```
+
+Trên ảnh: ứng dụng `aims-production` `Synced` và `Healthy`, cây tài nguyên của AIMS.
+
 ### 11.3 Kiểm tra (06/12/2026, 07:45 UTC) {#113-kiểm-tra-06122026-0745-utc}
 
 Chạy trên master; mọi lệnh chỉ đọc.
@@ -1541,6 +1575,14 @@ Một host ESXi 256 GB RAM, quản lý bằng vCenter; vào lab qua VPN. Cụm d
   `worker2`                      10.1.16.236   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
   `worker3`                      10.1.16.237   worker                                        Ubuntu 26.04.1 / 7.0.0-44-generic   16 CPU, 31,7 GB RAM
   `k8s-nfs` (hostname `tndat`)   10.1.16.233   NFS server, export `/srv/nfs` (685 GB)                                            
+
+**Ảnh 12.1 --- Các node của cụm** (cần chụp). Chụp trên master:
+
+``` bash
+kubectl get nodes -o wide
+```
+
+Trên ảnh: 4 node `Ready`, địa chỉ `.234`--`.237`, `Ubuntu 26.04.1 LTS`, kernel `7.0.0-44-generic`, `containerd://2.2.2`.
 
 - Kubernetes v1.37.3, containerd 2.2.2.
 
@@ -1583,6 +1625,16 @@ AIMS (An Internet Media Store) là cửa hàng bán sách, CD, DVD và báo tự
   - MinIO (2 server, image Chainguard).
 - Ingress: Gateway `aims-ingress`, NodePort HTTP 30573 và HTTPS 32161 trên mọi node.
 
+**Ảnh 12.2 --- Pod của AIMS trên ba worker** (cần chụp). Chụp trên master:
+
+``` bash
+kubectl -n production get pods -o wide
+```
+
+Trên ảnh: mọi pod `Running`; cột `NODE` có cả `worker1`, `worker2`, `worker3`. Đây là các workload mà Pulse giám sát.
+
+**Ảnh 12.3 --- Trang web AIMS** (cần chụp). Mở `http://10.1.16.234:30573/` trên trình duyệt, chụp trang chủ. Trên ảnh: cửa hàng AIMS với danh sách sản phẩm.
+
 ### 12.3 Các công nghệ trên cụm và phiên bản {#123-các-công-nghệ-trên-cụm-và-phiên-bản}
 
   Nhóm                 Công nghệ (phiên bản)                                                                                                                                     Namespace                                   Vai trò
@@ -1607,9 +1659,11 @@ Cụm còn chạy một số công cụ của AIMS không liên quan đến đ�
 
 ## 13. Chạy Pulse và lấy kết quả {#13-chạy-pulse-và-lấy-kết-quả}
 
-Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới ở 13.12; dữ liệu và bản sao lưu ở 13.13; ảnh chụp cho demo ở 13.14.
+Thứ tự: chuẩn bị node (13.1), build probe (13.2), snapshot code (13.3), thu normal (13.4), huấn luyện (13.5), đăng ký protocol (13.6), lượt live (13.7), phân tích (13.8), dataset công khai (13.9), đo chi phí (13.10), kiểm số (13.11). Trạng thái trên cụm mới và lượt demo ở 13.12; dữ liệu và bản sao lưu ở 13.13.
 
 Lệnh `kubectl` và các script của Pulse chạy trên master, trong checkout `~/eBPF-project`, trừ khi ghi khác. Repo `eBPF-project` đã clone ở `~/eBPF-project` trên cả 4 node.
+
+Dòng **Ảnh 13.n (cần chụp)** đánh dấu ảnh cần chụp ở đúng chỗ đó. Ảnh 13.10--13.21 chỉ chụp được khi Pulse chạy với mô hình, trong lượt demo (mục 13.12). Lượt cuối 1128 không chụp lại được trên Grafana, Alertmanager hay trang case RCA: Prometheus chỉ giữ 24 giờ, còn file case RCA nằm trên master của cụm cũ, đã xoá; ảnh 13.9 và 13.22--13.27 là ảnh terminal của chính các bản ghi của lượt đó. Khi chụp terminal, đặt mật khẩu lab bằng `read -s LAB_SSH_PASSWORD` rồi `export LAB_SSH_PASSWORD`, để mật khẩu không hiện trên ảnh.
 
 ### 13.1 Chuẩn bị Pulse trên cụm {#131-chuẩn-bị-pulse-trên-cụm}
 
@@ -1641,6 +1695,8 @@ ls /mnt/sentinel-pulse-archive
 findmnt -T /mnt/sentinel-pulse-archive
 ```
 
+**Ảnh 13.1 --- NFS của Pulse trên một node** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: nguồn `10.1.16.233:/sentinel-pulse`, kiểu `nfs4`; các thư mục lượt chạy và fit.
+
 **Mã nguồn và môi trường Python** (trên mỗi worker). `/opt/sentinel-pulse` giữ bản sao mã nguồn, `venv` cho resolver và `runtime-venv` (có numpy) cho worker:
 
 ``` bash
@@ -1665,8 +1721,11 @@ sudo systemctl enable --now sentinel-pulse-resolver.service
 Kiểm tra: số dòng là số container production trên node.
 
 ``` bash
-wc -l /run/sentinel-pulse/allowed-cgroups
+systemctl status sentinel-pulse-resolver --no-pager
+sudo wc -l /run/sentinel-pulse/allowed-cgroups
 ```
+
+**Ảnh 13.2 --- Resolver trên worker** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên, trên `worker1`. Trên ảnh: unit `active (running)`; số container production trên node mà probe được phép theo dõi.
 
 **Công cụ trên master**: `gcc` (dựng lượt chạy cần biên dịch file thử), `sshpass`, hai venv Python cho các script chạy lượt và phân tích, và khoá SSH của 3 worker trong `known_hosts`:
 
@@ -1716,6 +1775,8 @@ kubectl -n production get tracingpolicynamespaced
 kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra tracingpolicy list
 ```
 
+**Ảnh 13.3 --- TracingPolicy của Tetragon cho RCA** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `sentinel-rca-runtime-v1`, `sentinel-rca-fork-v1`, `sentinel-rca-flow-v1`, `sentinel-pulse-exec-provenance` có `STATE` `enabled`, `MODE` `monitor_only`.
+
 ### 13.2 Build và proof probe (mỗi worker) {#132-build-và-proof-probe-mỗi-worker}
 
 Cần `clang`, `bpftool`, `libbpf-dev` và BTF của kernel (`/sys/kernel/btf/vmlinux`). Build probe vào thư mục mang tên commit, ví dụ `efdf8c9` trên cụm mới:
@@ -1735,6 +1796,15 @@ sudo python3 scripts/token_probe_proof.py \
   --source-commit <commit đầy đủ>
 ```
 
+**Ảnh 13.4 --- Proof token của probe trên kernel 7.0** (cần chụp). Chụp trên `worker1`:
+
+``` bash
+uname -r
+jq '{valid, token_events_total, checks}' /home/dat/pulse-tokens-prog-efdf8c9/proof/RESULTS.json
+```
+
+Trên ảnh: kernel `7.0.0-44-generic`; `valid: true`; mọi kiểm tra `true`, gồm một token cho mỗi syscall (`one_token_per_syscall`), đường seccomp và 5 token mẫu.
+
 Proof dòng dõi: kiểm thẻ dòng dõi exec trên một container thử (pod busybox, lấy ID container bằng `crictl ps`):
 
 ``` bash
@@ -1743,6 +1813,14 @@ sudo python3 scripts/lineage_probe_proof.py \
   --container-id <ID container thử> \
   --out <thư mục kết quả>
 ```
+
+**Ảnh 13.5 --- Proof dòng dõi exec** (cần chụp). Chụp trên `worker1`:
+
+``` bash
+jq '{valid, checks}' /home/dat/pulse-tokens-prog-efdf8c9/lineage-proof/RESULTS.json
+```
+
+Trên ảnh: `valid: true`, các kiểm tra dòng dõi đều đạt. Đây là phần tách luồng session (process vào qua `kubectl exec`) khỏi luồng native.
 
 Kết quả trên cụm mới (kernel 7.0, ngày 06/12): build `pulse-tokens-prog-efdf8c9` đạt proof token và 12/12 kiểm tra dòng dõi trên cả 3 worker (mục 13.12). Trên cụm cũ, build `pulse-tokens-prog-bee57bf` đạt trên cả 3 worker ngày 24/11; `CONFIG.json` của lượt cuối trỏ tới `/home/dat/pulse-tokens-prog-bee57bf/build/pulse_counter_tokens_loader`, `.../build/pulse_counter_tokens.bpf.o` và `.../proof`.
 
@@ -1784,6 +1862,15 @@ sudo systemd-run --unit=pulse-routine-$RUN --uid=dat --gid=dat \
 
 Lượt này chạy từ 06/12 14:57:53 tới 07/12 14:57:53 (+07), diurnal seed 43873. Trên cụm cũ, capture 1124 chạy 48 giờ (`SECONDS_TOTAL=172800`); capture ngày sale dùng `TRAFFIC_PROFILE=sale`.
 
+**Ảnh 13.6 --- Kiểm lượt thu normal trên cụm mới** (cần chụp). Chụp trong repo (master hoặc host):
+
+``` bash
+jq '{Q1: .Q1_coverage.all_pass, Q3: .Q3_regimes.hours, Q4: {attempted: .Q4_routine.attempted, succeeded: .Q4_routine.succeeded}}' \
+  validation-evidence/results-20261207/newcluster-capture-1206/capture-checks.json
+```
+
+Trên ảnh: Q1 `true` (21/21 workload có dữ liệu trong mọi khối 60 s); số giờ của 6 chế độ tải; 142 lệnh vận hành, 127 thành công.
+
 Khi lượt xong, nén file thô để tiết kiệm NFS (không mất dữ liệu, giữ SHA-256 gốc để kiểm):
 
 ``` bash
@@ -1807,6 +1894,26 @@ Script làm lần lượt:
 4.  ghi cấu hình split scoring cho worker.
 
 Dữ liệu huấn luyện của fit cuối trên cụm cũ: capture 1124 (huấn luyện và kiểm), capture 1121, đuôi normal của lượt 1119, capture ngày sale 1127. Trên cụm mới chỉ có capture `pulse-token-capture-diurnal-newcluster-1206` (mục 13.12).
+
+**Ảnh 13.7 --- Fit trên cụm mới** (cần chụp). Chụp trên master khi fit đang chạy, chụp lại khi fit xong:
+
+``` bash
+systemctl status pulse-fit-newcluster-1207 --no-pager
+tail -n 12 /var/tmp/pulse-fit-newcluster-1207.log
+ls /mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/
+```
+
+Trên ảnh: khi đang chạy: unit `active (running)`, log có các bước `start` và `end ... rc=0`; khi xong: mọi bước `rc=0`, thư mục có `token`, `session-pooled`, `session-prog`, `SESSION-S1a-A6.json`.
+
+**Ảnh 13.8 --- Ngưỡng của 21 workload model trong hệ thống cuối** (cần chụp). Chụp trên master:
+
+``` bash
+FIT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128
+jq -r 'to_entries[] | "\(.key)  threshold \(.value.threshold * 100 | round / 100)  top \(.value.top)"' $FIT/token/MODELS.json
+jq -r 'to_entries[] | select(.value < 1) | "\(.key)  \(.value * 100 | round / 100)"' $FIT/a6-scale.json
+```
+
+Trên ảnh: 21 workload, mỗi cái một ngưỡng (14,27--23,13) và top 3; 9 workload ồn có hệ số noisy-workload threshold 0,71--0,96.
 
 ### 13.6 Đăng ký protocol {#136-đăng-ký-protocol}
 
@@ -1837,6 +1944,15 @@ export K8S_EVENTS=1
 bash scripts/launch_run.sh all
 ```
 
+**Ảnh 13.9 --- Cấu hình đã khoá của lượt cuối** (cần chụp). Chụp trong repo:
+
+``` bash
+jq '{run_id, seconds, source_commit, model_hash, traffic: .traffic_profile.name}' \
+  validation-evidence/results-20261201/pulse-live-diurnal-final-1128/CONFIG.json
+```
+
+Trên ảnh: lượt `pulse-live-diurnal-final-1128`, 180.000 s (50 giờ), commit `da78519…`, mã băm của mô hình, tải `diurnal`.
+
 Bước `all` làm lần lượt:
 
 - `plan`: dựng `CONFIG.json`, biên dịch file thử;
@@ -1854,6 +1970,73 @@ Theo dõi:
 - trang case ở cổng 9478.
 
 Không chạy job nặng cho tới khi lượt xong.
+
+**Ảnh khi Pulse đang chạy** (lượt demo, mục 13.12). Grafana, Alertmanager và Prometheus chỉ có địa chỉ trong cụm, nên chuyển cổng qua master. Từ máy cá nhân (qua VPN):
+
+``` bash
+ssh -L 3000:127.0.0.1:3000 -L 9093:127.0.0.1:9093 -L 9090:127.0.0.1:9090 dat@10.1.16.234
+```
+
+Trong phiên SSH đó (không chụp dòng cuối, nó in mật khẩu Grafana):
+
+``` bash
+kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 &
+kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-alertmanager 9093:9093 &
+kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090 &
+kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
+```
+
+Rồi mở Grafana ở `http://localhost:3000` (user `admin`), Alertmanager ở `http://localhost:9093`, Prometheus ở `http://localhost:9090`, trang case RCA ở `http://10.1.16.234:9478/cases`. Dashboard **Sentinel Pulse -- operational alerts and RCA** (uid `sentinel-pulse-alerts`) có trong Grafana sau bước `bridge`; đặt khoảng thời gian `Last 1 hour`.
+
+**Ảnh 13.10 --- Khởi động lượt** (cần chụp). Chụp terminal sau lệnh `bash scripts/launch_run.sh all`. Trên ảnh: các bước `plan`, `workers`, `rca`, `bridge`, `master` chạy xong, không lỗi.
+
+**Ảnh 13.11 --- Worker đang chạy** (cần chụp). Chụp trên `worker1`, sau khi đặt `RUN` là tên lượt demo:
+
+``` bash
+systemctl status pulse-matched-worker-$RUN --no-pager
+jq . /mnt/sentinel-pulse-archive/$RUN/workers/worker1/STATUS.json
+```
+
+Trên ảnh: unit `active (running)`; `STATUS.json` có số giây đã chạy và số frame tăng dần.
+
+**Ảnh 13.12 --- Chương trình eBPF đã nạp trong kernel** (cần chụp). Chụp trên một worker:
+
+``` bash
+sudo bpftool prog show | grep -A3 pulse_
+```
+
+Trên ảnh: hai chương trình của Pulse, `pulse_sys_enter` (raw tracepoint `sys_enter`) và `pulse_seccomp_s…` (fexit `__seccomp_filter`).
+
+**Ảnh 13.13 --- Decision báo trên worker** (cần chụp). Chụp trên worker có trial, ngay sau trial, sau khi đặt `RUN` là tên lượt demo:
+
+``` bash
+sudo tail -n 400 /var/lib/sentinel-pulse-live/$RUN/segments/*/decisions.jsonl | \
+  jq -c 'select(.candidate_alert_preview == true) | {workload_key, window_end, token_score, token_threshold}' | tail -n 5
+```
+
+Trên ảnh: các cửa sổ 0,5 s vượt ngưỡng của workload đang có trial.
+
+**Ảnh 13.14 --- Dashboard Grafana, phần đầu** (cần chụp). Chụp hàng ô số liệu trên cùng sau trial đầu: `Alerting now`, `Episodes`, `Immediate`, `p95 push`, `Streams up`, `RCA cases`. Trên ảnh: `Streams up` là 3 (đủ ba worker); `p95 push` dưới 2 s; có đợt cảnh báo và case RCA.
+
+**Ảnh 13.15 --- Độ trễ đường đẩy và đường kéo trên Grafana** (cần chụp). Chụp panel `Preview → webhook latency by path` ở cuối lượt. Trên ảnh: đường đẩy (`push`) thấp hơn nhiều so với `pull-fast` và `pull-default`. Đây là lý do Pulse đẩy thẳng vào Alertmanager.
+
+**Ảnh 13.16 --- Bảng case RCA trên Grafana** (cần chụp). Chụp panel `Recent RCA cases`. Trên ảnh: mỗi case có thời điểm, workload, node, binary nghi ngờ hàng đầu, lý do, số đích mạng; cột `Evidence` là `complete`.
+
+**Ảnh 13.17 --- Cảnh báo trong Alertmanager** (cần chụp). Mở `http://localhost:9093` khi trial đang chạy. Trên ảnh: cảnh báo `SentinelPulseAnomaly` (đường đẩy) và `SentinelPulseTriage` (sau khi RCA xếp loại) với nhãn `workload`, `node`, `container`, `episode`, `severity` (`info` hoặc `critical`), `rca_class`.
+
+**Ảnh 13.18 --- Trang case RCA** (cần chụp). Bấm `open case` ở bảng của ảnh 13.16, hoặc mở `http://10.1.16.234:9478/cases` rồi chọn case của một trial tấn công. Trên ảnh: cây process từ 30 s trước tới 5 s sau cảnh báo, danh sách nghi ngờ theo thứ hạng, kết nối mạng.
+
+**Ảnh 13.19 --- Cây bằng chứng RCA cỡ lớn** (cần chụp). Bấm `open tree` ở bảng của ảnh 13.16. Trên ảnh: binary của trial đứng hạng 1.
+
+**Ảnh 13.20 --- Sự kiện Tetragon của trial** (cần chụp). Chụp trên master khi trial đang chạy:
+
+``` bash
+kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra getevents -o compact --namespace production | head -n 30
+```
+
+Trên ảnh: sự kiện `process`, `exit` và kprobe của pod có trial. Đây là nguồn sự kiện của RCA, không phải của mô hình.
+
+**Ảnh 13.21 --- Cảnh báo đường kéo trong Prometheus** (cần chụp). Mở `http://localhost:9090/alerts`. Trên ảnh: `SentinelPulseAnomalyPull` của cùng trial, đến chậm hơn đường đẩy.
 
 ### 13.8 Phân tích và biên nhận {#138-phân-tích-và-biên-nhận}
 
@@ -1875,6 +2058,66 @@ Script:
 4.  chạy song song các phân tích: giả thuyết H0--H10 trên cảnh báo live, gánh cảnh báo theo chế độ tải và nhãn, độ trễ tới Alertmanager, chấm lại offline cùng cửa sổ, độ phủ và thứ hạng của RCA.
 
 Kết quả chép vào thư mục biên nhận của lượt trong `validation-evidence/`.
+
+**Ảnh kết quả của lượt cuối.** Chạy trong repo, trên master hoặc host, sau khi đặt:
+
+``` bash
+R=validation-evidence/results-20261201/pulse-live-diurnal-final-1128
+T=/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/pulse-development-matrix/trials/0001
+```
+
+**Ảnh 13.22 --- Một trial: từ sự kiện kernel tới cảnh báo** (cần chụp). Trial 0001: binary tấn công trong pod `catalog-service`, 24 thao tác mỗi giây. Chụp trên master (lệnh thứ hai đọc dữ liệu worker trên NFS), ba lệnh trong một ảnh:
+
+``` bash
+jq '{kernel_event_rfc3339, kernel_event_at, node_name, pod_name, binary}' $T/KERNEL_EVENT.json
+zcat /mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/workers/k8s-worker1.local/segments/s00004/decisions.jsonl.gz | \
+  grep -F 24b7eeee-b536 | \
+  jq -c 'select(.candidate_alert_preview and .window_end > 1795867192 and .window_end < 1795867195) | {workload_key, window_end, token_score, token_threshold, candidate_alert_preview}'
+zcat $R/alert-delivery.json.gz | jq '.trials[] | select(.trial_id == "1:attack") | {trial_id, scenario, rate_per_second, push_kernel_to_recipient_seconds, "pull-fast_kernel_to_recipient_seconds", "pull-default_kernel_to_recipient_seconds"}'
+```
+
+Trên ảnh: sự kiện kernel lúc `1795867192.771`; cửa sổ báo đầu tiên đóng lúc `1795867193.118`, tức 0,35 s sau, điểm 41,9 so với ngưỡng 17,09; Alertmanager nhận sau 0,53 s theo đường đẩy, so với 5,9 s và 64,8 s theo hai đường kéo.
+
+**Ảnh 13.23 --- Kết quả theo kỳ vọng đăng ký (H0)** (cần chụp). Tốc độ 6, 12, 24 mỗi giây:
+
+``` bash
+jq '.arms.system | {attack: "\(.primary.attack.hits)/\(.primary.attack.n)", control: "\(.primary.control.hits)/\(.primary.control.n)", precision: "\(.primary.precision.hits)/\(.primary.precision.n)", latency_p50: .primary.latency_p50, latency_p95: .primary.latency_p95, expectations}' $R/pulse-live-final.json
+```
+
+Trên ảnh: tấn công 311/311, control 0/311, precision 311/311, p50/p95 từ kernel tới cuối cửa sổ báo 0,24/0,48 s; mọi kỳ vọng `true`.
+
+**Ảnh 13.24 --- Recall theo tốc độ tấn công** (cần chụp).
+
+``` bash
+jq '.arms.system.recall_by_rate | with_entries(.value |= "\(.hits)/\(.n)")' $R/pulse-live-final.json
+```
+
+Trên ảnh: mọi tốc độ từ 0,1 tới 24 thao tác mỗi giây đều bắt đủ.
+
+**Ảnh 13.25 --- Độ trễ tới Alertmanager theo đường** (cần chụp).
+
+``` bash
+zcat $R/alert-delivery.json.gz | jq '.summary | {push: .push | {trials_alerted, p50, p95}, "pull-fast": ."pull-fast" | {trials_alerted, p50, p95}, "pull-default": ."pull-default" | {trials_alerted, p50, p95}}'
+```
+
+Trên ảnh: đường đẩy p50/p95 0,49/0,75 s; đường kéo nhanh 5,6/7,9 s; đường kéo mặc định 59,5/67,9 s.
+
+**Ảnh 13.26 --- Gánh cảnh báo trên đuôi normal** (cần chụp).
+
+``` bash
+jq '.arms.system.burden | {episodes_per_replica_hour: .value, episodes, replica_hours}' $R/pulse-live-final.json
+```
+
+Trên ảnh: 297 đợt trong 850,2 replica-giờ, tức 0,35 đợt mỗi replica-giờ.
+
+**Ảnh 13.27 --- RCA: thứ hạng binary tấn công** (cần chụp).
+
+``` bash
+zcat validation-evidence/results-20261201/rca-rank/rca-rank-pulse-live-diurnal-final-1128.json.gz | \
+  jq '{cases, top1: .top1.top1, share: .top1.share, first_case: .rows[0]}'
+```
+
+Trên ảnh: 846 case tấn công, binary tấn công đứng hạng 1 ở 550 case (65 %); case của trial 0001 có binary tấn công hạng 1, lý do `novel_binary` và `started_in_window`, 11 nghi ngờ.
 
 ### 13.9 Dataset công khai {#139-dataset-công-khai}
 
@@ -1957,6 +2200,10 @@ cd ../paper/latex
 tectonic paper.tex
 ```
 
+**Ảnh 13.28 --- Mọi con số khớp biên nhận** (cần chụp). Chụp kết quả của lệnh đầu tiên ngay trên (thêm `--markdown /tmp/audit.md` nếu không muốn ghi đè `docs/AUDIT.md`). Trên ảnh: dòng `227/227 claims match their receipts`.
+
+**Ảnh 13.29 --- Test của code** (cần chụp). Chụp kết quả của lệnh `pytest` ngay trên (khoảng 4 phút). Trên ảnh: `375 passed, 7 skipped`.
+
 ### 13.12 Pulse trên cụm mới {#1312-pulse-trên-cụm-mới}
 
 Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có bốn nhóm việc, theo thứ tự; nhóm 1--3 đã xong; ở nhóm 4, lượt thu đã xong và đạt cả bốn điều kiện kiểm, fit đang chạy.
@@ -1991,9 +2238,38 @@ Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có b�
     - **chế độ tải (giờ):** night 6,23, steady 6,42, peak 5,46, toolmix 2,65, recovery 2,67, burst 0,56;
     - **lệnh vận hành:** 142 lần thử, 127 thành công; 15 lần lỗi đều ở container không có công cụ đó trong image.
 
-    **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07); lúc 19:11 bước exec-session model đang chạy.
+    **Fit** `pulse-fit-newcluster-1207` bắt đầu 07/12 15:23 (+07): 80 % đầu của lượt thu để huấn luyện, 20 % cuối để kiểm, các bước chạy lần lượt. Workload model huấn luyện xong lúc 18:01 (+07), exec-session model lúc 20:25; lúc 20:48 bước `session-prog` đang chạy.
 
     Kết quả trên cụm mới là một môi trường thứ hai, không thay số đo trên cụm cũ. Lượt live trên cụm mới cần protocol riêng và phải đề xuất trước.
+
+    **Lượt demo** (để chụp ảnh 13.10--13.21), chạy sau khi fit `pulse-fit-newcluster-1207` xong. Lượt demo là một lượt rehearsal: 2 phút chọn, tối đa 6 trial, mỗi loại một lần (các tốc độ, PAD, bật--tắt), trên frontend, Redis, waypoint, PostgreSQL, RabbitMQ và `api-gateway`. Nó không phải lượt đo: không đăng ký protocol, không đưa số của nó vào kết quả. Trong lúc chạy không làm việc nặng nào khác. Trên master, user `dat`, từ snapshot của lượt thu normal:
+
+    ``` bash
+    cd /mnt/sentinel-pulse-archive/runtime-e89ad5a-20261206/source
+    read -s LAB_SSH_PASSWORD
+    export LAB_SSH_PASSWORD
+    export RUN=pulse-demo-newcluster-<ngày>
+    export SNAP=$PWD
+    export TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9
+    export TOKEN_MODELS=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/token/MODELS.json
+    export TOKEN_SESSION=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/SESSION-S1a-A6.json
+    export REHEARSAL=1
+    export SECONDS_TOTAL=3600
+    export ATTACK_RATES=0.1,0.5,1,3,6,12,24
+    export ADMIN_COMMANDS=v6
+    export LOTL_ATTACK=1
+    export DILUTION_PADS=300
+    export ON_OFF=10
+    export TRAFFIC_PROFILE=diurnal
+    bash scripts/launch_run.sh all
+    ```
+
+    Trial đầu bắt đầu khoảng 4 phút sau khi lượt chạy (2 phút chọn và 2 phút chờ). Chụp xong thì dừng các unit của lượt trên master; worker trên ba node tự dừng sau `SECONDS_TOTAL`:
+
+    ``` bash
+    systemctl list-units --all --plain --no-legend "*$RUN*"
+    sudo systemctl stop $(systemctl list-units --all --plain --no-legend "*$RUN*" | awk '{print $1}')
+    ```
 
 ### 13.13 Dữ liệu và bản sao lưu {#1313-dữ-liệu-và-bản-sao-lưu}
 
@@ -2014,370 +2290,6 @@ Nền tảng đã khôi phục ở mục 11.2, gồm Tetragon và MinIO. Có b�
 - **Không sao lưu:** LID-DS 2021/2019 (công khai, phải tải lại để chạy lại), các bản Velero trong MinIO và `/srv/longhorn-backup` (sao lưu của chính cụm cũ), venv.
 - **Đường lab → host qua VPN** đo được khoảng 1 MB/s (200 MB trong 191 s, 04/12), nên dataset để lại trên `.233`. Mô hình, CONFIG và snapshot runtime (khoảng 1 GB) nên được chép về host làm bản dự phòng.
 - Mọi số của đồ án vẫn kiểm được từ biên nhận trong repo; tính lại từ dữ liệu thô hay huấn luyện lại mô hình thì cần `.233`.
-
-### 13.14 Ảnh chụp cho demo {#1314-ảnh-chụp-cho-demo}
-
-Mục này liệt kê các ảnh cần chụp cho buổi demo: chụp gì, bằng lệnh hay địa chỉ nào, lúc nào, và trên ảnh phải thấy gì. Đặt tên file theo mã ảnh, ví dụ `A1-nodes.png`.
-
-**Ba thời điểm chụp:**
-
-- **Chụp ngay:**
-  - nhóm A, B và C1--C2: cụm, probe và lượt thu normal trên cụm mới;
-  - nhóm F: bằng chứng của hệ thống cuối (fit `pulse-live-burst-fit-1128`, lượt cuối `pulse-live-diurnal-final-1128`), đọc từ biên nhận trong repo và dữ liệu của lượt trên NFS.
-- **Sau khi fit xong:** C3 (fit `pulse-fit-newcluster-1207`).
-- **Trong lượt demo:** nhóm D và E. Cảnh báo, dashboard và case RCA chỉ có khi Pulse chạy với mô hình. Lượt demo là một lượt rehearsal ngắn: 2 phút chọn, mỗi loại trial một lần (xem \"Lượt demo\" ở cuối mục).
-
-**Lượt cuối không chụp lại được trên Grafana, Alertmanager hay trang case RCA.** Prometheus chỉ giữ 24 giờ, còn file case RCA nằm trên master của cụm cũ, đã xoá. Nhóm F thay bằng ảnh terminal của chính các bản ghi đó. Exploit thật (mục 9.7) cũng chạy trên cụm cũ; kết quả nằm ở mục 9.7.
-
-**Không để lộ mật khẩu trên ảnh.** Đặt mật khẩu lab bằng `read -s` trước khi chụp terminal; không chụp lệnh lấy mật khẩu Grafana:
-
-``` bash
-read -s LAB_SSH_PASSWORD
-export LAB_SSH_PASSWORD
-```
-
-**Mở giao diện từ máy cá nhân** (qua VPN). Grafana, Alertmanager và Prometheus chỉ có địa chỉ trong cụm, nên chuyển cổng qua master:
-
-``` bash
-ssh -L 3000:127.0.0.1:3000 -L 9093:127.0.0.1:9093 -L 9090:127.0.0.1:9090 dat@10.1.16.234
-```
-
-Trong phiên SSH đó:
-
-``` bash
-kubectl -n monitoring port-forward svc/monitoring-grafana 3000:80 &
-kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-alertmanager 9093:9093 &
-kubectl -n monitoring port-forward svc/monitoring-kube-prometheus-prometheus 9090:9090 &
-kubectl -n monitoring get secret monitoring-grafana -o jsonpath='{.data.admin-password}' | base64 -d; echo
-```
-
-Trên máy cá nhân mở:
-
-- Grafana: `http://localhost:3000` (user `admin`);
-- Alertmanager: `http://localhost:9093`;
-- Prometheus: `http://localhost:9090`;
-- trang case RCA của bridge: `http://10.1.16.234:9478/cases` (mở thẳng qua VPN).
-
-**Danh sách ảnh:**
-
-  Mã    Ảnh                                                              Khi nào
-  ----- ---------------------------------------------------------------- ---------------------------------
-  A1    Bốn node, kernel 7.0                                             Ngay
-  A2    Pod của AIMS trên ba worker                                      Ngay
-  A3    Trang web AIMS                                                   Ngay
-  A4    Tetragon và các TracingPolicy cho RCA                            Ngay
-  B1    Proof token của probe trên kernel 7.0                            Ngay
-  B2    Proof dòng dõi exec                                              Ngay
-  B3    Resolver: container production được theo dõi                     Ngay
-  C1    Kiểm lượt thu normal Q1--Q4                                      Ngay
-  C2    Fit đang chạy                                                    Ngay, tới khi fit xong
-  C3    Kết quả fit: các bước xong, hệ số của noisy-workload threshold   Sau fit
-  D1    Khởi động lượt demo                                              Lượt demo
-  D2    Worker chạy trên ba node                                         Lượt demo
-  D3    Chương trình eBPF đã nạp trong kernel                            Lượt demo
-  D4    Decision báo trên worker                                         Lượt demo, khi có trial
-  E1    Dashboard Grafana, phần đầu                                      Lượt demo, sau trial đầu
-  E2    Độ trễ đường đẩy và đường kéo                                    Lượt demo, cuối lượt
-  E3    Bảng case RCA trên Grafana                                       Lượt demo, sau trial đầu
-  E4    Cảnh báo trong Alertmanager                                      Lượt demo, trong lúc trial chạy
-  E5    Trang case RCA                                                   Lượt demo, sau trial đầu
-  E6    Cây bằng chứng RCA cỡ lớn                                        Lượt demo, sau trial đầu
-  E7    Sự kiện Tetragon của trial                                       Lượt demo, trong lúc trial chạy
-  E8    Cảnh báo đường kéo trong Prometheus                              Lượt demo
-  F1    Cấu hình đã khoá của lượt cuối                                   Ngay
-  F2    21 workload model và ngưỡng của chúng                            Ngay
-  F3    Một trial: từ sự kiện kernel tới cảnh báo                        Ngay
-  F4    Kết quả theo kỳ vọng đăng ký                                     Ngay
-  F5    Recall theo tốc độ tấn công                                      Ngay
-  F6    Độ trễ tới Alertmanager theo đường                               Ngay
-  F7    Gánh cảnh báo trên đuôi normal                                   Ngay
-  F8    RCA: thứ hạng binary tấn công                                    Ngay
-  F9    Mọi con số khớp biên nhận                                        Ngay
-  F10   Test của code                                                    Ngay
-
-#### Nhóm A. Cụm và ứng dụng được bảo vệ (mục 12) {#nhóm-a-cụm-và-ứng-dụng-được-bảo-vệ-mục-12}
-
-**A1. Bốn node, kernel 7.0** (trên master):
-
-``` bash
-kubectl get nodes -o wide
-```
-
-Trên ảnh: 4 node `Ready`; cột `KERNEL-VERSION` là `7.0.0-44-generic`; runtime `containerd://2.2.2`.
-
-**A2. Pod của AIMS trên ba worker:**
-
-``` bash
-kubectl -n production get pods -o wide
-```
-
-Trên ảnh: mọi pod `Running`; cột `NODE` có cả `worker1`, `worker2`, `worker3`. Đây là các workload mà Pulse giám sát.
-
-**A3. Trang web AIMS:** mở `http://10.1.16.234:30573/` trên trình duyệt và chụp trang chủ có danh sách sản phẩm.
-
-**A4. Tetragon và các TracingPolicy cho RCA:**
-
-``` bash
-kubectl -n kube-system get ds tetragon
-kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra tracingpolicy list
-```
-
-Trên ảnh: DaemonSet `tetragon` đủ 4/4; các policy `sentinel-rca-runtime-v1`, `sentinel-rca-fork-v1`, `sentinel-rca-flow-v1`, `sentinel-pulse-exec-provenance` có `STATE` là `enabled`, `MODE` là `monitor_only`.
-
-#### Nhóm B. Probe eBPF trên worker (mục 4, 13.2) {#nhóm-b-probe-ebpf-trên-worker-mục-4-132}
-
-**B1. Proof token của probe trên kernel 7.0** (trên `worker1`):
-
-``` bash
-uname -r
-jq '{valid, token_events_total, checks}' /home/dat/pulse-tokens-prog-efdf8c9/proof/RESULTS.json
-```
-
-Trên ảnh: kernel `7.0.0-44-generic`; `valid: true`; mọi kiểm tra `true`, gồm một token cho mỗi syscall (`one_token_per_syscall`), đường seccomp và 5 token mẫu.
-
-**B2. Proof dòng dõi exec** (trên `worker1`):
-
-``` bash
-jq '{valid, checks}' /home/dat/pulse-tokens-prog-efdf8c9/lineage-proof/RESULTS.json
-```
-
-Trên ảnh: `valid: true` và các kiểm tra dòng dõi đều đạt. Đây là phần tách luồng session (process vào qua `kubectl exec`) khỏi luồng native.
-
-**B3. Resolver: container production được theo dõi** (trên `worker1`):
-
-``` bash
-systemctl status sentinel-pulse-resolver --no-pager
-sudo wc -l /run/sentinel-pulse/allowed-cgroups
-```
-
-Trên ảnh: unit `active (running)`; số dòng là số container production trên node mà probe được phép theo dõi.
-
-#### Nhóm C. Thu normal và huấn luyện (mục 13.4, 13.5, 13.12) {#nhóm-c-thu-normal-và-huấn-luyện-mục-134-135-1312}
-
-**C1. Kiểm lượt thu normal Q1--Q4** (trên host, trong repo):
-
-``` bash
-jq '{Q1: .Q1_coverage.all_pass, Q3: .Q3_regimes.hours, Q4: {attempted: .Q4_routine.attempted, succeeded: .Q4_routine.succeeded}}' \
-  validation-evidence/results-20261207/newcluster-capture-1206/capture-checks.json
-```
-
-Trên ảnh: Q1 `true` (21/21 workload có dữ liệu trong mọi khối 60 s); số giờ của 6 chế độ tải; 142 lệnh vận hành, 127 thành công.
-
-**C2. Fit đang chạy** (trên master):
-
-``` bash
-systemctl status pulse-fit-newcluster-1207 --no-pager
-tail -n 8 /var/tmp/pulse-fit-newcluster-1207.log
-```
-
-Trên ảnh: unit `active (running)`; log có các bước `start` và `end ... rc=0`.
-
-**C3. Kết quả fit** (trên master, sau khi fit xong):
-
-``` bash
-tail -n 12 /var/tmp/pulse-fit-newcluster-1207.log
-ls /mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/
-jq . /mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/a6-scale.json
-```
-
-Trên ảnh: mọi bước `rc=0`; thư mục có `token`, `session-pooled`, `session-prog` và `SESSION-S1a-A6.json`; hệ số noisy-workload threshold của các workload ồn.
-
-#### Nhóm D. Pulse chạy trên worker (lượt demo) {#nhóm-d-pulse-chạy-trên-worker-lượt-demo}
-
-**D1. Khởi động lượt demo:** chụp terminal sau lệnh `bash scripts/launch_run.sh all` (xem \"Lượt demo\"). Trên ảnh: các bước `plan`, `workers`, `rca`, `bridge`, `master` chạy xong, không lỗi.
-
-**D2. Worker chạy trên ba node** (trên mỗi worker, hoặc một worker làm đại diện):
-
-``` bash
-sudo systemctl status pulse-matched-worker-$RUN --no-pager
-jq . /mnt/sentinel-pulse-archive/$RUN/workers/worker1/STATUS.json
-```
-
-Trên ảnh: unit `active (running)`; `STATUS.json` có số giây đã chạy và số frame tăng dần.
-
-**D3. Chương trình eBPF đã nạp trong kernel** (trên một worker):
-
-``` bash
-sudo bpftool prog show | grep -A3 pulse_
-```
-
-Trên ảnh: hai chương trình của Pulse, `pulse_sys_enter` (raw tracepoint `sys_enter`) và `pulse_seccomp_s…` (fexit `__seccomp_filter`).
-
-**D4. Decision báo trên worker** (trên worker có trial):
-
-``` bash
-sudo tail -n 400 /var/lib/sentinel-pulse-live/$RUN/segments/*/decisions.jsonl | \
-  jq -c 'select(.candidate_alert_preview == true) | {workload_key, window_end, branch}' | tail -n 5
-```
-
-Trên ảnh: các cửa sổ 0,5 s vượt ngưỡng của workload đang có trial.
-
-#### Nhóm E. Cảnh báo và RCA (lượt demo) {#nhóm-e-cảnh-báo-và-rca-lượt-demo}
-
-Dashboard **Sentinel Pulse -- operational alerts and RCA** (uid `sentinel-pulse-alerts`) xuất hiện trong Grafana khi bước `bridge` của lượt chạy. Đặt khoảng thời gian `Last 1 hour`.
-
-**E1. Dashboard, phần đầu:** chụp hàng ô số liệu trên cùng: `Alerting now`, `Episodes`, `Immediate`, `p95 push`, `Streams up`, `RCA cases`. Trên ảnh: `Streams up` là 3 (đủ ba worker); `p95 push` dưới 2 s; có đợt cảnh báo và case RCA.
-
-**E2. Độ trễ đường đẩy và đường kéo:** panel `Preview → webhook latency by path`. Trên ảnh: đường đẩy (`push`) thấp hơn nhiều so với hai đường kéo (`pull-fast`, `pull-default`). Đây là lý do Pulse đẩy thẳng vào Alertmanager (mục 6.2).
-
-**E3. Bảng case RCA:** panel `Recent RCA cases`. Trên ảnh: mỗi case có thời điểm, workload, node, binary nghi ngờ hàng đầu, lý do, số đích mạng, cột `Evidence` là `complete`.
-
-**E4. Cảnh báo trong Alertmanager:** mở `http://localhost:9093`, chụp các cảnh báo `SentinelPulseAnomaly` (đường đẩy) và `SentinelPulseTriage` (sau khi RCA xếp loại) khi trial đang chạy. Trên ảnh: nhãn `workload`, `node`, `container`, `episode`, `severity` (`info` hoặc `critical`) và `rca_class`.
-
-**E5. Trang case RCA (mục 6.1):** bấm `open case` ở bảng E3, hoặc mở `http://10.1.16.234:9478/cases` rồi chọn một case. Trên ảnh: cây process 30 s trước tới 5 s sau cảnh báo, danh sách nghi ngờ theo thứ hạng, kết nối mạng.
-
-**E6. Cây bằng chứng cỡ lớn:** bấm `open tree` ở bảng E3. Chụp cây của một trial tấn công. Trên ảnh: binary của trial đứng hạng 1.
-
-**E7. Sự kiện Tetragon của trial** (trên master, trong lúc trial chạy):
-
-``` bash
-kubectl -n kube-system exec ds/tetragon -c tetragon -- tetra getevents -o compact --namespace production | head -n 30
-```
-
-Trên ảnh: các sự kiện `process`, `exit` và kprobe của pod đang có trial. Đây là nguồn sự kiện của RCA, không phải của mô hình.
-
-**E8. Cảnh báo đường kéo trong Prometheus:** mở `http://localhost:9090/alerts`, chụp `SentinelPulseAnomalyPull`. Trên ảnh: cùng một cảnh báo đi theo đường kéo, để so với E2.
-
-#### Nhóm F. Bằng chứng của hệ thống cuối (chụp ngay) {#nhóm-f-bằng-chứng-của-hệ-thống-cuối-chụp-ngay}
-
-Chạy trên master, trong `~/eBPF-project`. Đặt trước ba biến:
-
-``` bash
-cd ~/eBPF-project
-R=validation-evidence/results-20261201/pulse-live-diurnal-final-1128
-FIT=/mnt/sentinel-pulse-archive/pulse-live-burst-fit-1128
-T=/mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/pulse-development-matrix/trials/0001
-```
-
-**F1. Cấu hình đã khoá của lượt cuối:**
-
-``` bash
-jq '{run_id, seconds, source_commit, model_hash, traffic: .traffic_profile.name}' $R/CONFIG.json
-```
-
-Trên ảnh: lượt `pulse-live-diurnal-final-1128`, 180.000 s (50 giờ), commit `da78519…`, mã băm của mô hình, tải `diurnal`.
-
-**F2. 21 workload model và ngưỡng** (mục 5.3):
-
-``` bash
-jq -r 'to_entries[] | "\(.key)  threshold \(.value.threshold * 100 | round / 100)  top \(.value.top)"' $FIT/token/MODELS.json
-jq -r 'to_entries[] | select(.value < 1) | "\(.key)  \(.value * 100 | round / 100)"' $FIT/a6-scale.json
-```
-
-Trên ảnh: 21 workload, mỗi cái một ngưỡng (14,27--23,13) và top 3; 9 workload ồn có hệ số noisy-workload threshold 0,71--0,96.
-
-**F3. Một trial: từ sự kiện kernel tới cảnh báo.** Trial 0001: binary tấn công trong pod `catalog-service`, 24 thao tác mỗi giây. Ba lệnh, chụp chung một ảnh:
-
-``` bash
-jq '{kernel_event_rfc3339, kernel_event_at, node_name, pod_name, binary}' $T/KERNEL_EVENT.json
-zcat /mnt/sentinel-pulse-archive/pulse-live-diurnal-final-1128/workers/k8s-worker1.local/segments/s00004/decisions.jsonl.gz | \
-  grep -F 24b7eeee-b536 | \
-  jq -c 'select(.candidate_alert_preview and .window_end > 1795867192 and .window_end < 1795867195) | {workload_key, window_end, token_score, token_threshold, candidate_alert_preview}'
-zcat $R/alert-delivery.json.gz | jq '.trials[] | select(.trial_id == "1:attack") | {trial_id, scenario, rate_per_second, push_kernel_to_recipient_seconds, "pull-fast_kernel_to_recipient_seconds", "pull-default_kernel_to_recipient_seconds"}'
-```
-
-Trên ảnh:
-
-- sự kiện kernel lúc `1795867192.771`;
-- cửa sổ báo đầu tiên đóng lúc `1795867193.118`, tức 0,35 s sau; điểm 41,9 so với ngưỡng 17,09 của `catalog-service`;
-- Alertmanager nhận cảnh báo 0,53 s sau sự kiện kernel theo đường đẩy, so với 5,9 s và 64,8 s theo hai đường kéo.
-
-**F4. Kết quả theo kỳ vọng đăng ký** (H0, tốc độ 6, 12, 24 mỗi giây; mục 9.3):
-
-``` bash
-jq '.arms.system | {attack: "\(.primary.attack.hits)/\(.primary.attack.n)", control: "\(.primary.control.hits)/\(.primary.control.n)", precision: "\(.primary.precision.hits)/\(.primary.precision.n)", latency_p50: .primary.latency_p50, latency_p95: .primary.latency_p95, expectations}' $R/pulse-live-final.json
-```
-
-Trên ảnh: tấn công 311/311, control 0/311, precision 311/311, p50/p95 từ kernel tới cuối cửa sổ báo 0,24/0,48 s; mọi kỳ vọng `true`.
-
-**F5. Recall theo tốc độ tấn công:**
-
-``` bash
-jq '.arms.system.recall_by_rate | with_entries(.value |= "\(.hits)/\(.n)")' $R/pulse-live-final.json
-```
-
-Trên ảnh: mọi tốc độ từ 0,1 tới 24 thao tác mỗi giây đều bắt đủ.
-
-**F6. Độ trễ tới Alertmanager theo đường** (mục 6.2, 9.6):
-
-``` bash
-zcat $R/alert-delivery.json.gz | jq '.summary | {push: .push | {trials_alerted, p50, p95}, "pull-fast": ."pull-fast" | {trials_alerted, p50, p95}, "pull-default": ."pull-default" | {trials_alerted, p50, p95}}'
-```
-
-Trên ảnh: đường đẩy p50/p95 0,49/0,75 s; đường kéo nhanh 5,6/7,9 s; đường kéo mặc định 59,5/67,9 s. Đây là ảnh thay cho panel độ trễ của Grafana.
-
-**F7. Gánh cảnh báo trên đuôi normal** (mục 9.3):
-
-``` bash
-jq '.arms.system.burden | {episodes_per_replica_hour: .value, episodes, replica_hours}' $R/pulse-live-final.json
-```
-
-Trên ảnh: 297 đợt trong 850,2 replica-giờ, tức 0,35 đợt mỗi replica-giờ.
-
-**F8. RCA: thứ hạng binary tấn công** (mục 6.1):
-
-``` bash
-zcat validation-evidence/results-20261201/rca-rank/rca-rank-pulse-live-diurnal-final-1128.json.gz | \
-  jq '{cases, top1: .top1.top1, share: .top1.share, first_case: .rows[0]}'
-```
-
-Trên ảnh: 846 case tấn công, binary tấn công đứng hạng 1 ở 550 case (65 %); case của trial 0001 có binary tấn công hạng 1, lý do `novel_binary` và `started_in_window`, 11 nghi ngờ.
-
-**F9. Mọi con số khớp biên nhận:**
-
-``` bash
-python3 scripts/audit/headline_numbers.py --markdown /tmp/audit.md
-```
-
-Trên ảnh: dòng `227/227 claims match their receipts`. Mỗi con số trong đồ án được tính lại từ biên nhận.
-
-**F10. Test của code** (trên máy có `uv`, khoảng 4 phút):
-
-``` bash
-uv run --with pytest --with numpy --with scikit-learn --with scipy python -m pytest -q tests
-```
-
-Trên ảnh: `375 passed, 7 skipped`.
-
-#### Lượt demo
-
-Lượt demo dùng mô hình fit trên cụm mới và chạy rehearsal:
-
-- 2 phút chọn;
-- tối đa 6 trial, mỗi loại một lần (các tốc độ, PAD, bật--tắt), trên frontend, Redis, waypoint, PostgreSQL, RabbitMQ, `api-gateway`.
-
-Lượt demo không phải lượt đo: không đăng ký protocol, không đưa số của nó vào kết quả. Chạy sau khi fit `pulse-fit-newcluster-1207` xong. Trong lúc chạy không làm việc nặng nào khác.
-
-Trên master, user `dat`, từ snapshot của lượt thu normal:
-
-``` bash
-cd /mnt/sentinel-pulse-archive/runtime-e89ad5a-20261206/source
-read -s LAB_SSH_PASSWORD
-export LAB_SSH_PASSWORD
-export RUN=pulse-demo-newcluster-<ngày>
-export SNAP=$PWD
-export TOKEN_BUILD=/home/dat/pulse-tokens-prog-efdf8c9
-export TOKEN_MODELS=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/token/MODELS.json
-export TOKEN_SESSION=/mnt/sentinel-pulse-archive/pulse-fit-newcluster-1207/SESSION-S1a-A6.json
-export REHEARSAL=1
-export SECONDS_TOTAL=3600
-export ATTACK_RATES=0.1,0.5,1,3,6,12,24
-export ADMIN_COMMANDS=v6
-export LOTL_ATTACK=1
-export DILUTION_PADS=300
-export ON_OFF=10
-export TRAFFIC_PROFILE=diurnal
-bash scripts/launch_run.sh all
-```
-
-Trial đầu tiên bắt đầu khoảng 4 phút sau khi lượt chạy (2 phút chọn và 2 phút chờ). Sau khi chụp xong, dừng các unit của lượt trên master:
-
-``` bash
-systemctl list-units --all --plain --no-legend "*$RUN*"
-sudo systemctl stop $(systemctl list-units --all --plain --no-legend "*$RUN*" | awk '{print $1}')
-```
-
-Worker trên ba node tự dừng sau `SECONDS_TOTAL`.
 
 
 # Phần III. Trạng thái và các quyết định đang áp dụng (06/12/2026) {#phần-iii-trạng-thái-và-các-quyết-định-đang-áp-dụng-06122026}

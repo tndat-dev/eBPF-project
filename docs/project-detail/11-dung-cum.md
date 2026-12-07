@@ -2,7 +2,7 @@
 
 ### 11.0 Cách đọc
 
-Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng.
+Mỗi bước gồm: việc cần làm và lý do (một câu), node chạy lệnh, các lệnh (mỗi dòng một lệnh), rồi lệnh kiểm tra và kết quả đúng. Dòng **Ảnh 11.n (cần chụp)** đánh dấu ảnh cần chụp ở đúng chỗ đó: chụp gì, lệnh nào, trên ảnh phải thấy gì.
 
 1. **Dựng cụm** (11.1): Ubuntu, Kubernetes, Cilium, NFS, operator, Istio, AIMS lần đầu.
 2. **Cài nền tảng** (11.2): Tetragon, bí mật, log và trace, GitOps, chính sách của AIMS.
@@ -61,6 +61,8 @@ cat /etc/os-release        # Ubuntu 26.04.1
 uname -r                   # 7.0.0-44-generic
 hostname
 ```
+
+**Ảnh 11.1 — Ubuntu 26.04 và kernel 7.0 trên một node** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `Ubuntu 26.04.1`, kernel `7.0.0-44-generic`, hostname đúng tên node.
 
 #### Bước 2. Chuẩn bị node cho Kubernetes 1.37
 
@@ -221,6 +223,8 @@ kubectl get nodes
 kubectl -n kube-system get pods -l k8s-app=cilium
 ```
 
+**Ảnh 11.2 — Bốn node Ready sau khi cài Cilium** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: 4 node `Ready`; 4 pod `cilium` `Running`.
+
 #### Bước 5. Lưu trữ trên NFS (StorageClass `nfs-aims`)
 
 **Trên máy NFS 10.1.16.233**, tạo thư mục cho dữ liệu của cụm (không đổi cấu hình export):
@@ -271,6 +275,8 @@ Kiểm tra: có StorageClass `nfs-aims`.
 kubectl get storageclass
 ```
 
+**Ảnh 11.3 — StorageClass trên NFS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `nfs-aims (default)`, provisioner `nfs.csi.k8s.io`, reclaim `Retain`.
+
 #### Bước 6. Operator cho dữ liệu và chứng chỉ
 
 Operator quản lý PostgreSQL (CloudNativePG), Redis, Kafka (Strimzi), MinIO, RabbitMQ, canary (Argo Rollouts) và chứng chỉ (cert-manager).
@@ -310,6 +316,8 @@ helm list -A
 kubectl get pods -A | grep -E 'operator|cnpg|cert-manager|rollouts'
 ```
 
+**Ảnh 11.4 — Các operator đã cài** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: các release `deployed`; pod của CloudNativePG, Strimzi, RabbitMQ, Redis, MinIO, cert-manager và Argo Rollouts `Running`.
+
 #### Bước 7. Gateway API và Istio ambient 1.32.0
 
 Istio ambient mã hoá traffic giữa pod (mTLS) qua ztunnel trên mỗi node, không cần sidecar.
@@ -331,6 +339,8 @@ Kiểm tra: `istiod` `Running`, DaemonSet `ztunnel` và `istio-cni-node` đủ 4
 kubectl -n istio-system get pods
 kubectl -n kube-system get ds istio-cni-node
 ```
+
+**Ảnh 11.5 — Istio ambient** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: `istiod` `Running`; `ztunnel` và `istio-cni-node` đủ 4/4.
 
 #### Bước 8. AIMS: namespace, secret, dữ liệu
 
@@ -371,6 +381,8 @@ Kiểm tra: database có 46 bảng.
 kubectl -n production exec aims-postgres-cnpg-1 -- psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
 ```
 
+**Ảnh 11.6 — Cơ sở dữ liệu AIMS đã khôi phục** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: số `46`.
+
 **Kafka ra khỏi mesh.** Kafka tự mã hoá TLS, nên broker và Entity Operator không đi qua Istio:
 
 ```bash
@@ -410,6 +422,8 @@ Kiểm tra: Kafka và topic `Ready`.
 ```bash
 kubectl -n production get kafka,kafkatopic
 ```
+
+**Ảnh 11.7 — Kafka và các topic của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: cluster Kafka và mọi topic `READY` là `True`.
 
 #### Bước 9. AIMS: nền production và Helm chart
 
@@ -477,6 +491,8 @@ kubectl top nodes
 kubectl -n monitoring get pods
 ```
 
+**Ảnh 11.8 — Tài nguyên node và các pod giám sát** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: CPU và RAM của 4 node; Prometheus, Alertmanager, Grafana `Running`.
+
 ### 11.2 Cài nền tảng (06/12/2026)
 
 Các công nghệ còn lại mà AIMS và Pulse cần, mỗi bước một nhóm. Chạy trên master, trừ bước 07. Trước hết tạo thư mục cho các file đã sửa và vào thư mục manifest của AIMS:
@@ -514,6 +530,8 @@ Kiểm tra: DaemonSet `tetragon` đủ 4/4.
 ```bash
 kubectl -n kube-system get ds tetragon
 ```
+
+**Ảnh 11.9 — Tetragon trên bốn node** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: DaemonSet `tetragon` `DESIRED 4`, `READY 4`.
 
 #### Bước 03. Kyverno, Gatekeeper, External Secrets, OpenTelemetry
 
@@ -658,6 +676,8 @@ kubectl get clustersecretstore vault
 kubectl get externalsecret -A
 ```
 
+**Ảnh 11.10 — Vault và External Secrets** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: ClusterSecretStore `vault` `Valid`/`Ready`; mọi ExternalSecret `SecretSynced`, `True`.
+
 #### Bước 06. Argo CD và Keycloak
 
 Argo CD (giao diện ở NodePort 30081):
@@ -784,6 +804,8 @@ kubectl get clusterpolicy
 kubectl get constraints
 ```
 
+**Ảnh 11.11 — Chính sách của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: các ClusterPolicy Kyverno `Ready`; ràng buộc Gatekeeper `production-runtime-hardening`.
+
 #### Bước 09. Nhãn mesh và MinIO
 
 **Đưa các namespace operator và giám sát vào ambient mesh**, như cụm cũ. Production dùng mTLS bắt buộc, nên các thành phần gọi vào production phải ở trong mesh:
@@ -845,6 +867,16 @@ Kiểm tra: 10 Rollout, mỗi cái 4/4.
 ```bash
 kubectl -n production get rollouts
 ```
+
+**Ảnh 11.12 — 10 Rollout của AIMS** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: 10 Rollout, mỗi cái `4/4`.
+
+**Ảnh 11.13 — Argo CD đồng bộ AIMS** (cần chụp). Mở `http://10.1.16.234:30081` (user `admin`, mật khẩu lấy bằng lệnh dưới, không chụp lệnh này), chụp ứng dụng `aims-production`.
+
+```bash
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+```
+
+Trên ảnh: ứng dụng `aims-production` `Synced` và `Healthy`, cây tài nguyên của AIMS.
 
 ### 11.3 Kiểm tra (06/12/2026, 07:45 UTC)
 
