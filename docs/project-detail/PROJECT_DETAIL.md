@@ -1048,7 +1048,7 @@ Sửa `DATABASE_URL` và mật khẩu Postgres trong secret `aims-runtime` theo 
 Kiểm tra: database có 46 bảng.
 
 ``` bash
-kubectl -n production exec aims-postgres-cnpg-1 -- psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
+kubectl -n production exec aims-postgres-cnpg-1 -c postgres -- psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
 ```
 
 **Ảnh 11.6 --- Cơ sở dữ liệu AIMS đã khôi phục** (cần chụp). Chụp kết quả của lệnh kiểm tra ngay trên. Trên ảnh: số `46`.

@@ -63,7 +63,7 @@ Thấy: `istiod` `Running`; `ztunnel` và `istio-cni-node` đủ 4/4.
 ### Ảnh 11.6 — Cơ sở dữ liệu AIMS đã khôi phục
 
 ```bash
-kubectl -n production exec aims-postgres-cnpg-1 -- \
+kubectl -n production exec aims-postgres-cnpg-1 -c postgres -- \
   psql -U postgres -d aims -Atc "select count(*) from pg_tables where schemaname not in ('pg_catalog','information_schema')"
 ```
 
