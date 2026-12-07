@@ -70,8 +70,7 @@ systemctl enable kubelet
 
 (Lần đầu chạy với repo v1.36 trước khi nâng Ubuntu; bản cuối là v1.37 như trên.)
 
-Bộ cài Ubuntu chỉ cấp khoảng một nửa volume group cho `/` (worker: 48 GB trên đĩa 100 GB; master: 98 GB trên đĩa 250 GB).
-Ngày 07/12/2026 đã tăng `/` lên toàn bộ phần trống, chạy được khi máy đang chạy (worker 96 GB, master 243 GB):
+`/` dùng toàn bộ volume group (worker 96 GB trên đĩa 100 GB, master 243 GB trên đĩa 250 GB; ngày 07/12/2026):
 
 ```bash
 vgs --units g -o vg_name,vg_free                       # còn trống: worker 48,47 GB, master 146,95 GB

@@ -79,5 +79,5 @@ Phiên bản lấy từ `helm list -A` và image đang chạy, ngày 06/12/2026 
 - Phiên bản chart mới hơn, trừ Kyverno: ghim chart 3.9.2, vì bản 1.20 bỏ `kyverno.io/v1 ClusterPolicy` mà chính sách AIMS còn dùng.
 - Vault được khởi tạo lại, nên có root token và unseal key mới (file `600` trên master, ngoài repo).
 - Mật khẩu admin Keycloak và OpenSearch sinh mới, và chỉ nằm trong Secret.
-- **MinIO dùng image Chainguard** (`cgr.dev/chainguard/minio`, ghim digest, MinIO RELEASE.2026-11-23; chủ đồ án chọn ngày 06/12). Lý do: image `quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z` của AIMS kéo về bị từ chối (401), và Docker Hub, `dl.min.io` cũng không còn phát bản này.
-- Bucket `velero` tạo qua `spec.buckets` của Tenant, thay cho Job `minio-create-velero-bucket`: Job đó dùng `quay.io/minio/mc`, cũng bị 401.
+- **MinIO dùng image Chainguard** (`cgr.dev/chainguard/minio`, ghim digest, MinIO RELEASE.2026-11-23; chủ đồ án chọn ngày 06/12).
+- Bucket `velero` tạo qua `spec.buckets` của Tenant.

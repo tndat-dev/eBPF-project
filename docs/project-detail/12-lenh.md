@@ -36,28 +36,7 @@ Chạy trên master: `bash ~/restore-1206/12-verify.sh` (nội dung ở 12.2). K
 | Velero | BackupStorageLocation `Available`; lịch `production-daily` `Enabled`; bản sao lưu thử ns `minio-operator` `Completed` (56 đối tượng, 0 lỗi), đã xoá sau khi kiểm |
 | HTTP qua Gateway (NodePort 30573) | `/`, `/api/health/`, `/api/products/` đều 200 |
 
-#### 12.3.1 Sự cố gặp khi khôi phục và cách xử lý
-
-Cách xử lý đã nằm sẵn trong các script ở 12.2. Chạy lại theo thứ tự thì không gặp lại.
-
-| Sự cố | Nguyên nhân | Cách xử lý (script) |
-|-------|----------|----------|
-| Gatekeeper `Pending` | Values của AIMS chọn node `aims.io/node-pool: system`; cụm mới không có nhãn này | Bỏ các dòng `aims.io/node-pool` khỏi values (`03`) |
-| PVC của Trivy `Pending` | Cụm chưa có StorageClass mặc định | Đặt `nfs-aims` làm mặc định (12.1, mục 5) |
-| Kyverno từ chối `ClusterPolicy` | Kyverno 1.20 bỏ `kyverno.io/v1 ClusterPolicy` | Ghim chart 3.9.2 / v1.19.2 (`03`) |
-| TracingPolicy bị từ chối | Tetragon 1.8 bắt buộc `returnArg` khi `return: true` | Sinh bản manifest có `returnArg: {index: 0, type: int}` (`08`) |
-| Pod kẹt `Terminating` | Ubuntu 26.04 giam `runc` trong profile AppArmor `runc`; profile `aims-restricted` không cho nhận signal từ `runc` | Thêm `signal (receive) peer=runc` vào profile dẫn xuất (`07`) |
-| Postgres đổi primary và một replica không lên lại | Restart containerd/kubelet ở bước `07` làm CNPG failover; `pg_rewind` thiếu quyền trên hàm hệ thống | Cấp quyền cho `streaming_replica` (`cnpg-rewind-grants.sql`, `11`) |
-| Service lỗi kết nối Postgres, `/api/products/` trả 500 | Sau restart containerd, pod rời ambient mesh (ztunnel báo `:15008 Connection refused`) | Xoá pod `istio-cni-node` trên từng node để enroll lại; xoá pod đang crash (`07`, `11`) |
-| Rollout kẹt 2/4 | Deployment cũ của Helm chưa bị xoá, nên quota `limits.cpu` 70 đã đầy | Xoá 10 Deployment cũ khi Rollout tương ứng đã có pod sẵn sàng (`10`) |
-| ExternalSecret `False` | Vault bị seal lại sau khi pod khởi động lại | Chạy `vault-unseal.sh`, rồi annotate `force-sync` cho ClusterSecretStore và các ExternalSecret |
-| MinIO `ImagePullBackOff` | Image `quay.io/minio/minio` của AIMS bị từ chối (401); Docker Hub và `dl.min.io` cũng không phát bản này | Dùng `cgr.dev/chainguard/minio` ghim digest. Operator chỉ đổi image khi MinIO đang chạy, nên đổi image trực tiếp trên StatefulSet rồi xoá pod (`09`) |
-| Tenant báo không thấy Prometheus | Operator thiếu `PROMETHEUS_NAMESPACE` / `PROMETHEUS_NAME` | `helm upgrade` operator với `minio-operator-values.yaml` của AIMS (`09`) |
-| Tenant kẹt `Waiting for Tenant to be healthy`, Velero không tới được MinIO | Cụm cũ gắn ambient cho 8 namespace ngoài production (`cnpg-system`, `minio-operator`, `observability`, `opensearch`, `rabbitmq-system`, `redis-operator`, `strimzi-system`, `velero`); cụm mới thiếu. Production chạy mTLS STRICT nên reset kết nối plaintext từ ngoài mesh | Gắn lại nhãn `istio.io/dataplane-mode=ambient` như cụm cũ (`09`) |
-| Kafka CR `NotReady`, operator Strimzi restart vì probe quá 1 s (phát hiện 07/12) | Strimzi 0.51 gọi Kafka qua service bootstrap cổng 9091; `production` dùng waypoint nên broker thấy IP của waypoint, mà NetworkPolicy của Kafka chỉ cho operator vào 9091: khoảng 11.650 kết nối bị cắt mỗi giờ | Service bootstrap không dùng waypoint: patch `template.bootstrapService` của Kafka CR với `istio.io/use-waypoint=none` (`09`). Kafka `Ready` ngay sau đó, không còn kết nối bị cắt |
-| Pod kiểm gVisor kẹt `PodInitializing` | Ns `default` có `istio-injection=enabled` (như cụm cũ), nên pod kiểm bị chèn sidecar | Pod kiểm gắn `sidecar.istio.io/inject=false` (`12`) |
-
-#### 12.3.2 Sau khi một node hoặc cả cụm khởi động lại
+#### 12.3.1 Sau khi một node hoặc cả cụm khởi động lại
 
 ```bash
 # trên master

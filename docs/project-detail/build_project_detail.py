@@ -69,17 +69,25 @@ def plain_links(text):
 def restore_scripts():
     out = []
     for p in sorted((ROOT / "testbed/cluster-restore").glob("*.sh")):
-        head = p.read_text().splitlines()[1][2:].rstrip(",")  # dòng tiêu đề; chi tiết nằm trong comment của khối lệnh
+        head = p.read_text().splitlines()[1][2:].rstrip(",")  # dòng tiêu đề
+        # chỉ giữ lệnh: dòng chỉ có comment (lý do, sự cố đã gặp) nằm trong file script, không vào tài liệu
+        body = "\n".join(l for l in p.read_text().splitlines()[1:] if not l.lstrip().startswith("#"))
         out.append(f"#### `testbed/cluster-restore/{p.name}`\n\n" + head + "\n\n```bash\n"
-                   + p.read_text().rstrip() + "\n```\n")
+                   + body.strip() + "\n```\n")
     return "\n".join(out)
 
 
 def rebuild_commands():
     t = (ROOT / "docs/CLUSTER_REBUILD_COMMANDS.md").read_text()
-    t = t.split("\n", 1)[1]                      # bỏ tiêu đề cấp 1
-    # mục "Chưa làm" đã cũ: phần còn thiếu được khôi phục ở 12.2
-    t = re.sub(r"(?s)## Chưa làm.*?(?=## Thứ tự thời gian)", "", t)
+    # PROJECT_DETAIL chỉ ghi kết quả cuối (chủ đồ án, 07/12): bỏ lời dẫn về log, bài học, lần chạy lỗi,
+    # mục "Chưa làm" và bảng thứ tự thời gian; file CLUSTER_REBUILD_COMMANDS.md giữ đủ.
+    t = "Các lệnh làm thay đổi cụm, chạy trên node, theo hạng mục. Tạo VM và cài Ubuntu 24.04 ban đầu làm tay.\n\n" \
+        + t[t.index("| Node | IP |"):]
+    t = re.sub(r"(?s)## Chưa làm.*?(?=## |\Z)", "", t)
+    t = re.sub(r"(?s)## Thứ tự thời gian.*\Z", "", t)
+    t = re.sub(r"(?ms)^(Bài học:|`istio-cni` lần đầu|\(Lần đầu chạy).*?(?:\n\n|\Z)", "", t)
+    t = re.sub(r"(?m)^Pod microservice kẹt.*\n", "", t)
+    t = re.sub(r"(?m)^# kubelet không đổi được group.*\n", "", t)
     t = re.sub(r"(?m)^## ", "#### ", t)
     t = re.sub(r"(?m)^### ", "##### ", t)
     return t

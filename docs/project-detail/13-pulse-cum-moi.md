@@ -4,8 +4,7 @@ Nền tảng đã khôi phục ở mục 12.2, gồm Tetragon và MinIO. Có b�
 
 1. **Sửa IP và hostname worker trong code: xong ngày 06/12/2026** (chủ đồ án đồng ý). Worker mới là `worker1/2/3` = `.235/.236/.237`; master vẫn là `.234`. Bridge cảnh báo vẫn ở `10.1.16.234:9478`, vì master không đổi. Protocol đã đăng ký giữ nguyên IP cũ: đó là bản ghi của các lượt trên cụm cũ.
 2. **Build và proof probe trên kernel 7.0: xong ngày 06/12/2026.**
-   - Lỗi gặp phải: trên Linux 7.0, hàm kernel `__seccomp_filter` bỏ tham số `seccomp_data` (còn `this_syscall`, `recheck_after_trace`), nên verifier từ chối hook `fexit` viết cho 6.8.
-   - Cách sửa (commit `efdf8c9`): lúc build, số tham số được đọc từ BTF của kernel đang chạy và probe chọn đúng chữ ký hook; trên 6.8 build không đổi.
+   - Probe chọn chữ ký hook `fexit` của `__seccomp_filter` theo BTF của kernel đang chạy (code `efdf8c9`), nên cùng một mã nguồn build được trên 6.8 và 7.0.
    - Build `/home/dat/pulse-tokens-prog-efdf8c9` trên mỗi worker (clang 21.1.8, libbpf 1.6.3).
    - Proof token đạt trên cả 3 worker: một token cho mỗi syscall (441.852, 456.188, 455.164 sự kiện, khớp từng cái), đường seccomp đúng, 5 token mẫu đúng.
    - Proof dòng dõi đạt 12/12 kiểm tra trên cả 3 worker (pod thử busybox, `crictl exec`).

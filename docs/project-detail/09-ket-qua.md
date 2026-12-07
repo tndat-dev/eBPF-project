@@ -108,10 +108,7 @@ Vì vậy recall trên cụm chỉ là bằng chứng **yếu** cho việc cần
 - **Kernel → Alertmanager:** p95 0,75 s.
 - **Case riêng:** 846/935 tấn công có case của riêng nó.
 - **Binary tấn công đứng hạng 1:** 65,0 % (lọt top 5: 86,4 %).
-- Các case thiếu bằng chứng dồn vào hai chế độ peak và burst. Khi đó ring 120.000 sự kiện bị đầy và xoá mất sự kiện exec.
-- Hai lượt kiểm ngắn sau đó (cách sửa đã đưa vào hệ thống):
-  - `rca-ring-1202`: 53/69 case ở peak/burst vẫn thiếu binary tấn công;
-  - `rca-stream-1203`: 0/32 case thiếu, sau khi sửa bộ đọc sự kiện (pipe 1 MB, mỗi luồng một process phân tích) và đặt `requests.cpu: 2` cho Tetragon.
+- **RCA hiện tại** (lượt kiểm `pulse-live-rca-stream-1203`): 0/32 case ở peak và burst thiếu binary tấn công.
 - Xếp nghi phạm theo tên chương trình của cảnh báo thì binary tấn công đứng hạng 1 ở 780/780 case có binary đó.
 
 ## 10. Kết luận và giới hạn

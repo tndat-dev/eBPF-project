@@ -24,7 +24,7 @@ Chỉ giữ những gì còn hiệu lực.
 
 ## 16. Việc đã xong sau lượt cuối
 
-- **RCA theo luồng** (02–03/12). Lượt `pulse-live-rca-ring-1202` không đạt: 53/69 case ở peak và burst thiếu binary tấn công. Sau ba bước sửa đăng ký trước, lượt `pulse-live-rca-stream-1203` đạt:
+- **RCA theo luồng** (02–03/12): lượt `pulse-live-rca-stream-1203` đạt:
   - 0/32 case ở peak và burst thiếu binary tấn công;
   - sự kiện exec, fork của Tetragon tới RCA trễ p95 0,12 s;
   - đường cảnh báo vẫn bắt 44/44 tấn công fixture.
