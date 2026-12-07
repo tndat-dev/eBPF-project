@@ -18,6 +18,13 @@ done
 kubectl label ns default istio-injection=enabled --overwrite
 kubectl label ns istio-system istio-injection=disabled --overwrite
 
+# Strimzi 0.51 gọi Kafka qua service bootstrap (cổng 9091). Production dùng waypoint, nên khi strimzi-system ở ambient
+# kết nối đi qua waypoint và broker thấy IP của waypoint; NetworkPolicy của Kafka chỉ cho operator vào 9091 nên kết nối
+# bị cắt ("terminated during authentication"), Kafka CR NotReady, probe của operator quá 1 s. Service bootstrap không
+# dùng waypoint (vẫn mTLS qua ztunnel và chứng chỉ client của Kafka). Sửa ngày 07/12/2026.
+kubectl -n production patch kafka aims-kafka --type merge \
+  -p '{"spec":{"kafka":{"template":{"bootstrapService":{"metadata":{"labels":{"istio.io/use-waypoint":"none"}}}}}}}'
+
 # Operator nối tới Prometheus CR (minio-operator-values.yaml); thiếu thì Tenant báo "no Prometheus ... in namespace default".
 helm upgrade --install minio-operator minio-operator/operator --version 7.1.1 -n minio-operator \
   --reuse-values -f $P/minio-operator-values.yaml --wait --timeout 5m
