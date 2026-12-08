@@ -86,11 +86,15 @@ def build(bridge):
                    [prom(f'max(sentinel_pulse_rca_status_age_seconds{{{F}}})')], unit='s',
                    description='Seconds since the RCA service last wrote its status (about every 10 s when healthy).',
                    thresholds=[(None, 'green'), (60, 'orange'), (300, 'red')]))
-    for x in p:                                  # an RCA panel without data means the bridge exports no RCA status
+    # An RCA panel without data means the bridge exports no RCA status. A drop counter exists only after the first
+    # drop, so the drop panels read 0 while the RCA status is exported and empty only when it is not (08/12).
+    status = f'(0 * max(sentinel_pulse_rca_status_age_seconds{{{F}}}))'
+    for x in p:
         if x['id'] in (16, 17, 18):
             x['fieldConfig']['defaults']['mappings'] = [dict(type='special', options=dict(
                 match='null', result=dict(text='no RCA status', color='red', index=0)))]
-            x['targets'][0]['expr'] = x['targets'][0]['expr'].replace(' or vector(0)', '')
+            x['targets'][0]['expr'] = x['targets'][0]['expr'].replace(
+                ' or vector(0)', f' or {status}' if x['id'] in (16, 17) else '')
     p.append(panel(19, 'timeseries', 'RCA ring: events dropped per minute, by category', 0, 12, 12, 8,
                    [prom(f'sum by (name) (increase(sentinel_pulse_rca_count{{{F},name=~"ring_events_dropped_by_cap_.*"}}[1m]))',
                          '{{name}}')]))

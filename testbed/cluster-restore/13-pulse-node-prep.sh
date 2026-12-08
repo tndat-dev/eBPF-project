@@ -47,7 +47,7 @@ worker() {
 }
 
 master() {
-  rs "$MASTER" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q gcc libc6-dev sshpass >/dev/null"
+  rs "$MASTER" "DEBIAN_FRONTEND=noninteractive apt-get install -y -q gcc libc6-dev sshpass graphviz >/dev/null"
   ssh "10.1.16.$MASTER" 'set -e; git -C ~/eBPF-project pull -q --ff-only
     lock=~/eBPF-project/sentinel_pulse/requirements-lock.txt
     for v in ~/ml-venv ~/.venvs/sentinel-pulse; do

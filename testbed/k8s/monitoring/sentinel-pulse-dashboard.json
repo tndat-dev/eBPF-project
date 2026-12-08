@@ -454,7 +454,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=\"ring_events_dropped_by_cap\"}[$__range]))",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=\"ring_events_dropped_by_cap\"}[$__range])) or (0 * max(sentinel_pulse_rca_status_age_seconds{pull_profile=\"fast\"}))",
      "legendFormat": "",
      "instant": false
     }
@@ -518,7 +518,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_(process|credential|file|ptrace)\"}[$__range]))",
+     "expr": "sum(increase(sentinel_pulse_rca_count{pull_profile=\"fast\",name=~\"ring_events_dropped_by_cap_(process|credential|file|ptrace)\"}[$__range])) or (0 * max(sentinel_pulse_rca_status_age_seconds{pull_profile=\"fast\"}))",
      "legendFormat": "",
      "instant": false
     }
