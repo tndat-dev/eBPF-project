@@ -51,6 +51,7 @@ async def main():
                     await row.get_by_role("button", name="Download").click()
                 d = await info.value
                 await d.save_as(str(target))
+                await d.delete()                     # the browser keeps its own copy until it closes: drop it
                 print("saved", name, target.stat().st_size, "bytes in", round(time.time() - t0), "s", flush=True)
         await b.close()
 

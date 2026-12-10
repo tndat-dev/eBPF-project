@@ -1,0 +1,92 @@
+"""Re-implemented U-SCAD and FedMon (baselines/), and the pooled scoring of scripts/analysis/compare_detectors.py."""
+# Kiểm hai baseline cài lại và phần chấm chung trên dữ liệu tổng hợp nhỏ.
+import math
+from pathlib import Path
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
+
+from baselines.events import parse  # noqa: E402
+from baselines.pot import pot_threshold  # noqa: E402
+
+
+def lines(n, t0=1_600_000_000_000_000_000, odd=False, seed=0):
+    rng = np.random.default_rng(seed)
+    out, t = [], t0
+    for i in range(n):
+        t += int(rng.integers(1_000, 3_000_000))
+        k = i % 4
+        if odd and i > n // 2 and i % 7 == 0:
+            out.append(f'{t} 0 10 sh 11 execve < res=0 exe=/tmp/x{i} filename=/tmp/x{i}')
+            continue
+        if k == 0:
+            out.append(f'{t} 33 10 apache2 11 open < fd=13(<f>/var/www/html/p{i % 5}.php) name=/var/www/html/p{i % 5}.php flags=1(O_RDONLY) mode=0')
+        elif k == 1:
+            out.append(f'{t} 33 10 apache2 11 read > fd=13(<f>/var/www/html/p{i % 5}.php) size=4096')
+        elif k == 2:
+            out.append(f'{t} 33 10 apache2 11 read < res={100 + i % 50} data=abc')
+        else:
+            out.append(f'{t} 33 10 apache2 11 close < res=0')
+    return out
+
+
+def test_parse_fields():
+    r = parse('r', ['1 0 5 apache2 6 accept < fd=12(<4t>1.2.3.4:5->6.7.8.9:443) tuple=1.2.3.4:5->6.7.8.9:443',
+                    '2 0 5 apache2 6 open < fd=3(<f>/etc/passwd) name=/etc/passwd flags=1(O_RDONLY) mode=0644',
+                    '3 0 5 apache2 6 mmap < res=7FB7ACAB3000 vm_size=1', 'garbage'])
+    assert len(r) == 3 and r.fd_type[:2] == ['4t', 'f'] and r.mode[1] == '0644'
+    assert r.text[0] == 'apache2 accept 1.2.3.4:5->6.7.8.9:443' and r.text[1] == 'apache2 open /etc/passwd'
+    assert r.numeric[1, 1] == 3 and r.numeric[2, 2] == float(0x7FB7ACAB3000) and r.numeric[1, 0] == 1
+
+
+def test_pot_threshold_above_bulk():
+    x = np.random.default_rng(0).exponential(1.0, 20000)
+    t = pot_threshold(x, q=1e-4)
+    assert np.quantile(x, .999) < t < 20                  # exponential tail: about ln(1e4) = 9.2
+
+
+def small_uscad(**kw):
+    from baselines.uscad.detector import USCAD, Settings
+    return USCAD(Settings(window=32, stride=16, sequence=4, d_model=32, heads=4, ff=32, layers=1, train_windows=200,
+                          epochs=3, min_count=2, threads=1, **kw))
+
+
+def test_uscad_scores_new_behaviour_higher():
+    pytest.importorskip('torch'); pytest.importorskip('drain3'); pytest.importorskip('gensim')
+    train = [parse(f'n{i}', lines(400, seed=i)) for i in range(6)]
+    det = small_uscad().fit(lambda: iter(train), [parse('s', lines(200, seed=99))])
+    assert det.stats['sequence_rules'] > 0 and det.stats['point_rules'] > 0
+    normal, c_n = det.score(parse('t', lines(400, seed=50)))
+    attack, c_a = det.score(parse('a', lines(400, seed=51, odd=True)))
+    assert c_a['unfiltered'] > c_n['unfiltered']           # the new calls survive both filters
+    assert len(attack) and attack[:, 1].max() > (normal[:, 1].max() if len(normal) else -math.inf)
+    assert math.isfinite(det.own_threshold([attack]))
+
+
+def test_fedmon_modes():
+    pytest.importorskip('torch'); pytest.importorskip('sklearn')
+    from baselines.fedmon.detector import FedMon, Settings
+    train = [parse(f'n{i}', lines(600, seed=i)) for i in range(9)]
+    scores = {}
+    for mode in ('federated', 'centralized', 'local'):
+        det = FedMon(Settings(mode=mode, rounds=3, threads=1, trees=50)).fit(lambda: iter(train))
+        s, c = det.score(parse('a', lines(600, seed=51, odd=True)))
+        assert c['windows'] == len(s) > 0
+        scores[mode] = s
+    assert scores['federated'].shape == scores['centralized'].shape
+
+
+def test_pool_helpers():
+    import compare_detectors as cd
+    assert cd.auc([3, 4], [1, 2]) == 1.0 and cd.auc([1], [1]) == .5
+    a = {i: i < 5 for i in range(10)}; b = {i: i < 2 for i in range(10)}
+    assert cd.mcnemar(a, b)[:2] == (3, 0)
+    assert cd.holm([.01, .04, .03]) == [.03, .06, .06]
+    before, ladder = cd.summary(np.array([[1., 5.], [2., 1.], [3., 2.], [4., 3.], [5., 2.5]]), 1.5)
+    assert before == 5 and ladder == [(2.0, 1.0), (3.0, 2.0), (4.0, 3.0)]
+    doc = dict(recordings=dict(x=dict(split='test-normal_and_attack', subset='development', exploit=1.5, before=5., ladder=ladder)))
+    assert cd.rows_at(doc, 2.5)['x'][:4] == ('test-normal_and_attack', True, 2.5, True)

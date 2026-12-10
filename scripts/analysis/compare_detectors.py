@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""Pulse (t3), U-SCAD and FedMon on the same LID-DS / CB-DS recordings (protocol baseline-comparison-v1).
+
+    compare_detectors.py run  --archives DIR --scenario S --alarms A.json.gz --part development|official|all --arm ARM --out DIR
+    compare_detectors.py t3   --caches DIR --scenario S --alarms A.json.gz --part development|official|all --out DIR
+    compare_detectors.py pool --out DIR --part P [--choices development-summary.json] [--reference-arm t3]
+
+ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, fedmon (federated, 3 clients),
+fedmon-central, fedmon-local. A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
+
+Same rules as scripts/analysis/lidds_baselines.py for every arm: the model learns the training recordings (one in ten
+kept for early stopping), the held-out maxima are the validation recordings' largest window scores, an attack recording
+is detected when a window ending after the exploit is above the threshold, a test normal recording with any window above
+it is a false-alarm recording. Thresholds: 'gumbel' (trimmed Gumbel of the held-out maxima at t3's trim and alpha'),
+'own' (the method's own rule: POT for U-SCAD, a percentile for FedMon, t3's Gumbel for t3), 'max' (largest held-out
+maximum), 'dev' (official only: alpha' and trim chosen on development, as amendment 1 of token-baseline-v2).
+A shard keeps, per test recording, the largest score before the exploit (whole recording when normal) and the ladder of
+new maxima after it, so the pooled step can score any threshold with its first detection time.
+"""
+# So Pulse (t3), U-SCAD và FedMon trên cùng bản ghi dataset, cùng luật ngưỡng và cách tính bản ghi phát hiện/báo nhầm.
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+import time
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lidds_baselines as lb  # noqa: E402
+from sentinel_pulse.lidds import recordings  # noqa: E402
+
+lp, scoring, st = lb.lp, lb.scoring, lb.st
+ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'fedmon', 'fedmon-central', 'fedmon-local')
+
+
+def overrides(pairs):
+    """--set key=value pairs as typed values (int, float, else str)."""
+    out = {}
+    for p in pairs or ():
+        k, v = p.split('=', 1)
+        for cast in (int, float):
+            try:
+                v = cast(v); break
+            except ValueError:
+                pass
+        out[k] = v
+    return out
+
+
+def label(arm, pairs):
+    """Directory name of an arm with its overrides, e.g. uscad@fasttext_dim=100,window=128."""
+    return arm + ('@' + ','.join(sorted(pairs)) if pairs else '')
+
+
+def make(arm, threads, pairs=()):
+    extra = overrides(pairs)
+    if arm.startswith('uscad'):
+        from baselines.uscad.detector import USCAD, Settings
+        if 'window' in extra and 'stride' not in extra:
+            extra['stride'] = extra['window'] // 2
+        return USCAD(Settings(params=arm != 'uscad-onehot', filtering=arm != 'uscad-nofilter', threads=threads, **extra))
+    from baselines.fedmon.detector import FedMon, Settings
+    mode = {'fedmon': 'federated', 'fedmon-central': 'centralized', 'fedmon-local': 'local'}[arm]
+    return FedMon(Settings(mode=mode, threads=threads, **extra))
+
+
+def read(archive, splits, keep=lambda name, split: True):
+    from baselines.events import parse
+    for split, name, blob in scoring.split_recordings(archive, set(splits)):
+        if keep(name, split):
+            yield split, name, parse(name, recordings.recording(blob)[1])
+
+
+def summary(a, exploit):
+    """(largest score before the exploit or of the whole normal recording, ladder of new maxima after the exploit)."""
+    if not len(a):
+        return -math.inf, []
+    before = a[:, 1] if exploit is None else a[a[:, 0] <= exploit, 1]
+    ladder, top = [], -math.inf
+    if exploit is not None:
+        for t, s in a[a[:, 0] > exploit]:
+            if s > top:
+                ladder.append((float(t), float(s))); top = s
+    return (float(before.max()) if len(before) else -math.inf), ladder
+
+
+def window_counts(a, exploit, thresholds):
+    """Per threshold: (windows, windows above it) for attack-labelled and normal-labelled windows (paper-style F1)."""
+    out = {}
+    for k, t in thresholds.items():
+        att = a[a[:, 0] > exploit] if exploit is not None else a[:0]
+        nor = a[a[:, 0] <= exploit] if exploit is not None else a
+        out[k] = [len(att), int((att[:, 1] > t).sum()), len(nor), int((nor[:, 1] > t).sum())]
+    return out
+
+
+def shard_path(out, part, arm, scenario):
+    return Path(out) / part / arm / f'{scenario}.json'
+
+
+def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=None):
+    fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
+    thresholds = dict(gumbel=scoring.threshold(fit, lp.ALPHA), own=own, max=max(maxima) if maxima else math.inf)
+    if choice:
+        thresholds['dev'] = lb.dev_threshold(maxima, choice)
+    recs = {}
+    for name, a in tests.items():
+        r = alarms[name]
+        before, ladder = summary(a, r['exploit'])
+        recs[name] = dict(split=r['split'], subset=r['subset'], exploit=r['exploit'], before=before, ladder=ladder,
+                          windows=window_counts(a, r['exploit'], thresholds))
+    doc = dict(schema='baseline-comparison-shard-v1', scenario=scenario, arm=arm, part=part, fit=fit, maxima=maxima,
+               thresholds=thresholds, recordings=recs, **extra)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix('.part')
+    tmp.write_text(json.dumps(doc, default=float))
+    tmp.rename(path)
+    return doc
+
+
+def choice_of(choices, arm):
+    if not choices:
+        return None
+    return json.loads(Path(choices).read_text())['arms'][arm]['choice']
+
+
+def run(a):
+    name = label(a.arm, a.set)
+    path = shard_path(a.out, a.part, name, a.scenario)
+    if path.exists():
+        print('have', path); return
+    alarms = scoring.load(a.alarms)['scenarios'][a.scenario]['alarms']
+    wanted = scoring.part_filter(a.scenario, alarms, a.part)
+    archive = Path(a.archives) / f'{a.scenario}.zip'
+    stop_names = set()
+    det = make(a.arm, a.threads, a.set)
+    t0 = time.time()
+
+    def training():
+        for _, name, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
+            yield rec
+    if a.arm.startswith('uscad'):
+        stopping = [rec for _, name, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0)]
+        stop_names = {r.name for r in stopping}
+        det.fit(training, stopping)
+    else:
+        det.fit(training)
+    fit_s = time.time() - t0
+    t1 = time.time()
+    maxima, validation, counts = [], [], dict(events=0, windows=0, unfiltered=0)
+    for _, name, rec in read(archive, ['validation']):
+        s, c = det.score(rec)
+        validation.append(s)
+        for k in counts:
+            counts[k] += c.get(k, 0)
+        if len(s):
+            maxima.append(float(s[:, 1].max()))
+    own = det.own_threshold(validation)
+    tests, test_counts = {}, dict(events=0, windows=0, unfiltered=0)
+    for split, name, rec in read(archive, ['test-normal', 'test-normal_and_attack'], lambda n, s: n in alarms and wanted(n, alarms[n])):
+        s, c = det.score(rec)
+        tests[name] = s
+        for k in test_counts:
+            test_counts[k] += c.get(k, 0)
+    score_s = time.time() - t1
+    extra = dict(seconds=dict(fit=fit_s, score=score_s), stats=getattr(det, 'stats', {}), validation_counts=counts,
+                 test_counts=test_counts, stopping=len(stop_names), history=getattr(det, 'history', None),
+                 settings=vars(det.s))
+    doc = finish(path, a.scenario, name, a.part, maxima, own, tests, alarms, extra, choice_of(a.choices, name))
+    print(json.dumps(dict(scenario=a.scenario, arm=name, fit_s=round(fit_s), score_s=round(score_s), tests=len(tests),
+                          thresholds=doc['thresholds'], test_counts=test_counts)))
+
+
+def run_t3(a):
+    """Pulse's t3 on the token cache of the scenario, through lidds_baselines (cross-fitted maxima, as registered)."""
+    path = shard_path(a.out, a.part, 't3', a.scenario)
+    if path.exists():
+        print('have', path); return
+    alarms = scoring.load(a.alarms)['scenarios'][a.scenario]['alarms']
+    data = lb.Data(Path(a.caches) / f'{a.scenario}.npz')
+    wanted = scoring.part_filter(a.scenario, alarms, a.part)
+    tests = sorted(n for n, r in alarms.items() if n in data.split and wanted(n, r))
+    t0 = time.time()
+    maxima, scores = lb.run_arm(data, 't3', tests)
+    fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
+    own = scoring.threshold(fit, lp.ALPHA)
+    finish(path, a.scenario, 't3', a.part, maxima, own, scores, alarms, dict(seconds=dict(total=time.time() - t0)),
+           choice_of(a.choices, 't3'))
+    print('t3', a.scenario, round(time.time() - t0), 's')
+
+
+# ------------------------------------------------------------------------------------------------ pooling
+
+def rows_at(doc, t):
+    out = {}
+    for name, r in doc['recordings'].items():
+        after = [x for x, s in r['ladder'] if s > t]
+        det = bool(after)
+        lat = after[0] - r['exploit'] if det else None
+        out[name] = (r['split'], det, lat, r['before'] > t, r['subset'])
+    return out
+
+
+def auc(pos, neg):
+    """Area under the ROC curve of recording scores (attack: largest score after the exploit; normal: largest)."""
+    pos, neg = np.asarray(pos, float), np.asarray(neg, float)
+    if not len(pos) or not len(neg):
+        return None
+    allv = np.concatenate([pos, neg])
+    order = allv.argsort(kind='mergesort')
+    ranks = np.empty(len(allv)); ranks[order] = np.arange(1, len(allv) + 1)
+    for v in np.unique(allv):                                     # average ranks of ties
+        m = allv == v
+        ranks[m] = ranks[m].mean()
+    return float((ranks[:len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
+
+
+def mcnemar(a, b):
+    """Exact two-sided McNemar test of paired binary outcomes: (only a, only b, p)."""
+    from math import comb
+    only_a = sum(1 for k in a if a[k] and not b[k]); only_b = sum(1 for k in a if b[k] and not a[k])
+    n = only_a + only_b
+    if not n:
+        return only_a, only_b, 1.0
+    p = sum(comb(n, i) for i in range(0, min(only_a, only_b) + 1)) / 2 ** n * 2
+    return only_a, only_b, min(1.0, p)
+
+
+def holm(ps):
+    order = sorted(range(len(ps)), key=lambda i: ps[i])
+    out, run_max = [None] * len(ps), 0.0
+    for rank, i in enumerate(order):
+        run_max = max(run_max, min(1.0, ps[i] * (len(ps) - rank)))
+        out[i] = run_max
+    return out
+
+
+def pool(a):
+    base = Path(a.out) / a.part
+    arms = sorted(p.name for p in base.iterdir() if p.is_dir())
+    docs = {arm: [json.loads(p.read_text()) for p in sorted((base / arm).glob('*.json'))] for arm in arms}
+    keep = ('detected', 'attack_recordings', 'recall', 'recall_ci95', 'false_alarm_recordings', 'normal_recordings',
+            'false_alarm_rate', 'false_alarm_ci95', 'latency_p50', 'latency_p95', 'precision_base_rate')
+    out = dict(schema='baseline-comparison-v1', protocol='sentinel_pulse/protocol/baseline-comparison-v1.json', part=a.part,
+               arms={}, computed_at_unix=time.time())
+    outcome = {}
+    for arm, ds in docs.items():
+        res = {}
+        for rule in sorted({k for d in ds for k in d['thresholds']}):
+            rows = [x for d in ds for x in rows_at(d, d['thresholds'][rule]).values()]
+            m = scoring.metrics(rows)
+            m['detected_within_3s'] = sum(1 for x in rows if x[0] == 'test-normal_and_attack' and x[2] is not None and x[2] <= 3.0)
+            w = np.sum([r['windows'][rule] for d in ds for r in d['recordings'].values()], 0) if ds else np.zeros(4)
+            tp, fp, fn = w[1], w[3], w[0] - w[1]
+            m['window_f1'] = float(2 * tp / (2 * tp + fp + fn)) if 2 * tp + fp + fn else None
+            m['window_fpr'] = float(fp / w[2]) if w[2] else None
+            res[rule] = {k: m[k] for k in (*keep, 'detected_within_3s', 'window_f1', 'window_fpr')}
+            outcome.setdefault(arm, {})[rule] = {f"{d['scenario']}/{n}": (x[1] if x[0] == 'test-normal_and_attack' else x[3])
+                                                 for d in ds for n, x in rows_at(d, d['thresholds'][rule]).items()}
+        runs = [dict(maxima=d['maxima'], fit=d['fit'],
+                     nor=[r['before'] for r in d['recordings'].values() if r['exploit'] is None],
+                     att=[(r['ladder'][-1][1] if r['ladder'] else -math.inf) for r in d['recordings'].values() if r['exploit'] is not None])
+                for d in ds]
+        pos = [x for r in runs for x in r['att']]; neg = [x for r in runs for x in r['nor']]
+        res['auc_recording'] = auc(np.nan_to_num(pos, neginf=-1e30), np.nan_to_num(neg, neginf=-1e30))
+        res['choice'] = choice_of(a.choices, arm) if a.choices else lb.choose(runs, lp.T3_DEVELOPMENT['false_alarm_recordings'])
+        res['budget'] = lb.at_budgets(runs, sorted({*lb.BUDGETS, 5, 15}))
+        res['scenarios'] = len(ds)
+        res['seconds'] = sum(sum(d.get('seconds', {}).values()) for d in ds)
+        res['test_counts'] = {k: sum(d.get('test_counts', {}).get(k, 0) for d in ds) for k in ('events', 'unfiltered', 'windows')}
+        res['per_scenario'] = {d['scenario']: {rule: [(m := scoring.metrics(list(rows_at(d, t).values())))['detected'], m['attack_recordings'],
+                                                      m['false_alarm_recordings'], m['normal_recordings']]
+                                               for rule, t in d['thresholds'].items()} for d in ds}
+        out['arms'][arm] = res
+    ref = a.reference_arm
+    if ref in outcome:
+        tests, ps = [], []
+        for arm in outcome:
+            if arm == ref:
+                continue
+            for rule in ('gumbel', 'own', 'dev'):
+                if rule in outcome[arm] and rule in outcome[ref]:
+                    common = outcome[arm][rule].keys() & outcome[ref]['gumbel' if rule != 'dev' else 'dev'].keys()
+                    x = {k: outcome[ref]['gumbel' if rule != 'dev' else 'dev'][k] for k in common}
+                    y = {k: outcome[arm][rule][k] for k in common}
+                    only_ref, only_arm, p = mcnemar(x, y)
+                    tests.append(dict(arm=arm, rule=rule, reference=ref, recordings=len(common), only_reference=only_ref, only_arm=only_arm, p=p))
+                    ps.append(p)
+        for t, h in zip(tests, holm(ps)):
+            t['p_holm'] = h
+        out['mcnemar'] = tests
+    path = Path(a.out) / f'{a.part}-summary.json'
+    if a.part == 'official' and path.exists():
+        raise SystemExit(f'{path} exists: official is pooled once')
+    path.write_text(json.dumps(out, indent=1, default=float))
+    for arm, r in out['arms'].items():
+        print(arm, {rule: (r[rule]['detected'], r[rule]['attack_recordings'], r[rule]['false_alarm_recordings'], r[rule]['normal_recordings'],
+                           r[rule]['window_f1']) for rule in ('gumbel', 'own', 'max', 'dev') if rule in r}, 'auc', r['auc_recording'],
+              'budget', r['budget'])
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('cmd', choices=('run', 't3', 'pool'))
+    ap.add_argument('--archives'); ap.add_argument('--caches'); ap.add_argument('--scenario'); ap.add_argument('--alarms')
+    ap.add_argument('--part', choices=('development', 'official', 'all'), required=True)
+    ap.add_argument('--arm', choices=ARMS); ap.add_argument('--out', required=True); ap.add_argument('--choices')
+    ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--reference-arm', default='t3')
+    a = ap.parse_args()
+    if a.part == 'official' and a.cmd != 'pool' and not a.choices:
+        ap.error('official needs --choices (the development summary)')
+    {'run': run, 't3': run_t3, 'pool': pool}[a.cmd](a)
+
+
+if __name__ == '__main__':
+    main()
