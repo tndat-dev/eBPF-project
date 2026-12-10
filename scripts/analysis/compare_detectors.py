@@ -22,6 +22,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+import re
 import sys
 import time
 
@@ -96,6 +97,26 @@ def window_counts(a, exploit, thresholds):
         nor = a[a[:, 0] <= exploit] if exploit is not None else a
         out[k] = [len(att), int((att[:, 1] > t).sum()), len(nor), int((nor[:, 1] > t).sum())]
     return out
+
+
+def scenario_mean_f1(ds, rule):
+    """Table 8 of the U-SCAD paper (CB-DS): window P, R, F1 per attack scenario, each scored on its own attack
+    recordings plus every normal recording, then the mean over scenarios. None when the shards hold no CB-DS."""
+    if not any(d['scenario'] == 'CB-DS' for d in ds):
+        return None
+    groups = {}
+    for d in ds:
+        for n, r in d['recordings'].items():
+            groups.setdefault(re.sub(r'_\d+$', '', n), []).append(r['windows'][rule])
+    normal = np.sum(groups.pop('normal', [np.zeros(4)]), 0)
+    per = {}
+    for s, ws in sorted(groups.items()):
+        w = np.sum(ws, 0)
+        tp, fn, fp = w[1], w[0] - w[1], w[3] + normal[3]
+        per[s] = [float(tp / (tp + fp)) if tp + fp else 0.0, float(tp / (tp + fn)) if tp + fn else 0.0,
+                  float(2 * tp / (2 * tp + fp + fn)) if 2 * tp + fp + fn else 0.0]
+    mean = np.mean(list(per.values()), 0) if per else [None] * 3
+    return dict(precision=float(mean[0]), recall=float(mean[1]), f1=float(mean[2]), scenarios=len(per), per_scenario=per)
 
 
 def shard_path(out, part, arm, scenario):
@@ -264,6 +285,8 @@ def pool(a):
             m['window_f1'] = float(2 * tp / (2 * tp + fp + fn)) if 2 * tp + fp + fn else None
             m['window_fpr'] = float(fp / w[2]) if w[2] else None
             res[rule] = {k: m[k] for k in (*keep, 'detected_within_3s', 'window_f1', 'window_fpr')}
+            if (sm := scenario_mean_f1(ds, rule)) is not None:
+                res[rule]['window_scenario_mean'] = sm
             outcome.setdefault(arm, {})[rule] = {f"{d['scenario']}/{n}": (x[1] if x[0] == 'test-normal_and_attack' else x[3])
                                                  for d in ds for n, x in rows_at(d, d['thresholds'][rule]).items()}
         runs = [dict(maxima=d['maxima'], fit=d['fit'],

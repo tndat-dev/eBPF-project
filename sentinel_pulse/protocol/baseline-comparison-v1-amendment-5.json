@@ -1,0 +1,15 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-5",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-10T17:36+07:00",
+ "owner_decision": "10/12: 'Đọc lại bài báo đi xem tái lập đúng chưa?'",
+ "registered_before": "any U-SCAD score on CB-DS (no U-SCAD shard of CB-DS exists; the version 2 teacher job was still scoring); the only U-SCAD version 2 score read is LID-DS 2021 development CVE-2014-0160 (teacher), which does not enter the gate",
+ "seen_before": "as amendment 4, plus that one development shard",
+ "reason": "a fourth reading of the paper's evaluation (section 5.4, Tables 7 and 8). Table 8 gives window P, R and F1 for each of 10 CB-DS scenarios and their average (0.989, 0.994, 0.991); HIDS has P 0.997 in every row, as expected when every scenario is scored against the same normal recordings. The gate of the protocol compared one F1 pooled over all windows with that average. The public CB-DS used here has 9 of the 10 scenarios: CVE_2022_0847 is not in it",
+ "change": {
+  "gate_statistic": "the fidelity gate uses the mean over the 9 available attack scenarios of the per-scenario window F1, each scenario scored on the windows of its own attack recordings plus the windows of every normal recording (scripts/analysis/compare_detectors.py scenario_mean_f1, tested in tests/test_baselines.py), at U-SCAD's own threshold, against 0.991 +/- 0.03. The mean of the 9 matching rows of Table 8 is also 0.991 (CVE_2022_0847 removed), so the target is unchanged",
+  "reported": "the mean P and R against 0.989 and 0.994, the per-scenario P/R/F1 next to Table 8's rows, and the pooled window F1 of the original gate; FedMon and t3 get the same numbers on CB-DS"
+ },
+ "documented_not_changed": "baselines/uscad/CHOICES.md now also records: CB-DS lacks CVE_2022_0847; the paper gives no CB-DS train/test split (its KAS-DS split is 50/50 by time) and no definition of a window's anomaly label (here: a window of an attack recording whose last event is after the exploit time); one window every 128 events instead of one per event weights long recordings less than the paper's per-event windows",
+ "unchanged": "data, splits, models, settings, grid, selection rule, thresholds, the official gate; t3 and FedMon"
+}

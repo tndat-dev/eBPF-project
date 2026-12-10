@@ -2,7 +2,7 @@
 
 Paper: Ye, Yan, Wu, Tan, Wu. *U-SCAD: An Unsupervised Method of System Call-Driven Anomaly Detection for Containerized Edge Clouds*. Future Internet 17(5):218, 2025. doi:10.3390/fi17050218. No code was published.
 
-These choices were registered with protocol `baseline-comparison-v1` (10/12/2026) before any score on real data, revised by amendment 2 (model, score, rules, Drain) and amendment 3 (decoding when scoring). Defaults live in `baselines/uscad/detector.py` (`Settings`).
+These choices were registered with protocol `baseline-comparison-v1` (10/12/2026) before any score on real data, revised by amendment 2 (model, score, rules, Drain), amendment 3 (decoding when scoring) and amendment 5 (how CB-DS is compared with Table 8). Defaults live in `baselines/uscad/detector.py` (`Settings`).
 
 | Item | Paper | Choice | Why |
 |---|---|---|---|
@@ -28,3 +28,4 @@ These choices were registered with protocol `baseline-comparison-v1` (10/12/2026
 | Per-application model | One model per application | One model per scenario (LID-DS) or per dataset (CB-DS), on its training recordings | — |
 | Basic pre-filter | The collection agent drops calls by basic rules, "e.g. excluding system calls like 'getuid'" (section 3.2) | Not implemented | Only one example is given; the mined sequence and single-point rules do this job |
 | Rule hot updates, Kafka, Falco | Part of the system | Not implemented | Do not affect detection on fixed recordings. |
+| CB-DS evaluation (Table 8) | Window P, R, F1 for each of 10 scenarios, then the average (0.989, 0.994, 0.991); split and window label not given (KAS-DS: 50/50 by time) | Per-scenario window P/R/F1 on the scenario's attack recordings plus every normal recording, mean over the 9 scenarios of the public CB-DS (no CVE_2022_0847); same split as `cbds-confirmation-v1`; a window of an attack recording is labelled attack when its last event is after the exploit time. The pooled F1 is reported too | HIDS's precision of 0.997 in every row of Table 8 fits one shared normal set. The mean of Table 8's 9 matching rows is also 0.991 |

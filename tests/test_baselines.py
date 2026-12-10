@@ -109,3 +109,16 @@ def test_pool_helpers():
     assert before == 5 and ladder == [(2.0, 1.0), (3.0, 2.0), (4.0, 3.0)]
     doc = dict(recordings=dict(x=dict(split='test-normal_and_attack', subset='development', exploit=1.5, before=5., ladder=ladder)))
     assert cd.rows_at(doc, 2.5)['x'][:4] == ('test-normal_and_attack', True, 2.5, True)
+
+
+def test_scenario_mean_f1_counts_every_normal_recording_in_each_scenario():
+    import compare_detectors as cd
+    rec = lambda w: dict(windows=dict(own=w))
+    doc = dict(scenario='CB-DS', recordings={'A_1': rec([10, 9, 2, 0]), 'A_2': rec([10, 10, 0, 1]), 'M_X_1': rec([4, 2, 0, 0]),
+                                             'normal_1': rec([0, 0, 50, 1]), 'normal_2': rec([0, 0, 50, 0])})
+    sm = cd.scenario_mean_f1([doc], 'own')
+    # A: tp 19, fn 1, fp 1 + 1 (normal); M_X: tp 2, fn 2, fp 0 + 1
+    assert sm['per_scenario']['A'] == pytest.approx([19 / 21, 19 / 20, 38 / 41])
+    assert sm['per_scenario']['M_X'] == pytest.approx([2 / 3, 2 / 4, 4 / 7])
+    assert sm['f1'] == pytest.approx((38 / 41 + 4 / 7) / 2) and sm['scenarios'] == 2
+    assert cd.scenario_mean_f1([dict(doc, scenario='CVE-2014-0160')], 'own') is None
