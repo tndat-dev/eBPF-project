@@ -3,6 +3,8 @@ by sentinel_pulse/lidds): ``timestamp_ns user_id process_id process_name thread_
 
 Both directions are kept, as Sysdig/Falco emit them (U-SCAD's evt.dir is a feature). The fields follow U-SCAD's Table 1
 where LID-DS records them; proc.sname, proc.pname, proc.exe, proc.args and evt.buflen are not in LID-DS (CHOICES.md).
+The CB-DS archive built with ``cbds.py --proc`` carries them as the first arguments of each line
+(``_sname= _pname= _exe= _buflen= _pargs=``, spaces as %20); they then join the structural string and the numeric row.
 """
 # Đọc sự kiện syscall có tham số (định dạng dòng LID-DS 2021) thành mảng numpy cho hai baseline.
 from __future__ import annotations
@@ -13,6 +15,12 @@ import re
 import numpy as np
 
 ARG = re.compile(r'(\w+)=(\S*)')
+PROC = ('_sname', '_pname', '_exe', '_pargs')
+PARGS_MAX = 120                                     # characters of proc.args kept in the structural string
+
+
+def unquote(v):
+    return v.replace('%20', ' ').replace('%25', '%')
 FD = re.compile(r'^(-?\d+)\(<(\w+)>(.*)\)$')
 NUM = re.compile(r'^(-?\d+)(?=$|\()')
 HEX = re.compile(r'^([0-9A-Fa-f]+)(?=$|\()')
@@ -88,8 +96,13 @@ def parse(name: str, lines) -> Recording:
         last = t
         ts.append(t); tid.append(th); sc.append(p[5]); dr.append(1 if p[6] == '>' else 0); fdt.append(ftype)
         mode.append(args.get('mode', ''))
+        buflen = number(args['_buflen']) if args.get('_buflen') else np.nan
         num.append((delta, fd_num, number(res) if res is not None else np.nan,
-                    number(args['size']) if 'size' in args else np.nan, np.nan))
-        text.append(f'{p[3]} {p[5]} {target}'.rstrip())
+                    number(args['size']) if 'size' in args else np.nan, buflen))
+        if '_pname' in args:                            # CB-DS with process fields: proc.sname pname name exe syscall arg args
+            sname, pname, exe, pargs = (unquote(args.get(k, '')) for k in PROC)
+            text.append(' '.join(x for x in (sname, pname, p[3], exe, p[5], target, pargs[:PARGS_MAX]) if x))
+        else:
+            text.append(f'{p[3]} {p[5]} {target}'.rstrip())
     return Recording(name, np.asarray(ts, np.int64), np.asarray(tid, np.int64), sc, np.asarray(dr, np.int8), fdt, mode,
                      np.asarray(num, np.float64).reshape(-1, 5), text)

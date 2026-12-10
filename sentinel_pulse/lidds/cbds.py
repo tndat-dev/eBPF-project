@@ -15,6 +15,12 @@ Each ``.scap`` is decoded by ``sysdig -r`` (in a container without network, read
 line format ``timestamp_ns user_id process_id process_name thread_id syscall direction args``. Pulse counts per
 container, so only the events of the recording's main container (the non-host container id with the most events)
 are kept; events of other containers and of the host are counted in SUMMARY, never scored.
+
+``--proc`` (U-SCAD, amendment 6 of baseline-comparison-v1) also keeps the process fields of U-SCAD's Table 1 that the
+.scap holds and LID-DS does not: proc.sname, proc.pname, proc.exe, evt.buflen and proc.cmdline (proc.name + proc.args;
+sysdig 0.41 prints proc.args only with an argument), written as the first
+arguments of each line (``_sname= _pname= _exe= _buflen= _pargs=``, '%' as %25 and spaces as %20, '<NA>' as empty);
+baselines/events.py reads them. Pulse's token scripts use the archive without ``--proc``.
 """
 # Đóng gói CB-DS (dataset thoát container, 9 kịch bản × 99 bản ghi, 1.700 bản ghi normal của e-shop) thành MỘT archive theo
 # bố cục LID-DS 2021, để mọi script đánh giá LID-DS chạy nguyên trên nó.
@@ -39,6 +45,10 @@ TRAINING, VALIDATION = 210, 60
 ATTACKS = ('CVE-2016-9962', 'CVE-2019-5736', 'CVE-2022-0492', 'M-MKNOD', 'M-NET', 'M-SYS_ADMIN', 'M-SYS_MOD',
            'M_SOCKET', 'M_UHELPER')
 FORMAT = '%evt.rawtime %user.uid %proc.pid %proc.name %thread.tid %evt.type %evt.dir %container.id %evt.args'
+SEP = '|#|'
+PROC_FIELDS = ('_sname', '_pname', '_exe', '_buflen', '_pargs')
+FORMAT_PROC = ('*%evt.rawtime %user.uid %proc.pid %proc.name %thread.tid %evt.type %evt.dir %container.id '   # '*': print
+               + SEP + SEP.join(('%proc.sname', '%proc.pname', '%proc.exe', '%evt.buflen', '%proc.cmdline')) + SEP + ' %evt.args')
 IMAGE = 'sysdig/sysdig:0.41.4'
 SCENARIO = 'CB-DS'
 
@@ -66,7 +76,24 @@ def normal_split(numbers, seed=SPLIT_SEED):
     return split
 
 
-def main_container(lines):
+def quote(v):
+    v = '' if v == '<NA>' else v
+    return v.replace('%', '%25').replace(' ', '%20')
+
+
+def proc_args(rest):
+    """'|#|sname|#|pname|#|exe|#|buflen|#|args|#| evt.args' -> '_sname=.. _pname=.. _exe=.. _buflen=.. _pargs=.. evt.args'."""
+    if not rest.startswith(SEP):
+        return None
+    fields = rest[len(SEP):].split(SEP, len(PROC_FIELDS))
+    if len(fields) != len(PROC_FIELDS) + 1:
+        return None
+    head = ' '.join(f'{k}={quote(v)}' for k, v in zip(PROC_FIELDS, fields))
+    tail = fields[-1][1:] if fields[-1].startswith(' ') else fields[-1]
+    return f'{head} {tail}'.rstrip()
+
+
+def main_container(lines, proc=False):
     """(kept lines in the LID-DS 2021 format, Counter of events per container id, main container id)."""
     per = Counter()
     parsed = []
@@ -75,6 +102,12 @@ def main_container(lines):
         if len(parts) < 8 or not parts[0].isdigit() or not parts[4].isdigit():
             per['<malformed>'] += 1
             continue
+        if proc:
+            args = proc_args(parts[8] if len(parts) > 8 else '')
+            if args is None:
+                per['<malformed>'] += 1
+                continue
+            parts = parts[:8] + [args]
         per[parts[7]] += 1
         parsed.append(parts)
     containers = [c for c, _ in per.most_common() if c not in ('host', '<malformed>')]
@@ -98,8 +131,8 @@ def inner_zip(name, lines, attack):
 class DockerSysdig:
     """Decode a batch of .scap files with sysdig in a container: no network, input mounted read-only."""
 
-    def __init__(self, image=IMAGE):
-        self.image = image
+    def __init__(self, image=IMAGE, fmt=FORMAT):
+        self.image, self.fmt = image, fmt
 
     def digest(self):
         r = subprocess.run(['docker', 'image', 'inspect', '--format', '{{index .RepoDigests 0}}', self.image],
@@ -110,15 +143,15 @@ class DockerSysdig:
         out = directory / 'out'
         out.mkdir()
         script = 'for f in "$@"; do sysdig -r "/in/$f" -p "$FMT" > "/out/$f.txt" || exit 1; done'
-        subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--user', 'root', '-e', f'FMT={FORMAT}',
+        subprocess.run(['docker', 'run', '--rm', '--network', 'none', '--user', 'root', '-e', f'FMT={self.fmt}',
                         '-v', f'{directory / "in"}:/in:ro', '-v', f'{out}:/out', '--entrypoint', 'sh', self.image,
                         '-c', script, 'sh', *files], check=True, capture_output=True)
         return {f: (out / f'{f}.txt').read_text(errors='replace').splitlines() for f in files}
 
 
-def build_archive(release: Path, output: Path, decoder=None, batch=40, workers=4, log=print):
+def build_archive(release: Path, output: Path, decoder=None, batch=40, workers=4, log=print, proc=False):
     """CB-DS release zip -> LID-DS 2021 layout archive ``output`` + ``output``.SUMMARY.json."""
-    decoder = decoder or DockerSysdig()
+    decoder = decoder or DockerSysdig(fmt=FORMAT_PROC if proc else FORMAT)
     with zipfile.ZipFile(release) as src:
         recs = release_recordings(src.namelist())
     split = normal_split([n for g, n in recs if g == 'NORMAL'])
@@ -141,7 +174,7 @@ def build_archive(release: Path, output: Path, decoder=None, batch=40, workers=4
                     (work / 'in' / f).write_bytes(own.read(entry))
                     files.append(f)
             text = decoder(work, files)
-            return [(item, main_container(text[f])) for item, f in zip(chunk, files)]
+            return [(item, main_container(text[f], proc)) for item, f in zip(chunk, files)]
         finally:
             shutil.rmtree(work, ignore_errors=True)
 
@@ -157,7 +190,7 @@ def build_archive(release: Path, output: Path, decoder=None, batch=40, workers=4
                                            other_events=sum(v for c, v in per.items() if c != main))
             log(f'batch {k + 1}/{len(chunks)}')
     tmp.replace(output)
-    summary = dict(release=str(release), release_sha256=sha256(release), split_seed=SPLIT_SEED,
+    summary = dict(release=str(release), release_sha256=sha256(release), split_seed=SPLIT_SEED, proc_fields=proc,
                    sysdig_image=decoder.digest() if hasattr(decoder, 'digest') else None, counts=dict(counts),
                    recordings_with_other_events=sum(bool(r['other_events']) for r in per_recording.values()),
                    empty_recordings=sorted(n for n, r in per_recording.items() if not r['kept']),
@@ -182,6 +215,8 @@ if __name__ == '__main__':
     ap.add_argument('--image', default=IMAGE)
     ap.add_argument('--batch', type=int, default=40)
     ap.add_argument('--workers', type=int, default=4)
+    ap.add_argument('--proc', action='store_true', help="also keep U-SCAD's process fields (FORMAT_PROC)")
     a = ap.parse_args()
-    s = build_archive(a.release, a.output, DockerSysdig(a.image), a.batch, a.workers, log=lambda m: print(m, flush=True))
+    s = build_archive(a.release, a.output, DockerSysdig(a.image, FORMAT_PROC if a.proc else FORMAT), a.batch, a.workers,
+                      log=lambda m: print(m, flush=True), proc=a.proc)
     print(json.dumps({k: v for k, v in s.items() if k != 'recordings'}, indent=1))

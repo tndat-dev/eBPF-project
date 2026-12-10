@@ -65,6 +65,7 @@ def test_uscad_scores_new_behaviour_higher():
     assert c_a['unfiltered'] > c_n['unfiltered']           # the new calls survive both filters
     assert len(attack) and attack[:, 1].max() > (normal[:, 1].max() if len(normal) else -math.inf)
     assert math.isfinite(det.own_threshold([attack]))
+    assert attack.shape[1] == 3 and (attack[:, 2] <= attack[:, 0]).all()      # [end, score, first event time]
 
 
 def test_uscad_free_decoding_matches_naive_loop():
@@ -122,3 +123,20 @@ def test_scenario_mean_f1_counts_every_normal_recording_in_each_scenario():
     assert sm['per_scenario']['M_X'] == pytest.approx([2 / 3, 2 / 4, 4 / 7])
     assert sm['f1'] == pytest.approx((38 / 41 + 4 / 7) / 2) and sm['scenarios'] == 2
     assert cd.scenario_mean_f1([dict(doc, scenario='CVE-2014-0160')], 'own') is None
+
+
+def test_parse_reads_cbds_process_fields():
+    r = parse('r', ['1 0 5 stats 6 execve < _sname=bash _pname=apache2 _exe=/bin/bash _buflen=4096 _pargs=-c%20id%25x res=0 '
+                    'exe=/bin/bash', '2 0 5 apache2 6 read < _sname= _pname=apache2 _exe= _buflen= _pargs= fd=3(<f>/x) res=1'])
+    assert r.text[0] == 'bash apache2 stats /bin/bash execve /bin/bash -c id%x'
+    assert r.text[1] == 'apache2 apache2 read /x' and r.numeric[0, 4] == 4096 and math.isnan(r.numeric[1, 4])
+
+
+def test_window_counts_proc_spans():
+    import compare_detectors as cd
+    attack = np.array([10.2, 10.3])
+    events = np.array([[10.2, 5., 9.0], [12.0, 5., 10.25], [14.0, 1., 12.5]])      # U-SCAD: [end, score, first event]
+    assert cd.window_counts_proc(events, attack, {'own': 2.}, None) == {'own': [2, 2, 1, 0]}
+    timed = np.array([[10.0, 5.], [10.5, 1.], [11.0, 5.]])                         # 0.5 s windows [end - 0.5, end)
+    assert cd.window_counts_proc(timed, attack, {'own': 2.}, 0.5) == {'own': [1, 0, 2, 2]}
+    assert cd.window_counts_proc(timed, None, {'own': 2.}, 0.5) == {'own': [0, 0, 3, 2]}

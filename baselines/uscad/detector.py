@@ -325,17 +325,18 @@ class USCAD:
         return keep
 
     def score(self, rec):
-        """[[time s, score]] of the analysed windows, and counts (events, unfiltered events, windows)."""
+        """[[time s, score, first event time s]] of the analysed windows, and counts (events, unfiltered events, windows)."""
         import torch
         torch.set_num_threads(self.s.threads)
         keep = self.unfiltered(rec)
         csum = np.concatenate([[0], np.cumsum(keep)])
-        mats, times, ends, err = [], [], [], []
+        mats, times, starts, ends, err = [], [], [], [], []
         for e in self.window_ends(len(rec)):
             a = max(0, e - self.s.window)
             if csum[e] - csum[a] > 0:
                 mats.append(self.window_matrix(self.compact((rec, a, e))))
                 times.append(rec.ts[e - 1] / 1e9)
+                starts.append(rec.ts[a] / 1e9)
                 ends.append(e - a)
                 if len(mats) == 32:                                     # bounded memory on long recordings
                     err.append(self.errors(mats, torch)); mats = []
@@ -346,7 +347,7 @@ class USCAD:
             sc = [float(np.sqrt(r[-n:].mean())) for r, n in zip(err, real)]
         else:                                 # largest per-event error
             sc = [float(r[-n:].max()) for r, n in zip(err, real)]
-        out = np.column_stack([times, sc]) if len(times) else np.zeros((0, 2))
+        out = np.column_stack([times, sc, starts]) if len(times) else np.zeros((0, 3))
         return out, dict(events=len(rec), unfiltered=int(keep.sum()), windows=len(times))
 
     def own_threshold(self, validation_scores):

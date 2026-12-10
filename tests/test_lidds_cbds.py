@@ -1,3 +1,4 @@
+from pathlib import Path
 import zipfile
 
 import pytest
@@ -77,3 +78,29 @@ def test_archive_has_the_lidds_layout_and_converts(tmp_path, release):
     assert meta['exploit'] is True and meta['cbds'] == {'attack': 'M-MKNOD'}
     assert [e['absolute'] for e in meta['time']['exploit']] == [int(sc[0].split(' ')[0]) / 1e9]          # exploit = first kept event
     assert all(' dockerd ' not in l and ' sh ' not in l for l in sc)
+
+
+def test_proc_mode_moves_process_fields_into_the_arguments():
+    sep = cbds.SEP
+    line = f'5 0 9 stats 9 execve < c0ffee {sep}bash{sep}apache2{sep}/bin/bash{sep}<NA>{sep}-c id{sep} res=0 exe=/bin/bash'
+    kept, per, main = cbds.main_container([line, f'6 0 9 x 9 read < c0ffee no-separators'], proc=True)
+    assert main == 'c0ffee' and per['<malformed>'] == 1
+    assert kept == ['5 0 9 stats 9 execve < _sname=bash _pname=apache2 _exe=/bin/bash _buflen= _pargs=-c%20id res=0 exe=/bin/bash']
+    assert cbds.FORMAT_PROC.count(sep) == 6 and cbds.FORMAT_PROC.startswith('*') and '%proc.cmdline' in cbds.FORMAT_PROC
+
+
+def test_attack_events_are_processes_absent_from_normal_training(tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'analysis'))
+    import cbds_attack_events as ae
+    path = tmp_path / 'CB-DS.zip'
+    normal = ['1000000000 0 1 apache2 1 read > ', '2000000000 0 1 bash 1 read > ']
+    attack = ['3000000000 0 1 apache2 1 read > ', '4000000000 0 2 docker 2 clone > ', '5000000000 0 1 bash 1 read > ',
+              '6000000000 0 3 mknod 3 mknod > ']
+    with zipfile.ZipFile(path, 'w') as z:
+        z.writestr('CB-DS/training/normal_1.zip', cbds.inner_zip('normal_1', normal, None))
+        z.writestr('CB-DS/test/normal/normal_2.zip', cbds.inner_zip('normal_2', ['1 0 1 zzz 1 read > '], None))
+        z.writestr('CB-DS/test/normal_and_attack/M-MKNOD_1.zip', cbds.inner_zip('M-MKNOD_1', attack, 'M-MKNOD'))
+    names, out, counts = ae.label(path)
+    assert names == ['apache2', 'bash'] and list(out) == ['M-MKNOD_1']
+    assert out['M-MKNOD_1'].tolist() == [4.0, 6.0] and counts['M-MKNOD_1'] == dict(events=4, attack_events=2)

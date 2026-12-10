@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lidds_baselines as lb  # noqa: E402
-from sentinel_pulse.lidds import recordings  # noqa: E402
+from sentinel_pulse.lidds import recordings, signals  # noqa: E402
 
 lp, scoring, st = lb.lp, lb.scoring, lb.st
 ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'fedmon', 'fedmon-central', 'fedmon-local')
@@ -83,7 +83,7 @@ def summary(a, exploit):
     before = a[:, 1] if exploit is None else a[a[:, 0] <= exploit, 1]
     ladder, top = [], -math.inf
     if exploit is not None:
-        for t, s in a[a[:, 0] > exploit]:
+        for t, s in a[a[:, 0] > exploit][:, :2]:
             if s > top:
                 ladder.append((float(t), float(s))); top = s
     return (float(before.max()) if len(before) else -math.inf), ladder
@@ -99,7 +99,7 @@ def window_counts(a, exploit, thresholds):
     return out
 
 
-def scenario_mean_f1(ds, rule):
+def scenario_mean_f1(ds, rule, key='windows'):
     """Table 8 of the U-SCAD paper (CB-DS): window P, R, F1 per attack scenario, each scored on its own attack
     recordings plus every normal recording, then the mean over scenarios. None when the shards hold no CB-DS."""
     if not any(d['scenario'] == 'CB-DS' for d in ds):
@@ -107,7 +107,7 @@ def scenario_mean_f1(ds, rule):
     groups = {}
     for d in ds:
         for n, r in d['recordings'].items():
-            groups.setdefault(re.sub(r'_\d+$', '', n), []).append(r['windows'][rule])
+            groups.setdefault(re.sub(r'_\d+$', '', n), []).append(r[key][rule])
     normal = np.sum(groups.pop('normal', [np.zeros(4)]), 0)
     per = {}
     for s, ws in sorted(groups.items()):
@@ -119,11 +119,33 @@ def scenario_mean_f1(ds, rule):
     return dict(precision=float(mean[0]), recall=float(mean[1]), f1=float(mean[2]), scenarios=len(per), per_scenario=per)
 
 
+def load_labels(path):
+    """CB-DS attack-process events (amendment 6): {attack recording: sorted event times s} (scripts/analysis/cbds_attack_events.py)."""
+    if not path:
+        return None
+    with np.load(path) as z:
+        return {k: z[k] for k in z.files if not k.startswith('__')}
+
+
+def window_counts_proc(a, attack_ts, thresholds, width):
+    """Per threshold: (windows, above) of windows holding an attack-process event and of the others. A row of a holds
+    [end, score, first event time] (U-SCAD: the window spans its first to its last event) or [end, score] (a time window
+    [end - width, end), t3 and FedMon). attack_ts is None for a normal recording: every window is normal."""
+    if attack_ts is None or not len(a):
+        att = np.zeros(len(a), bool)
+    elif a.shape[1] > 2:
+        att = np.searchsorted(attack_ts, a[:, 0], 'right') > np.searchsorted(attack_ts, a[:, 2], 'left')
+    else:
+        att = np.searchsorted(attack_ts, a[:, 0], 'left') > np.searchsorted(attack_ts, a[:, 0] - width, 'left')
+    return {k: [int(att.sum()), int((a[att, 1] > t).sum()), int((~att).sum()), int((a[~att, 1] > t).sum())]
+            for k, t in thresholds.items()}
+
+
 def shard_path(out, part, arm, scenario):
     return Path(out) / part / arm / f'{scenario}.json'
 
 
-def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=None):
+def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=None, labels=None, width=None):
     fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
     thresholds = dict(gumbel=scoring.threshold(fit, lp.ALPHA), own=own, max=max(maxima) if maxima else math.inf)
     if choice:
@@ -134,6 +156,11 @@ def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=
         before, ladder = summary(a, r['exploit'])
         recs[name] = dict(split=r['split'], subset=r['subset'], exploit=r['exploit'], before=before, ladder=ladder,
                           windows=window_counts(a, r['exploit'], thresholds))
+        if labels is not None and (a.shape[1] > 2 or width):
+            if r['exploit'] is not None and name not in labels:
+                raise SystemExit(f'{name}: attack recording without attack-process labels')
+            recs[name]['windows_proc'] = window_counts_proc(a, labels.get(name) if r['exploit'] is not None else None,
+                                                            thresholds, width)
     doc = dict(schema='baseline-comparison-shard-v1', scenario=scenario, arm=arm, part=part, fit=fit, maxima=maxima,
                thresholds=thresholds, recordings=recs, **extra)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -196,7 +223,8 @@ def run(a):
     extra = dict(seconds=dict(fit=fit_s, score=score_s), stats=getattr(det, 'stats', {}), validation_counts=counts,
                  test_counts=test_counts, stopping=len(stop_names), history=getattr(det, 'history', None),
                  settings=vars(det.s))
-    doc = finish(path, a.scenario, name, a.part, maxima, own, tests, alarms, extra, choice_of(a.choices, name))
+    doc = finish(path, a.scenario, name, a.part, maxima, own, tests, alarms, extra, choice_of(a.choices, name),
+                 load_labels(a.labels), getattr(det.s, 'window_s', None))
     print(json.dumps(dict(scenario=a.scenario, arm=name, fit_s=round(fit_s), score_s=round(score_s), tests=len(tests),
                           thresholds=doc['thresholds'], test_counts=test_counts)))
 
@@ -215,7 +243,7 @@ def run_t3(a):
     fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
     own = scoring.threshold(fit, lp.ALPHA)
     finish(path, a.scenario, 't3', a.part, maxima, own, scores, alarms, dict(seconds=dict(total=time.time() - t0)),
-           choice_of(a.choices, 't3'))
+           choice_of(a.choices, 't3'), load_labels(a.labels), signals.WINDOW_NS / 1e9)
     print('t3', a.scenario, round(time.time() - t0), 's')
 
 
@@ -287,6 +315,18 @@ def pool(a):
             res[rule] = {k: m[k] for k in (*keep, 'detected_within_3s', 'window_f1', 'window_fpr')}
             if (sm := scenario_mean_f1(ds, rule)) is not None:
                 res[rule]['window_scenario_mean'] = sm
+            if ds and all('windows_proc' in r for d in ds for r in d['recordings'].values()):     # amendment 6
+                wp = np.sum([r['windows_proc'][rule] for d in ds for r in d['recordings'].values()], 0)
+                tp, fp, fn = wp[1], wp[3], wp[0] - wp[1]
+                res[rule]['proc_label'] = dict(
+                    window_f1=float(2 * tp / (2 * tp + fp + fn)) if 2 * tp + fp + fn else None,
+                    window_precision=float(tp / (tp + fp)) if tp + fp else None, window_recall=float(tp / (tp + fn)) if tp + fn else None,
+                    scenario_mean=scenario_mean_f1(ds, rule, 'windows_proc'),
+                    attack_recordings_alarmed_on_attack_process=sum(1 for d in ds for r in d['recordings'].values()
+                                                                    if r['exploit'] is not None and r['windows_proc'][rule][1] > 0),
+                    attack_recordings_alarmed_only_elsewhere=sum(1 for d in ds for r in d['recordings'].values()
+                                                                 if r['exploit'] is not None and r['windows_proc'][rule][1] == 0
+                                                                 and r['windows_proc'][rule][3] > 0))
             outcome.setdefault(arm, {})[rule] = {f"{d['scenario']}/{n}": (x[1] if x[0] == 'test-normal_and_attack' else x[3])
                                                  for d in ds for n, x in rows_at(d, d['thresholds'][rule]).items()}
         runs = [dict(maxima=d['maxima'], fit=d['fit'],
@@ -339,6 +379,7 @@ def main():
     ap.add_argument('--arm', choices=ARMS); ap.add_argument('--out', required=True); ap.add_argument('--choices')
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--reference-arm', default='t3')
+    ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     a = ap.parse_args()
     if a.part == 'official' and a.cmd != 'pool' and not a.choices:
         ap.error('official needs --choices (the development summary)')
