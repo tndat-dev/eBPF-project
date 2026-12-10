@@ -1,0 +1,15 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-4",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-10T17:10+07:00",
+ "owner_decision": "10/12: 'không chạy nhiều job nặng 1 lúc', 'Bỏ bớt workload, tao tắt worker 3', then: remove node worker3 from k8s and register two workers for the live stage",
+ "registered_before": "any score of U-SCAD version 2 on any real recording (no U-SCAD shard of CB-DS or LID-DS 2021 development exists yet) and before the live stage amendment",
+ "seen_before": "as amendment 3",
+ "reason": "the ESXi host reclaimed 13.9 GB of the worker3 VM by ballooning (the other nodes 0 MB); the kernel of worker3 killed keycloak and then the U-SCAD job of CVE-2020-9484. The owner powered worker3 off and the node was deleted from k8s",
+ "change": {
+  "cluster": "the AIMS cluster is master .234 (16 cores, 30 GB) and two workers, worker1 .235 and worker2 .236 (16 vCPU, 32 GB each, 30 GB seen by the OS); worker3 .237 is gone. The services run with three replicas and one replica per node (Vault, CNPG, Kafka, RabbitMQ, Redis, Redis sentinel) keep their third replica Pending; replica counts are not changed",
+  "live_stage": "the live stage (C3) runs on worker1 and worker2 only; its per-node limits (3 cores / 3 GB) stay as registered, and every live number is reported per node for two nodes. The run scripts that still list three workers (scripts/launch_run.sh, scripts/load_cost_run.sh, scripts/app_overhead_ab.py, sentinel_pulse/pipeline/plan_run.py) are switched to two workers when Pulse is installed on this cluster, before the live stage amendment",
+  "dataset_compute": "amendment 2 allowed jobs on three workers; the dataset tier now runs on .234, worker1 and worker2 with at most one U-SCAD job per machine. Jobs stopped or killed before they wrote a shard (LID-DS 2021 development: CVE-2012-2122, PHP_CWE-434, CVE-2020-9484 and CVE-2018-3760, both decodings where started; CB-DS decode=free) are run again from the start with the same code and settings"
+ },
+ "unchanged": "data, splits, models, settings, grid, selection rule, gates, thresholds; FedMon's three federated clients are groups of recordings assigned by a hash of their name, not nodes, so the dataset tiers do not depend on the number of workers"
+}
