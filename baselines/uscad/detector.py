@@ -46,9 +46,10 @@ class Settings:
     mask: float = .15
     train_windows: int = 3000
     batch: int = 16
-    epochs: int = 10
+    epochs: int = 20
     lr: float = 1e-4
-    patience: int = 2
+    patience: int = 3
+    score: str = 'window'        # window: ||O - I|| of the window (paper); event: largest per-event error
     params: bool = True          # False: one-hot syscall type only (the paper's ablation, Table 9)
     filtering: bool = True       # False: every window is analysed
     q: float = 1e-4              # POT risk (SPOT default)
@@ -178,20 +179,32 @@ class USCAD:
         return f
 
     def build(self, dim, torch):
+        """Encoder-decoder of section 3.4.3 and Figure 5 with the sizes of Table 6: the encoder blocks compress the window
+        into one vector; the decoder blocks combine it with the target sequence generated so far (the window shifted by
+        one event, causal attention) and reconstruct each event. The compressed vector is the bottleneck, so the model
+        cannot copy its input."""
         s = self.s
         nn = torch.nn
 
         class Net(nn.Module):
             def __init__(self):
                 super().__init__()
-                self.inp = nn.Linear(dim, s.d_model)
+                self.inp_enc, self.inp_dec = nn.Linear(dim, s.d_model), nn.Linear(dim, s.d_model)
                 self.pos = nn.Parameter(torch.zeros(1, s.window, s.d_model))
-                layer = nn.TransformerEncoderLayer(s.d_model, s.heads, s.ff, dropout=0.1, batch_first=True)
-                self.enc = nn.TransformerEncoder(layer, s.layers, enable_nested_tensor=False)
+                self.enc = nn.TransformerEncoder(nn.TransformerEncoderLayer(s.d_model, s.heads, s.ff, dropout=0.1, batch_first=True),
+                                                 s.layers, enable_nested_tensor=False)
+                self.dec = nn.TransformerDecoder(nn.TransformerDecoderLayer(s.d_model, s.heads, s.ff, dropout=0.1, batch_first=True),
+                                                 s.layers)
                 self.out = nn.Linear(s.d_model, dim)
+                self.mask = nn.Transformer.generate_square_subsequent_mask(s.window)
 
-            def forward(self, x):
-                return self.out(self.enc(self.inp(x) + self.pos[:, :x.shape[1]]))
+            def forward(self, x, target=None):
+                n = x.shape[1]
+                z = self.enc(self.inp_enc(x) + self.pos[:, :n]).mean(1, keepdim=True)          # compressed vector
+                t = x if target is None else target
+                prev = torch.cat([torch.zeros_like(t[:, :1]), t[:, :-1]], 1)                   # target sequence so far
+                h = self.dec(self.inp_dec(prev) + self.pos[:, :n], z, tgt_mask=self.mask[:n, :n], tgt_is_causal=True)
+                return self.out(h)
         return Net()
 
     def train_model(self, x, stop, torch):
@@ -202,7 +215,7 @@ class USCAD:
         nt = self.types.size
         best, bad, state = math.inf, 0, None
         self.history = []
-        for epoch in range(self.s.epochs):
+        for _ in range(self.s.epochs):
             self.net.train()
             for idx in torch.randperm(len(X)).split(self.s.batch):
                 xb = X[idx]
@@ -210,7 +223,7 @@ class USCAD:
                 m = torch.rand(inp.shape[:2]) < self.s.mask                  # random masking of the syscall type
                 inp[..., :nt][m] = 0
                 opt.zero_grad()
-                ((self.net(inp) - xb) ** 2).mean().backward()
+                ((self.net(inp, inp) - xb) ** 2).mean().backward()
                 opt.step()
             self.net.eval()
             with torch.no_grad():
@@ -236,6 +249,7 @@ class USCAD:
         return np.concatenate(out) if out else np.zeros((0, self.s.window))
 
     def decide_rules(self, reservoir, x, seq, torch):
+        """Rules from the model's per-event losses on the training windows: median loss at most the 60th percentile."""
         err = self.errors(x, torch)
         limit = float(np.percentile(err, self.s.accept)) if err.size else math.inf
         seq_loss, text_loss = {}, {}
@@ -252,14 +266,14 @@ class USCAD:
             if acc >= self.s.coverage * total:
                 break
             cand.append(k); acc += c
-        self.seq_rules = np.asarray(sorted(k for k in cand if k in seq_loss and np.mean(seq_loss[k]) <= limit), np.int64)
+        self.seq_rules = np.asarray(sorted(k for k in cand if k in seq_loss and np.median(seq_loss[k]) <= limit), np.int64)
         cluster_count, cluster_recs = Counter(), Counter()
         for t, (recs, events) in self.text_counts.items():
             cid = self.templates.cluster_of(t)
             cluster_recs[cid] = max(cluster_recs[cid], recs)          # lower bound of the recordings holding the template
             cluster_count[cid] += events
         self.point_rules = {cid for cid in cluster_count if cid and cluster_count[cid] >= self.s.min_count
-                            and cluster_recs[cid] >= self.s.min_recordings and cid in text_loss and np.mean(text_loss[cid]) <= limit}
+                            and cluster_recs[cid] >= self.s.min_recordings and cid in text_loss and np.median(text_loss[cid]) <= limit}
         self.limit = limit
 
     # ------------------------------------------------------------------------------------------------ detect
@@ -280,14 +294,20 @@ class USCAD:
         torch.set_num_threads(self.s.threads)
         keep = self.unfiltered(rec)
         csum = np.concatenate([[0], np.cumsum(keep)])
-        mats, times = [], []
+        mats, times, ends = [], [], []
         for e in self.window_ends(len(rec)):
             a = max(0, e - self.s.window)
             if csum[e] - csum[a] > 0:
                 mats.append(self.window_matrix(self.compact((rec, a, e))))
                 times.append(rec.ts[e - 1] / 1e9)
+                ends.append(e - a)
         err = self.errors(mats, torch)
-        out = np.column_stack([times, err.max(1)]) if len(times) else np.zeros((0, 2))
+        real = [min(self.s.window, e) for e in ends]
+        if self.s.score == 'window':          # L = ||O - I|| of the window (section 3.4.3), over its real events
+            sc = [float(np.sqrt(r[-n:].mean())) for r, n in zip(err, real)]
+        else:                                 # largest per-event error
+            sc = [float(r[-n:].max()) for r, n in zip(err, real)]
+        out = np.column_stack([times, sc]) if len(times) else np.zeros((0, 2))
         return out, dict(events=len(rec), unfiltered=int(keep.sum()), windows=len(times))
 
     def own_threshold(self, validation_scores):

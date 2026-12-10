@@ -1,7 +1,8 @@
 """Parameter templates of U-SCAD (section 3.3) and their fastText embedding (section 3.4.2).
 
 The paper's own template miner ([23]: BM25 candidates, LCS alignment, Jaro similarity, hierarchical clustering) is not
-published; Drain3 (Drain, He et al. 2017, which the paper compares against in Table 3) mines the templates instead.
+published; Drain3 (Drain, He et al. 2017, which the paper compares against in Table 3, with its settings: depth 4,
+threshold 0.5) mines the templates instead.
 Input of the miner: 'proc.name syscall argument' with separators split into tokens, so a path or socket tuple is a word
 sequence as in the paper's tokenisation step. Variables are the tokens of the input under a wildcard or mask.
 """
@@ -21,7 +22,7 @@ def words(text: str) -> str:
 
 
 class Templates:
-    def __init__(self, sim=0.4, depth=4, dim=50, seed=0):
+    def __init__(self, sim=0.5, depth=4, dim=50, seed=0):
         from drain3 import TemplateMiner
         from drain3.masking import MaskingInstruction
         from drain3.template_miner_config import TemplateMinerConfig

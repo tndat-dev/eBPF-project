@@ -1,0 +1,23 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-2",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-10T12:13+07:00",
+ "owner_decision": "10/12: 'đọc kĩ lại bài báo và xem lại code tái tạo mô hình cho chuẩn'; run the jobs on the three workers as well",
+ "registered_before": "any score of the revised U-SCAD on any real recording",
+ "seen_before": [
+  "U-SCAD version 1 on LID-DS 2021 development CVE-2014-0160: 0/36 attack recordings at the gumbel, own and max thresholds (7/227 false alarms at max), recording AUC 0.71, 30 % of events left by the filters, 6,346 windows analysed, training loss still falling after 10 epochs (0.0086 to 0.00022), 1 single-point rule accepted",
+  "t3 development on 7 scenarios (258/258, 1 false-alarm recording)",
+  "FedMon and t3 started on CB-DS; U-SCAD version 1 on CB-DS was running (its result is reported as version 1 if it finishes)"
+ ],
+ "reason": "version 1 departed from the paper on four points found by a second reading: (1) no decoder and no compressed vector, so the model could learn to copy its input (section 3.4.3, Figure 5); (2) window score = largest per-event error, while the paper scores a window by L = ||O - I|| (section 3.4.3, Figures 9-10); (3) rules accepted on the mean loss, while the paper asks for scores below the 60th percentile (sections 3.3.2, 3.4.1), so almost no single-point rule was accepted; (4) Drain threshold 0.4 instead of the paper's 0.5 (Exp1). Training stopped at 10 epochs while the loss was still falling",
+ "change": {
+  "model": "encoder (3 layers) averaged into one compressed vector; decoder (3 layers, causal, teacher-forced target sequence) attends to it and reconstructs each event; sizes of Table 6 unchanged",
+  "score": "window score = root mean squared reconstruction error of the window's real events ('window'); 'event' (largest per-event error, version 1) kept as a setting, not in the grid",
+  "rules": "median instead of mean against the 60th percentile, for sequence and single-point rules",
+  "drain": "threshold 0.5, depth 4",
+  "training": "at most 20 epochs, patience 3",
+  "compute": "jobs may run on the three workers (8 vCPU, at most 7 GB per job) besides .234, while the AIMS application tier is off and no live run is active; archives reach the workers through the NFS share",
+  "version_1": "every U-SCAD result of version 1 is reported as 'version 1' and is never used for the comparison"
+ },
+ "unchanged": "data, splits, thresholds, configuration grid (fastText 50/100 x window 256/128), selection rule, gates, FedMon and t3"
+}
