@@ -25,12 +25,12 @@ Tài liệu này nêu cách làm phép so sánh đó.
 
 ## 2. Hai bài báo
 
-Thư mục `compare/` có hai bản PDF. Đường dẫn DOAJ (library.kab.ac.ug, bản ghi `doaj-art-b6e7083533a0467bbb90cbe6e69c62e9`) không mở được ngày 10/12/2026 (hết thời gian chờ). Tài liệu này giả định đó là bản ghi DOAJ của U-SCAD, vì Future Internet là tạp chí trong DOAJ và thư mục chỉ có hai bài. Nếu là bài khác thì bổ sung thêm một mục 5.3.
+Thư mục `baselines/source/` có PDF của hai bài này. Đường dẫn DOAJ (library.kab.ac.ug, bản ghi `doaj-art-b6e7083533a0467bbb90cbe6e69c62e9`) là bản ghi của bài thứ ba, DeSFAM (Zehra, Syed, Samad, Faseeha, IEEE Access 13, 2025), cùng nhóm tác giả với FedMon. DeSFAM không làm baseline: không có code, và bài đánh giá trên DongTing (lỗi kernel Linux), không phải tấn công container. Nội dung cả ba bài tóm tắt ở [PAPERS.md](PAPERS.md).
 
 | | U-SCAD | FedMon |
 |---|---|---|
 | Trích dẫn | Ye và c.s., Future Internet 17(5):218, 2025, doi:10.3390/fi17050218 | Zehra, Syed, Faseeha, arXiv:2510.10126v1, 11/10/2025 |
-| File | `compare/uscad.pdf` | `compare/Fedmon: Federated eBPF.pdf` |
+| File | `baselines/source/uscad.pdf` | `baselines/source/Fedmon: Federated eBPF.pdf` |
 | Thu syscall | Sysdig kernel module; Falco 0.32.2 sửa lại, đẩy sự kiện thô qua Kafka | Agent eBPF (DaemonSet), syscall và sự kiện mạng |
 | Tiền xử lý | Hai tầng lọc tự sinh:<br>1. luật chuỗi 16 loại syscall (rolling hash), lọc trong cửa sổ 128 sự kiện;<br>2. luật một điểm từ template tham số (BM25 + LCS + Jaro, phân cụm phân cấp).<br>Còn 13 % sự kiện | "Histogram tần suất, thống kê thời gian, chuỗi syscall ngắn" (không nêu cụ thể) |
 | Biểu diễn | Syscall2vec:<br>- one-hot cho kiểu (`evt.type`, `evt.dir`, `fd.type`, `mode`);<br>- dấu + trị tuyệt đối chuẩn hoá cho số;<br>- fastText cho template và biến (đường dẫn, tên process, đối số);<br>- cửa sổ trượt K | Vector đặc trưng theo cửa sổ (độ dài cửa sổ không nêu) |
