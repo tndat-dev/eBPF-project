@@ -6,7 +6,7 @@
 set -uo pipefail
 export SRC=${SRC:-/var/tmp/compare/src}
 NFS=${NFS:-/mnt/sentinel-pulse-archive/compare-1210}
-export OUT=${OUT:-$NFS/v2} PY=/home/dat/.venvs/compare/bin/python JOBS=1 THREADS=${THREADS:-6} PART=${PART:-development}
+export OUT=${OUT:-$NFS/v2} PY=/home/dat/.venvs/compare/bin/python JOBS=${JOBS:-1} THREADS=${THREADS:-6} PART=${PART:-development}
 mkdir -p /var/tmp/lid-ds-2021 /var/tmp/cb-ds/archives
 for scn in $(awk '$1=="lidds2021"{print $2}' "$PLAN" | sort -u); do
   [ -f /var/tmp/lid-ds-2021/$scn.zip ] || rsync -a "$NFS/lid-ds-2021/$scn.zip" /var/tmp/lid-ds-2021/

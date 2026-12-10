@@ -43,3 +43,6 @@ references/pdf/
 
 # draw.io editor temp files
 docs/architecture/.$*
+
+# Paper PDFs read for the baseline comparison (copyrighted, kept locally only)
+compare/*.pdf
