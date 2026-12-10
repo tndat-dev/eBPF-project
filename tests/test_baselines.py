@@ -67,6 +67,25 @@ def test_uscad_scores_new_behaviour_higher():
     assert math.isfinite(det.own_threshold([attack]))
 
 
+def test_uscad_free_decoding_matches_naive_loop():
+    """generate() (cached, own outputs fed back) equals re-running the decoder on the generated prefix at each step."""
+    torch = pytest.importorskip('torch')
+    det = small_uscad()
+    det.s.layers = 2
+    torch.manual_seed(0)
+    net = det.build(12, torch).eval()
+    x = torch.randn(3, 32, 12)
+    with torch.no_grad():
+        fast = net.generate(x)
+        z = net.enc(net.inp_enc(x) + net.pos[:, :32]).mean(1, keepdim=True)
+        prev = torch.zeros_like(x[:, :1])
+        for k in range(32):
+            h = net.dec(net.inp_dec(prev) + net.pos[:, :k + 1], z, tgt_mask=net.mask[:k + 1, :k + 1], tgt_is_causal=True)
+            prev = torch.cat([prev, net.out(h[:, -1:])], 1)
+        assert torch.allclose(fast, prev[:, 1:], atol=1e-5)
+        assert not torch.allclose(fast, net(x), atol=1e-3)    # teacher forcing differs
+
+
 def test_fedmon_modes():
     pytest.importorskip('torch'); pytest.importorskip('sklearn')
     from baselines.fedmon.detector import FedMon, Settings

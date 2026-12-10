@@ -50,6 +50,7 @@ class Settings:
     lr: float = 1e-4
     patience: int = 3
     score: str = 'window'        # window: ||O - I|| of the window (paper); event: largest per-event error
+    decode: str = 'teacher'      # scoring: teacher = decoder sees the true previous events; free = it sees its own outputs (section 3.4.3 "iterates")
     params: bool = True          # False: one-hot syscall type only (the paper's ablation, Table 9)
     filtering: bool = True       # False: every window is analysed
     q: float = 1e-4              # POT risk (SPOT default)
@@ -205,6 +206,37 @@ class USCAD:
                 prev = torch.cat([torch.zeros_like(t[:, :1]), t[:, :-1]], 1)                   # target sequence so far
                 h = self.dec(self.inp_dec(prev) + self.pos[:, :n], z, tgt_mask=self.mask[:n, :n], tgt_is_causal=True)
                 return self.out(h)
+
+            def generate(self, x):
+                """Reconstruction where the decoder is fed its own previous outputs, one event after the other (section
+                3.4.3: "combines the compressed vector with the previously generated target sequence. This process
+                iterates"). Same weights as forward(); self-attention keys and values are cached, and the cross-attention
+                to the single compressed vector is a constant per window (softmax over one key is 1). Eval mode only."""
+                F = torch.nn.functional
+                b, n, _ = x.shape
+                d = s.d_model
+                z = self.enc(self.inp_enc(x) + self.pos[:, :n]).mean(1, keepdim=True)
+                layers = list(self.dec.layers)
+                heads = layers[0].self_attn.num_heads
+                dh = d // heads
+                const = [L.multihead_attn.out_proj(F.linear(z, L.multihead_attn.in_proj_weight[2 * d:],
+                                                            L.multihead_attn.in_proj_bias[2 * d:])) for L in layers]
+                keys = [x.new_empty(b, heads, n, dh) for _ in layers]
+                vals = [x.new_empty(b, heads, n, dh) for _ in layers]
+                prev, outs = torch.zeros_like(x[:, :1]), []
+                for k in range(n):
+                    h = self.inp_dec(prev) + self.pos[:, k:k + 1]
+                    for i, L in enumerate(layers):
+                        q, kk, vv = (t.view(b, 1, heads, dh).transpose(1, 2)
+                                     for t in F.linear(h, L.self_attn.in_proj_weight, L.self_attn.in_proj_bias).chunk(3, -1))
+                        keys[i][:, :, k:k + 1], vals[i][:, :, k:k + 1] = kk, vv
+                        a = F.scaled_dot_product_attention(q, keys[i][:, :, :k + 1], vals[i][:, :, :k + 1])
+                        h = L.norm1(h + L.self_attn.out_proj(a.transpose(1, 2).reshape(b, 1, d)))
+                        h = L.norm2(h + const[i])
+                        h = L.norm3(h + L.linear2(L.activation(L.linear1(h))))
+                    prev = self.out(h)
+                    outs.append(prev)
+                return torch.cat(outs, 1)
         return Net()
 
     def train_model(self, x, stop, torch):
@@ -240,12 +272,13 @@ class USCAD:
         self.net.eval()
 
     def errors(self, mats, torch):
-        """Per-event reconstruction error of each window (mean squared error over the features)."""
+        """Per-event reconstruction error of each window (mean squared error over the features); decoding as `decode`."""
         out = []
+        run = self.net.generate if self.s.decode == 'free' else self.net
         with torch.no_grad():
             for k in range(0, len(mats), 32):
                 b = torch.tensor(np.stack(mats[k:k + 32]))
-                out.append(((self.net(b) - b) ** 2).mean(2).numpy())
+                out.append(((run(b) - b) ** 2).mean(2).numpy())
         return np.concatenate(out) if out else np.zeros((0, self.s.window))
 
     def decide_rules(self, reservoir, x, seq, torch):

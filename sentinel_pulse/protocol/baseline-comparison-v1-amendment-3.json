@@ -1,0 +1,17 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-3",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-10T12:42+07:00",
+ "owner_decision": "10/12: 'Đọc kĩ lại bài báo lần nữa'",
+ "registered_before": "any score of U-SCAD version 2 on any real recording (CB-DS and the LID-DS 2021 development jobs of amendment 2 were still fitting or scoring; no shard was read)",
+ "seen_before": "as amendment 2; nothing of version 2",
+ "reason": "a third reading of section 3.4.3 ('The Decoder combines the compressed vector with the previously generated target sequence. This process iterates to generate the reconstructed representation O') reads as free-running generation when scoring. Version 2 scores with teacher forcing (the decoder sees the true previous events), and amendment 2 wrongly stated that teacher forcing computes the iterative decoding; that holds in training only",
+ "change": {
+  "decoding": "new U-SCAD setting decode: 'teacher' (version 2, unchanged default) or 'free' (the decoder is fed its own previous outputs one event after the other, cached keys and values, same trained weights; the rule decision uses the same decoding). Training stays teacher-forced. tests/test_baselines.py checks the cached generation against a naive loop",
+  "development": "the U-SCAD grid gains decode=free at the paper's values (fastText 50, window 256): five configurations instead of four; selection rule unchanged",
+  "fidelity": "CB-DS is run with both decodings at the paper's values; both window F1 are reported against the gate, and every result names the gate status of the configuration it uses",
+  "cost": "free decoding measured at 93 ms per 256-event window against 43 ms for teacher forcing (batch 32, 4 threads, .234)"
+ },
+ "documented_not_changed": "baselines/uscad/CHOICES.md now also records: one window every 128 events instead of one per event (cost); the analysis window rule (any unfiltered event in the 256-event window, against Exp2's 'window and the next 128 events'); POT fitted once on validation instead of adapting on the test stream; no basic pre-filter ('getuid' example); 'items in the sequence' and per-parameter losses",
+ "unchanged": "data, splits, thresholds, the other grid cells, selection rule, gates, FedMon and t3"
+}
