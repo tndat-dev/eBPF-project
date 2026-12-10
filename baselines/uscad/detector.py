@@ -148,8 +148,9 @@ class USCAD:
         self.templates.learn(sorted(texts, key=texts.get))
         self.text_counts = {t: (text_recs[t], text_events[t]) for t in texts}
         x = [self.window_matrix(w) for w in reservoir]
-        stop = [self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
-                for e in self.window_ends(len(r))][:500]
+        from itertools import islice                               # first 500 windows, built lazily
+        stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
+                            for e in self.window_ends(len(r))), 500))
         self.train_model(x, stop, torch)
         self.decide_rules(reservoir, x, seq, torch)
         self.stats = dict(training_windows=len(x), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
@@ -166,11 +167,13 @@ class USCAD:
 
     @staticmethod
     def compact(w):
-        """A training window kept as a small recording slice (the vocabularies are not known yet)."""
+        """A training window kept as a small recording slice (the vocabularies are not known yet). The arrays are
+        copied: a numpy view would keep the whole recording alive while the window sits in the reservoir."""
         r, a, b = w
         from baselines.events import Recording
-        return Recording(r.name, r.ts[a:b], r.tid[a:b], r.syscall[a:b], r.direction[a:b], r.fd_type[a:b], r.mode[a:b],
-                         r.numeric[a:b], r.text[a:b])
+        c = lambda v: v[a:b].copy() if isinstance(v, np.ndarray) else v[a:b]
+        return Recording(r.name, c(r.ts), c(r.tid), c(r.syscall), c(r.direction), c(r.fd_type), c(r.mode),
+                         c(r.numeric), c(r.text))
 
     def window_matrix(self, r):
         """Features of a window, front-padded to the window length by repeating the first event (replication padding)."""
@@ -327,14 +330,17 @@ class USCAD:
         torch.set_num_threads(self.s.threads)
         keep = self.unfiltered(rec)
         csum = np.concatenate([[0], np.cumsum(keep)])
-        mats, times, ends = [], [], []
+        mats, times, ends, err = [], [], [], []
         for e in self.window_ends(len(rec)):
             a = max(0, e - self.s.window)
             if csum[e] - csum[a] > 0:
                 mats.append(self.window_matrix(self.compact((rec, a, e))))
                 times.append(rec.ts[e - 1] / 1e9)
                 ends.append(e - a)
-        err = self.errors(mats, torch)
+                if len(mats) == 32:                                     # bounded memory on long recordings
+                    err.append(self.errors(mats, torch)); mats = []
+        err.append(self.errors(mats, torch))
+        err = np.concatenate(err)
         real = [min(self.s.window, e) for e in ends]
         if self.s.score == 'window':          # L = ||O - I|| of the window (section 3.4.3), over its real events
             sc = [float(np.sqrt(r[-n:].mean())) for r, n in zip(err, real)]

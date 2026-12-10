@@ -144,9 +144,11 @@ def run(a):
         for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
             yield rec
     if a.arm.startswith('uscad'):
-        stopping = [rec for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0)]
-        stop_names = {r.name for r in stopping}
-        det.fit(training, stopping)
+        def stopping():                                           # read lazily: fit takes only its first windows
+            for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0):
+                stop_names.add(rec.name)
+                yield rec
+        det.fit(training, stopping())
     else:
         det.fit(training)
     fit_s = time.time() - t0
