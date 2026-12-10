@@ -1,0 +1,8 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-1",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-10T11:50+07:00",
+ "owner_decision": "10/12: 'không cần tải và chấm trên lid 2019'",
+ "registered_before": "any U-SCAD or FedMon score on any LID-DS 2019 recording (the dataset was not downloaded)",
+ "change": "stage second_datasets keeps CB-DS only (part all, chosen configurations unchanged); LID-DS 2019 is dropped from every stage of this protocol. Nothing else changes"
+}

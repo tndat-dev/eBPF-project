@@ -141,18 +141,19 @@ def run(a):
     t0 = time.time()
 
     def training():
-        for _, name, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
+        for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
             yield rec
     if a.arm.startswith('uscad'):
-        stopping = [rec for _, name, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0)]
+        stopping = [rec for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0)]
         stop_names = {r.name for r in stopping}
         det.fit(training, stopping)
     else:
         det.fit(training)
     fit_s = time.time() - t0
+    print(json.dumps(dict(fitted=name, scenario=a.scenario, seconds=round(fit_s), stats=getattr(det, 'stats', {}))), flush=True)
     t1 = time.time()
     maxima, validation, counts = [], [], dict(events=0, windows=0, unfiltered=0)
-    for _, name, rec in read(archive, ['validation']):
+    for _, _, rec in read(archive, ['validation']):
         s, c = det.score(rec)
         validation.append(s)
         for k in counts:
@@ -161,9 +162,11 @@ def run(a):
             maxima.append(float(s[:, 1].max()))
     own = det.own_threshold(validation)
     tests, test_counts = {}, dict(events=0, windows=0, unfiltered=0)
-    for split, name, rec in read(archive, ['test-normal', 'test-normal_and_attack'], lambda n, s: n in alarms and wanted(n, alarms[n])):
+    for _, test, rec in read(archive, ['test-normal', 'test-normal_and_attack'], lambda n, s: n in alarms and wanted(n, alarms[n])):
         s, c = det.score(rec)
-        tests[name] = s
+        tests[test] = s
+        if len(tests) % 50 == 0:
+            print(f'scored {len(tests)} test recordings, {test_counts["events"]} events, {time.time() - t1:.0f} s', flush=True)
         for k in test_counts:
             test_counts[k] += c.get(k, 0)
     score_s = time.time() - t1

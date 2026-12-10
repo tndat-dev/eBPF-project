@@ -1,6 +1,6 @@
 # Chiến lược so sánh Sentinel Pulse với U-SCAD và FedMon
 
-Ngày lập: 10/12/2026. Trạng thái: đề xuất, chưa chạy thí nghiệm nào.
+Ngày lập: 10/12/2026. Trạng thái: đang làm tầng 1 (protocol `baseline-comparison-v1`). 10/12: chủ đồ án bỏ LID-DS 2019 khỏi phép so (amendment 1).
 
 Góp ý của giảng viên hướng dẫn:
 - Phần đồ án làm chủ yếu là triển khai, đo đạc và cách đánh giá.
