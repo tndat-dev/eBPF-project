@@ -56,12 +56,14 @@ Nếu chấm normal bằng chính mô hình đã học nó, điểm sẽ thấp 
 
 \section{Luật runtime: Falco và Tetragon}
 
+Falco, Tetragon và Tracee \citep{falco,tetragon,tracee} là các engine luật runtime phổ biến cho container. Luật chỉ bắt được hành vi mà người viết đã lường trước.
+
 \begin{itemize}
 \tightlist
 \item
-  \textbf{Falco} khớp luật trên luồng sự kiện syscall, ví dụ mở shell trong container hoặc chạy binary không có trong image.
+  \textbf{Falco} \citep{falco} khớp luật trên luồng sự kiện syscall, ví dụ mở shell trong container hoặc chạy binary không có trong image.
 \item
-  \textbf{Tetragon} gắn policy kprobe vào hàm kernel và xuất sự kiện process có \texttt{exec\_\allowbreak{}id}. Pulse dùng Tetragon làm nguồn sự kiện exec, fork và kết nối cho RCA.
+  \textbf{Tetragon} \citep{tetragon} gắn policy kprobe vào hàm kernel và xuất sự kiện process có \texttt{exec\_\allowbreak{}id}. Pulse dùng Tetragon làm nguồn sự kiện exec, fork và kết nối cho RCA.
 \end{itemize}
 
 Một so sánh ba công cụ trên Kubernetes \citep{syairozi2025} cho biết cỡ độ trễ của luật:

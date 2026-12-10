@@ -4,14 +4,7 @@ Hệ thống cuối là mô hình token \textbf{t3} (lấy trung bình 3 độ b
 
 \section{Phương pháp}
 
-\begin{sidewaysfigure}
-  \centering
-  \includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio,page=4]{../docs/architecture/export/sentinel-pulse-architecture.pdf}
-  \caption{Quy trình học và đánh giá: chọn trên development của dataset, xác nhận trên official, rồi chạy live trên cụm với mô hình khoá trước lượt (hình draw.io, trang 4).}
-  \label{fig:eval-flow}
-\end{sidewaysfigure}
-
-\textbf{Đăng ký trước.} Mỗi phân tích chính và mỗi lượt live có một protocol JSON được commit vào git trước khi đọc dữ liệu liên quan: \texttt{lidds-\allowbreak{}ml-\allowbreak{}v5} (cùng ba amendment) cho dataset và lượt live v5, \texttt{lidds2019-\allowbreak{}development-\allowbreak{}v1} (cùng amendment 1) cho cấu hình t3, \texttt{pulse-\allowbreak{}live-\allowbreak{}v3-\allowbreak{}v1} (cùng hai amendment), \texttt{pulse-\allowbreak{}live-\allowbreak{}v6-\allowbreak{}v1} và \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}v1} cho các lượt live, \texttt{rule-\allowbreak{}intent-\allowbreak{}v1} cho phép so có và không có luật, \texttt{token-\allowbreak{}design-\allowbreak{}study-\allowbreak{}v1} cho các lựa chọn thiết kế, \texttt{token-\allowbreak{}probe-\allowbreak{}overhead-\allowbreak{}v1} cho chi phí. Protocol ghi kỳ vọng, định nghĩa chỉ số, luật chọn và code phân tích. Mọi sửa đổi sau đó là một amendment có giờ và lý do. Hình~\ref{fig:eval-flow} cho thấy thứ tự các bước.
+\textbf{Đăng ký trước.} Mỗi phân tích chính và mỗi lượt live có một protocol JSON được commit vào git trước khi đọc dữ liệu liên quan: \texttt{lidds-\allowbreak{}ml-\allowbreak{}v5} (cùng ba amendment) cho dataset và lượt live v5, \texttt{lidds2019-\allowbreak{}development-\allowbreak{}v1} (cùng amendment 1) cho cấu hình t3, \texttt{pulse-\allowbreak{}live-\allowbreak{}v3-\allowbreak{}v1} (cùng hai amendment), \texttt{pulse-\allowbreak{}live-\allowbreak{}v6-\allowbreak{}v1} và \texttt{pulse-\allowbreak{}live-\allowbreak{}final-\allowbreak{}v1} cho các lượt live, \texttt{rule-\allowbreak{}intent-\allowbreak{}v1} cho phép so có và không có luật, \texttt{token-\allowbreak{}design-\allowbreak{}study-\allowbreak{}v1} cho các lựa chọn thiết kế, \texttt{token-\allowbreak{}probe-\allowbreak{}overhead-\allowbreak{}v1} cho chi phí. Protocol ghi kỳ vọng, định nghĩa chỉ số, luật chọn và code phân tích. Mọi sửa đổi sau đó là một amendment có giờ và lý do.
 
 Kết quả được chia hai loại:
 

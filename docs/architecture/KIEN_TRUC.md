@@ -373,5 +373,5 @@ bằng `scripts/fit_final_models.sh`: `/mnt/sentinel-pulse-archive/pulse-live-bu
 - Protocol: `sentinel_pulse/protocol/*.json`.
 - Biên nhận: `validation-evidence/results-YYYYMMDD/`.
 - Audit số liệu: `scripts/audit/headline_numbers.py`.
-- Đồ án: `thesis/` (tectonic); paper: `paper/latex/` (pdflatex).
+- Đồ án: `thesis/` (tectonic).
 - Ghi chép: `notes/STATE.md`, `notes/WORKLOG.md`.

@@ -198,24 +198,19 @@ def claims():
         [], f'{DIU}/session-stream.json.gz')
     add('conclusion-benign', 'thesis/chapters/conclusion.tex', f"lượt cuối (mọi tốc độ): {share('benign', 'S1')} và {share('admin', 'S1')}",
         [], f'{DIU}/session-stream.json.gz')
-    XP = 'results-20261203/exec-rule-baseline/exec-rule.json'; xr = receipt(XP); xs = xr['rules']; paper = 'paper/latex/sections/evaluation.tex'
+    XP = 'results-20261203/exec-rule-baseline/exec-rule.json'; xr = receipt(XP); xs = xr['rules']
     for step, vi, en in (('attack', 'Tấn công (fixture)', 'Attacks (fixtures)'), ('control', 'Control idle', 'Idle control'),
                          ('benign', 'Binary vô hại bị gắn cờ', 'Harmless binary flagged'), ('admin', 'Lệnh quản trị bị gắn cờ', 'Operator command flagged'),
                          ('lotl', 'Tấn công bằng tool của image', 'Living off the land'), ('eventgen', 'Event-generator', 'Event generator')):
         cells = ' & '.join(frac(s[step]) for s in (pd, *(xs[e]['primary'] for e in ('E1', 'E2', 'E0')))) + ' \\\\'
         add(f'exec-rule-{step}', thesis, f'{vi} & {cells}', [], XP)
-        add(f'exec-rule-{step}-paper', paper, f'{en} & {cells}', [], XP)
     xb = [num(xr['alert_path_tail']['value'], 3), *(num(xs[e]['burden']['value'], d) for e, d in (('E1', 0), ('E2', 0), ('E0', 2)))]
     add('exec-rule-burden', thesis, 'Gánh (đợt/replica-giờ) & ' + ' & '.join(xb) + ' \\\\', [], XP)
-    add('exec-rule-burden-paper', paper, 'Episodes/replica-hour & ' + ' & '.join(xb).replace(',', '.') + ' \\\\', [], XP)
     xl = [num(s['latency_p95'], 2) for s in (pd, *(xs[e]['primary'] for e in ('E1', 'E2', 'E0')))]
     add('exec-rule-latency', thesis, 'p95 kernel → hết cửa sổ & ' + ' & '.join(x + ' s' for x in xl), [], XP)
-    add('exec-rule-latency-paper', paper, 'p95 latency (s) & ' + ' & '.join(xl).replace(',', '.'), [], XP)
     xa = lambda e, k: frac(xs[e]['all_rates'][k])
     add('exec-rule-all', thesis, f"E1 và E2 bắt {xa('E1', 'attack')}, đường cảnh báo {frac(ad['attack'])}", [], XP)
     add('exec-rule-admin', thesis, f"E1 {xa('E1', 'admin')}, E2 {xa('E2', 'admin')}, đường cảnh báo {frac(ad['admin'])}", [], XP)
-    add('exec-rule-all-paper', paper, f"over all rates {xa('E1', 'attack')} against", [], XP)
-    add('exec-rule-admin-paper', paper, f"(all rates: {xa('E1', 'admin')} and {xa('E2', 'admin')} against {frac(ad['admin'])})", [], XP)
     add('exec-rule-limits', disc, f"đạt {frac(xs['E1']['primary']['attack'])} trên tập chính của lượt cuối, so với {frac(pd['attack'])}", [], XP)
     QP = 'results-20261202/rca-tree-quality/rca-tree-quality-pulse-live-diurnal-final-1128.json.gz'; TQ = receipt(QP)
     qa, calm = TQ['all'], [r for r in TQ['rows'] if r['regime'] not in ('peak', 'burst')]

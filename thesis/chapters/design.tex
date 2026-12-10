@@ -18,8 +18,8 @@ Hình~\ref{fig:architecture} cho thấy toàn bộ hệ thống. Trên mỗi wor
 
 \begin{sidewaysfigure}
   \centering
-  \includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio,page=1]{../docs/architecture/export/sentinel-pulse-architecture.pdf}
-  \caption{Kiến trúc Sentinel Pulse của lượt live cuối: thành phần trên mỗi worker và trên master, lưu trữ, học mô hình; khung tím đứt nét chỉ dùng khi đánh giá (hình draw.io, trang 1).}
+  \includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio]{../docs/architecture/export/1-tong-quan.png}
+  \caption{Kiến trúc Sentinel Pulse của lượt live cuối: thành phần trên mỗi worker và trên master, lưu trữ, học mô hình; khung tím đứt nét chỉ dùng khi đánh giá (hình draw.io).}
   \label{fig:architecture}
 \end{sidewaysfigure}
 
@@ -47,7 +47,7 @@ Hình~\ref{fig:architecture} cho thấy toàn bộ hệ thống. Trên mỗi wor
   \end{itemize}
 \end{itemize}
 
-Độ phủ của campaign trên cụm theo MITRE ATT\&CK for Containers chỉ có một phần (Bảng~\ref{tab:attack-coverage}).
+Độ phủ của campaign trên cụm theo MITRE ATT\&CK for Containers \citep{attack_containers} chỉ có một phần (Bảng~\ref{tab:attack-coverage}).
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.42\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.58\linewidth-2\tabcolsep\relax}@{}}
 \caption{Độ phủ của campaign trên cụm theo chiến thuật MITRE ATT\&CK for Containers.}\label{tab:attack-coverage}\\
@@ -98,14 +98,7 @@ Trọng tâm của đồ án là một mô hình học từ normal, không dùng
 
 Vì vậy hệ thống chỉ còn mô hình token; cây và support không nằm trong đường cảnh báo.
 
-\begin{sidewaysfigure}
-  \centering
-  \includegraphics[width=\textheight,height=0.9\textwidth,keepaspectratio,page=3]{../docs/architecture/export/sentinel-pulse-architecture.pdf}
-  \caption{Worker chấm điểm và mô hình token: cửa sổ token, mô hình ngôn ngữ của workload, điểm, ngưỡng, decision và bước học mô hình (hình draw.io, trang 3).}
-  \label{fig:token-model}
-\end{sidewaysfigure}
-
-Hình~\ref{fig:token-model} tóm tắt mô hình. Phần còn lại của mục mô tả mô hình theo đúng thứ tự dữ liệu đi qua: từ một lần gọi syscall thành token, từ token thành chuỗi theo thread, từ chuỗi thành xác suất, từ xác suất thành điểm của cửa sổ 0,5 s, và từ điểm thành quyết định báo. Công thức dưới đây là công thức của code đang chạy (\texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}detector/\allowbreak{}token\_\allowbreak{}model.py} trên cụm, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}lidds\_\allowbreak{}token\_\allowbreak{}lm.py} trên dataset; hai bản cho cùng xác suất tới sai số $10^{-12}$, có test kiểm).
+Phần còn lại của mục mô tả mô hình theo đúng thứ tự dữ liệu đi qua: từ một lần gọi syscall thành token, từ token thành chuỗi theo thread, từ chuỗi thành xác suất, từ xác suất thành điểm của cửa sổ 0,5 s, và từ điểm thành quyết định báo. Công thức dưới đây là công thức của code đang chạy (\texttt{sentinel\_\allowbreak{}pulse/\allowbreak{}detector/\allowbreak{}token\_\allowbreak{}model.py} trên cụm, \texttt{scripts/\allowbreak{}analysis/\allowbreak{}lidds\_\allowbreak{}token\_\allowbreak{}lm.py} trên dataset; hai bản cho cùng xác suất tới sai số $10^{-12}$, có test kiểm).
 
 \subsection{Từ syscall thành token}
 

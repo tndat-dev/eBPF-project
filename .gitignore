@@ -35,9 +35,6 @@ validation-evidence/**/WORKLOAD_FINGERPRINT_OBSERVED.json
 # Claude Code local settings (per-machine permissions)
 .claude/settings.local.json
 
-# Paper PDFs: the repository is public and most papers may not be redistributed; references/catalog.json
-# records URL, SHA-256 and size of every local copy (scripts/fetch_references.py).
-references/pdf/
 # LibreOffice lock files of an open document
 .~lock.*#
 
@@ -45,4 +42,4 @@ references/pdf/
 docs/architecture/.$*
 
 # Paper PDFs read for the baseline comparison (copyrighted, kept locally only)
-compare/*.pdf
+baselines/source/*.pdf
