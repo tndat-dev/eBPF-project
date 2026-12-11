@@ -113,11 +113,27 @@ Mục tiêu là gỡ các chỗ cắt giảm và thử những cách hiểu hợ
 3. **Một cửa sổ cho mỗi sự kiện chưa bị lọc**, đúng như mục 3.4.2 của bài.
 4. **Kiểm tra tái lập trên CB-DS trước**, rồi mới chạy LID-DS. Tập cấu hình thử để đạt kiểm tra tái lập được đăng ký trước và báo hết, kể cả cấu hình không đạt.
 
+Đã đăng ký trong [amendment 8](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-8.json) (11/12 16:37), gồm:
+- 8 cấu hình kiểm tra tái lập trên CB-DS: fastText 50 và 100 (hai con số mâu thuẫn của bài), mỗi chiều chấm với giải mã teacher và free, mỗi cách giải mã chấm với bước cửa sổ 128 và 32;
+- đạt khi F1 cửa sổ trung bình với ngưỡng POT cách 0,991 không quá 0,03, theo nhãn thời gian hoặc nhãn process;
+- luật chọn cấu hình để chạy LID-DS được ghi sẵn trong amendment.
+
+Code đã thêm vào [uscad/detector.py](uscad/detector.py):
+
+| Thay đổi | Chỗ trong code |
+|---|---|
+| Chạy trên GPU | Tham số `device`. Mạng, mask và các batch được chuyển sang thiết bị đó. Test `test_uscad_cuda_matches_cpu` kiểm kết quả GPU khớp CPU |
+| Học trên toàn bộ dữ liệu | Tham số `train_all`. `training_store` giữ chuỗi đặc trưng của mọi bản ghi huấn luyện; mỗi epoch `epoch_windows` lấy một cửa sổ ở vị trí ngẫu nhiên trong mỗi đoạn dài bằng bước cửa sổ, nên mọi vị trí đều được học |
+| Tính đặc trưng một lần cho nhiều cửa sổ | `score` tính Syscall2vec cho cả đoạn chứa B cửa sổ rồi cắt ra, thay vì tính lại từng cửa sổ. Test `test_uscad_span_scoring_equals_per_window_features` kiểm kết quả giống hệt |
+| Một lần học, nhiều cách chấm | `compare_detectors.py run --variant "decode=free,stride=32"`: học một lần, chấm lần lượt từng biến thể, mỗi biến thể ghi một shard riêng |
+
+Đo trên host bằng dữ liệu ngẫu nhiên, mạng U-SCAD chạy nhanh hơn khoảng 11 lần so với 6 luồng CPU: chấm teacher 436 cửa sổ/s, chấm free 102 cửa sổ/s, học 91 cửa sổ/s ở batch 16.
+
 ## 4. DeSFAM
 
 ### 4.1 Bài mô tả gì
 
-Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. DeSFAM có ba pha:
+Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. Ngày 11/12 đã tìm trên GitHub và web nhưng không thấy: hai repo trùng tên không liên quan, tài khoản GitHub của tác giả liên hệ không có repo DeSFAM. Chủ đồ án gửi mail hỏi tác giả liên hệ (Hassan Jamil Syed, APU). DeSFAM có ba pha:
 1. **Danh sách syscall cho phép:** phân tích tĩnh, profile động và lọc theo CVE, sinh seccomp profile.
 2. **SyscallAD** (phần phát hiện):
    - cửa sổ 15 syscall, bước 3;
@@ -150,6 +166,36 @@ Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. DeS
   - tăng cường dữ liệu bằng chuỗi tấn công sửa đổi. Phần này cần chuỗi tấn công lúc huấn luyện; trên LID-DS và CB-DS chỉ được học từ normal.
 - **Kiểm tra tái lập:** trên tập test chính thức của DongTing, đơn vị là chuỗi. Mục tiêu F1 lớp tấn công 0,92 ± 0,03.
 - **Sau đó:** chạy trên LID-DS 2021 và CB-DS với cùng quy tắc chấm như U-SCAD và Pulse.
+
+Chi tiết đã đăng ký trong amendment 8, mục `desfam`. Một số chỗ bài không nêu và lựa chọn của bản cài lại:
+
+| Chỗ | Lựa chọn |
+|---|---|
+| Danh sách 10 nhóm chức năng | Bài chỉ nêu tên vài nhóm. Bản cài lại dùng 10 nhóm theo man page: file, bộ nhớ, mạng, process/thread, IPC và đồng bộ, signal, thời gian, định danh và quyền, namespace/mount/module/kernel, khác |
+| Đặc trưng PrefixSpan | Tỉ lệ syscall của cửa sổ nằm trong một mẫu benign (mẫu dài 2–5, support ≥ 1 %, khai thác trên tối đa 50.000 cửa sổ benign) |
+| "Bỏ qua chấm sâu khi khớp chuỗi" | Cửa sổ có chuỗi 15 syscall xuất hiện ít nhất 5 lần trong dữ liệu benign huấn luyện thì điểm 0 |
+| Gộp hai điểm | Mỗi thành phần chia cho phân vị 99,5 của chính nó trên cửa sổ huấn luyện, để hai thành phần cùng thang trước khi cộng theo α |
+| Huấn luyện | Chỉ học chuỗi benign. Bài có cân bằng lớp và tăng cường chuỗi tấn công nhưng không mô tả cách làm; điều này có thể làm F1 thấp hơn bài |
+| Chuỗi DongTing | Cắt ở 4.495 syscall đầu, độ dài lớn nhất của bản mã hoá mà DongTing công bố |
+
+### 4.4 Code
+
+| File | Vai trò |
+|---|---|
+| [desfam/groups.py](desfam/groups.py) | Bảng nhóm chức năng của syscall x86-64 (`GROUP_OF`, `group_index`) và độ nghiêm trọng theo bảng 2 của bài (`SEVERITY`) |
+| [desfam/detector.py](desfam/detector.py) | Toàn bộ DeSFAM. `Settings` chứa tham số của bài. Ba chế độ: `syscallad` (VAE + Isolation Forest), `risk` (tổng độ nghiêm trọng, chặn ở mức ≥ 8), `profile` (syscall ngoài tập đã thấy khi học) |
+| [../scripts/analysis/desfam_dongting.py](../scripts/analysis/desfam_dongting.py) | Kiểm tra tái lập trên DongTing: đọc hai zip lồng nhau, ghép file với dòng của `Baseline.xlsx`, cắt chuỗi, học, chọn α trên validation, chấm test một lần, ghi `dongting-summary.json` |
+| [../scripts/analysis/compare_detectors.py](../scripts/analysis/compare_detectors.py) | Thêm arm `desfam`, `desfam-risk`, `desfam-profile` để chạy trên LID-DS và CB-DS như U-SCAD |
+| [../tests/test_desfam.py](../tests/test_desfam.py) | Test trên dữ liệu tổng hợp nhỏ, gồm một lượt chạy đầy đủ runner DongTing trên bộ dữ liệu giả |
+
+Các hàm chính của `detector.py`:
+- `window_bounds`: biên các cửa sổ 15/3; chuỗi ngắn hơn 15 là một cửa sổ;
+- `pattern_coverage`: với mỗi mẫu PrefixSpan, tìm lần khớp dãy con đầu tiên trong cửa sổ (tính theo vector trên mọi cửa sổ) và đánh dấu các vị trí được phủ;
+- `raw_features`: 14 đặc trưng (10 tỉ lệ nhóm, 3 thống kê khoảng thời gian, 1 tỉ lệ phủ);
+- `fit_sequences`: tập bỏ qua, PrefixSpan, chuẩn hoá, `train_vae`, Isolation Forest, hai hệ số chia;
+- `scaled_components` và `window_scores`: điểm từng cửa sổ;
+- `own_threshold`: p99,5 trên cửa sổ validation (risk: 8; profile: 0,5);
+- `ema_flags`: ngưỡng EMA theo phương trình 3 của bài.
 
 ## 5. Trạng thái
 

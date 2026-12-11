@@ -6,7 +6,8 @@
     compare_detectors.py pool --out DIR --part P [--choices development-summary.json] [--reference-arm t3]
 
 ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, fedmon (federated, 3 clients),
-fedmon-central, fedmon-local. A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
+fedmon-central, fedmon-local, desfam (SyscallAD: VAE + Isolation Forest), desfam-risk (severity score >= 8),
+desfam-profile (allowed-syscall profile). A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
 
 Same rules as scripts/analysis/lidds_baselines.py for every arm: the model learns the training recordings (one in ten
 kept for early stopping), the held-out maxima are the validation recordings' largest window scores, an attack recording
@@ -35,7 +36,8 @@ import lidds_baselines as lb  # noqa: E402
 from sentinel_pulse.lidds import recordings, signals  # noqa: E402
 
 lp, scoring, st = lb.lp, lb.scoring, lb.st
-ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'fedmon', 'fedmon-central', 'fedmon-local')
+ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'fedmon', 'fedmon-central', 'fedmon-local',
+        'desfam', 'desfam-risk', 'desfam-profile')
 
 
 def overrides(pairs):
@@ -64,6 +66,10 @@ def make(arm, threads, pairs=()):
         if 'window' in extra and 'stride' not in extra:
             extra['stride'] = extra['window'] // 2
         return USCAD(Settings(params=arm != 'uscad-onehot', filtering=arm != 'uscad-nofilter', threads=threads, **extra))
+    if arm.startswith('desfam'):
+        from baselines.desfam.detector import DeSFAM, Settings
+        mode = {'desfam': 'syscallad', 'desfam-risk': 'risk', 'desfam-profile': 'profile'}[arm]
+        return DeSFAM(Settings(mode=mode, threads=threads, **extra))
     from baselines.fedmon.detector import FedMon, Settings
     mode = {'fedmon': 'federated', 'fedmon-central': 'centralized', 'fedmon-local': 'local'}[arm]
     return FedMon(Settings(mode=mode, threads=threads, **extra))
