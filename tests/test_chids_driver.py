@@ -63,3 +63,23 @@ def test_in_process_pool_maps_in_order():
         assert Pool().map(abs, [-3, 1, -2], chunksize=5) == [3, 1, 2]
     finally:
         multiprocessing.Pool = original
+
+
+def test_extend_fold_scores_only_new_traces_with_the_saved_model(tmp_path, monkeypatch):
+    calls = []
+
+    def fake_score(k, tests, model_path, ss, sa, mf, processes):
+        calls.append((k, [str(p) for p in tests], model_path, ss, sa, mf))
+        return {str(p): dict(loss=0.5) for p in tests}
+
+    monkeypatch.setattr(cc, 'score_traces', fake_score)
+    normal_q = [['n0'], ['n1'], ['n2'], ['n3']]
+    doc = dict(fold=1, train=['n1'], thresholds=[0.1] * 10, seen_syscalls=['read'], seen_args=['/a'], seen_args_count=1,
+               max_freq=7, seconds={}, traces={p: dict(loss=0.0) for p in ['n0', 'n2', 'n3', 'a1']})
+    out = cc.extend_fold(doc, tmp_path, normal_q, {'A': ['a1'], 'B': ['b1', 'b2']}, 2)
+    assert calls == [(1, ['b1', 'b2'], str(tmp_path / 'model.h5'), ['read'], ['/a'], 7)]
+    assert out['traces']['a1']['loss'] == 0.0 and out['traces']['b2']['loss'] == 0.5
+    assert (tmp_path / 'scores.json').exists()
+    calls.clear()
+    cc.extend_fold(out, tmp_path, normal_q, {'A': ['a1'], 'B': ['b1', 'b2']}, 2)
+    assert calls == []                                             # nothing new, nothing scored

@@ -123,12 +123,11 @@ def auc(pos, neg):
 
 
 def run_fold(k, normal_q, attacks, out, processes):
-    from multiprocessing import get_context
     from chids.tools.baseline import Baseline
     fold_dir = out / f'fold{k}'
     done = fold_dir / 'scores.json'
     if done.exists():
-        return json.loads(done.read_text())
+        return extend_fold(json.loads(done.read_text()), fold_dir, normal_q, attacks, processes)
     fold_dir.mkdir(parents=True, exist_ok=True)
     train = [str(p) for p in normal_q[k]]
     t0 = time.time()
@@ -140,15 +139,49 @@ def run_fold(k, normal_q, attacks, out, processes):
                           seen_args=len(seen_args), max_freq=max_freq, thresholds=thresh_list)), flush=True)
     tests = [p for q in range(4) if q != k for p in normal_q[q]] + [p for v in attacks.values() for p in v]
     t1 = time.time()
+    res = score_traces(k, tests, model_path, seen_syscalls, seen_args, max_freq, processes)
+    doc = dict(fold=k, train=train, thresholds=[float(x) for x in thresh_list], seen_syscalls=sorted(seen_syscalls),
+               seen_args=sorted(seen_args, key=str), seen_args_count=len(seen_args), max_freq=max_freq,
+               seconds=dict(fit=fit_s, score=time.time() - t1), traces=res)
+    done.write_text(json.dumps(doc))
+    return doc
+
+
+def score_traces(k, tests, model_path, seen_syscalls, seen_args, max_freq, processes):
+    from multiprocessing import get_context
+    t1, res = time.time(), {}
     with get_context('spawn').Pool(processes, initializer=_init, initargs=(model_path, seen_syscalls, seen_args, max_freq)) as pool:
-        res = {}
         for i, (path, loss, info) in enumerate(pool.imap_unordered(_score, [str(p) for p in tests], chunksize=4)):
             res[path] = dict(loss=loss, **info)
             if (i + 1) % 100 == 0:
                 print(f'fold {k}: scored {i + 1}/{len(tests)} traces, {time.time() - t1:.0f} s', flush=True)
-    doc = dict(fold=k, train=train, thresholds=[float(x) for x in thresh_list], seen_syscalls=sorted(seen_syscalls),
-               seen_args_count=len(seen_args), max_freq=max_freq, seconds=dict(fit=fit_s, score=time.time() - t1), traces=res)
-    done.write_text(json.dumps(doc))
+    return res
+
+
+def extend_fold(doc, fold_dir, normal_q, attacks, processes):
+    """A finished fold meets new attack scenarios: score only the traces it has not scored, with the model that fold
+    saved, so every scenario of a fold is judged by one trained model as in the paper. The seen-argument set is not in
+    older scores.json files; it is rebuilt with the repository's own SeenArgs over the fold's training scaps (a set, so
+    the same set) and checked against the stored count."""
+    k = doc['fold']
+    tests = [p for q in range(4) if q != k for p in normal_q[q]] + [p for v in attacks.values() for p in v]
+    missing = [p for p in tests if str(p) not in doc['traces']]
+    if not missing:
+        return doc
+    if 'seen_args' not in doc:
+        from chids.helpers.sysdig import Sysdig
+        from chids.utils.seen_args import SeenArgs
+        from multiprocessing import Pool
+        dfs = Pool().map(Sysdig().process_scap, doc['train'])
+        seen_args = SeenArgs(dfs).seen_args()
+        assert len(seen_args) == doc['seen_args_count'], (len(seen_args), doc['seen_args_count'])
+        doc['seen_args'] = sorted(seen_args, key=str)
+    print(json.dumps(dict(fold=k, extend=len(missing), seen_args=len(doc['seen_args']))), flush=True)
+    t1 = time.time()
+    doc['traces'].update(score_traces(k, missing, str(fold_dir / 'model.h5'), doc['seen_syscalls'], doc['seen_args'],
+                                      doc['max_freq'], processes))
+    doc['seconds'][f'extend_{len(doc["traces"])}'] = time.time() - t1
+    (fold_dir / 'scores.json').write_text(json.dumps(doc))
     return doc
 
 
