@@ -1,0 +1,33 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-12",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-11)",
+  "registered_at": "2026-12-12T00:33+07:00",
+  "registered_after": "every result named in amendments 10 and 11 and the mid-run pool of 12/12 00:26. Already seen and relevant here: (a) U-SCAD version 2 at the max rule detects 891/891 attack recordings with 1/1,410 false alarms (recording AUC 1.0); version 3 ft50 teacher has recording AUC 0.99; every U-SCAD configuration detects 0 at POT q 1e-4, level 0.98; (b) DeSFAM DongTing: the label-tuned reference of amendment 9 (largest window score per sequence, threshold chosen on DTDS-validation by attack F1) gave test F1 0.918-0.922 with accuracy 0.87-0.88 and AUC 0.78-0.82. Reading D1 below contains that already-seen point, so D1 is not blind",
+  "registered_before": "any score of the readings below; the U-SCAD ft100 teacher configurations of amendment 11 not yet fitted; no new DeSFAM run",
+  "owner_decision": "12/12, after amendment 11: 'Làm mọi cách để tái lập Uscad và Desfam gần giống và sát nhất với kết quả public trong paper'",
+  "status": "fidelity readings: parameters that the papers do not give are chosen with labels, always on data held out from the data the result is reported on. They answer 'how close can a faithful re-implementation get to the published number when its open parameters are set well'. The primary gate verdicts of amendments 5, 6, 8, 9 and the secondary readings of amendment 10 stay reported unchanged. Each reading gets its own verdict named with it; no 'best of' verdict across readings. Every grid point of every reading is reported",
+  "uscad": {
+    "open_parameters": "the POT level and q (paper section 3.4.3 cites POT/SPOT but gives neither; amendments 5-10 used SPOT's defaults 0.98 and 1e-4)",
+    "grid": "fixed POT on the validation window scores: level in {0.90, 0.95, 0.98, 0.99} x q in {1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4}. SPOT (amendment 10 stream rule): level in {0.98, 0.99} x the same q (lower levels make every tenth test window a peak and a refit; not run)",
+    "selection": "4-fold cross-validation, as the CHIDS paper whose Table 4 numbers form Table 8's HIDS column. Folds: within each of the 9 CB-DS attack scenarios the attack recordings, and separately the test normal recordings, are ordered by name, shuffled with seed 1212 and dealt round-robin into 4 folds. For each held-out fold the grid point with the best reading metric on the other 3 folds is chosen (ties: larger level, then smaller q, i.e. closest to the amendment-8 default) and scored on the held-out fold; the reported number is the mean over the 4 held-out folds of the reading metric, with the chosen points listed",
+    "readings": {
+      "U1_recording": "metric = amendment 10 recording reading (per-scenario recording F1, mean over the 9 scenarios; an attack recording counts when any window anywhere is flagged; FP = flagged normal recordings of the fold)",
+      "U2_window_time": "metric = per-scenario window F1, mean over scenarios, registered time label",
+      "U3_window_process": "metric = the same with the process label of amendment 6"
+    },
+    "configurations": "every configuration whose window scores are saved: (i) amendment 11's ft100 decode teacher, stride 128 and 32; (ii) a re-run of the ft50 fit (train_all, as amendment 8) scored decode teacher at stride 128 and 32 with saved scores, output in a separate directory (this is also amendment 10's optional re-run); (iii) the version-2 training rule on the GPU: train_all off (reservoir of 3,000 windows), fasttext_dim 50, decode teacher, stride 128 and 32, saved scores, separate directory. (iii) is not the paper's training rule (the paper trains on all sequences); it is run because version 2 separated attack recordings best, and every result of (iii) names this. Decode free is not scored (amendment 11)",
+    "verdict": "per configuration and reading: held-out mean within 0.03 of 0.991",
+    "lidds": "if any configuration meets a reading's band, the configuration with the highest held-out mean under that reading goes on to LID-DS with the POT point chosen on all 4 folds, and every LID-DS result names the reading and that the primary gate failed. If none meets a band, amendment 8's rule stands"
+  },
+  "desfam": {
+    "open_parameters": "how window scores become a sequence decision (Algorithm 2 flags windows and does not say how a sequence is labelled) and the sequence threshold (the paper used labelled malicious data for class balancing and chose alpha by validation F1, Figure 6)",
+    "aggregations": "A = alpha A_VAE + (1 - alpha) A_iForest per window as amendment 8; sequence score = (a) largest A (as amendments 8-10), (b) mean A, (c) 95th percentile of A, (d) share of windows with A above T0, (e) share of windows flagged by the EMA rule from T0; T0 = 99.5th percentile of A on benign validation windows (amendment 9's validation source)",
+    "readings": {
+      "D1_validation_threshold": "for every aggregation and every alpha in amendment 8's grid, the sequence threshold with the best attack F1 on DTDS-validation; the aggregation and alpha with the best validation F1 are chosen (ties: aggregation order (a)-(e), then alpha nearest 0.7). Test P, R, F1, accuracy, AUC, AP reported",
+      "D2_paper_share": "the same, but threshold, alpha and aggregation chosen by validation F1 re-weighted to an attack share of 0.254 (amendment 10's formula), and the test result reported at that share"
+    },
+    "verdict": "test attack F1 within 0.03 of 0.92, each reading separately; accuracy 0.96, AUC 0.94, AP 0.87, precision 0.94 and recall 0.90 reported against the paper",
+    "data": "one run of scripts/analysis/desfam_dongting.py with the amendment-8 settings and seed; the amendment-9 and amendment-10 numbers must come out unchanged"
+  },
+  "unchanged": "everything else of amendments 1-11: data, splits, labels, model settings, seeds, primary and secondary readings"
+}
