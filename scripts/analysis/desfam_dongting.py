@@ -8,8 +8,9 @@ Baseline.xlsx as CSV). Both zips hold zips of '|'-separated syscall logs named s
 cut to its first 4,495 syscalls. The model learns the benign DTDS-train sequences, stops early on the benign
 DTDS-validation windows, chooses alpha by attack-class F1 on DTDS-validation with T0 = 99.5th percentile of the benign
 validation windows, and is scored once on DTDS-test: a sequence is an attack when a window's A is above T0; its score is
-the largest A (AUC, AP). The EMA threshold of the paper (Equation 3) is reported alongside. Gate: test attack F1 within
-0.03 of 0.92 (paper Table 11).
+the largest A (AUC, AP). Amendment 9 adds T0 from the benign training windows and the EMA rule of Algorithm 2 (four
+configurations, the one with the best validation F1 is chosen) and a label-tuned threshold reported only. Gate: test
+attack F1 of the chosen configuration within 0.03 of 0.92 (paper Table 11).
 """
 # Chạy DeSFAM trên DongTing theo amendment 8: học chuỗi bình thường, chọn alpha trên validation, chấm test một lần.
 import argparse
@@ -32,6 +33,7 @@ from compare_detectors import overrides  # noqa: E402
 
 CUT = 4495
 ALPHAS = (0.0, 0.25, 0.5, 0.7, 0.85, 1.0)
+CONFIGS = ('validation+fixed', 'validation+ema', 'training+fixed', 'training+ema')   # amendment 9, in tie order
 GATE = dict(f1=0.92, auc=0.94, ap=0.87, accuracy=0.96, tolerance=0.03)
 
 
@@ -133,9 +135,13 @@ def metrics(y, score, pred):
                 tp=tp, fp=fp, fn=fn, tn=int((~y & ~pred).sum()))
 
 
+def sequence_scores(comps, alpha):
+    return np.asarray([(alpha * v + (1 - alpha) * f).max() if len(v) else 0.0 for v, f in comps])
+
+
 def evaluate(det, comps, y, alpha, t0):
     A = [alpha * v + (1 - alpha) * f for v, f in comps]
-    score = np.asarray([a.max() if len(a) else 0.0 for a in A])
+    score = sequence_scores(comps, alpha)
     fixed = metrics(y, score, score > t0)
     ema = metrics(y, score, [det.ema_flags(a, t0).any() for a in A])
     return fixed, ema
@@ -169,26 +175,52 @@ def main():
         comps, scored, windows = components(det, [n for _, _, n in part[cls]])
         res[cls] = dict(comps=comps, y=[att for _, att, _ in part[cls]], scored=scored, windows=windows)
     score_s = time.time() - t2
+    train_comps = components(det, [n for n, _ in train])[0]
     vb = [c for c, y in zip(res['DTDS-validation']['comps'], res['DTDS-validation']['y']) if not y]
-    grid = {}
+    source = dict(validation=vb, training=train_comps)
+
+    def combined(comps, alpha):
+        return np.concatenate([alpha * v + (1 - alpha) * f for v, f in comps])
+
+    configs = {}
+    for name in CONFIGS:                                      # amendment 9: T0 source x fixed / EMA
+        src, rule = name.split('+')
+        grid = {}
+        for alpha in ALPHAS:
+            thr = float(np.percentile(combined(source[src], alpha), det.s.pct))
+            g = dict(t0=thr)
+            for cls in ('DTDS-validation', 'DTDS-test'):
+                fixed, ema = evaluate(det, res[cls]['comps'], res[cls]['y'], alpha, thr)
+                g[cls] = fixed if rule == 'fixed' else ema
+            grid[str(alpha)] = g
+        alpha = max(ALPHAS, key=lambda x: (round(grid[str(x)]['DTDS-validation']['f1'], 6), -abs(x - 0.7)))
+        configs[name] = dict(alpha=alpha, t0=grid[str(alpha)]['t0'], validation=grid[str(alpha)]['DTDS-validation'],
+                             test=grid[str(alpha)]['DTDS-test'], alpha_grid=grid)
+    chosen = max(CONFIGS, key=lambda c: (round(configs[c]['validation']['f1'], 6), -CONFIGS.index(c)))
+    t = configs[chosen]['test']
+    reference = {}                                            # reported only: threshold tuned with labels
     for alpha in ALPHAS:
-        benign_windows = np.concatenate([alpha * v + (1 - alpha) * f for v, f in vb])
-        thr = float(np.percentile(benign_windows, det.s.pct))
-        val, val_ema = evaluate(det, res['DTDS-validation']['comps'], res['DTDS-validation']['y'], alpha, thr)
-        test, test_ema = evaluate(det, res['DTDS-test']['comps'], res['DTDS-test']['y'], alpha, thr)
-        grid[str(alpha)] = dict(t0=thr, validation=val, validation_ema=val_ema, test=test, test_ema=test_ema)
-    # choice on validation F1; ties go to the alpha nearest the paper's 0.7
-    chosen = max(ALPHAS, key=lambda x: (round(grid[str(x)]['validation']['f1'], 6), -abs(x - 0.7)))
-    t = grid[str(chosen)]['test']
-    doc = dict(protocol='baseline-comparison-v1 amendment 8', dataset='DongTing (Zenodo 6627050)', cut=CUT,
+        sv = sequence_scores(res['DTDS-validation']['comps'], alpha)
+        st = sequence_scores(res['DTDS-test']['comps'], alpha)
+        yv = np.asarray(res['DTDS-validation']['y'], bool)
+        cand = np.unique(sv)
+        best = max(cand, key=lambda c: metrics(yv, sv, sv >= c)['f1'])
+        reference[str(alpha)] = dict(threshold=float(best), validation=metrics(yv, sv, sv >= best),
+                                     test=metrics(res['DTDS-test']['y'], st, st >= best))
+    all_attack = {c: dict(f1=2 * np.mean(r['y']) / (1 + np.mean(r['y'])), accuracy=float(np.mean(r['y'])))
+                  for c, r in res.items()}
+    doc = dict(protocol='baseline-comparison-v1 amendments 8 and 9', dataset='DongTing (Zenodo 6627050)', cut=CUT,
                sequences={c: dict(total=len(v), attack=sum(x[1] for x in v)) for c, v in part.items()},
                data_stats=stats, settings=vars(det.s), model_stats=det.stats, history=getattr(det, 'history', None),
                seconds=dict(load=round(t1 - t0), fit=round(fit_s), score=round(score_s)),
                windows={c: dict(windows=r['windows'], scored=r['scored']) for c, r in res.items()},
-               alpha_grid=grid, alpha=chosen, test=t, test_ema=grid[str(chosen)]['test_ema'],
+               configurations=configs, chosen=chosen, alpha=configs[chosen]['alpha'], test=t,
+               label_tuned_reference=reference, all_attack=all_attack,
                gate=dict(GATE, passed=abs(t['f1'] - GATE['f1']) <= GATE['tolerance']))
     (out / 'dongting-summary.json').write_text(json.dumps(doc, indent=1, default=float))
-    print(json.dumps(dict(alpha=chosen, test=t, gate=doc['gate']['passed'])), flush=True)
+    print(json.dumps(dict(chosen=chosen, alpha=doc['alpha'], test=t, gate=doc['gate']['passed'],
+                          configs={c: dict(alpha=v['alpha'], val_f1=v['validation']['f1'], test_f1=v['test']['f1'])
+                                   for c, v in configs.items()})), flush=True)
 
 
 if __name__ == '__main__':

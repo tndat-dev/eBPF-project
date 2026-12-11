@@ -197,13 +197,56 @@ Các hàm chính của `detector.py`:
 - `own_threshold`: p99,5 trên cửa sổ validation (risk: 8; profile: 0,5);
 - `ema_flags`: ngưỡng EMA theo phương trình 3 của bài.
 
+### 4.5 Kiểm tra tái lập trên DongTing (11/12)
+
+Dữ liệu: ba file Zenodo khớp md5 công bố. Đọc được đủ 18.966 chuỗi, mọi file đều ghép được với một dòng của `Baseline.xlsx`.
+
+| Số liệu | Giá trị |
+|---|---|
+| Syscall normal, thô / sau cắt 4.495 | 109.954.521 / 2.254.681 |
+| Syscall tấn công, thô / sau cắt 4.495 | 12,38 tỉ / 19.286.909 |
+| Cửa sổ huấn luyện (benign train) | 608.162 |
+| Chuỗi cửa sổ được bỏ qua chấm (≥ 5 lần) | 7.726 |
+| Mẫu PrefixSpan | 6.357 |
+| Thời gian (CPU 4 luồng): đọc / học / chấm | 4 / 3 / 5 phút |
+
+Con số "hơn 2,6 triệu syscall" của bài không khớp với cách đếm nào ở trên.
+
+**Lần 1, amendment 8** (T0 = p99,5 cửa sổ benign validation, ngưỡng cố định): α chọn trên validation là 0, tức chỉ dùng Isolation Forest. Test: F1 tấn công 0,514, precision 0,889, recall 0,361, AUC 0,820, AP 0,910, accuracy 0,517. **Chưa đạt.**
+
+Khi xem kết quả, thấy bài nêu hai nguồn T0 khác nhau:
+- mục VAE: "99,5 % lỗi benign **huấn luyện**";
+- Algorithm 2: "99,5 % lỗi benign **validation**".
+
+Algorithm 2 còn dùng ngưỡng **EMA** (phương trình 3) làm luật lúc chạy. Amendment 9 (đăng ký 20:27, sau khi đã thấy kết quả lần 1) thử đủ 4 tổ hợp. Cấu hình được chọn theo F1 validation, test của cả 4 đều báo:
+
+| Cấu hình | α | F1 validation | F1 test | Precision | Recall | Accuracy |
+|---|---|---|---|---|---|---|
+| validation + cố định (amendment 8) | 0 | 0,543 | 0,514 | 0,889 | 0,361 | 0,517 |
+| **validation + EMA (được chọn)** | 0 | **0,834** | **0,796** | 0,786 | 0,806 | 0,708 |
+| train + cố định | 0 | 0,526 | 0,503 | 0,940 | 0,344 | 0,521 |
+| train + EMA | 0 | 0,834 | 0,790 | 0,784 | 0,795 | 0,701 |
+
+AUC 0,820 và AP 0,910 giống nhau ở mọi cấu hình, vì chúng chỉ phụ thuộc điểm của chuỗi, không phụ thuộc ngưỡng. Lần chạy thứ hai cho lại đúng F1 0,514 ở cấu hình amendment 8, tức kết quả tất định.
+
+**Kết luận: kiểm tra tái lập DeSFAM chưa đạt** (F1 0,796 so với mục tiêu 0,92 ± 0,03).
+
+Hai số tham chiếu, chỉ để đọc kết quả, không tính vào cổng:
+- **Đoán mọi chuỗi là tấn công:** F1 0,828, accuracy 0,707 (70,7 % chuỗi test là tấn công). F1 lớp tấn công trên DongTing vì vậy dễ đạt cao; accuracy và AUC phân biệt tốt hơn.
+- **Ngưỡng chỉnh bằng nhãn** (chọn trên validation để F1 lớn nhất): F1 test 0,916–0,922 tuỳ α, accuracy 0,87–0,88. Thứ tự điểm của bản cài lại đủ để đạt F1 0,92 nếu ngưỡng được đặt bằng nhãn tấn công. Dù vậy accuracy (0,88 so với 0,96) và AUC (0,82 so với 0,94) vẫn thấp hơn bài.
+
+Khả năng cao phần chênh nằm ở chỗ bài huấn luyện trên tập "cân bằng" có chuỗi tấn công sinh thêm, mà bài không mô tả cách làm. Chỗ này không tái lập được nếu không có code hoặc trả lời của tác giả.
+
 ## 5. Trạng thái
 
 | Việc | Trạng thái |
 |---|---|
-| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Xong 4/15 kịch bản mỗi cách giải mã, phần còn lại đang chạy |
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | 6/15 kịch bản với teacher, 5/15 với free; phần còn lại đang chạy |
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
-| Dữ liệu trên host: CB-DS (có trường process), DongTing | Đang tải |
-| Sửa đổi protocol thứ 8 (DeSFAM, U-SCAD bản 3) | Chưa đăng ký |
-| U-SCAD bản 3, DeSFAM | Chưa bắt đầu |
+| Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), amendment 9 (cấu hình ngưỡng DeSFAM) | Đã đăng ký |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS (8 cấu hình) | Đang chạy trên GPU host |
+| DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt (F1 0,796) |
+| DeSFAM trên CB-DS | Đang chạy (CPU host) |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |

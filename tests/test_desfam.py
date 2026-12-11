@@ -96,3 +96,5 @@ def test_dongting_runner_end_to_end(tmp_path):
     doc = json.loads((out / 'dongting-summary.json').read_text())
     assert doc['sequences']['DTDS-test']['attack'] == 10 and doc['data_stats']['unmatched']['Attach']['n_files'] == 0
     assert doc['alpha'] in (0.0, 0.25, 0.5, 0.7, 0.85, 1.0) and doc['test']['recall'] > 0.5
+    assert set(doc['configurations']) == {'validation+fixed', 'validation+ema', 'training+fixed', 'training+ema'}
+    assert doc['chosen'] in doc['configurations'] and len(doc['label_tuned_reference']) == 6
