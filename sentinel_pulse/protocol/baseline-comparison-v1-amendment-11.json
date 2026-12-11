@@ -1,0 +1,16 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-11",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-10)",
+  "registered_at": "2026-12-12T00:28+07:00",
+  "registered_after": "a mid-run pool (12/12 00:26) of the U-SCAD version 3 gate configurations 1-3 (fasttext_dim 50: teacher stride 128, free stride 128, teacher stride 32): all three detect 0 of 891 attack recordings at the own (POT) threshold, gate F1 0 under both labels; at the max rule 320, 3 and 297 of 891; recording AUC 0.99 (teacher) and 0.64 (free). The three DeSFAM arms on CB-DS were pooled and read at the same time. Configuration 4 (fasttext_dim 50, free, stride 32) was still scoring and had not been read",
+  "registered_before": "the fasttext_dim 100 fit and any of its scorings (configurations 5-8 of amendment 8)",
+  "owner_decision": "12/12 00:27: 'B' (score only decode teacher for the fasttext_dim 100 fit)",
+  "change": {
+    "fasttext_dim_100": "the fasttext_dim 100 fit is scored with decode teacher at stride 128 and stride 32 only. The two decode-free scorings of that fit (amendment 8 configurations 'ft100 free stride 128' and 'ft100 free stride 32') are not scored",
+    "why": "decode free failed in every run so far: version 2 free detected 0 of 891 attack recordings at every threshold rule; version 3 ft50 free stride 128 detected 3 of 891 at the max rule with 93 false-alarm recordings and recording AUC 0.64. The two free scorings would take about 3 hours of the owner's laptop, the only GPU available, for no expected information. The teacher scorings still give the SPOT reading of amendment 10, which needs saved window scores that only processes started after commit 71f5e14 write",
+    "fasttext_dim_50": "unchanged: all four configurations are scored, configuration 4 to completion as registered, and reported"
+  },
+  "choice": "amendment 8's rule applied to the six scored configurations. Every result that names the chosen configuration also states that two registered configurations (ft100 free, stride 128 and 32) were not scored and why",
+  "spot": "amendment 10's SPOT reading for both ft100 teacher configurations; for the ft50 configurations only if the optional re-run of amendment 10 is done",
+  "unchanged": "everything else of amendments 1-10: settings, seed, data, labels, gate metric and threshold rules, secondary readings"
+}
