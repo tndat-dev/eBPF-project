@@ -177,3 +177,46 @@ def test_window_counts_proc_spans():
     timed = np.array([[10.0, 5.], [10.5, 1.], [11.0, 5.]])                         # 0.5 s windows [end - 0.5, end)
     assert cd.window_counts_proc(timed, attack, {'own': 2.}, 0.5) == {'own': [1, 0, 2, 2]}
     assert cd.window_counts_proc(timed, None, {'own': 2.}, 0.5) == {'own': [0, 0, 3, 2]}
+
+
+def test_spot_matches_pot_at_start_and_adapts():
+    from baselines.pot import SPOT
+    rng = np.random.default_rng(0)
+    cal = rng.exponential(1.0, 5000)
+    sp = SPOT(cal, q=1e-3, level=0.98)
+    assert sp.initial() == pytest.approx(pot_threshold(cal, 1e-3, 0.98))
+    flags, zs = sp.stream(np.r_[rng.exponential(1.0, 300), [50.0]])
+    assert flags[-1] and zs[0] == pytest.approx(sp.initial())
+    flags2, _ = sp.stream(np.array([50.0]))                   # every stream restarts from the calibrated state
+    assert flags2[0] and sp.n == 5000
+
+
+def test_scenario_mean_recording_counts_alarms_anywhere():
+    import compare_detectors as cd
+    r = lambda before, ladder=(): dict(before=before, ladder=list(ladder))
+    doc = dict(scenario='CB-DS', thresholds=dict(own=1.0),
+               recordings={'A_1': r(2.0), 'A_2': r(0.5, [(9.0, 1.5)]), 'A_3': r(0.5), 'normal_1': r(1.2), 'normal_2': r(0.1),
+                           'normal_3': r(0.2), 'normal_4': r(0.3)})
+    rm = cd.scenario_mean_recording([doc], 'own')
+    a = rm['per_scenario']['A']                                # tp 2 (alarm before the exploit counts), fn 1, fp 1
+    assert (a['tp'], a['attack']) == (2, 3) and a['precision'] == pytest.approx(2 / 3) and a['recall'] == pytest.approx(2 / 3)
+    assert a['balanced_precision'] == pytest.approx((2 / 3) / (2 / 3 + 1 / 4)) and rm['false_alarm_recordings'] == 1
+
+
+def test_pool_reads_saved_scores_for_spot(tmp_path):
+    import argparse, json
+    import compare_detectors as cd
+    rng = np.random.default_rng(1)
+    val = [np.column_stack([np.arange(200.), rng.exponential(1., 200), np.arange(200.) - 1]) for _ in range(5)]
+    tests = {'A_1': np.column_stack([np.arange(100.), np.r_[rng.exponential(1., 90), [40.] * 10], np.arange(100.) - 1]),
+             'normal_1': np.column_stack([np.arange(100.), rng.exponential(1., 100), np.arange(100.) - 1])}
+    alarms = {'A_1': dict(split='test-normal_and_attack', subset='development', exploit=89.5),
+              'normal_1': dict(split='test-normal', subset='development', exploit=None)}
+    path = cd.shard_path(tmp_path, 'all', 'uscad', 'CB-DS')
+    cd.save_scores(path, val, tests)
+    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], 5.0, tests, alarms,
+              dict(settings=dict(q=1e-3, level=0.98)))
+    cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None))
+    s = json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']
+    assert s['spot']['detected'] == 1 and s['spot']['window_scenario_mean']['recall'] == pytest.approx(1.0)
+    assert s['own']['recording_scenario_mean']['recall'] == pytest.approx(1.0)

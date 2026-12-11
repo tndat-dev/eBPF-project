@@ -125,6 +125,72 @@ def scenario_mean_f1(ds, rule, key='windows'):
     return dict(precision=float(mean[0]), recall=float(mean[1]), f1=float(mean[2]), scenarios=len(per), per_scenario=per)
 
 
+def scenario_mean_recording(ds, rule):
+    """Amendment 10, CHIDS reading of Table 8: per CB-DS attack scenario, recording P, R, F1 (an attack recording counts
+    when any window anywhere is above the threshold; FP = test normal recordings with any window above it, shared by
+    every scenario) and the balanced precision TPR / (TPR + FPR); then the mean over scenarios."""
+    if not any(d['scenario'] == 'CB-DS' for d in ds):
+        return None
+    groups = {}
+    for d in ds:
+        thr = d['thresholds'][rule]
+        for n, r in d['recordings'].items():
+            hit = r['before'] > thr or any(s > thr for _, s in r['ladder'])
+            groups.setdefault(re.sub(r'_\d+$', '', n), []).append(hit)
+    normal = groups.pop('normal', [])
+    fp, nn = sum(normal), len(normal)
+    fpr = fp / nn if nn else 0.0
+    per = {}
+    for s, hits in sorted(groups.items()):
+        tp = sum(hits); fn = len(hits) - tp; tpr = tp / len(hits) if hits else 0.0
+        p = tp / (tp + fp) if tp + fp else 0.0
+        pb = tpr / (tpr + fpr) if tpr + fpr else 0.0
+        per[s] = dict(precision=p, recall=tpr, f1=2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0,
+                      balanced_precision=pb, balanced_f1=2 * pb * tpr / (pb + tpr) if pb + tpr else 0.0, tp=tp, attack=len(hits))
+    keys = ('precision', 'recall', 'f1', 'balanced_precision', 'balanced_f1')
+    mean = {k: float(np.mean([v[k] for v in per.values()])) for k in keys} if per else {}
+    return dict(mean, false_alarm_recordings=fp, normal_recordings=nn, scenarios=len(per), per_scenario=per)
+
+
+def spot_reading(a, arm, ds, labels):
+    """Amendment 10, SPOT reading: needs <shard>.scores.npz for every shard and U-SCAD's q and level. Returns the same
+    numbers as a threshold rule ('spot'): recordings, window counts under both labels and the scenario means."""
+    from baselines.pot import SPOT
+    out_docs = []
+    for d in ds:
+        sc = scores_path(shard_path(a.out, a.part, arm, d['scenario']))
+        st_ = d.get('settings') or {}
+        if not sc.exists() or 'q' not in st_:
+            return None
+        with np.load(sc) as z:
+            val = [z[k] for k in sorted(z.files) if k.startswith('validation/')]
+            tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
+        spot = SPOT(np.concatenate([v[:, 1] for v in val if len(v)] or [np.zeros(0)]), st_['q'], st_['level'])
+        recs = {}
+        for name, r in d['recordings'].items():
+            w = tests.get(name, np.zeros((0, 3)))
+            flags, _ = spot.stream(w[:, 1]) if len(w) else (np.zeros(0, bool), None)
+            ex = r['exploit']
+            att = w[:, 0] > ex if ex is not None else np.zeros(len(w), bool)
+            win = [int(att.sum()), int((flags & att).sum()), int((~att).sum()), int((flags & ~att).sum())]
+            rec = dict(split=r['split'], exploit=ex, detected=bool((flags & att).any()), alarmed_before=bool((flags & ~att).any()),
+                       windows={'spot': win})
+            if labels is not None and w.shape[1] > 2:
+                lab = labels.get(name) if ex is not None else None
+                pa = (np.searchsorted(lab, w[:, 0], 'right') > np.searchsorted(lab, w[:, 2], 'left')) if lab is not None else np.zeros(len(w), bool)
+                rec['windows_proc'] = {'spot': [int(pa.sum()), int((flags & pa).sum()), int((~pa).sum()), int((flags & ~pa).sum())]}
+            recs[name] = rec
+        out_docs.append(dict(scenario=d['scenario'], recordings=recs, initial=spot.initial()))
+    att = [r for d in out_docs for r in d['recordings'].values() if r['exploit'] is not None]
+    nor = [r for d in out_docs for r in d['recordings'].values() if r['exploit'] is None]
+    res = dict(initial_threshold=[d['initial'] for d in out_docs], detected=sum(r['detected'] for r in att), attack_recordings=len(att),
+               false_alarm_recordings=sum(r['alarmed_before'] for r in nor), normal_recordings=len(nor),
+               window_scenario_mean=scenario_mean_f1(out_docs, 'spot'))
+    if all('windows_proc' in r for d in out_docs for r in d['recordings'].values()):
+        res['proc_scenario_mean'] = scenario_mean_f1(out_docs, 'spot', 'windows_proc')
+    return res
+
+
 def load_labels(path):
     """CB-DS attack-process events (amendment 6): {attack recording: sorted event times s} (scripts/analysis/cbds_attack_events.py)."""
     if not path:
@@ -145,6 +211,21 @@ def window_counts_proc(a, attack_ts, thresholds, width):
         att = np.searchsorted(attack_ts, a[:, 0], 'left') > np.searchsorted(attack_ts, a[:, 0] - width, 'left')
     return {k: [int(att.sum()), int((a[att, 1] > t).sum()), int((~att).sum()), int((a[~att, 1] > t).sum())]
             for k, t in thresholds.items()}
+
+
+def scores_path(shard):
+    return shard.with_name(shard.stem + '.scores.npz')
+
+
+def save_scores(shard, validation, tests):
+    """Every window row of the validation recordings (in reading order) and of each test recording (amendment 10:
+    SPOT needs the whole stream). Written before the shard, so a shard always has its scores when they were saved."""
+    shard.parent.mkdir(parents=True, exist_ok=True)
+    arrays = {f'validation/{i:05d}': np.asarray(v, np.float64) for i, v in enumerate(validation)}
+    arrays.update({f'test/{n}': np.asarray(v, np.float64) for n, v in tests.items()})
+    tmp = shard.with_name(shard.stem + '.scores.part.npz')
+    np.savez_compressed(tmp, **arrays)
+    tmp.rename(scores_path(shard))
 
 
 def shard_path(out, part, arm, scenario):
@@ -238,6 +319,7 @@ def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
     extra = dict(seconds=dict(fit=fit_s, score=score_s), stats=getattr(det, 'stats', {}), validation_counts=counts,
                  test_counts=test_counts, stopping=len(stop_names), history=getattr(det, 'history', None),
                  settings=vars(det.s))
+    save_scores(path, validation, tests)
     doc = finish(path, a.scenario, name, a.part, maxima, own, tests, alarms, extra, choice_of(a.choices, name),
                  load_labels(a.labels), getattr(det.s, 'window_s', None))
     print(json.dumps(dict(scenario=a.scenario, arm=name, fit_s=round(fit_s), score_s=round(score_s), tests=len(tests),
@@ -330,6 +412,8 @@ def pool(a):
             res[rule] = {k: m[k] for k in (*keep, 'detected_within_3s', 'window_f1', 'window_fpr')}
             if (sm := scenario_mean_f1(ds, rule)) is not None:
                 res[rule]['window_scenario_mean'] = sm
+            if (rm := scenario_mean_recording(ds, rule)) is not None:          # amendment 10
+                res[rule]['recording_scenario_mean'] = rm
             if ds and all('windows_proc' in r for d in ds for r in d['recordings'].values()):     # amendment 6
                 wp = np.sum([r['windows_proc'][rule] for d in ds for r in d['recordings'].values()], 0)
                 tp, fp, fn = wp[1], wp[3], wp[0] - wp[1]
@@ -349,6 +433,8 @@ def pool(a):
                      att=[(r['ladder'][-1][1] if r['ladder'] else -math.inf) for r in d['recordings'].values() if r['exploit'] is not None])
                 for d in ds]
         pos = [x for r in runs for x in r['att']]; neg = [x for r in runs for x in r['nor']]
+        if (sp := spot_reading(a, arm, ds, load_labels(getattr(a, 'labels', None)))) is not None:   # amendment 10
+            res['spot'] = sp
         res['auc_recording'] = auc(np.nan_to_num(pos, neginf=-1e30), np.nan_to_num(neg, neginf=-1e30))
         res['choice'] = choice_of(a.choices, arm) if a.choices else lb.choose(runs, lp.T3_DEVELOPMENT['false_alarm_recordings'])
         res['budget'] = lb.at_budgets(runs, sorted({*lb.BUDGETS, 5, 15}))

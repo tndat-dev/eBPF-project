@@ -33,6 +33,7 @@ from compare_detectors import overrides  # noqa: E402
 
 CUT = 4495
 ALPHAS = (0.0, 0.25, 0.5, 0.7, 0.85, 1.0)
+SHARES = (0.254, 0.5)                    # amendment 10: attack share implied by the paper, and balanced
 CONFIGS = ('validation+fixed', 'validation+ema', 'training+fixed', 'training+ema')   # amendment 9, in tie order
 GATE = dict(f1=0.92, auc=0.94, ap=0.87, accuracy=0.96, tolerance=0.03)
 
@@ -139,12 +140,33 @@ def sequence_scores(comps, alpha):
     return np.asarray([(alpha * v + (1 - alpha) * f).max() if len(v) else 0.0 for v, f in comps])
 
 
-def evaluate(det, comps, y, alpha, t0):
+def evaluate(det, comps, y, alpha, t0, windows=False):
+    """Sequence metrics of the fixed and EMA rules; with windows=True also window metrics (amendment 10: every window
+    carries its sequence's label)."""
     A = [alpha * v + (1 - alpha) * f for v, f in comps]
     score = sequence_scores(comps, alpha)
+    ema_w = [det.ema_flags(a, t0) for a in A]
     fixed = metrics(y, score, score > t0)
-    ema = metrics(y, score, [det.ema_flags(a, t0).any() for a in A])
-    return fixed, ema
+    ema = metrics(y, score, [e.any() for e in ema_w])
+    if not windows:
+        return fixed, ema
+    yw = np.concatenate([np.full(len(a), bool(t)) for a, t in zip(A, y)])
+    sw = np.concatenate(A)
+    return fixed, ema, metrics(yw, sw, sw > t0), metrics(yw, sw, np.concatenate(ema_w))
+
+
+def reweighted(m, p):
+    """Amendment 10: sequence TPR and FPR re-weighted to an attack share p."""
+    tpr = m['recall']
+    fpr = m['fp'] / (m['fp'] + m['tn']) if m['fp'] + m['tn'] else 0.0
+    prec = tpr * p / (tpr * p + fpr * (1 - p)) if tpr * p + fpr * (1 - p) else 0.0
+    return dict(p=p, precision=prec, recall=tpr, fpr=fpr, f1=2 * prec * tpr / (prec + tpr) if prec + tpr else 0.0,
+                accuracy=p * tpr + (1 - p) * (1 - fpr), auc=m['auc'], ap_at_this_share='not re-weighted')
+
+
+def pick(grid, key):
+    """alpha with the best validation F1 under `key`; ties to the alpha nearest 0.7."""
+    return max(ALPHAS, key=lambda x: (round(grid[str(x)]['DTDS-validation'][key]['f1'], 6), -abs(x - 0.7)))
 
 
 def main():
@@ -182,7 +204,7 @@ def main():
     def combined(comps, alpha):
         return np.concatenate([alpha * v + (1 - alpha) * f for v, f in comps])
 
-    configs = {}
+    configs, readings = {}, {c: {} for c in CONFIGS}
     for name in CONFIGS:                                      # amendment 9: T0 source x fixed / EMA
         src, rule = name.split('+')
         grid = {}
@@ -190,14 +212,29 @@ def main():
             thr = float(np.percentile(combined(source[src], alpha), det.s.pct))
             g = dict(t0=thr)
             for cls in ('DTDS-validation', 'DTDS-test'):
-                fixed, ema = evaluate(det, res[cls]['comps'], res[cls]['y'], alpha, thr)
+                fixed, ema, fixed_w, ema_w = evaluate(det, res[cls]['comps'], res[cls]['y'], alpha, thr, windows=True)
                 g[cls] = fixed if rule == 'fixed' else ema
+                readings[name].setdefault(str(alpha), dict(t0=thr))[cls] = {
+                    'window': fixed_w if rule == 'fixed' else ema_w,
+                    **{f'p{q}': reweighted(g[cls], q) for q in SHARES}}
             grid[str(alpha)] = g
         alpha = max(ALPHAS, key=lambda x: (round(grid[str(x)]['DTDS-validation']['f1'], 6), -abs(x - 0.7)))
         configs[name] = dict(alpha=alpha, t0=grid[str(alpha)]['t0'], validation=grid[str(alpha)]['DTDS-validation'],
                              test=grid[str(alpha)]['DTDS-test'], alpha_grid=grid)
     chosen = max(CONFIGS, key=lambda c: (round(configs[c]['validation']['f1'], 6), -CONFIGS.index(c)))
     t = configs[chosen]['test']
+    a10 = {}                                                  # amendment 10: window and re-weighted readings
+    for key in ('window', f'p{SHARES[0]}'):
+        per = {}
+        for name in CONFIGS:
+            al = pick(readings[name], key)
+            per[name] = dict(alpha=al, t0=readings[name][str(al)]['t0'],
+                             validation=readings[name][str(al)]['DTDS-validation'][key],
+                             test=readings[name][str(al)]['DTDS-test'][key],
+                             test_other_shares={k: v for k, v in readings[name][str(al)]['DTDS-test'].items() if k.startswith('p')})
+        ch = max(CONFIGS, key=lambda c: (round(per[c]['validation']['f1'], 6), -CONFIGS.index(c)))
+        a10[key] = dict(configurations=per, chosen=ch, test=per[ch]['test'],
+                        gate=dict(GATE, passed=abs(per[ch]['test']['f1'] - GATE['f1']) <= GATE['tolerance']))
     reference = {}                                            # reported only: threshold tuned with labels
     for alpha in ALPHAS:
         sv = sequence_scores(res['DTDS-validation']['comps'], alpha)
@@ -209,15 +246,16 @@ def main():
                                      test=metrics(res['DTDS-test']['y'], st, st >= best))
     all_attack = {c: dict(f1=2 * np.mean(r['y']) / (1 + np.mean(r['y'])), accuracy=float(np.mean(r['y'])))
                   for c, r in res.items()}
-    doc = dict(protocol='baseline-comparison-v1 amendments 8 and 9', dataset='DongTing (Zenodo 6627050)', cut=CUT,
+    doc = dict(protocol='baseline-comparison-v1 amendments 8, 9 and 10', dataset='DongTing (Zenodo 6627050)', cut=CUT,
                sequences={c: dict(total=len(v), attack=sum(x[1] for x in v)) for c, v in part.items()},
                data_stats=stats, settings=vars(det.s), model_stats=det.stats, history=getattr(det, 'history', None),
                seconds=dict(load=round(t1 - t0), fit=round(fit_s), score=round(score_s)),
                windows={c: dict(windows=r['windows'], scored=r['scored']) for c, r in res.items()},
                configurations=configs, chosen=chosen, alpha=configs[chosen]['alpha'], test=t,
-               label_tuned_reference=reference, all_attack=all_attack,
+               label_tuned_reference=reference, all_attack=all_attack, amendment_10=a10,
                gate=dict(GATE, passed=abs(t['f1'] - GATE['f1']) <= GATE['tolerance']))
     (out / 'dongting-summary.json').write_text(json.dumps(doc, indent=1, default=float))
+    print(json.dumps({k: dict(chosen=v['chosen'], f1=v['test']['f1'], gate=v['gate']['passed']) for k, v in a10.items()}), flush=True)
     print(json.dumps(dict(chosen=chosen, alpha=doc['alpha'], test=t, gate=doc['gate']['passed'],
                           configs={c: dict(alpha=v['alpha'], val_f1=v['validation']['f1'], test_f1=v['test']['f1'])
                                    for c, v in configs.items()})), flush=True)

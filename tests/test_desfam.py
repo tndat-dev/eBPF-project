@@ -98,3 +98,6 @@ def test_dongting_runner_end_to_end(tmp_path):
     assert doc['alpha'] in (0.0, 0.25, 0.5, 0.7, 0.85, 1.0) and doc['test']['recall'] > 0.5
     assert set(doc['configurations']) == {'validation+fixed', 'validation+ema', 'training+fixed', 'training+ema'}
     assert doc['chosen'] in doc['configurations'] and len(doc['label_tuned_reference']) == 6
+    a10 = doc['amendment_10']
+    assert set(a10) == {'window', 'p0.254'} and a10['p0.254']['test']['p'] == 0.254
+    assert 0 <= a10['window']['test']['f1'] <= 1 and 'p0.5' in a10['p0.254']['configurations']['validation+ema']['test_other_shares']

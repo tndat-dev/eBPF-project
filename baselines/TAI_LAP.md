@@ -259,6 +259,35 @@ Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCA
 
 **Còn khác bài, chưa làm** (đã ghi ở amendment 8/9): cửa sổ 5/10/15 song song, sinh thêm chuỗi tấn công, thuật toán template của U-SCAD, điều kiện (2)(3) khi nhận luật.
 
+### 4.7 Kết quả amendment 10 (cách đọc phụ, 11/12)
+
+[Amendment 10](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-10.json) được đăng ký lúc 22:15, sau khi đã thấy các kết quả ở 4.5 và 4.6. Mỗi cách đọc có kết luận riêng. Kết luận chính của amendment 5, 6, 8, 9 giữ nguyên.
+
+**U-SCAD, chấm theo bản ghi như CHIDS** (F1 trung bình 9 kịch bản; báo nhầm trên 1.410 bản ghi normal):
+
+| Bản | POT | Ngưỡng max |
+|---|---|---|
+| Bản 2, teacher (CPU) | 0 (bắt 0/891) | **0,995** (bắt 891/891, báo nhầm 1) |
+| Bản 2, free | 0 | 0 (báo nhầm 8) |
+| Bản 3, ft50 teacher, bước 128 | 0 | 0,371 (báo nhầm 4) |
+| Bản 3, ft50 free, bước 128 | 0 | 0,003 (báo nhầm 93) |
+| t3 (Pulse), để đối chiếu | 0,985 ở ngưỡng riêng (báo nhầm 3) | 1,000 |
+
+Ở ngưỡng POT của U-SCAD vẫn **chưa đạt**. Bản 2 ở ngưỡng max cho số theo bản ghi ngang bài (0,995 so với 0,991). Nhưng ngưỡng max là điểm lớn nhất của validation chứ không phải luật của U-SCAD, nên không tính đạt. Điều này cho thấy mô hình bản 2 phân biệt được bản ghi; chỗ hỏng là ngưỡng POT. Kết quả: `/home/tndat/Data/compare-gpu/a10-recording/all-summary.json` (host).
+
+**U-SCAD, SPOT theo dòng test:** sẽ có cho các cấu hình fastText 100 của gate. Từ 22:30, mỗi shard ghi kèm file `.scores.npz` chứa điểm từng cửa sổ.
+
+**DeSFAM trên DongTing** (cùng fit; các số của amendment 9 ra y hệt):
+
+| Cách đọc | Cấu hình được chọn | F1 test | Khác | Kết luận |
+|---|---|---|---|---|
+| Theo cửa sổ (nhãn của chuỗi) | validation + EMA, α 0 | 0,958 | P 0,967, R 0,949, accuracy 0,924, AUC 0,804, AP 0,966 | Chưa đạt: cao hơn 0,92 quá 0,03 |
+| Đổi trọng số về 25,4 % tấn công | train + EMA, α 0 | 0,475 | báo nhầm 53 % chuỗi benign; accuracy 0,55 | Chưa đạt |
+
+F1 theo cửa sổ cao chỉ vì 91,7 % cửa sổ test thuộc chuỗi tấn công (chuỗi tấn công dài hơn nhiều). Đoán "tất cả là tấn công" đã được F1 0,957 và accuracy 0,917. Bản cài lại báo nhầm 36 % cửa sổ benign. Cách đọc này vì vậy không phải bằng chứng phân biệt.
+
+Kết luận chung cho DeSFAM: dưới mọi cách đọc đã đăng ký, bản cài lại chưa tái lập được bảng 11. Chỗ lệch chính là tỉ lệ báo nhầm trên chuỗi benign: bài khoảng 2 %, bản cài lại 11–53 % tuỳ luật ngưỡng.
+
 ## 5. Trạng thái
 
 | Việc | Trạng thái |
@@ -267,8 +296,8 @@ Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCA
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), amendment 9 (cấu hình ngưỡng DeSFAM) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS (8 cấu hình) | Đang chạy trên GPU host |
-| DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt (F1 0,796) |
+| DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10) |
 | DeSFAM trên CB-DS | Đang chạy (CPU host) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |
