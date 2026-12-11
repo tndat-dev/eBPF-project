@@ -392,6 +392,10 @@ def run(a):
         print('have every variant of', label(a.arm, a.set)); return
     alarms = scoring.load(a.alarms)['scenarios'][a.scenario]['alarms']
     wanted = scoring.part_filter(a.scenario, alarms, a.part)
+    if getattr(a, 'subset', None):                                # amendment 13: short screening run
+        keep = screening_subset(alarms, a.subset.split(','), a.normal_sample)
+        full = wanted
+        wanted = lambda n, r: n in keep and full(n, r)
     archive = Path(a.archives) / f'{a.scenario}.zip'
     stop_names = set()
     det = make(a.arm, a.threads, a.set)
@@ -415,6 +419,21 @@ def run(a):
         for k, val in overrides(v).items():
             setattr(det.s, k, val)
         score_variant(a, det, label(a.arm, (a.set or []) + v), alarms, wanted, archive, fit_s, stop_names)
+
+
+def screening_subset(alarms, scenarios, normal_sample, seed=CV_SEED):
+    """Amendment 13: every test recording of the named CB-DS attack scenarios plus `normal_sample` test normal recordings
+    (names in order, shuffled with a generator seeded `seed`, the first ones kept)."""
+    groups = {}
+    for n in sorted(alarms):
+        groups.setdefault(re.sub(r'_\d+$', '', n), []).append(n)
+    missing = [x for x in scenarios if x not in groups]
+    if missing:
+        raise SystemExit(f'unknown scenarios {missing}')
+    keep = {n for x in scenarios for n in groups[x]}
+    normal = groups.get('normal', [])
+    keep |= {normal[i] for i in np.random.default_rng(seed).permutation(len(normal))[:normal_sample]}
+    return keep
 
 
 def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
@@ -605,7 +624,7 @@ def main():
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
-    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     a = ap.parse_args()
     if a.part == 'official' and a.cmd != 'pool' and not a.choices:

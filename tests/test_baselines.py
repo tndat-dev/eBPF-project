@@ -262,3 +262,13 @@ def test_pool_cv_reading_chooses_a_low_q_that_detects(tmp_path):
     assert cv['pot/U1_recording']['grid']['0.98|0.0001'] == pytest.approx(s['own']['recording_scenario_mean']['f1'])
     assert len(cv['pot/U1_recording']['folds']) == 4 and 'pot/U3_window_process' not in cv
     assert cv['detected_at_choice']['pot/U1_recording']['detected'] == 16
+
+
+def test_screening_subset_keeps_named_scenarios_and_a_fixed_normal_sample():
+    import compare_detectors as cd
+    alarms = {f'{s}_{i}': {} for s in ('CVE-A', 'CVE-B', 'M-C') for i in range(5)} | {f'normal_{i}': {} for i in range(20)}
+    keep = cd.screening_subset(alarms, ['CVE-A', 'M-C'], 6)
+    assert {n for n in keep if not n.startswith('normal')} == {f'{s}_{i}' for s in ('CVE-A', 'M-C') for i in range(5)}
+    assert sum(n.startswith('normal') for n in keep) == 6 and keep == cd.screening_subset(dict(reversed(alarms.items())), ['CVE-A', 'M-C'], 6)
+    with pytest.raises(SystemExit):
+        cd.screening_subset(alarms, ['CVE-X'], 6)

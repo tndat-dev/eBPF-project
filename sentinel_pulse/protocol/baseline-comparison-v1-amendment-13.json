@@ -1,0 +1,17 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-13",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-12)",
+  "registered_at": "2026-12-12T00:41+07:00",
+  "registered_after": "the results named in amendments 11 and 12; per-scenario CB-DS results of U-SCAD versions 2 and 3 were seen in earlier pools. No result of amendment 11's ft100 fit or of amendment 12 exists",
+  "registered_before": "the fasttext_dim 100 fit, the ft50 re-run of amendment 12 and any score of them",
+  "owner_decision": "12/12, after amendment 12: 'Kiểm tra tái lập chỉ cần chạy lượt ngắn khoảng 1-2 kịch bản/bản ghi, nếu khả quan, trung thực, sát kết quả được công bố thì mới chạy tiếp'",
+  "screening_run": {
+    "what": "U-SCAD configurations of amendments 11 and 12 (ft100 and ft50 re-run, train_all as the paper, decode teacher, stride 128 and 32, saved window scores) are first scored on a screening subset of the CB-DS test recordings. The fit, the validation recordings and the POT calibration stay complete (the paper trains on all sequences)",
+    "subset": "every test recording of the CB-DS attack scenarios CVE-2016-9962 and CVE-2019-5736 (the first two in name order, 99 each) and 300 of the 1,410 test normal recordings (names in order, permuted with numpy default_rng(1212), the first 300). compare_detectors.py run --subset CVE-2016-9962,CVE-2019-5736 --normal-sample 300",
+    "output": "/home/tndat/Data/compare-gpu/a13/ on the host, separate from every full-run directory",
+    "readings": "the primary gate reading (own POT threshold) and amendment 12's cross-validated readings U1-U3 (fixed POT and SPOT) on the subset; folds as amendment 12 within the subset",
+    "go_on": "a configuration is scored on all CB-DS test recordings only when, on the subset, the primary reading or one of amendment 12's held-out means is within 0.03 of 0.991. Otherwise it is not run in full and the screening result is reported as the result, naming the subset. The owner is told before a full run starts"
+  },
+  "desfam": "unchanged: the DongTing gate is one short run on the official split (about 20 minutes on CPU), already running under amendment 12",
+  "unchanged": "everything else of amendments 1-12"
+}
