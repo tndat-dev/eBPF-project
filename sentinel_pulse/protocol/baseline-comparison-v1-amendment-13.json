@@ -12,6 +12,7 @@
     "readings": "the primary gate reading (own POT threshold) and amendment 12's cross-validated readings U1-U3 (fixed POT and SPOT) on the subset; folds as amendment 12 within the subset",
     "go_on": "a configuration is scored on all CB-DS test recordings only when, on the subset, the primary reading or one of amendment 12's held-out means is within 0.03 of 0.991. Otherwise it is not run in full and the screening result is reported as the result, naming the subset. The owner is told before a full run starts"
   },
-  "desfam": "unchanged: the DongTing gate is one short run on the official split (about 20 minutes on CPU), already running under amendment 12",
-  "unchanged": "everything else of amendments 1-12"
+  "desfam": "the same rule applies to DeSFAM. Its DongTing gate is already a short run (official split, one fit, about 20 minutes on CPU) and runs once under amendment 12. Any further DeSFAM run on CB-DS or LID-DS 2021 is first scored on a screening subset (CB-DS: the subset above; LID-DS 2021: at most 2 scenarios, named in the amendment that starts it) and goes on in full only under the go_on rule with the DongTing gate band (0.92 +- 0.03) or after the owner agrees",
+  "unchanged": "everything else of amendments 1-12",
+  "revised_at": "2026-12-12T00:43+07:00, owner: 'Quy tắc trên áp dụng cho cả desfam và uscad'; no DeSFAM result of amendment 12 read yet"
 }
