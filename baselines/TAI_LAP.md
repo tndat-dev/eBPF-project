@@ -288,6 +288,45 @@ F1 theo cửa sổ cao chỉ vì 91,7 % cửa sổ test thuộc chuỗi tấn c�
 
 Kết luận chung cho DeSFAM: dưới mọi cách đọc đã đăng ký, bản cài lại chưa tái lập được bảng 11. Chỗ lệch chính là tỉ lệ báo nhầm trên chuỗi benign: bài khoảng 2 %, bản cài lại 11–53 % tuỳ luật ngưỡng.
 
+### 4.8 Amendment 11–13: rút gọn gate, chỉnh tham số bài không nêu, lượt chạy ngắn
+
+**Kiểm tra giữa chừng (12/12 00:26).** U-SCAD bản 3 fastText 50 xong 3/8 cấu hình. Cả ba bắt 0/891 bản ghi tấn công ở POT. Ở ngưỡng max bắt 320 (teacher, bước 128), 297 (teacher, bước 32) và 3 (free, bước 128; AUC 0,64). Bản 3 kém bản 2 ngay ở ngưỡng max: học trên toàn bộ 20.993 cửa sổ như bài làm điểm của cửa sổ tấn công thấp xuống. Kết quả: `/home/tndat/Data/compare-gpu/check-1212/all-summary.json` (host).
+
+**DeSFAM trên CB-DS** (bản chạy đủ, xong 11/12 23:22, trước quy tắc chạy ngắn):
+
+| Nhánh | Ngưỡng riêng: bắt / báo nhầm | Ở 3 báo nhầm | Window F1 nhãn tiến trình |
+|---|---|---|---|
+| SyscallAD | 891 / 1.391 | 557 | 0,43 |
+| Điểm rủi ro MITRE | 891 / 662 | 890 | 0,24 |
+| Danh sách syscall | 891 / 0 | 891 | 0,26 |
+| t3 (Pulse) | 891 / 3 | 891 | 0,87 |
+
+Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công của CB-DS đều chứa syscall chưa thấy khi học, nên chấm theo bản ghi trên CB-DS dễ. t3 hơn ở chỗ chỉ đúng tiến trình tấn công.
+
+**[Amendment 11](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-11.json)** (00:28): fit fastText 100 chỉ chấm decode teacher, bỏ hai cấu hình free vì free hỏng ở mọi lần chạy.
+
+**[Amendment 12](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-12.json)** (00:33, sửa 00:34 trước khi chấm, theo yêu cầu "trung thực với bài báo"): giữ mọi luật bài đã nêu, chỉ chọn tham số bài không nêu, luôn trên dữ liệu tách khỏi phần báo cáo.
+- U-SCAD: level và q của POT/SPOT, chọn bằng kiểm định chéo 4 phần như CHIDS; ba cách đọc: theo bản ghi, theo cửa sổ nhãn thời gian, nhãn tiến trình. Code: `cv_reading`, `cv_folds`, `cv_metric` trong `compare_detectors.py`, lệnh `pool --cv`.
+- DeSFAM: giữ ngưỡng p99.5 và EMA của Algorithm 2; chỉ chọn trên validation tỉ lệ cửa sổ bị cờ k để gọi cả chuỗi là tấn công (bài không nói). Code: `flag_shares`, `share_metrics`, `amendment_12` trong `desfam_dongting.py`.
+- Đã bỏ khỏi bản sửa: luật học 3.000 cửa sổ của bản 2 và ngưỡng DeSFAM chỉnh theo nhãn, vì cả hai không phải luật của bài.
+
+**[Amendment 13](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-13.json)** (00:41, sửa 00:43): kiểm tra tái lập chạy ngắn trước, cho cả U-SCAD và DeSFAM. U-SCAD chấm tập con gồm 2 kịch bản CVE-2016-9962 và CVE-2019-5736 (99 + 99 bản ghi) và 300/1.410 bản ghi normal (seed 1212); bước học và validation vẫn đầy đủ. Chỉ chạy đủ khi một cách đọc nằm trong 0,991 ± 0,03. Code: `run --subset --normal-sample`, `screening_subset`.
+
+**DeSFAM trên DongTing, amendment 12** (các số của amendment 9 và 10 ra y hệt):
+
+| Cách đọc | Chọn trên validation | F1 test | P | R | Accuracy | AUC | Kết luận |
+|---|---|---|---|---|---|---|---|
+| D1: luật chuỗi k | validation + EMA, α 0, k 10 % | 0,803 | 0,802 | 0,803 | 0,721 | 0,742 | Chưa đạt |
+| D2: theo tỉ lệ 25,4 % | train + EMA, α 0,25, k 20 % | 0,445 | 0,347 | 0,618 | 0,608 | 0,726 | Chưa đạt |
+| Bài (bảng 11, tóm tắt) | | 0,92 | 0,94 | 0,90 | 0,96 | 0,94 | |
+
+- F1 test cao nhất trong toàn lưới (192 điểm, chỉ để biết trần, không dùng để chọn) là 0,803. Đổi luật chuỗi không giúp được.
+- AUC lấy theo điểm cửa sổ lớn nhất là 0,82 và không phụ thuộc ngưỡng. Khoảng cách tới 0,94 của bài vì vậy nằm ở chính mô hình và đặc trưng, không ở cách đặt ngưỡng.
+- Những phần bài không mô tả đủ để làm lại trung thực: cân bằng lớp, tăng cường chuỗi tấn công lúc học, danh sách đầy đủ 10 nhóm chức năng. Chỉ có thể làm rõ khi tác giả trả lời mail.
+- Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a12/dongting-summary.json` (host).
+
+**U-SCAD, lượt chạy ngắn (amendment 13):** đang chạy trên GPU host (unit `uscad-a13`), kết quả ở `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json`.
+
 ## 5. Trạng thái
 
 | Việc | Trạng thái |
@@ -296,8 +335,8 @@ Kết luận chung cho DeSFAM: dưới mọi cách đọc đã đăng ký, bản
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ) | Đã đăng ký |
-| U-SCAD bản 3, kiểm tra tái lập CB-DS (8 cấu hình) | Đang chạy trên GPU host |
-| DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10) |
-| DeSFAM trên CB-DS | Đang chạy (CPU host) |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước) | Đã đăng ký |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: 4 cấu hình chạy đủ (3 xong, chưa đạt); fastText 100 và chạy lại fastText 50: lượt ngắn đang chạy trên GPU host |
+| DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
+| DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |
