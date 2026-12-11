@@ -1,0 +1,163 @@
+# Tái lập U-SCAD và DeSFAM
+
+Tài liệu này mô tả cách đồ án cài lại hai phương pháp của bài báo để so với Sentinel Pulse:
+- đọc bài thế nào;
+- code nằm ở đâu và làm gì;
+- chỗ nào bài không nói nên phải tự chọn;
+- kiểm tra tái lập ra sao, kết quả đến đâu.
+
+Cập nhật lần cuối: 11/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+
+## 1. Nguyên tắc
+
+1. **Trung thực với bài.** Mọi chi tiết bài có nêu thì làm đúng như bài. Chỗ bài không nêu, hoặc nêu mâu thuẫn, thì ghi rõ chỗ đó, lựa chọn và lý do. Không chọn theo hướng có lợi cho Pulse.
+2. **Kiểm tra tái lập trước khi so.** Mỗi phương pháp phải chạy lại được con số chính của bài trên dataset công khai mà bài dùng, sai lệch không quá 0,03:
+   - U-SCAD: F1 cửa sổ trung bình trên CB-DS là 0,991 (bảng 8);
+   - DeSFAM: F1 lớp tấn công trên DongTing là 0,92, kèm AUC 0,94 và AP 0,87 (bảng 11).
+
+   Chưa đạt thì vẫn so, nhưng mọi kết quả phải ghi "kiểm tra tái lập chưa đạt".
+3. **Đăng ký trước.** Mọi thay đổi cấu hình được ghi vào một sửa đổi protocol trong `sentinel_pulse/protocol/` trước khi chấm. Mỗi sửa đổi ghi rõ lúc đó đã thấy dữ liệu nào.
+4. **Không dùng số trong bài để so trực tiếp với Pulse.** Số của bài chỉ dùng để kiểm tra tái lập.
+5. **Không dùng nội dung CVE, không chạy exploit.** Chỉ dùng bản ghi syscall có sẵn (LID-DS, CB-DS, DongTing).
+
+## 2. Phần cứng
+
+| Máy | Dùng cho | Cấu hình |
+|---|---|---|
+| Lab: master .234, worker .235 và .236 | U-SCAD bản 2 trên CPU (LID-DS, CB-DS) | 16 vCPU, khoảng 30 GB RAM mỗi máy |
+| Máy host (laptop của chủ đồ án) | U-SCAD bản 3 và DeSFAM trên GPU | RTX 3060 Laptop 6 GB, 20 luồng CPU, 14 GB RAM; PyTorch 2.15.0 + CUDA 13.2 trong `~/.venvs/compare-gpu` |
+
+Bài U-SCAD chạy trên 4 máy Intel E5-2637, 64 GB RAM. Bảng 5 của bài đo mô hình trên CPU, và bài không nhắc GPU. Bài DeSFAM dùng một GPU A100 80 GB.
+
+Chạy U-SCAD trên GPU vì vậy **không phải điều bài làm**. Mục đích là gỡ những chỗ bản 2 phải cắt giảm vì CPU (mục 3.4), để bản cài lại gần bài hơn. Khi đo khả năng theo kịp thời gian thực, sẽ báo riêng hai trường hợp: CPU với cùng ngân sách như Pulse, và GPU (trường hợp tốt nhất cho U-SCAD).
+
+## 3. U-SCAD
+
+### 3.1 Bài mô tả gì
+
+Ye và c.s., *U-SCAD*, Future Internet 17(5):218, 2025. Bài không công bố code. Repo dữ liệu KAS-DS chỉ có mã dựng môi trường.
+
+Quy trình của bài:
+1. **Thu syscall** bằng Sysdig/Falco. Mỗi sự kiện vào và ra là một sự kiện riêng, kèm đủ tham số.
+2. **Học luật lọc:**
+   - luật chuỗi: 16-gram loại syscall, lấy các 16-gram phổ biến;
+   - luật một điểm: template tham số, rút bằng thuật toán riêng của nhóm tác giả (BM25, LCS, Jaro, cây template).
+
+   Luật chỉ được nhận khi điểm bất thường của mô hình dưới phân vị 60.
+3. **Syscall2vec:** mỗi sự kiện thành một vector gồm:
+   - one-hot loại syscall, chiều, loại fd, mode;
+   - 5 trường số chuẩn hoá;
+   - vector fastText của template và trung bình vector các biến.
+4. **Mô hình:** encoder–decoder Transformer theo DGHL. Mỗi sự kiện t có một cửa sổ I_t gồm 256 vector kết thúc ở t. Mô hình tái tạo O, điểm L = ‖O − I‖. Khi huấn luyện, loại syscall bị che ngẫu nhiên.
+5. **Ngưỡng:** POT (lý thuyết giá trị cực trị).
+
+### 3.2 Code
+
+| File | Vai trò |
+|---|---|
+| [events.py](events.py) | Đọc bản ghi định dạng dòng LID-DS 2021 thành mảng numpy: thời điểm, thread, loại syscall, chiều, loại fd, mode, 5 trường số, chuỗi cấu trúc. CB-DS đã đổi sang cùng định dạng, bản `--proc` có thêm trường process |
+| [uscad/templates.py](uscad/templates.py) | Rút template bằng Drain3 (thay thuật toán chưa công bố của bài), học fastText trên các chuỗi cấu trúc, trả vector template và vector biến |
+| [uscad/detector.py](uscad/detector.py) | Toàn bộ U-SCAD. Các phần chính liệt kê ở bảng dưới |
+| [pot.py](pot.py) | Ngưỡng POT: khớp phân phối Pareto tổng quát lên phần điểm vượt phân vị 98 %, ngoại suy tới xác suất 10⁻⁴ |
+| [../scripts/analysis/compare_detectors.py](../scripts/analysis/compare_detectors.py) | Chạy một phương pháp trên một kịch bản (`run`), chạy Pulse (`t3`), gộp và chấm (`pool`): đếm bản ghi bắt được và báo nhầm, AUC, F1 cửa sổ theo hai nhãn, McNemar |
+| [../scripts/compare_run.sh](../scripts/compare_run.sh), [../scripts/compare_worker.sh](../scripts/compare_worker.sh) | Chạy hàng đợi job trên máy lab trong unit systemd có giới hạn bộ nhớ |
+
+Các phần chính của `detector.py`:
+- `Settings`: mọi tham số, mặc định theo bảng 6 của bài;
+- `fit`: một lượt đọc dữ liệu huấn luyện để lấy từ vựng, cực đại của trường số và các 16-gram, đồng thời lấy mẫu cửa sổ; rồi học template, huấn luyện mô hình, quyết định luật;
+- `features`: Syscall2vec;
+- `build`: mạng Transformer;
+- `train_model`: huấn luyện có che loại syscall, dừng sớm;
+- `errors`: lỗi tái tạo theo từng sự kiện;
+- `decide_rules`: nhận luật theo phân vị 60;
+- `unfiltered`: lọc khi phát hiện;
+- `score`: điểm cửa sổ;
+- `own_threshold`: POT.
+
+### 3.3 Chỗ bài không nêu hoặc mâu thuẫn
+
+Bảng đầy đủ ở [uscad/CHOICES.md](uscad/CHOICES.md). Các chỗ ảnh hưởng nhiều nhất:
+- **Thuật toán template** nằm ở bài khác của nhóm và không công bố. Bản cài lại dùng Drain3 với đúng cấu hình bài dùng khi so với Drain (độ sâu 4, ngưỡng 0,5).
+- **Tham số huấn luyện** (tốc độ học, epoch, batch, tỉ lệ che) và **tham số POT** không có trong bài. Bản cài lại dùng Adam 1e-4, batch 16, tối đa 20 epoch, che 15 %, POT 0,98 / 10⁻⁴ (mặc định của SPOT).
+- **Chiều fastText:** mục 3.4.2 ghi 100, bảng 6 ghi 50.
+- **Cách chia và nhãn cửa sổ trên CB-DS** không có trong bài. Bản cài lại báo hai nhãn:
+  - nhãn thời gian: cửa sổ sau thời điểm exploit;
+  - nhãn process: cửa sổ chứa sự kiện của process không có trong dữ liệu normal huấn luyện.
+- **CB-DS công khai có 9 kịch bản**, bài báo cáo 10 (thêm CVE-2022-0847). Trung bình 9 dòng còn lại của bảng 8 vẫn là 0,991.
+
+### 3.4 Bản 2 (CPU): chỗ phải cắt giảm và kết quả
+
+Bản 2 chạy trên CPU của lab và phải cắt giảm ba chỗ so với bài:
+
+| Chỗ | Bài | Bản 2 | Lý do |
+|---|---|---|---|
+| Dữ liệu huấn luyện | Toàn bộ chuỗi của ứng dụng | Tối đa 3.000 cửa sổ, lấy mẫu đều | CPU: mỗi kịch bản đã mất 2,5–3,5 giờ học |
+| Cửa sổ khi chấm | Một cửa sổ cho mỗi sự kiện | Một cửa sổ mỗi 128 sự kiện | Một cửa sổ mỗi sự kiện tốn gấp 128 lần |
+| Giải mã | "lặp để sinh" | Hai cách: teacher (một lượt) và free (sinh từng bước) | Free chậm gấp 2–3 lần |
+
+Kết quả kiểm tra tái lập trên CB-DS (amendment 6, có trường process; F1 trung bình 9 kịch bản):
+
+| Bản | Ngưỡng | F1, nhãn thời gian | F1, nhãn process | Mục tiêu |
+|---|---|---|---|---|
+| teacher | POT | 0 | 0 | 0,991 ± 0,03 |
+| teacher | max | 0,473 | 0,659 | |
+| free | mọi ngưỡng | 0 | 0 | |
+
+Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gian). POT đặt ngưỡng 19,8, gấp khoảng 20 lần điểm normal cao nhất (0,98), nên không bắt được cửa sổ nào.
+
+### 3.5 Bản 3 (GPU): kế hoạch
+
+Mục tiêu là gỡ các chỗ cắt giảm và thử những cách hiểu hợp lý của các chỗ bài không nêu, trong một tập cấu hình đăng ký trước:
+1. **Chạy trên GPU.** Chỉ đổi thiết bị, không đổi phương pháp. Đặc trưng tính một lần cho cả bản ghi rồi cắt cửa sổ, thay vì tính lại cho từng cửa sổ.
+2. **Huấn luyện trên toàn bộ dữ liệu huấn luyện:** mỗi epoch lấy các cửa sổ mới từ mọi vị trí, không giới hạn 3.000.
+3. **Một cửa sổ cho mỗi sự kiện chưa bị lọc**, đúng như mục 3.4.2 của bài.
+4. **Kiểm tra tái lập trên CB-DS trước**, rồi mới chạy LID-DS. Tập cấu hình thử để đạt kiểm tra tái lập được đăng ký trước và báo hết, kể cả cấu hình không đạt.
+
+## 4. DeSFAM
+
+### 4.1 Bài mô tả gì
+
+Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. DeSFAM có ba pha:
+1. **Danh sách syscall cho phép:** phân tích tĩnh, profile động và lọc theo CVE, sinh seccomp profile.
+2. **SyscallAD** (phần phát hiện):
+   - cửa sổ 15 syscall, bước 3;
+   - đặc trưng: tần suất theo nhóm chức năng, thống kê khoảng thời gian, khớp mẫu PrefixSpan;
+   - mô hình: VAE 32–8–32 và Isolation Forest 2 %, điểm A = 0,7·VAE + 0,3·iForest;
+   - ngưỡng: phân vị 99,5 trên dữ liệu benign validation, cập nhật dần bằng EMA.
+3. **Chấm rủi ro theo MITRE ATT&CK** và chặn bằng eBPF LSM.
+
+### 4.2 Dữ liệu DongTing (đã kiểm ngày 11/12)
+
+- Nguồn: Zenodo record 6627050, tải về `/home/tndat/Data/dongting/` trên máy host.
+- 18.966 chuỗi: 12.116 tấn công (chương trình kích hoạt lỗi kernel) và 6.850 normal (bốn bộ regression test).
+- Cách chia chính thức trong `Baseline.xlsx`: 14.843 train, 1.812 validation, 2.311 test (80/10/10).
+- Mỗi chuỗi **chỉ có tên syscall**, không có thời điểm, PID hay namespace. Bài DeSFAM viết dữ liệu có các trường này. Hệ quả: đặc trưng thời gian không tính được trên DongTing.
+- Phần normal thô có 110 triệu syscall (trung vị 61 mỗi chuỗi, dài nhất 14,4 triệu). Bài ghi "hơn 2,6 triệu syscall". Con số này nhiều khả năng ứng với bản chuỗi đã cắt ngắn mà DongTing công bố (độ dài 8–4.495). Sẽ kiểm khi có phần tấn công.
+- Bản `npz` của DongTing chỉ đọc được qua pickle. Không dùng, vì nạp pickle từ file tải về có thể chạy code lạ.
+
+### 4.3 Kế hoạch cài đặt
+
+- **Cài:**
+  - SyscallAD đúng các tham số trên;
+  - PrefixSpan trên phần benign của tập train;
+  - α chọn trong {0; 0,25; 0,5; 0,7; 0,85; 1} trên tập validation, như bài làm;
+  - ngưỡng p99.5 cố định, EMA báo kèm;
+  - nhánh điểm rủi ro MITRE (bảng 2 của bài, chặn ở mức ≥ 8);
+  - profile syscall học từ dữ liệu normal.
+- **Không cài:**
+  - syscall rút từ mô tả CVE;
+  - chặn bằng LSM;
+  - tăng cường dữ liệu bằng chuỗi tấn công sửa đổi. Phần này cần chuỗi tấn công lúc huấn luyện; trên LID-DS và CB-DS chỉ được học từ normal.
+- **Kiểm tra tái lập:** trên tập test chính thức của DongTing, đơn vị là chuỗi. Mục tiêu F1 lớp tấn công 0,92 ± 0,03.
+- **Sau đó:** chạy trên LID-DS 2021 và CB-DS với cùng quy tắc chấm như U-SCAD và Pulse.
+
+## 5. Trạng thái
+
+| Việc | Trạng thái |
+|---|---|
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Xong 4/15 kịch bản mỗi cách giải mã, phần còn lại đang chạy |
+| U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
+| Môi trường GPU trên host | Xong |
+| Dữ liệu trên host: CB-DS (có trường process), DongTing | Đang tải |
+| Sửa đổi protocol thứ 8 (DeSFAM, U-SCAD bản 3) | Chưa đăng ký |
+| U-SCAD bản 3, DeSFAM | Chưa bắt đầu |

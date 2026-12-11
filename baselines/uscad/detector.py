@@ -57,6 +57,10 @@ class Settings:
     level: float = .98
     threads: int = 4
     seed: int = 0
+    device: str = 'cpu'          # 'cuda': version 3 on the host GPU; same method, other hardware
+    train_all: bool = False      # True: every epoch, one window per `stride` block of every training recording at a random
+                                 # offset (the paper trains on all sequences); False: the fixed reservoir of `train_windows`
+    batch_score: int = 32        # windows per model call when scoring
 
 
 class Vocab:
@@ -151,9 +155,10 @@ class USCAD:
         from itertools import islice                               # first 500 windows, built lazily
         stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
                             for e in self.window_ends(len(r))), 500))
-        self.train_model(x, stop, torch)
+        store = self.training_store(training) if self.s.train_all else None
+        self.train_model(x, stop, torch, store, rng)
         self.decide_rules(reservoir, x, seq, torch)
-        self.stats = dict(training_windows=len(x), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
+        self.stats = dict(training_windows=len(x) if store is None else len(self.epoch_windows(store, rng)), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
                           sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x[0].shape[1]) if x else 0)
         return self
 
@@ -164,6 +169,33 @@ class USCAD:
         if ends[-1] != n:
             ends.append(n)
         return ends
+
+    def training_store(self, training):
+        """Syscall2vec of every event of every training recording (float16, one array per recording), for train_all."""
+        store = []
+        for r in training():
+            if len(r):
+                store.append(np.concatenate([self.features(r, np.arange(a, min(a + 65536, len(r)))).astype(np.float16)
+                                             for a in range(0, len(r), 65536)]))
+        return store
+
+    def epoch_windows(self, store, rng):
+        """(recording, start, end) of one window per `stride` block of every stored recording, at a random offset."""
+        out, W, s = [], self.s.window, self.s.stride
+        for i, f in enumerate(store):
+            n = len(f)
+            if n <= W:
+                out.append((i, 0, n))
+                continue
+            off = int(rng.integers(s))
+            out.extend((i, e - W, e) for e in range(W + off, n + 1, s))
+        return out
+
+    def pad(self, f):
+        """Front-pad a window's features to the window length by repeating its first event (replication padding)."""
+        if len(f) < self.s.window:
+            f = np.concatenate([np.repeat(f[:1], self.s.window - len(f), 0), f])
+        return f
 
     @staticmethod
     def compact(w):
@@ -177,10 +209,7 @@ class USCAD:
 
     def window_matrix(self, r):
         """Features of a window, front-padded to the window length by repeating the first event (replication padding)."""
-        f = self.features(r, np.arange(len(r)))
-        if len(f) < self.s.window:
-            f = np.concatenate([np.repeat(f[:1], self.s.window - len(f), 0), f])
-        return f
+        return self.pad(self.features(r, np.arange(len(r))))
 
     def build(self, dim, torch):
         """Encoder-decoder of section 3.4.3 and Figure 5 with the sizes of Table 6: the encoder blocks compress the window
@@ -200,7 +229,7 @@ class USCAD:
                 self.dec = nn.TransformerDecoder(nn.TransformerDecoderLayer(s.d_model, s.heads, s.ff, dropout=0.1, batch_first=True),
                                                  s.layers)
                 self.out = nn.Linear(s.d_model, dim)
-                self.mask = nn.Transformer.generate_square_subsequent_mask(s.window)
+                self.register_buffer('mask', nn.Transformer.generate_square_subsequent_mask(s.window), persistent=False)
 
             def forward(self, x, target=None):
                 n = x.shape[1]
@@ -242,20 +271,33 @@ class USCAD:
                 return torch.cat(outs, 1)
         return Net()
 
-    def train_model(self, x, stop, torch):
+    def train_model(self, x, stop, torch, store=None, rng=None):
+        """x: reservoir windows (used when store is None); store: every training recording's features (train_all)."""
+        dev = torch.device(self.s.device)
         X = torch.tensor(np.stack(x))
-        S = torch.tensor(np.stack(stop)) if stop else X[:min(len(X), 64)]
-        self.net = self.build(X.shape[2], torch)
+        S = (torch.tensor(np.stack(stop)) if stop else X[:min(len(X), 64)]).to(dev)
+        self.net = self.build(X.shape[2], torch).to(dev)
         opt = torch.optim.Adam(self.net.parameters(), lr=self.s.lr)
         nt = self.types.size
         best, bad, state = math.inf, 0, None
         self.history = []
+
+        def batches():
+            if store is None:
+                for idx in torch.randperm(len(X)).split(self.s.batch):
+                    yield X[idx]
+                return
+            wins = self.epoch_windows(store, rng)
+            order = rng.permutation(len(wins))
+            for k in range(0, len(order), self.s.batch):
+                yield torch.tensor(np.stack([self.pad(store[i][a:b].astype(np.float32))
+                                             for i, a, b in (wins[j] for j in order[k:k + self.s.batch])]))
         for _ in range(self.s.epochs):
             self.net.train()
-            for idx in torch.randperm(len(X)).split(self.s.batch):
-                xb = X[idx]
+            for xb in batches():
+                xb = xb.to(dev)
                 inp = xb.clone()
-                m = torch.rand(inp.shape[:2]) < self.s.mask                  # random masking of the syscall type
+                m = torch.rand(inp.shape[:2], device=dev) < self.s.mask      # random masking of the syscall type
                 inp[..., :nt][m] = 0
                 opt.zero_grad()
                 ((self.net(inp, inp) - xb) ** 2).mean().backward()
@@ -265,7 +307,7 @@ class USCAD:
                 loss = float(sum(((self.net(b) - b) ** 2).mean() * len(b) for b in S.split(64)) / len(S))
             self.history.append(loss)
             if loss < best * (1 - 1e-3):
-                best, bad, state = loss, 0, {k: v.clone() for k, v in self.net.state_dict().items()}
+                best, bad, state = loss, 0, {k: v.detach().clone() for k, v in self.net.state_dict().items()}
             else:
                 bad += 1
                 if bad >= self.s.patience:
@@ -276,12 +318,13 @@ class USCAD:
 
     def errors(self, mats, torch):
         """Per-event reconstruction error of each window (mean squared error over the features); decoding as `decode`."""
-        out = []
+        out, B = [], self.s.batch_score
+        dev = torch.device(self.s.device)
         run = self.net.generate if self.s.decode == 'free' else self.net
         with torch.no_grad():
-            for k in range(0, len(mats), 32):
-                b = torch.tensor(np.stack(mats[k:k + 32]))
-                out.append(((run(b) - b) ** 2).mean(2).numpy())
+            for k in range(0, len(mats), B):
+                b = torch.tensor(np.stack(mats[k:k + B])).to(dev)
+                out.append(((run(b) - b) ** 2).mean(2).cpu().numpy())
         return np.concatenate(out) if out else np.zeros((0, self.s.window))
 
     def decide_rules(self, reservoir, x, seq, torch):
@@ -330,17 +373,17 @@ class USCAD:
         torch.set_num_threads(self.s.threads)
         keep = self.unfiltered(rec)
         csum = np.concatenate([[0], np.cumsum(keep)])
-        mats, times, starts, ends, err = [], [], [], [], []
-        for e in self.window_ends(len(rec)):
-            a = max(0, e - self.s.window)
-            if csum[e] - csum[a] > 0:
-                mats.append(self.window_matrix(self.compact((rec, a, e))))
-                times.append(rec.ts[e - 1] / 1e9)
-                starts.append(rec.ts[a] / 1e9)
-                ends.append(e - a)
-                if len(mats) == 32:                                     # bounded memory on long recordings
-                    err.append(self.errors(mats, torch)); mats = []
-        err.append(self.errors(mats, torch))
+        sel = [(max(0, e - self.s.window), e) for e in self.window_ends(len(rec))]
+        sel = [(a, e) for a, e in sel if csum[e] - csum[a] > 0]
+        times = [rec.ts[e - 1] / 1e9 for _, e in sel]
+        starts = [rec.ts[a] / 1e9 for a, _ in sel]
+        ends = [e - a for a, e in sel]
+        err, B = [np.zeros((0, self.s.window))], self.s.batch_score
+        for k in range(0, len(sel), B):                                 # features once per span of B windows
+            part = sel[k:k + B]
+            a0, e1 = part[0][0], part[-1][1]
+            f = self.features(rec, np.arange(a0, e1))
+            err.append(self.errors([self.pad(f[a - a0:e - a0]) for a, e in part], torch))
         err = np.concatenate(err)
         real = [min(self.s.window, e) for e in ends]
         if self.s.score == 'window':          # L = ||O - I|| of the window (section 3.4.3), over its real events

@@ -1,0 +1,45 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-8",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-11T16:37+07:00",
+ "owner_decision": "11/12: 'Tiến hành dựng DeSFAM, chạy Uscad trên CPU và so sánh với Pulse là không fair, cần tìm chiến lược chạy trên GPU của máy host hoặc free của google collab. Tái lập desfam và Uscad phải trung thực với bài báo, cố gắng tái lập đạt cổng trung thành (kiểm tra tái lập)'",
+ "registered_after": "U-SCAD version 2 (CPU) results: CB-DS gate failed (amendment 6 archive; window F1 mean of 9 scenarios at POT 0 under both labels; at the max rule 0.473 time label, 0.659 process label); LID-DS 2021 development shards for 4 of 15 scenarios per decoding. DongTing inspected without any DeSFAM score: file format (syscall names only, no time, PID or namespace), official split in Baseline.xlsx (14,843 / 1,812 / 2,311), normal part counted (6,850 sequences, 109,954,521 syscalls; 2,254,681 when each is cut at 4,495). A GPU micro-benchmark of the U-SCAD network on random tensors (436 windows/s teacher, 102 free, 91 training windows/s at batch 16)",
+ "registered_before": "any U-SCAD version 3 score, any DeSFAM score, any official scoring of this protocol",
+ "hardware": "U-SCAD version 3 and DeSFAM run on the host: NVIDIA RTX 3060 Laptop GPU 6 GB, 20 CPU threads, 14 GB RAM, PyTorch 2.15.0+cu132, float32 (no reduced precision). The U-SCAD paper ran on CPUs (4 x Intel E5-2637; its Table 5 times the model on CPU); the GPU only lifts the cuts that version 2 made for CPU time. Free Google Colab is not used (manual sessions, time limits); it stays a fallback",
+ "uscad_version_3": {
+  "code": "baselines/uscad/detector.py: Settings.device='cuda', Settings.train_all=True; scoring builds the features once per span of windows (tests/test_baselines.py checks that the window matrices and scores equal version 2's and that CUDA matches CPU)",
+  "training": "train_all: every epoch draws one 256-event window per 128-event block of every training recording at a random offset, so the model sees all training data instead of a 3,000-window reservoir (paper section 3.4.4: 'all sequences of each application'). The rule decision still uses the reservoir of 3,000 windows. Adam 1e-4, batch 16, at most 20 epochs, patience 3, masking 15 % unchanged",
+  "gate_stage": {
+   "data": "CB-DS, part all, archive with process fields and the attack-process labels of amendment 6, split as cbds-confirmation-v1",
+   "fits": "two fits: fasttext_dim 50 and 100 (the paper gives both)",
+   "variants_per_fit": "four scorings of each fit: decode teacher or free x scoring stride 128 or 32 (windows of 256 events). Eight configurations in all; every one is reported",
+   "gate": "unchanged metric: own threshold (POT q 1e-4, level 0.98), window F1 per scenario then the mean over the 9 public scenarios. A configuration passes when its F1 under the registered time label or under the process label of amendment 6 is within 0.03 of 0.991; the label that passes is named",
+   "choice": "the passing configuration with the highest F1 goes on to LID-DS; if none passes, the configuration with the highest gate F1 under either label goes on and every result names the failed gate"
+  },
+  "lidds": "LID-DS 2021 development: the chosen fastText dimension and stride, decode teacher and free; selection rule of the protocol unchanged (most detected recordings at the gumbel threshold with at most 5 false-alarm recordings). LID-DS archives are fetched to the host from the public LID-DS release or the lab copy; their checksums must equal the lab archives'",
+  "version_2": "version 2 jobs already running on the lab finish and are reported as 'U-SCAD version 2 (CPU)'; no version-2 result is replaced or dropped",
+  "real_time": "throughput reported twice: CPU with the Pulse worker budget (3 cores, as registered) and the host GPU (best case for U-SCAD)"
+ },
+ "desfam": {
+  "paper": "Zehra, Syed, Samad, Faseeha, 'DeSFAM: An Adaptive eBPF and AI-Driven Framework for Securing Cloud Containers in Real Time', IEEE Access 13, 2025, doi:10.1109/ACCESS.2025.3592192. No code published (GitHub and web search 11/12 found none); the corresponding author is asked by the owner",
+  "implemented": "phase 2 (SyscallAD), the MITRE risk score of phase 3 as a second detector, and a syscall allow-list learnt from normal training data as a third. Not implemented: CVE-derived blocked syscalls, LSM blocking, auto-hardening, DevOps feedback retraining, attack-data augmentation",
+  "dongting": {
+   "source": "Zenodo record 6627050 (Normal_data.zip, Abnormal_data.zip, Baseline.xlsx); the npz release is not used (it loads only through pickle)",
+   "split": "Baseline.xlsx kcb_seq_class: DTDS-train / DTDS-validation / DTDS-test",
+   "sequences": "syscall names as in the files, each sequence cut to its first 4,495 syscalls (the longest length of DongTing's own encoded release). The paper's '2.6 million syscalls' matches neither the raw nor the cut data; this is reported",
+   "time": "DongTing has no timestamps: the three temporal features are 0 on DongTing"
+  },
+  "features": "windows of 15 syscalls, stride 3 (a sequence shorter than 15 is one window). Per window: (a) share of the window in each of 10 functional groups (file, memory, network, process/thread, IPC and synchronisation, signal, time, identity and privilege, namespace/mount/module/kernel, other), mapping in baselines/desfam/; (b) mean, standard deviation and maximum of the gaps between consecutive syscalls in seconds; (c) PrefixSpan: share of the window's syscalls covered by benign patterns (patterns of length 2-5 with support at least 1 % of the benign training windows, mined on at most 50,000 benign training windows). Features are standardised with the benign training mean and deviation",
+  "benign_bypass": "a window whose 15-syscall sequence occurs at least 5 times among the benign training windows is benign without model scoring (the paper's 'bypass deep anomaly scoring for matched sequences'); its score is 0",
+  "vae": "input 14 features, encoder 32-SELU-dropout 0.2, latent 8 (mean and log-variance), decoder 32-SELU-dropout 0.2, output 14; loss MSE + KL; Adam 1e-3 with weight decay 1e-4 (L2); batch 256; at most 50 epochs, early stopping (patience 5) on benign validation windows. A_VAE = reconstruction MSE",
+  "iforest": "scikit-learn IsolationForest, 100 trees, contamination 0.02, seed 0, fitted on the benign training windows; A_iForest = -score_samples",
+  "fusion": "each component is divided by its 99.5th percentile on the benign training windows, so 1 is the component's own flag level; A = alpha * A_VAE + (1 - alpha) * A_iForest",
+  "alpha": "DongTing: chosen in {0, 0.25, 0.5, 0.7, 0.85, 1} by attack-class F1 on the validation split, as the paper (Figure 6); LID-DS and CB-DS: 0.7 (the paper's value), development grid {0.7, 1.0}",
+  "threshold": "own threshold T0 = 99.5th percentile of A on benign validation windows, fixed. The EMA update (beta 0.9, T_min 0.5) is reported alongside on DongTing only",
+  "sequence_decision": "DongTing: a sequence is an attack when any window's A exceeds the threshold; the sequence score is its largest A (AUC and AP). LID-DS and CB-DS: windows are scored over the recording's syscalls in time order (enter events), and the protocol's scoring rules apply unchanged (recording alarmed by a window above the threshold after the exploit; thresholds gumbel, own, max)",
+  "gate": "DongTing test split: attack-class F1 within 0.03 of 0.92 (paper Table 11). AUC (0.94), AP (0.87) and accuracy (0.96) are reported. The paper's training used class balancing and augmented malicious sequences that it does not specify; this re-implementation learns from benign training sequences only, which may cost F1",
+  "risk_score": "per window the sum of the Table 2 severities of its syscalls (no CVE signature bonus); a window at 8 or more is 'block'. Reported on LID-DS and CB-DS as detector desfam-risk, with the share of normal recordings that would be blocked",
+  "allow_list": "the set of syscalls seen in the normal training recordings of the scenario; a recording is flagged at its first syscall outside the set. Reported as detector desfam-profile"
+ },
+ "unchanged": "t3, datasets, splits, labels, thresholds, scoring rules, the reading rule, compute limits on the lab"
+}

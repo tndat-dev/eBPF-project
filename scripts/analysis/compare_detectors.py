@@ -177,10 +177,10 @@ def choice_of(choices, arm):
 
 
 def run(a):
-    name = label(a.arm, a.set)
-    path = shard_path(a.out, a.part, name, a.scenario)
-    if path.exists():
-        print('have', path); return
+    variants = [v.split(',') for v in a.variant] if a.variant else [[]]
+    todo = [v for v in variants if not shard_path(a.out, a.part, label(a.arm, (a.set or []) + v), a.scenario).exists()]
+    if not todo:
+        print('have every variant of', label(a.arm, a.set)); return
     alarms = scoring.load(a.alarms)['scenarios'][a.scenario]['alarms']
     wanted = scoring.part_filter(a.scenario, alarms, a.part)
     archive = Path(a.archives) / f'{a.scenario}.zip'
@@ -200,7 +200,16 @@ def run(a):
     else:
         det.fit(training)
     fit_s = time.time() - t0
-    print(json.dumps(dict(fitted=name, scenario=a.scenario, seconds=round(fit_s), stats=getattr(det, 'stats', {}))), flush=True)
+    print(json.dumps(dict(fitted=label(a.arm, a.set), scenario=a.scenario, seconds=round(fit_s),
+                          stats=getattr(det, 'stats', {}))), flush=True)
+    for v in todo:                                    # scoring settings changed after the fit (decode, stride)
+        for k, val in overrides(v).items():
+            setattr(det.s, k, val)
+        score_variant(a, det, label(a.arm, (a.set or []) + v), alarms, wanted, archive, fit_s, stop_names)
+
+
+def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
+    path = shard_path(a.out, a.part, name, a.scenario)
     t1 = time.time()
     maxima, validation, counts = [], [], dict(events=0, windows=0, unfiltered=0)
     for _, _, rec in read(archive, ['validation']):
@@ -378,6 +387,8 @@ def main():
     ap.add_argument('--part', choices=('development', 'official', 'all'), required=True)
     ap.add_argument('--arm', choices=ARMS); ap.add_argument('--out', required=True); ap.add_argument('--choices')
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
+    ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
+                    '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--reference-arm', default='t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     a = ap.parse_args()

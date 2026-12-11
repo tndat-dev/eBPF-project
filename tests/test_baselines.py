@@ -51,8 +51,9 @@ def test_pot_threshold_above_bulk():
 
 def small_uscad(**kw):
     from baselines.uscad.detector import USCAD, Settings
-    return USCAD(Settings(window=32, stride=16, sequence=4, d_model=32, heads=4, ff=32, layers=1, train_windows=200,
-                          epochs=3, min_count=2, threads=1, **kw))
+    kw = dict(dict(window=32, stride=16, sequence=4, d_model=32, heads=4, ff=32, layers=1, train_windows=200,
+                   epochs=3, min_count=2, threads=1), **kw)
+    return USCAD(Settings(**kw))
 
 
 def test_uscad_scores_new_behaviour_higher():
@@ -85,6 +86,42 @@ def test_uscad_free_decoding_matches_naive_loop():
             prev = torch.cat([prev, net.out(h[:, -1:])], 1)
         assert torch.allclose(fast, prev[:, 1:], atol=1e-5)
         assert not torch.allclose(fast, net(x), atol=1e-3)    # teacher forcing differs
+
+
+def test_uscad_span_scoring_equals_per_window_features():
+    """score() computes features once per span of windows; the window matrices equal the per-window ones of version 2."""
+    torch = pytest.importorskip('torch'); pytest.importorskip('drain3'); pytest.importorskip('gensim')
+    train = [parse(f'n{i}', lines(300, seed=i)) for i in range(4)]
+    det = small_uscad(filtering=False, batch_score=5).fit(lambda: iter(train))
+    rec = parse('a', lines(300, seed=51, odd=True))
+    got, _ = det.score(rec)
+    ends = det.window_ends(len(rec))
+    mats = [det.window_matrix(det.compact((rec, max(0, e - det.s.window), e))) for e in ends]
+    err = det.errors(mats, torch)
+    want = [float(np.sqrt(r[-min(det.s.window, e - max(0, e - det.s.window)):].mean())) for r, e in zip(err, ends)]
+    assert np.allclose(got[:, 1], want, atol=1e-6) and len(got) == len(ends)
+
+
+def test_uscad_train_all_uses_every_block():
+    pytest.importorskip('torch'); pytest.importorskip('drain3'); pytest.importorskip('gensim')
+    train = [parse(f'n{i}', lines(300, seed=i)) for i in range(4)]
+    det = small_uscad(train_all=True, train_windows=5).fit(lambda: iter(train))
+    assert det.stats['training_windows'] >= 4 * (300 - 32) // 16      # one window per 16-event block, not 5
+    out, _ = det.score(parse('t', lines(200, seed=50)))
+    assert len(out) and np.isfinite(out[:, 1]).all()
+
+
+def test_uscad_cuda_matches_cpu():
+    torch = pytest.importorskip('torch'); pytest.importorskip('drain3'); pytest.importorskip('gensim')
+    if not torch.cuda.is_available():
+        pytest.skip('no GPU')
+    train = [parse(f'n{i}', lines(300, seed=i)) for i in range(4)]
+    det = small_uscad(filtering=False).fit(lambda: iter(train))
+    rec = parse('a', lines(300, seed=51, odd=True))
+    cpu, _ = det.score(rec)
+    det.s.device = 'cuda'; det.net.to('cuda')
+    gpu, _ = det.score(rec)
+    assert np.allclose(cpu[:, 1], gpu[:, 1], rtol=1e-3, atol=1e-5)
 
 
 def test_fedmon_modes():
