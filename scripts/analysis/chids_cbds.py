@@ -72,6 +72,24 @@ def _score(path):
     return str(path), float(np.max(loss)), dict(sequences=len(avs), empty=len(avs) - len(nonempty), events=len(df))
 
 
+def one_shot_pools(size):
+    """Environment only, before CHIDS is imported: the repository calls Pool() with no size five times and never closes
+    one, so idle workers holding copies of the training data pile up (OOM on a shared worker, then a hung map). Each
+    Pool() it creates now has `size` workers and is closed and joined after its map; what map computes is unchanged."""
+    import multiprocessing
+    import multiprocessing.pool
+
+    class OneShotPool(multiprocessing.pool.Pool):
+        def map(self, *args, **kw):
+            try:
+                return super().map(*args, **kw)
+            finally:
+                self.close()
+                self.join()
+
+    multiprocessing.Pool = lambda processes=None, *args, **kw: OneShotPool(processes or size, *args, **kw)
+
+
 def rates_metrics(tp, fn, fp, tn):
     tpr = tp / (tp + fn) if tp + fn else 0.0
     fpr = fp / (fp + tn) if fp + tn else 0.0
@@ -144,7 +162,9 @@ def main():
     ap.add_argument('--chids', required=True); ap.add_argument('--data', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--scenarios', required=True); ap.add_argument('--folds', default='0,1,2,3')
     ap.add_argument('--processes', type=int, default=4)
+    ap.add_argument('--pool-size', type=int, default=3, help="workers of each Pool() the repository creates (see one_shot_pools)")
     a = ap.parse_args()
+    one_shot_pools(a.pool_size)
     sys.path.insert(0, a.chids)
     os.environ.setdefault('TF_CPP_MIN_LOG_LEVEL', '2')
     data, out = Path(a.data), Path(a.out)

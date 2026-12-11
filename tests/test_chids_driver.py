@@ -39,3 +39,16 @@ def test_summarise_uses_theta_1_4_and_counts_traces_without_sequences_as_normal(
     f = s['folds'][0]
     assert (f['tp'], f['fn'], f['fp'], f['tn']) == (1, 1, 1, 11) and f['threshold'] == pytest.approx(0.6)
     assert s['published_f1'] == 0.9968 and s['passed'] is False
+
+
+def test_one_shot_pool_returns_map_results_and_closes():
+    import multiprocessing
+    original = multiprocessing.Pool
+    try:
+        cc.one_shot_pools(2)
+        from multiprocessing import Pool
+        p = Pool()
+        assert p._processes == 2 and p.map(abs, [-1, -2, 3]) == [1, 2, 3]
+        assert p._state != 'RUN'                                   # closed after its map
+    finally:
+        multiprocessing.Pool = original
