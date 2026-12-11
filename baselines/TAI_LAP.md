@@ -275,7 +275,7 @@ Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCA
 
 Ở ngưỡng POT của U-SCAD vẫn **chưa đạt**. Bản 2 ở ngưỡng max cho số theo bản ghi ngang bài (0,995 so với 0,991). Nhưng ngưỡng max là điểm lớn nhất của validation chứ không phải luật của U-SCAD, nên không tính đạt. Điều này cho thấy mô hình bản 2 phân biệt được bản ghi; chỗ hỏng là ngưỡng POT. Kết quả: `/home/tndat/Data/compare-gpu/a10-recording/all-summary.json` (host).
 
-**U-SCAD, SPOT theo dòng test:** sẽ có cho các cấu hình fastText 100 của gate. Từ 22:30, mỗi shard ghi kèm file `.scores.npz` chứa điểm từng cửa sổ.
+**U-SCAD, SPOT theo dòng test:** sẽ có cho các cấu hình fastText 100 của gate. Từ commit 71f5e14, mỗi shard ghi kèm file `.scores.npz` chứa điểm từng cửa sổ.
 
 **DeSFAM trên DongTing** (cùng fit; các số của amendment 9 ra y hệt):
 
