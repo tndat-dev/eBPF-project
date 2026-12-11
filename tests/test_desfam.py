@@ -101,3 +101,11 @@ def test_dongting_runner_end_to_end(tmp_path):
     a10 = doc['amendment_10']
     assert set(a10) == {'window', 'p0.254'} and a10['p0.254']['test']['p'] == 0.254
     assert 0 <= a10['window']['test']['f1'] <= 1 and 'p0.5' in a10['p0.254']['configurations']['validation+ema']['test_other_shares']
+    a12 = doc['amendment_12']
+    assert set(a12) == {'D1_sequence_rule', 'D2_paper_share', 'grid'} and len(a12['grid']) == 4 * 6 * 8
+    for k in ('validation+fixed', 'validation+ema'):            # k = 0 is amendment 9's 'any flagged window' rule
+        for al in (0.0, 0.7):
+            g9 = doc['configurations'][k]['alpha_grid'][str(al)]
+            g12 = a12['grid'][f'{k}|{al}|0.0']
+            assert g12['DTDS-test']['tp'] == g9['DTDS-test']['tp'] and g12['DTDS-test']['fp'] == g9['DTDS-test']['fp']
+    assert a12['D2_paper_share']['test']['p'] == 0.254

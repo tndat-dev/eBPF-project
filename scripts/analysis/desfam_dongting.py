@@ -36,6 +36,7 @@ ALPHAS = (0.0, 0.25, 0.5, 0.7, 0.85, 1.0)
 SHARES = (0.254, 0.5)                    # amendment 10: attack share implied by the paper, and balanced
 CONFIGS = ('validation+fixed', 'validation+ema', 'training+fixed', 'training+ema')   # amendment 9, in tie order
 GATE = dict(f1=0.92, auc=0.94, ap=0.87, accuracy=0.96, tolerance=0.03)
+KS = (0.0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5)  # amendment 12: share of flagged windows that makes a sequence an attack
 
 
 def inner_zips(outer, cache):
@@ -155,6 +156,54 @@ def evaluate(det, comps, y, alpha, t0, windows=False):
     return fixed, ema, metrics(yw, sw, sw > t0), metrics(yw, sw, np.concatenate(ema_w))
 
 
+def flag_shares(det, comps, alpha, t0, rule):
+    """Amendment 12: per sequence, the share of its windows flagged by the amendment-9 rule (fixed or EMA from T0), and
+    the largest A (tie-break and the reference AUC)."""
+    A = [alpha * v + (1 - alpha) * f for v, f in comps]
+    flags = [det.ema_flags(a, t0) if rule == 'ema' else a > t0 for a in A]
+    share = np.asarray([fl.mean() if len(fl) else 0.0 for fl in flags])
+    mx = np.asarray([a.max() if len(a) else 0.0 for a in A])
+    return share, mx
+
+
+def share_metrics(y, share, mx, k):
+    """Sequence metrics of 'share >= k' (k = 0: any flagged window); AUC and AP of the share, ties broken by the largest A."""
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    from scipy.stats import rankdata
+    score = share + rankdata(mx) / (len(mx) + 1) * 1e-7
+    pred = share > 0 if k == 0 else share >= k
+    m = metrics(y, score, pred)
+    m.update(auc_largest_a=float(roc_auc_score(y, mx)), ap_largest_a=float(average_precision_score(y, mx)))
+    return m
+
+
+def amendment_12(det, res, source):
+    """Readings D1 (choice by validation F1) and D2 (choice by validation F1 re-weighted to 0.254) of amendment 12."""
+    grid = {}
+    for name in CONFIGS:
+        src, rule = name.split('+')
+        for alpha in ALPHAS:
+            t0 = float(np.percentile(np.concatenate([alpha * v + (1 - alpha) * f for v, f in source[src]]), det.s.pct))
+            sh = {cls: flag_shares(det, res[cls]['comps'], alpha, t0, rule) for cls in ('DTDS-validation', 'DTDS-test')}
+            for k in KS:
+                g = dict(config=name, alpha=alpha, k=k, t0=t0)
+                for cls in sh:
+                    m = share_metrics(res[cls]['y'], *sh[cls], k)
+                    g[cls] = dict(m, **{f'p{q}': reweighted(m, q) for q in SHARES})
+                grid[f'{name}|{alpha}|{k}'] = g
+    out = {}
+    for reading, key in (('D1_sequence_rule', lambda m: m['f1']), ('D2_paper_share', lambda m: m[f'p{SHARES[0]}']['f1'])):
+        best = max(grid.values(), key=lambda g: (round(key(g['DTDS-validation']), 6), -CONFIGS.index(g['config']), -g['k'],
+                                                 -abs(g['alpha'] - 0.7)))
+        test = best['DTDS-test'] if reading.startswith('D1') else dict(best['DTDS-test'][f'p{SHARES[0]}'],
+                                                                         auc=best['DTDS-test']['auc'], ap=best['DTDS-test']['ap'])
+        out[reading] = dict(chosen={k: best[k] for k in ('config', 'alpha', 'k', 't0')}, validation=best['DTDS-validation'],
+                            test=test, test_full=best['DTDS-test'],
+                            gate=dict(GATE, passed=abs(test['f1'] - GATE['f1']) <= GATE['tolerance']))
+    out['grid'] = grid
+    return out
+
+
 def reweighted(m, p):
     """Amendment 10: sequence TPR and FPR re-weighted to an attack share p."""
     tpr = m['recall']
@@ -244,18 +293,21 @@ def main():
         best = max(cand, key=lambda c: metrics(yv, sv, sv >= c)['f1'])
         reference[str(alpha)] = dict(threshold=float(best), validation=metrics(yv, sv, sv >= best),
                                      test=metrics(res['DTDS-test']['y'], st, st >= best))
+    a12 = amendment_12(det, res, source)
     all_attack = {c: dict(f1=2 * np.mean(r['y']) / (1 + np.mean(r['y'])), accuracy=float(np.mean(r['y'])))
                   for c, r in res.items()}
-    doc = dict(protocol='baseline-comparison-v1 amendments 8, 9 and 10', dataset='DongTing (Zenodo 6627050)', cut=CUT,
+    doc = dict(protocol='baseline-comparison-v1 amendments 8, 9, 10 and 12', dataset='DongTing (Zenodo 6627050)', cut=CUT,
                sequences={c: dict(total=len(v), attack=sum(x[1] for x in v)) for c, v in part.items()},
                data_stats=stats, settings=vars(det.s), model_stats=det.stats, history=getattr(det, 'history', None),
                seconds=dict(load=round(t1 - t0), fit=round(fit_s), score=round(score_s)),
                windows={c: dict(windows=r['windows'], scored=r['scored']) for c, r in res.items()},
                configurations=configs, chosen=chosen, alpha=configs[chosen]['alpha'], test=t,
-               label_tuned_reference=reference, all_attack=all_attack, amendment_10=a10,
+               label_tuned_reference=reference, all_attack=all_attack, amendment_10=a10, amendment_12=a12,
                gate=dict(GATE, passed=abs(t['f1'] - GATE['f1']) <= GATE['tolerance']))
     (out / 'dongting-summary.json').write_text(json.dumps(doc, indent=1, default=float))
     print(json.dumps({k: dict(chosen=v['chosen'], f1=v['test']['f1'], gate=v['gate']['passed']) for k, v in a10.items()}), flush=True)
+    print(json.dumps({k: dict(chosen=v['chosen'], test={m: v['test'].get(m) for m in ('f1', 'precision', 'recall', 'accuracy', 'auc', 'ap')},
+                              gate=v['gate']['passed']) for k, v in a12.items() if k != 'grid'}), flush=True)
     print(json.dumps(dict(chosen=chosen, alpha=doc['alpha'], test=t, gate=doc['gate']['passed'],
                           configs={c: dict(alpha=v['alpha'], val_f1=v['validation']['f1'], test_f1=v['test']['f1'])
                                    for c, v in configs.items()})), flush=True)

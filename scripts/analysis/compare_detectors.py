@@ -191,6 +191,128 @@ def spot_reading(a, arm, ds, labels):
     return res
 
 
+# ------------------------------------------------------------------------------------------------ amendment 12
+
+CV_LEVELS, CV_QS, SPOT_LEVELS, CV_FOLDS, CV_SEED = (0.90, 0.95, 0.98, 0.99), (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), (0.98, 0.99), 4, 1212
+_CV = {}                                                          # per-worker data, filled by _cv_init
+
+
+def _cv_init(specs, labels_path):
+    labels = load_labels(labels_path)
+    _CV['shards'] = []
+    for sc, recs in specs:
+        with np.load(sc) as z:
+            val = np.concatenate([z[k][:, 1] for k in sorted(z.files) if k.startswith('validation/') and len(z[k])] or [np.zeros(0)])
+            tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
+        _CV['shards'].append((val, tests, {n: (ex, (labels or {}).get(n) if ex is not None else None) for n, ex in recs.items()}))
+
+
+def _cv_point(job):
+    """Per recording of every shard: (hit anywhere, time-label window counts, process-label window counts) at one POT point."""
+    from baselines.pot import SPOT, pot_threshold
+    kind, level, q = job
+    out = []
+    for val, tests, recs in _CV['shards']:
+        if kind == 'pot':
+            z = pot_threshold(val, q, level)
+            spot = None
+        else:
+            spot = SPOT(val, q, level)
+        res = {}
+        for name, (ex, lab) in recs.items():
+            w = tests.get(name, np.zeros((0, 3)))
+            flags = (w[:, 1] > z) if spot is None else (spot.stream(w[:, 1])[0] if len(w) else np.zeros(0, bool))
+            att = w[:, 0] > ex if ex is not None else np.zeros(len(w), bool)
+            tw = [int(att.sum()), int((flags & att).sum()), int((~att).sum()), int((flags & ~att).sum())]
+            pw = None
+            if lab is not None or (ex is None and w.shape[1] > 2):
+                pa = (np.searchsorted(lab, w[:, 0], 'right') > np.searchsorted(lab, w[:, 2], 'left')) if lab is not None else np.zeros(len(w), bool)
+                pw = [int(pa.sum()), int((flags & pa).sum()), int((~pa).sum()), int((flags & ~pa).sum())]
+            res[name] = (bool(flags.any()), tw, pw)
+        out.append(res)
+    return job, out
+
+
+def cv_folds(names, k=CV_FOLDS, seed=CV_SEED):
+    """Amendment 12: within each scenario group (name without the trailing number; 'normal' is its own group) the names in
+    order, shuffled with a fresh generator seeded `seed`, dealt round-robin into k folds."""
+    groups, fold = {}, {}
+    for n in sorted(names):
+        groups.setdefault(re.sub(r'_\d+$', '', n), []).append(n)
+    for g, ns in sorted(groups.items()):
+        for i, j in enumerate(np.random.default_rng(seed).permutation(len(ns))):
+            fold[ns[j]] = i % k
+    return fold
+
+
+def cv_metric(point, names, reading):
+    """Mean over CB-DS attack scenarios of the reading's F1 on the recordings `names` (normal ones shared by every scenario)."""
+    groups = {}
+    for n in names:
+        groups.setdefault(re.sub(r'_\d+$', '', n), []).append(point[n])
+    normal = groups.pop('normal', [])
+    if reading == 'U1_recording':
+        fp = sum(h for h, _, _ in normal)
+        f1 = []
+        for rs in groups.values():
+            tp = sum(h for h, _, _ in rs); fn = len(rs) - tp
+            f1.append(2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else 0.0)
+        return float(np.mean(f1)) if f1 else None
+    i = 1 if reading == 'U2_window_time' else 2
+    if any(r[i] is None for rs in [normal, *groups.values()] for r in rs):
+        return None
+    nfp = sum(r[i][3] for r in normal)
+    f1 = []
+    for rs in groups.values():
+        w = np.sum([r[i] for r in rs], 0)
+        tp, fn, fp = w[1], w[0] - w[1], w[3] + nfp
+        f1.append(float(2 * tp / (2 * tp + fp + fn)) if 2 * tp + fp + fn else 0.0)
+    return float(np.mean(f1)) if f1 else None
+
+
+def cv_reading(a, arm, ds, labels_path, threads=4):
+    """Amendment 12, U-SCAD fidelity readings: POT level and q (fixed POT and SPOT) chosen by 4-fold cross-validation on
+    the CB-DS test recordings, per reading; returns the held-out means, the chosen points and the whole grid."""
+    if not ds or any(d['scenario'] != 'CB-DS' for d in ds):
+        return None
+    specs = []
+    for d in ds:
+        sc = scores_path(shard_path(a.out, a.part, arm, d['scenario']))
+        if not sc.exists() or 'q' not in (d.get('settings') or {}):
+            return None
+        specs.append((str(sc), {n: r['exploit'] for n, r in d['recordings'].items()}))
+    jobs = [('pot', lv, q) for lv in CV_LEVELS for q in CV_QS] + [('spot', lv, q) for lv in SPOT_LEVELS for q in CV_QS]
+    import multiprocessing as mp
+    with mp.get_context('spawn').Pool(threads, initializer=_cv_init, initargs=(specs, labels_path)) as pool:
+        done = dict(pool.map(_cv_point, jobs, chunksize=1))
+    points = {job: {n: v for res in out for n, v in res.items()} for job, out in done.items()}
+    names = sorted(points[jobs[0]])
+    fold = cv_folds(names)
+    order = lambda job: (-job[1], job[2])                        # ties: larger level, then smaller q
+    out = {}
+    for kind in ('pot', 'spot'):
+        kj = [j for j in jobs if j[0] == kind]
+        for reading in ('U1_recording', 'U2_window_time', 'U3_window_process'):
+            if cv_metric(points[kj[0]], names, reading) is None:
+                continue
+            folds = []
+            for f in range(CV_FOLDS):
+                train = [n for n in names if fold[n] != f]; held = [n for n in names if fold[n] == f]
+                best = min(kj, key=lambda j: (-round(cv_metric(points[j], train, reading), 6), *order(j)))
+                folds.append(dict(fold=f, level=best[1], q=best[2], train=cv_metric(points[best], train, reading),
+                                  held_out=cv_metric(points[best], held, reading)))
+            whole = min(kj, key=lambda j: (-round(cv_metric(points[j], names, reading), 6), *order(j)))
+            mean = float(np.mean([x['held_out'] for x in folds]))
+            out[f'{kind}/{reading}'] = dict(held_out_mean=mean, folds=folds, all_folds_choice=dict(level=whole[1], q=whole[2]),
+                                            passed=abs(mean - 0.991) <= 0.03,
+                                            grid={f'{j[1]}|{j[2]}': cv_metric(points[j], names, reading) for j in kj})
+    out['detected_at_choice'] = {k: (lambda j: dict(detected=sum(points[j][n][0] for n in names if not n.startswith('normal')),
+                                                    false_alarm_recordings=sum(points[j][n][0] for n in names if n.startswith('normal'))))(
+                                     (k.split('/')[0], v['all_folds_choice']['level'], v['all_folds_choice']['q']))
+                                 for k, v in out.items() if '/' in k}
+    return out
+
+
 def load_labels(path):
     """CB-DS attack-process events (amendment 6): {attack recording: sorted event times s} (scripts/analysis/cbds_attack_events.py)."""
     if not path:
@@ -435,6 +557,8 @@ def pool(a):
         pos = [x for r in runs for x in r['att']]; neg = [x for r in runs for x in r['nor']]
         if (sp := spot_reading(a, arm, ds, load_labels(getattr(a, 'labels', None)))) is not None:   # amendment 10
             res['spot'] = sp
+        if getattr(a, 'cv', False) and (cv := cv_reading(a, arm, ds, getattr(a, 'labels', None), a.threads)) is not None:
+            res['cv'] = cv                                                                                  # amendment 12
         res['auc_recording'] = auc(np.nan_to_num(pos, neginf=-1e30), np.nan_to_num(neg, neginf=-1e30))
         res['choice'] = choice_of(a.choices, arm) if a.choices else lb.choose(runs, lp.T3_DEVELOPMENT['false_alarm_recordings'])
         res['budget'] = lb.at_budgets(runs, sorted({*lb.BUDGETS, 5, 15}))
@@ -481,7 +605,7 @@ def main():
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
-    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--reference-arm', default='t3')
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     a = ap.parse_args()
     if a.part == 'official' and a.cmd != 'pool' and not a.choices:

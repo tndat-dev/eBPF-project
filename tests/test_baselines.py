@@ -220,3 +220,45 @@ def test_pool_reads_saved_scores_for_spot(tmp_path):
     s = json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']
     assert s['spot']['detected'] == 1 and s['spot']['window_scenario_mean']['recall'] == pytest.approx(1.0)
     assert s['own']['recording_scenario_mean']['recall'] == pytest.approx(1.0)
+
+
+def test_cv_folds_balanced_per_scenario():
+    import compare_detectors as cd
+    names = [f'A_{i}' for i in range(10)] + [f'B_{i}' for i in range(4)] + [f'normal_{i}' for i in range(9)]
+    f = cd.cv_folds(names)
+    assert f == cd.cv_folds(list(reversed(names)))                    # order of the input does not matter
+    for g, n in (('A', 10), ('B', 4), ('normal', 9)):
+        counts = np.bincount([f[x] for x in names if x.startswith(g + '_')], minlength=4)
+        assert counts.sum() == n and counts.max() - counts.min() <= 1
+
+
+def test_pool_cv_reading_chooses_a_low_q_that_detects(tmp_path):
+    """Amendment 12: attack windows score 40, normal windows are exponential; every POT point keeps normal recordings
+    clean only above their largest score, and the cross-validated choice must detect every attack recording."""
+    import argparse, json
+    import compare_detectors as cd
+    rng = np.random.default_rng(2)
+    val = [np.column_stack([np.arange(400.), rng.exponential(1., 400), np.arange(400.) - 1]) for _ in range(5)]
+    tests, alarms = {}, {}
+    for s in ('A', 'B'):
+        for i in range(8):
+            tests[f'{s}_{i}'] = np.column_stack([np.arange(100.), np.r_[rng.exponential(1., 90), [40.] * 10], np.arange(100.) - 1])
+            alarms[f'{s}_{i}'] = dict(split='test-normal_and_attack', subset='development', exploit=89.5)
+    for i in range(8):
+        tests[f'normal_{i}'] = np.column_stack([np.arange(100.), rng.exponential(1., 100), np.arange(100.) - 1])
+        alarms[f'normal_{i}'] = dict(split='test-normal', subset='development', exploit=None)
+    path = cd.shard_path(tmp_path, 'all', 'uscad', 'CB-DS')
+    cd.save_scores(path, val, tests)
+    from baselines.pot import pot_threshold
+    own = pot_threshold(np.concatenate([v[:, 1] for v in val]), 1e-4, 0.98)
+    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], own, tests, alarms,
+              dict(settings=dict(q=1e-4, level=0.98)))
+    cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None, cv=True, threads=2))
+    s = json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']
+    cv = s['cv']
+    assert set(cv['pot/U1_recording']['grid']) == {f'{lv}|{q}' for lv in cd.CV_LEVELS for q in cd.CV_QS}
+    assert len(cv['spot/U1_recording']['grid']) == len(cd.SPOT_LEVELS) * len(cd.CV_QS)
+    # the default point equals the shard's own threshold reading
+    assert cv['pot/U1_recording']['grid']['0.98|0.0001'] == pytest.approx(s['own']['recording_scenario_mean']['f1'])
+    assert len(cv['pot/U1_recording']['folds']) == 4 and 'pot/U3_window_process' not in cv
+    assert cv['detected_at_choice']['pot/U1_recording']['detected'] == 16
