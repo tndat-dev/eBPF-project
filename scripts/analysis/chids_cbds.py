@@ -87,7 +87,22 @@ def one_shot_pools(size):
                 self.close()
                 self.join()
 
-    multiprocessing.Pool = lambda processes=None, *args, **kw: OneShotPool(processes or size, *args, **kw)
+    class InProcessPool:
+        # size 0: the map runs in this process, in order; no worker copies of the data, and an OOM ends the run
+        # instead of leaving map waiting for a killed worker's task
+        def map(self, func, iterable, chunksize=None):
+            return list(map(func, iterable))
+
+        def close(self):
+            pass
+
+        def join(self):
+            pass
+
+    if size == 0:
+        multiprocessing.Pool = lambda *args, **kw: InProcessPool()
+    else:
+        multiprocessing.Pool = lambda processes=None, *args, **kw: OneShotPool(processes or size, *args, **kw)
 
 
 def rates_metrics(tp, fn, fp, tn):
@@ -162,7 +177,7 @@ def main():
     ap.add_argument('--chids', required=True); ap.add_argument('--data', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--scenarios', required=True); ap.add_argument('--folds', default='0,1,2,3')
     ap.add_argument('--processes', type=int, default=4)
-    ap.add_argument('--pool-size', type=int, default=3, help="workers of each Pool() the repository creates (see one_shot_pools)")
+    ap.add_argument('--pool-size', type=int, default=0, help="workers of each Pool() the repository creates; 0 runs its maps in this process (see one_shot_pools)")
     a = ap.parse_args()
     one_shot_pools(a.pool_size)
     sys.path.insert(0, a.chids)

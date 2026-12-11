@@ -52,3 +52,14 @@ def test_one_shot_pool_returns_map_results_and_closes():
         assert p._state != 'RUN'                                   # closed after its map
     finally:
         multiprocessing.Pool = original
+
+
+def test_in_process_pool_maps_in_order():
+    import multiprocessing
+    original = multiprocessing.Pool
+    try:
+        cc.one_shot_pools(0)
+        from multiprocessing import Pool
+        assert Pool().map(abs, [-3, 1, -2], chunksize=5) == [3, 1, 2]
+    finally:
+        multiprocessing.Pool = original
