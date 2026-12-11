@@ -237,6 +237,28 @@ Hai số tham chiếu, chỉ để đọc kết quả, không tính vào cổng:
 
 Khả năng cao phần chênh nằm ở chỗ bài huấn luyện trên tập "cân bằng" có chuỗi tấn công sinh thêm, mà bài không mô tả cách làm. Chỗ này không tái lập được nếu không có code hoặc trả lời của tác giả.
 
+### 4.6 Đối chiếu lại hai bài (11/12 tối)
+
+Đọc lại toàn văn hai bài và so từng chi tiết với code. Phần lớn đã khớp hoặc đã ghi trong [uscad/CHOICES.md](uscad/CHOICES.md) và các amendment. Có ba phát hiện mới.
+
+**1. Bảng 8 của U-SCAD (CB-DS) so với số chấm theo bản ghi.** Cột HIDS của bảng 8 trùng từng số với bảng 4 của bài CB-DS (El Khairi và c.s., CCSW 2022). Ví dụ recall 0,9962 / 0,9937 / 0,9912 / 0,9912 / 0,9887 / 0,9987 / 0,9962 / 0,9937 / 0,9912 / 0,9987 làm tròn thành đúng dãy của bảng 8; precision 0,9974 thành 0,997. Bài CB-DS chấm theo **bản ghi**: "we consider a trace malicious if one of its sequences is malicious", kiểm chéo 4 lần (4-fold), mỗi kịch bản 99 bản ghi tấn công, 1.700 bản ghi normal.
+
+Bài U-SCAD viết P/R/F1 "cho mỗi cửa sổ đầu vào" (mục 5.4) và cho rằng kết quả của mình "gần bằng HIDS". Hai cách đọc đều có căn cứ:
+- U-SCAD chấm theo cửa sổ (như cổng hiện tại), đặt cạnh số theo bản ghi của HIDS;
+- U-SCAD chấm cùng đơn vị với HIDS, tức theo bản ghi.
+
+Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCAD bản 2 ở ngưỡng max bắt 891/891 bản ghi tấn công với 1/1.410 báo nhầm, F1 mỗi kịch bản khoảng 0,99. Nhưng ở ngưỡng POT của chính U-SCAD thì vẫn 0/891, nên cách đọc này không đổi kết luận "chưa đạt" ở POT.
+
+**2. POT "động".** Mục 3.4.3 viết POT được dùng "ở pha test để chọn ngưỡng động" và trích SPOT (Siffer và c.s.). SPOT gốc khởi tạo bằng điểm huấn luyện rồi cập nhật theo dòng điểm test. Bản cài lại khớp POT một lần trên điểm validation rồi giữ cố định. Lựa chọn này đã ghi trong CHOICES.md, lý do: ngưỡng cập nhật theo test sẽ thích nghi theo cả tấn công. Lần đọc lại cho thấy đây là nguyên nhân chính khiến POT trượt: bản 2 có POT 19,8 trong khi điểm normal cao nhất 0,98. Ngưỡng ngoại suy với q = 10⁻⁴ từ ít cửa sổ validation thì quá cao. Chưa thử SPOT theo dòng test.
+
+**3. DeSFAM: tập test của bài không phải tập test chính thức của DongTing.** Bài nêu precision 94 %, recall 90 % (tóm tắt), F1 0,92 và accuracy 96 % (bảng 11). Với precision 0,94 và recall 0,90, accuracy 0,96 chỉ xảy ra khi khoảng 25 % chuỗi test là tấn công: accuracy = 1 − 0,157·p nên p ≈ 0,25. Tập DTDS-test chính thức có 70,7 % là tấn công, và ở tỉ lệ đó cùng precision và recall chỉ cho accuracy khoảng 0,89. Điều này khớp với câu "sampling techniques were applied" (giảm số chuỗi tấn công). Vì vậy số của bài và số trên tập chính thức không so trực tiếp được. Tỉ lệ báo nhầm thì so được: bài khoảng 2 % chuỗi benign, bản cài lại 53 % (EMA) hoặc 11 % (ngưỡng cố định). Nguyên nhân là chuỗi benign dài (tới 1.494 cửa sổ sau khi cắt), nên chỉ cần một cửa sổ vượt ngưỡng p99,5 là cả chuỗi bị gắn cờ. Bài không nói gộp cửa sổ thành chuỗi thế nào; Algorithm 2 chỉ gắn cờ từng cửa sổ.
+
+**Những chỗ đã kiểm và khớp:**
+- U-SCAD: kích thước mô hình (bảng 6), che loại syscall, luật 16-gram và ngưỡng phân vị 60, lọc với cửa sổ 128 (thí nghiệm 2), một mô hình mỗi ứng dụng, học trên toàn bộ chuỗi (bản 3).
+- DeSFAM: cửa sổ 15/3, 10 nhóm (tỉ lệ thay cho số đếm, tương đương sau chuẩn hoá vì cửa sổ đủ 15), thống kê khoảng thời gian, PrefixSpan trên phần benign, VAE 32–8–32 SELU dropout 0,2 + L2, iForest 2 %, α 0,7 và lưới α, T0 p99,5, EMA cập nhật chỉ khi cửa sổ không bị gắn cờ (đúng Algorithm 2).
+
+**Còn khác bài, chưa làm** (đã ghi ở amendment 8/9): cửa sổ 5/10/15 song song, sinh thêm chuỗi tấn công, thuật toán template của U-SCAD, điều kiện (2)(3) khi nhận luật.
+
 ## 5. Trạng thái
 
 | Việc | Trạng thái |
