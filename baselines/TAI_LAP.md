@@ -331,11 +331,13 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 |---|---|---|---|---|---|
 | 50 | 128 | 0,955 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0,066 |
 | 50 | 32 | 0,946 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0 |
-| 100 | 128 | 1,000 | bắt 0 | đang tính | F1 0,992 (198/198, 3 báo nhầm) |
-| 100 | 32 | 1,000 | bắt 0 | đang tính | F1 0,985 |
+| 100 | 128 | 1,000 | bắt 0 | **0,985** (POT theo bản ghi, level 0,99, q 10⁻⁴); SPOT 1,000; theo cửa sổ 0,924 / 0,829 | F1 0,992 (198/198, 3 báo nhầm) |
+| 100 | 32 | 1,000 | bắt 0 | **1,000** (POT theo bản ghi, level 0,98, q 10⁻³); SPOT 0,990; theo cửa sổ 0,924 / 0,828 | F1 0,985 |
 
 - fastText 50 không đạt (cần ≥ 0,961), không chạy đủ. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds-ft50/all-summary.json` (host).
-- fastText 100 tách hai lớp hoàn toàn (AUC 1,0), nhưng ngưỡng POT của chính U-SCAD đặt quá cao nên không bắt được gì. Cách đọc theo bài (POT/SPOT, level và q chọn bằng CV) đang tính lại: lần pool đầu bị dừng khi laptop tắt. Kết quả sẽ ở `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
+- fastText 100 tách hai lớp hoàn toàn (AUC 1,0). Ngưỡng POT mặc định (level 0,98, q 10⁻⁴ trên validation) không bắt được gì; khi level và q được chọn bằng CV (amendment 12), cách đọc theo bản ghi đạt cổng: 0,985 (bước 128) và 1,000 (bước 32), các fold 0,96–1,0. Cách đọc theo cửa sổ (nhãn thời gian 0,924, nhãn tiến trình 0,83) không đạt. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
+- Theo quy tắc chạy ngắn, fastText 100 chạy đủ 9 kịch bản và mọi bản ghi normal (unit `uscad-a13-full100`, ra `/home/tndat/Data/compare-gpu/a13/cbds-full100`), sau đó tự pool `--cv` (unit `uscad-a13-pool-full100`, 14 tiến trình).
+- Hồ sơ py-spy của bước pool: gần như toàn bộ thời gian là SPOT khớp lại phân phối Pareto (scipy `genpareto.fit`) mỗi khi thêm một đỉnh; lượt ngắn mất 2,5 giờ với 6 tiến trình.
 
 ## 5. CHIDS
 
@@ -403,7 +405,7 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
 | Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS) | Đã đăng ký |
-| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn AUC 1,0 nhưng POT không bắt gì, cách đọc CV đang tính lại trên host |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000), theo cửa sổ chưa đạt (0,92); đang chạy đủ trên GPU host |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
