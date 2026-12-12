@@ -272,3 +272,16 @@ def test_screening_subset_keeps_named_scenarios_and_a_fixed_normal_sample():
     assert sum(n.startswith('normal') for n in keep) == 6 and keep == cd.screening_subset(dict(reversed(alarms.items())), ['CVE-A', 'M-C'], 6)
     with pytest.raises(SystemExit):
         cd.screening_subset(alarms, ['CVE-X'], 6)
+
+
+def test_spot_streams_in_parallel_match_the_serial_loop():
+    import numpy as np
+    from baselines.pot import SPOT
+    from scripts.analysis.compare_detectors import _spot_streams
+    rng = np.random.default_rng(3)
+    spot = SPOT(rng.exponential(1.0, 2000), q=1e-2, level=0.95)
+    series = [rng.exponential(1.0, n) * (1 + 3 * (i % 2)) for i, n in enumerate((300, 0, 250, 400, 50))]
+    serial = [spot.stream(x)[0] if len(x) else np.zeros(0, bool) for x in series]
+    parallel = _spot_streams(spot, series, 3)
+    assert len(parallel) == len(serial) and all(np.array_equal(p, q) for p, q in zip(parallel, serial))
+    assert any(p.any() for p in parallel)

@@ -152,6 +152,21 @@ def scenario_mean_recording(ds, rule):
     return dict(mean, false_alarm_recordings=fp, normal_recordings=nn, scenarios=len(per), per_scenario=per)
 
 
+def _spot_flags(job):
+    spot, x = job
+    return spot.stream(x)[0] if len(x) else np.zeros(0, bool)
+
+
+def _spot_streams(spot, series, processes):
+    """Alarm flags of every series. Each series starts from the calibrated state (SPOT.stream copies it), so the series
+    are independent and a process pool gives the same flags in the same order as the serial loop."""
+    if processes <= 1 or len(series) < 2:
+        return [_spot_flags((spot, x)) for x in series]
+    import multiprocessing as mp
+    with mp.get_context('spawn').Pool(processes) as pool:
+        return pool.map(_spot_flags, [(spot, x) for x in series], chunksize=1)
+
+
 def spot_reading(a, arm, ds, labels):
     """Amendment 10, SPOT reading: needs <shard>.scores.npz for every shard and U-SCAD's q and level. Returns the same
     numbers as a threshold rule ('spot'): recordings, window counts under both labels and the scenario means."""
@@ -167,9 +182,11 @@ def spot_reading(a, arm, ds, labels):
             tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
         spot = SPOT(np.concatenate([v[:, 1] for v in val if len(v)] or [np.zeros(0)]), st_['q'], st_['level'])
         recs = {}
-        for name, r in d['recordings'].items():
+        names = list(d['recordings'])
+        streamed = _spot_streams(spot, [tests.get(n, np.zeros((0, 3)))[:, 1] for n in names], getattr(a, 'threads', 1) or 1)
+        for name, flags in zip(names, streamed):
+            r = d['recordings'][name]
             w = tests.get(name, np.zeros((0, 3)))
-            flags, _ = spot.stream(w[:, 1]) if len(w) else (np.zeros(0, bool), None)
             ex = r['exploit']
             att = w[:, 0] > ex if ex is not None else np.zeros(len(w), bool)
             win = [int(att.sum()), int((flags & att).sum()), int((~att).sum()), int((flags & ~att).sum())]
@@ -208,9 +225,11 @@ def _cv_init(specs, labels_path):
 
 
 def _cv_point(job):
-    """Per recording of every shard: (hit anywhere, time-label window counts, process-label window counts) at one POT point."""
+    """Per recording of every shard: (hit anywhere, time-label window counts, process-label window counts) at one POT point.
+    A job (kind, level, q, part, parts) covers the recordings whose position in the shard is part modulo parts; every
+    recording is computed on its own (SPOT restarts from the calibrated state), so the parts of a point join exactly."""
     from baselines.pot import SPOT, pot_threshold
-    kind, level, q = job
+    kind, level, q, part, parts = job
     out = []
     for val, tests, recs in _CV['shards']:
         if kind == 'pot':
@@ -219,7 +238,9 @@ def _cv_point(job):
         else:
             spot = SPOT(val, q, level)
         res = {}
-        for name, (ex, lab) in recs.items():
+        for i, (name, (ex, lab)) in enumerate(recs.items()):
+            if i % parts != part:
+                continue
             w = tests.get(name, np.zeros((0, 3)))
             flags = (w[:, 1] > z) if spot is None else (spot.stream(w[:, 1])[0] if len(w) else np.zeros(0, bool))
             att = w[:, 0] > ex if ex is not None else np.zeros(len(w), bool)
@@ -230,7 +251,7 @@ def _cv_point(job):
                 pw = [int(pa.sum()), int((flags & pa).sum()), int((~pa).sum()), int((flags & ~pa).sum())]
             res[name] = (bool(flags.any()), tw, pw)
         out.append(res)
-    return job, out
+    return job[:3], out
 
 
 def cv_folds(names, k=CV_FOLDS, seed=CV_SEED):
@@ -282,10 +303,15 @@ def cv_reading(a, arm, ds, labels_path, threads=4):
             return None
         specs.append((str(sc), {n: r['exploit'] for n, r in d['recordings'].items()}))
     jobs = [('pot', lv, q) for lv in CV_LEVELS for q in CV_QS] + [('spot', lv, q) for lv in SPOT_LEVELS for q in CV_QS]
+    parts = max(1, 2 * threads // len(SPOT_LEVELS) // len(CV_QS))   # SPOT points are slow: split them over recordings
+    work = [(*j, 0, 1) for j in jobs if j[0] == 'pot'] + [(*j, p, parts) for j in jobs if j[0] == 'spot' for p in range(parts)]
     import multiprocessing as mp
     with mp.get_context('spawn').Pool(threads, initializer=_cv_init, initargs=(specs, labels_path)) as pool:
-        done = dict(pool.map(_cv_point, jobs, chunksize=1))
-    points = {job: {n: v for res in out for n, v in res.items()} for job, out in done.items()}
+        done = pool.map(_cv_point, sorted(work, key=lambda w: w[0] != 'spot'), chunksize=1)
+    points = {job: {} for job in jobs}
+    for job, out in done:
+        for res in out:
+            points[job].update(res)
     names = sorted(points[jobs[0]])
     fold = cv_folds(names)
     order = lambda job: (-job[1], job[2])                        # ties: larger level, then smaller q
