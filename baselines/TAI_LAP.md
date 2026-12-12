@@ -1,4 +1,4 @@
-# Tái lập U-SCAD và DeSFAM
+# Tái lập U-SCAD, DeSFAM và CHIDS
 
 Tài liệu này mô tả cách đồ án cài lại hai phương pháp của bài báo để so với Sentinel Pulse:
 - đọc bài thế nào;
@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 11/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 12/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -325,9 +325,76 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 - Những phần bài không mô tả đủ để làm lại trung thực: cân bằng lớp, tăng cường chuỗi tấn công lúc học, danh sách đầy đủ 10 nhóm chức năng. Chỉ có thể làm rõ khi tác giả trả lời mail.
 - Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a12/dongting-summary.json` (host).
 
-**U-SCAD, lượt chạy ngắn (amendment 13):** đang chạy trên GPU host (unit `uscad-a13`), kết quả ở `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json`.
+**U-SCAD bản 3, lượt chạy ngắn (amendment 13, 198 bản ghi tấn công / 300 normal):**
 
-## 5. Trạng thái
+| fastText | Bước cửa sổ | AUC bản ghi | POT của U-SCAD (own) | F1 cao nhất theo CV (amendment 12) | Ngưỡng max validation (không phải luật của bài) |
+|---|---|---|---|---|---|
+| 50 | 128 | 0,955 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0,066 |
+| 50 | 32 | 0,946 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0 |
+| 100 | 128 | 1,000 | bắt 0 | đang tính | F1 0,992 (198/198, 3 báo nhầm) |
+| 100 | 32 | 1,000 | bắt 0 | đang tính | F1 0,985 |
+
+- fastText 50 không đạt (cần ≥ 0,961), không chạy đủ. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds-ft50/all-summary.json` (host).
+- fastText 100 tách hai lớp hoàn toàn (AUC 1,0), nhưng ngưỡng POT của chính U-SCAD đặt quá cao nên không bắt được gì. Cách đọc theo bài (POT/SPOT, level và q chọn bằng CV) đang tính lại: lần pool đầu bị dừng khi laptop tắt. Kết quả sẽ ở `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
+
+## 5. CHIDS
+
+### 5.1 Bài và code
+
+CHIDS (El Khairi và cộng sự, CCSW 2022) là bài gốc của bộ dữ liệu CB-DS. Tác giả công bố code tại `github.com/Asbatel/ContainerHIDS` (giấy phép MIT); đồ án dùng commit 84f5b86, không sửa dòng nào.
+
+Cách làm của bài:
+- Đọc scap bằng `sysdig -r`, cắt mỗi trace thành chuỗi 1 giây.
+- Mỗi chuỗi thành một đồ thị chuỗi syscall, rút vector bất thường 3 chiều: kích thước đồ thị so với tối đa khi học, syscall chưa thấy, đối số chưa thấy (đường dẫn của open/stat/execve/clone).
+- Autoencoder nhỏ (2-1-1-2, sigmoid, L1 0,01, 120 epoch) học trên chuỗi normal. Ngưỡng bằng lỗi tái tạo lớn nhất khi học nhân γ = 1,4.
+- Trace là tấn công khi có một chuỗi vượt ngưỡng.
+- Đánh giá: kiểm định chéo 4 phần, 25 % trace normal để học, 75 % còn lại và 99 trace tấn công của mỗi kịch bản để chấm.
+
+### 5.2 Cài đặt
+
+| Thành phần | Lựa chọn |
+|---|---|
+| Đăng ký | [Amendment 14](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-14.json) (12/12 00:57), trước mọi lần chấm |
+| Máy | Worker2 (.236), CPU, `/var/tmp/chids` |
+| Môi trường | Python 3.9.25, đúng mọi phiên bản trong `requirements.txt` của repo (tensorflow 2.9.1) |
+| sysdig | Image `sysdig/sysdig` ghim theo sha256 (sysdig 0.41.4). Output `sysdig -r` của mỗi scap được lưu một lần; một shim tên `sysdig` trên PATH trả lại output đó |
+| Dữ liệu | Bản CB-DS gốc, sha256 khớp: 1.700 trace normal, 9 kịch bản × 99 trace tấn công |
+| Chia fold | Tên file normal theo thứ tự số, hoán vị bằng seed 1212, chia 4 phần; fold k học trên phần k |
+| Driver | [chids_cbds.py](../scripts/analysis/chids_cbds.py): học bằng `Baseline.get_training_elements()` của repo; chấm từng trace bằng các lớp của repo (`Sysdig`, `Trace`, `AnomalyVector`, `Testing`). Test: [test_chids_driver.py](../tests/test_chids_driver.py) |
+| Thước đo chính | F1 với precision tính theo tỉ lệ TPR/(TPR+FPR), vì trong bảng 4 của bài accuracy gần bằng F1, tức là hai lớp được cân bằng. F1 theo số đếm và AUC báo kèm |
+| Cổng | F1 mỗi kịch bản trong khoảng ± 0,03 so với bảng 4 |
+
+Ba trục trặc khi chạy, đều ghi vào `execution_note` của amendment 14 trước khi có điểm:
+- Code của repo tạo `Pool()` 5 lần mà không đóng. Worker nhàn rỗi giữ bản sao dữ liệu học nên chạm giới hạn 16 GB, OOM giết worker và `map` treo. Driver cho các `map` này chạy ngay trong tiến trình chính (`--pool-size 0`): kết quả như cũ, bộ nhớ đỉnh 3,8 GB.
+- Ổ đĩa worker2 sẽ vượt ngưỡng evict của kubelet nếu giải nén hết. Sau khi lưu output sysdig, scap của 7 kịch bản sau được giữ dưới dạng file thưa cùng kích thước (CHIDS chỉ kiểm kích thước). Zip gốc vẫn giữ.
+- Lượt đủ dùng lại model của từng fold trong lượt ngắn và chỉ chấm thêm trace mới, như bài dùng một model cho mọi kịch bản của một fold.
+
+Hành vi của code tác giả được giữ nguyên: `_sysdig_stream` dừng đọc ngay khi tiến trình sysdig kết thúc, nên phần đuôi output có thể bị bỏ. Số sự kiện của cùng một trace vì vậy lệch nhẹ giữa các lần đọc (ví dụ trung vị 23.287 so với 23.334 sự kiện).
+
+### 5.3 Kết quả (12/12): đạt cổng ở cả 9 kịch bản
+
+Lượt ngắn (CVE-2016-9962, CVE-2019-5736) xong lúc 06:18, đạt, nên chạy đủ 7 kịch bản còn lại theo quy tắc chạy ngắn.
+
+| Kịch bản | F1 bài (bảng 4) | F1 tái lập | Recall | FPR | F1 theo số đếm | AUC |
+|---|---|---|---|---|---|---|
+| CVE-2016-9962 | 0,9968 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| CVE-2019-5736 | 0,9943 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| CVE-2022-0492 | 0,9943 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M-MKNOD | 0,9955 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M-NET | 0,9943 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M-SYS_ADMIN | 0,9968 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M-SYS_MOD | 0,9981 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M_SOCKET | 0,9955 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+| M_UHELPER | 0,9981 | 0,9996 | 1,00 | 0,08 % | 0,995 | 1,00 |
+
+- Mọi kịch bản ra cùng một số vì cả 891 trace tấn công đều bị bắt ở mọi fold. Phần khác nhau duy nhất là báo nhầm trên normal: 2/1.275 ở fold 0 và 1, 0 ở fold 2 và 3.
+- Biên rất rộng: loss nhỏ nhất của trace tấn công là 14,8 (M-SYS_ADMIN), loss lớn nhất của normal là 0,023, ngưỡng khoảng 0,017. Trace tấn công của CB-DS đều có syscall hoặc đối số chưa thấy khi học, và autoencoder sigmoid bão hoà nên loss tấn công gần như không đổi giữa các fold.
+- Mỗi fold: học 425 trace khoảng 12 phút, chấm 1.473 trace khoảng 12 phút (4 tiến trình).
+- Kết quả: `/home/tndat/Data/var/tmp/chids/out/full/summary.json` (host; bản gốc ở `/var/tmp/chids/out/full/` trên worker2). Lượt ngắn: `/home/tndat/Data/var/tmp/chids/out/screen/`.
+
+So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản ghi): CHIDS ngang ở mức trace. CHIDS chỉ báo cả trace, không chỉ ra tiến trình hay thời điểm, và mỗi chuỗi 1 giây cần đọc lại scap bằng sysdig.
+
+## 6. Trạng thái
 
 | Việc | Trạng thái |
 |---|---|
@@ -335,8 +402,9 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước) | Đã đăng ký |
-| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: 4 cấu hình chạy đủ (3 xong, chưa đạt); fastText 100 và chạy lại fastText 50: lượt ngắn đang chạy trên GPU host |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS) | Đã đăng ký |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn AUC 1,0 nhưng POT không bắt gì, cách đọc CV đang tính lại trên host |
+| CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |
