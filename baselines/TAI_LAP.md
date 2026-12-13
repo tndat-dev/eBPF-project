@@ -396,6 +396,23 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 - Code: `pool --spot-point 0.98,0.001` trong `compare_detectors.py`, test `test_pool_spot_point_overrides_the_shard_q_and_level` (20 test qua).
 - Chạy trên host GPU sau DeSFAM amendment 15, unit `uscad-a16-lidds`; kết quả `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
 
+**Kết quả lượt ngắn (14/12 03:03; 78 bản ghi tấn công, 459 normal của 2 kịch bản):**
+
+| Phương pháp, ngưỡng | Phát hiện | Báo nhầm | AUC bản ghi |
+|---|---|---|---|
+| t3 (Pulse), gumbel | 78/78 | 0/459 | 1,000 |
+| U-SCAD bản 3, gumbel | 0/78 | 0/459 | 0,833 |
+| U-SCAD bản 3, POT của U-SCAD | 11/78 | 9/459 | |
+| U-SCAD bản 3, max | 11/78 | 11/459 | |
+| U-SCAD bản 3, SPOT 0,98 / 10⁻³ (cách đọc của amendment 12; cổng chính CB-DS không đạt) | 49/78 | 37/459 | |
+| U-SCAD bản 2 (teacher), POT của U-SCAD | 5/78 | 3/459 | 0,563 |
+
+- Theo kịch bản (POT của U-SCAD): Bruteforce_CWE-307 bắt 1/42 (1 báo nhầm/230), CVE-2012-2122 bắt 10/36 (8/229). t3 bắt đủ cả hai, 0 báo nhầm.
+- Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (ngưỡng POT): 67 bản ghi chỉ t3 bắt, 9 chỉ U-SCAD; p_holm 4·10⁻¹².
+- Bản 3 tốt hơn bản 2 (AUC 0,83 so với 0,56) nhưng vẫn kém xa t3. Trên CB-DS, bản 3 tách hai lớp gần hoàn toàn (AUC 0,99); trên LID-DS thì không.
+- Học 46 và 49 phút, chấm 2 và 4 phút trên GPU. Kết quả: `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
+- Theo amendment 16, 13 kịch bản còn lại chỉ chạy khi chủ đồ án xem kết quả này và đồng ý.
+
 ### 4.11 Amendment 17: DeSFAM trên LID-DS, lượt chạy ngắn (14/12)
 
 DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn trên LID-DS. [Amendment 17](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-17.json) (01:21) chốt trước khi có code và điểm:
@@ -481,4 +498,4 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: amendment 17 đã đăng ký, lượt ngắn cùng 2 kịch bản chạy sau U-SCAD |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); 13 kịch bản còn lại chờ chủ đồ án. DeSFAM: amendment 17 đã đăng ký, lượt ngắn cùng 2 kịch bản chạy sau U-SCAD |
