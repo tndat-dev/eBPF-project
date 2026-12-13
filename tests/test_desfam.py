@@ -65,9 +65,9 @@ def test_risk_and_profile_modes():
     assert A.max() == 1 and A.min() == 0
 
 
-def test_dongting_runner_end_to_end(tmp_path):
-    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
-    import csv, io, json, subprocess, zipfile
+def fake_dongting(tmp_path):
+    """A tiny DongTing release: 60 benign logs, attack logs for every non-training benign one and half the others."""
+    import csv, io, zipfile
     rng = np.random.default_rng(0)
     rows, logs = [], {'Normal': [], 'Attach': []}
     for i in range(60):
@@ -90,6 +90,12 @@ def test_dongting_runner_end_to_end(tmp_path):
                 inner.writestr(f'dir/{base}', '|'.join(names))
         with zipfile.ZipFile(tmp_path / zname, 'w') as outer:
             outer.writestr('x/part.zip', buf.getvalue())
+
+
+def test_dongting_runner_end_to_end(tmp_path):
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    import json, subprocess
+    fake_dongting(tmp_path)
     out = tmp_path / 'out'
     subprocess.run([sys.executable, str(ROOT / 'scripts/analysis/desfam_dongting.py'), '--data', str(tmp_path),
                     '--out', str(out), '--threads', '1', '--set', 'epochs=3', '--set', 'mine_windows=500'], check=True)
@@ -109,3 +115,34 @@ def test_dongting_runner_end_to_end(tmp_path):
             g12 = a12['grid'][f'{k}|{al}|0.0']
             assert g12['DTDS-test']['tp'] == g9['DTDS-test']['tp'] and g12['DTDS-test']['fp'] == g9['DTDS-test']['fp']
     assert a12['D2_paper_share']['test']['p'] == 0.254
+
+
+def test_dongting_a15_feedback_and_lengths(tmp_path):
+    """Amendment 15: feedback rounds append flagged benign windows; both arms get D1 and D2 readings."""
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    import json, subprocess
+    fake_dongting(tmp_path)
+    out = tmp_path / 'out'
+    subprocess.run([sys.executable, str(ROOT / 'scripts/analysis/desfam_dongting_a15.py'), '--data', str(tmp_path),
+                    '--out', str(out), '--threads', '1', '--rounds', '1', '--lengths', '5,15',
+                    '--set', 'epochs=3', '--set', 'mine_windows=500'], check=True)
+    doc = json.loads((out / 'dongting-a15-summary.json').read_text())
+    assert doc['split']['feedback'] + doc['split']['selection_benign'] == 10 and doc['split']['test_attack'] == 10
+    assert set(doc['arms']) == {'a15_full', 'a15_feedback'} and doc['primary'] == 'a15_full'
+    for arm in doc['arms'].values():
+        assert set(arm) == {'D1_sequence_rule', 'D2_paper_share', 'grid'} and len(arm['grid']) == 4 * 6 * 8
+        assert 0 <= arm['D1_sequence_rule']['test']['f1'] <= 1
+    for L in ('5', '15'):
+        log = doc['feedback_log'][L]
+        assert log[0]['round'] == 0 and 'final_round' in log[-1]
+        if log[0]['appended_windows']:                  # the retrained model saw the appended windows
+            assert log[-1]['stats']['training_windows'] > log[0]['training_windows']
+    assert doc['settings']['5']['window'] == 5 and doc['settings']['15']['window'] == 15
+
+
+def test_split_benign_is_fixed_and_disjoint():
+    sys.path.insert(0, str(ROOT / 'scripts/analysis'))
+    from desfam_dongting_a15 import split_benign
+    ids = [f'N{i}' for i in range(11)]
+    f, s = split_benign(ids)
+    assert (f, s) == split_benign(list(reversed(ids))) and not set(f) & set(s) and len(f) + len(s) == 11

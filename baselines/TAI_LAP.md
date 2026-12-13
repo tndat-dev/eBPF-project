@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 12/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 13/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -133,7 +133,7 @@ Code đã thêm vào [uscad/detector.py](uscad/detector.py):
 
 ### 4.1 Bài mô tả gì
 
-Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. Ngày 11/12 đã tìm trên GitHub và web nhưng không thấy: hai repo trùng tên không liên quan, tài khoản GitHub của tác giả liên hệ không có repo DeSFAM. Chủ đồ án gửi mail hỏi tác giả liên hệ (Hassan Jamil Syed, APU). DeSFAM có ba pha:
+Zehra và c.s., *DeSFAM*, IEEE Access 13, 2025. Bài không công bố code. Ngày 11/12 đã tìm trên GitHub và web nhưng không thấy: hai repo trùng tên không liên quan, tài khoản GitHub của tác giả liên hệ không có repo DeSFAM. Chủ đồ án gửi mail hỏi tác giả liên hệ (Hassan Jamil Syed, APU). Đến 13/12 tác giả của cả hai bài (DeSFAM, U-SCAD) đều không trả lời và địa chỉ mail trường dùng để gửi đã bị vô hiệu, nên không liên hệ thêm; các phần bài không mô tả do đồ án tự dựng (mục 4.9). DeSFAM có ba pha:
 1. **Danh sách syscall cho phép:** phân tích tĩnh, profile động và lọc theo CVE, sinh seccomp profile.
 2. **SyscallAD** (phần phát hiện):
    - cửa sổ 15 syscall, bước 3;
@@ -235,7 +235,7 @@ Hai số tham chiếu, chỉ để đọc kết quả, không tính vào cổng:
 - **Đoán mọi chuỗi là tấn công:** F1 0,828, accuracy 0,707 (70,7 % chuỗi test là tấn công). F1 lớp tấn công trên DongTing vì vậy dễ đạt cao; accuracy và AUC phân biệt tốt hơn.
 - **Ngưỡng chỉnh bằng nhãn** (chọn trên validation để F1 lớn nhất): F1 test 0,916–0,922 tuỳ α, accuracy 0,87–0,88. Thứ tự điểm của bản cài lại đủ để đạt F1 0,92 nếu ngưỡng được đặt bằng nhãn tấn công. Dù vậy accuracy (0,88 so với 0,96) và AUC (0,82 so với 0,94) vẫn thấp hơn bài.
 
-Khả năng cao phần chênh nằm ở chỗ bài huấn luyện trên tập "cân bằng" có chuỗi tấn công sinh thêm, mà bài không mô tả cách làm. Chỗ này không tái lập được nếu không có code hoặc trả lời của tác giả.
+Khả năng cao phần chênh nằm ở chỗ bài huấn luyện trên tập "cân bằng" có chuỗi tấn công sinh thêm, mà bài không mô tả cách làm. Chỗ này không tái lập được nếu không có code hoặc trả lời của tác giả (tác giả không trả lời, xem mục 4.9).
 
 ### 4.6 Đối chiếu lại hai bài (11/12 tối)
 
@@ -322,7 +322,7 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 
 - F1 test cao nhất trong toàn lưới (192 điểm, chỉ để biết trần, không dùng để chọn) là 0,803. Đổi luật chuỗi không giúp được.
 - AUC lấy theo điểm cửa sổ lớn nhất là 0,82 và không phụ thuộc ngưỡng. Khoảng cách tới 0,94 của bài vì vậy nằm ở chính mô hình và đặc trưng, không ở cách đặt ngưỡng.
-- Những phần bài không mô tả đủ để làm lại trung thực: cân bằng lớp, tăng cường chuỗi tấn công lúc học, danh sách đầy đủ 10 nhóm chức năng. Chỉ có thể làm rõ khi tác giả trả lời mail.
+- Những phần bài không mô tả đủ để làm lại trung thực: cân bằng lớp, tăng cường chuỗi tấn công lúc học, danh sách đầy đủ 10 nhóm chức năng. Tác giả không trả lời mail; mục 4.9 tự dựng hai cơ chế bài có nêu.
 - Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a12/dongting-summary.json` (host).
 
 **U-SCAD bản 3, lượt chạy ngắn (amendment 13, 198 bản ghi tấn công / 300 normal):**
@@ -338,6 +338,24 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 - fastText 100 tách hai lớp hoàn toàn (AUC 1,0). Ngưỡng POT mặc định (level 0,98, q 10⁻⁴ trên validation) không bắt được gì; khi level và q được chọn bằng CV (amendment 12), cách đọc theo bản ghi đạt cổng: 0,985 (bước 128) và 1,000 (bước 32), các fold 0,96–1,0. Cách đọc theo cửa sổ (nhãn thời gian 0,924, nhãn tiến trình 0,83) không đạt. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
 - Theo quy tắc chạy ngắn, fastText 100 chạy đủ 9 kịch bản và mọi bản ghi normal (unit `uscad-a13-full100`, ra `/home/tndat/Data/compare-gpu/a13/cbds-full100`), sau đó tự pool `--cv` (unit `uscad-a13-pool-full100`, 14 tiến trình).
 - Hồ sơ py-spy của bước pool: gần như toàn bộ thời gian là SPOT khớp lại phân phối Pareto (scipy `genpareto.fit`) mỗi khi thêm một đỉnh; lượt ngắn mất 2,5 giờ với 6 tiến trình.
+
+### 4.9 Amendment 15: tự dựng phần bài nêu nhưng không mô tả (13/12)
+
+Tác giả không trả lời, chủ đồ án quyết định tự dựng. Đọc lại bài, có hai cơ chế bài nêu rõ nhưng bản cài lại của amendment 8 chưa làm. [Amendment 15](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-15.json) chốt cách dựng trước khi có điểm nào:
+
+| Cơ chế | Bài viết | Cách dựng |
+|---|---|---|
+| Vòng phản hồi | Mục IV.D.6: cửa sổ bị cờ được xác nhận là báo nhầm thì thêm vào dữ liệu benign, VAE + iForest học lại định kỳ | Chia chuỗi benign của DTDS-validation làm hai nửa (seed 1212): nửa phản hồi F và nửa chọn S. Mỗi vòng: học trên benign train + các cửa sổ đã thêm; T0 = p99,5 của A (α 0,7) trên cửa sổ của S; chạy luật EMA của Algorithm 2 trên F; mọi cửa sổ bị cờ trong F (đều là báo nhầm) thêm vào dữ liệu học. Tối đa 3 vòng học lại, dừng sớm khi F không còn cửa sổ bị cờ |
+| Cửa sổ nhiều độ dài | Algorithm 2 dòng 1: cửa sổ 5, 10, 15 | Mỗi độ dài một mô hình (đều có vòng phản hồi, bước 3). Mỗi độ dài cờ cửa sổ bằng T0 và luật riêng; tỉ lệ cửa sổ bị cờ của chuỗi tính trên cửa sổ mọi độ dài; điểm chuỗi (cho AUC) là A / T0 lớn nhất |
+| Tăng cường chuỗi tấn công, cân bằng lớp | Mục IV.D.1/3 | Không dựng: theo chính bài, VAE và iForest chỉ học cửa sổ benign, nên chuỗi tấn công (thật hay sinh thêm) không có chỗ trong bước học; bài không nói chúng dùng ở đâu khác |
+
+- Hai nhánh: `a15_full` (vòng phản hồi + 5/10/15, nhánh chính của cổng) và `a15_feedback` (vòng phản hồi, chỉ độ dài 15, để tách tác dụng).
+- Cách đọc như amendment 12 (D1 luật chuỗi k, D2 đổi trọng số về 25,4 %). Bước chọn dùng mọi chuỗi tấn công của DTDS-validation và nửa S; nửa F không bao giờ dùng để chọn. Test chấm một lần.
+- Cổng: D1 của `a15_full`, F1 test trong 0,92 ± 0,03.
+- Code: [../scripts/analysis/desfam_dongting_a15.py](../scripts/analysis/desfam_dongting_a15.py) (`split_benign`, `fit_with_feedback`, `shares_of`, `readings`); test trong [../tests/test_desfam.py](../tests/test_desfam.py).
+- Chạy trên host (CPU, 4 luồng), unit `desfam-a15`, tự bắt đầu sau pool U-SCAD ft100; kết quả `/home/tndat/Data/compare-gpu/desfam/dongting-a15/dongting-a15-summary.json`, log `/home/tndat/Data/compare-gpu/desfam/logs/dongting-a15.log`.
+
+U-SCAD không còn chỗ nào phải chờ tác giả: thuật toán template đã thay bằng Drain3 (mục 3.3), tham số POT bài không nêu chọn bằng kiểm định chéo (amendment 12).
 
 ## 5. CHIDS
 
@@ -404,9 +422,11 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS) | Đã đăng ký |
-| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000), theo cửa sổ chưa đạt (0,92); đang chạy đủ trên GPU host |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng) | Đã đăng ký |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000), theo cửa sổ chưa đạt (0,92); chạy đủ: học và chấm xong 12/12, pool `--cv` chạy lại 13/12 12:32 (lần trước mất khi host tắt), nay lưu từng phần |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
+| DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Đã đăng ký, code và test xong; chạy sau pool U-SCAD ft100 |
+| Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |
