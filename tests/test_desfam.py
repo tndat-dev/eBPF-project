@@ -146,3 +146,65 @@ def test_split_benign_is_fixed_and_disjoint():
     ids = [f'N{i}' for i in range(11)]
     f, s = split_benign(ids)
     assert (f, s) == split_benign(list(reversed(ids))) and not set(f) & set(s) and len(f) + len(s) == 11
+
+
+def test_lidds_a17_fit_and_share_rule():
+    """Amendment 17: lengths + feedback with times kept, alpha 0.25 rows sorted by end, R1 share rule after the exploit."""
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
+    import desfam_lidds_a17 as a17
+
+    def timed(names, t0=0):
+        return names, np.arange(len(names), dtype=np.int64) * 1_000_000 + t0
+    train = [timed(benign(300, i)) for i in range(12)]
+    val = {f'v{i}': timed(benign(200, 50 + i)) for i in range(8)}
+    kw = dict(epochs=5, mine_windows=2000, threads=1)
+    dets, t0s, logs, fb, sl = a17.fit_scenario(train, val, 1, kw, lengths=(5, 15))
+    assert set(dets) == {5, 15} and set(fb).isdisjoint(sl) and sorted(fb + sl) == sorted(val)
+    assert all(t0s[L] > 0 for L in t0s) and len(logs[5]) >= 2
+    bad = ['setuid', 'mount', 'ptrace', 'unshare', 'setns', 'bpf', 'init_module'] * 6
+    names, ts = timed(benign(150, 98) + bad + benign(150, 97))
+    exploit = ts[149] / 1e9
+    rows, r1 = a17.score_sequence(dets, t0s, names, ts, exploit)
+    assert rows.shape[1] == 3 and np.all(np.diff(rows[:, 0]) >= 0) and r1['windows'] > 0
+    assert r1['share'] >= a17.K and r1['detected'] and 0 < r1['latency'] < 1
+    late, r1_late = a17.score_sequence(dets, t0s, names, ts, ts[-1] / 1e9 + 1)
+    assert not r1_late['detected'] and r1_late['latency'] is None
+    _, r1n = a17.score_sequence(dets, t0s, *timed(benign(300, 77)), None)
+    assert r1n['share'] < r1['share'] and r1n['detected'] is False
+
+
+def test_lidds_a17_run_writes_a_shard_and_r1(tmp_path, monkeypatch):
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    import argparse, json
+    from types import SimpleNamespace
+    sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
+    import compare_detectors as cd
+    import desfam_lidds_a17 as a17
+
+    def rec(names, t0=10**18):
+        n = len(names)
+        return SimpleNamespace(syscall=np.repeat(np.asarray(names, object), 2), direction=np.tile([1, 0], n),
+                               ts=t0 + np.repeat(np.arange(n, dtype=np.int64) * 1_000_000, 2))
+    bad = ['setuid', 'mount', 'ptrace', 'unshare', 'setns', 'bpf', 'init_module'] * 6
+    data = {'training': [(f'tr{i}', rec(benign(300, i))) for i in range(10)],
+            'validation': [(f'va{i}', rec(benign(200, 40 + i))) for i in range(6)],
+            'test-normal': [('n1', rec(benign(300, 90)))],
+            'test-normal_and_attack': [('x1', rec(benign(150, 91) + bad + benign(150, 92)))]}
+    alarms = {'n1': dict(split='test-normal', subset='development', exploit=None),
+              'x1': dict(split='test-normal_and_attack', subset='development', exploit=10**9 + 0.149)}
+    monkeypatch.setattr(cd, 'read', lambda archive, splits, keep=lambda n, s: True:
+                        ((s, n, r) for s in splits for n, r in data.get(s, []) if keep(n, s)))
+    monkeypatch.setattr(cd.scoring, 'load', lambda p: {'scenarios': {'S': {'alarms': alarms}}})
+    monkeypatch.setattr(cd.scoring, 'part_filter', lambda s, al, part: lambda n, r: True)
+    monkeypatch.setattr(a17, 'LENGTHS', (5, 15))
+    monkeypatch.setattr(a17, 'fit_scenario', lambda tr, va, rounds, kw, lengths=(5, 15), f=a17.fit_scenario:
+                        f(tr, va, rounds, dict(kw, epochs=5, mine_windows=2000), lengths))
+    a = argparse.Namespace(out=str(tmp_path), part='development', scenario='S', alarms='x', archives=str(tmp_path),
+                           threads=1, rounds=1)
+    a17.run(a)
+    doc = json.loads(cd.shard_path(tmp_path, 'development', a17.ARM, 'S').read_text())
+    assert doc['thresholds']['own'] == 1.0 and set(doc['r1']) == {'n1', 'x1'} and doc['r1']['x1']['detected']
+    a17.pool(a)
+    r1 = json.loads((tmp_path / 'development-a17-r1.json').read_text())
+    assert r1['total']['attack_recordings'] == 1 and r1['total']['normal_recordings'] == 1

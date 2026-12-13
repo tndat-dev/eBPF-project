@@ -396,6 +396,19 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 - Code: `pool --spot-point 0.98,0.001` trong `compare_detectors.py`, test `test_pool_spot_point_overrides_the_shard_q_and_level` (20 test qua).
 - Chạy trên host GPU sau DeSFAM amendment 15, unit `uscad-a16-lidds`; kết quả `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
 
+### 4.11 Amendment 17: DeSFAM trên LID-DS, lượt chạy ngắn (14/12)
+
+DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn trên LID-DS. [Amendment 17](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-17.json) (01:21) chốt trước khi có code và điểm:
+
+- Cấu hình: đúng bản đạt trên DongTing (`a15_full`: cửa sổ 5/10/15, bước 3, vòng phản hồi tối đa 3 vòng). Chuỗi của một bản ghi là các syscall theo thời gian, có thời điểm (DongTing không có thời điểm nên đặc trưng khoảng cách bằng 0; ở LID-DS thì có).
+- Dữ liệu: học trên mọi bản ghi train của kịch bản; bản ghi validation (đều normal) chia đôi theo tên (seed 1212) thành nửa phản hồi F và nửa chọn S như amendment 15. Không dùng bản ghi tấn công nào trước khi chấm test.
+- Điểm vận hành mang nguyên từ DongTing, không chọn lại: α 0,25, T0 từng độ dài = p99,5 của A trên cửa sổ của S, luật EMA của Algorithm 2.
+- R1 (luật của DongTing): tỉ lệ cửa sổ bị cờ trên cả bản ghi ≥ 2 % thì báo; bản ghi tấn công chỉ tính phát hiện khi có cửa sổ bị cờ kết thúc sau thời điểm exploit.
+- R2 (ngưỡng của protocol gốc): điểm cửa sổ A / T0 của mọi độ dài; gumbel, ngưỡng riêng (= 1), max; AUC bản ghi; McNemar với t3.
+- Cùng hai kịch bản với amendment 16; 13 kịch bản còn lại chỉ chạy khi chủ đồ án đồng ý.
+- Code: [../scripts/analysis/desfam_lidds_a17.py](../scripts/analysis/desfam_lidds_a17.py); test `test_lidds_a17_fit_and_share_rule`, `test_lidds_a17_run_writes_a_shard_and_r1` (29 test DeSFAM + baseline qua).
+- Chạy trên host (CPU, 4 luồng) sau lượt U-SCAD của amendment 16, unit `desfam-a17-lidds`; kết quả `/home/tndat/Data/compare-gpu/a17/lidds2021/` (host).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
@@ -461,11 +474,11 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: chưa bắt đầu, chờ chủ đồ án (amendment 13 cho phép lượt ngắn vì DongTing đạt cổng F1) |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: amendment 17 đã đăng ký, lượt ngắn cùng 2 kịch bản chạy sau U-SCAD |
