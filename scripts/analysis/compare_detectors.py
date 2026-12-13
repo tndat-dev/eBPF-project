@@ -251,7 +251,15 @@ def _cv_point(job):
                 pw = [int(pa.sum()), int((flags & pa).sum()), int((~pa).sum()), int((flags & ~pa).sum())]
             res[name] = (bool(flags.any()), tw, pw)
         out.append(res)
-    return job[:3], out
+    return job, out
+
+
+def cv_cache_dir(specs, labels_path):
+    """Directory next to the first shard's scores for finished CV jobs; its name hashes the score files (path, size,
+    mtime) and the label file, so changed inputs never reuse old results."""
+    import hashlib
+    key = [[sc, Path(sc).stat().st_size, Path(sc).stat().st_mtime_ns] for sc, _ in specs] + [str(labels_path or '')]
+    return Path(specs[0][0]).parent / ('.cv-cache-' + hashlib.sha256(json.dumps(key).encode()).hexdigest()[:16])
 
 
 def cv_folds(names, k=CV_FOLDS, seed=CV_SEED):
@@ -303,15 +311,26 @@ def cv_reading(a, arm, ds, labels_path, threads=4):
             return None
         specs.append((str(sc), {n: r['exploit'] for n, r in d['recordings'].items()}))
     jobs = [('pot', lv, q) for lv in CV_LEVELS for q in CV_QS] + [('spot', lv, q) for lv in SPOT_LEVELS for q in CV_QS]
-    parts = max(1, 2 * threads // len(SPOT_LEVELS) // len(CV_QS))   # SPOT points are slow: split them over recordings
+    parts = max(1, 4 * threads // len(SPOT_LEVELS) // len(CV_QS))   # SPOT points are slow: split them over recordings
     work = [(*j, 0, 1) for j in jobs if j[0] == 'pot'] + [(*j, p, parts) for j in jobs if j[0] == 'spot' for p in range(parts)]
-    import multiprocessing as mp
-    with mp.get_context('spawn').Pool(threads, initializer=_cv_init, initargs=(specs, labels_path)) as pool:
-        done = pool.map(_cv_point, sorted(work, key=lambda w: w[0] != 'spot'), chunksize=1)
+    cache = cv_cache_dir(specs, labels_path)                      # each finished job is kept, so a stopped pool resumes
+    cache.mkdir(exist_ok=True)
+    name = lambda w: '_'.join(map(str, w)) + '.json'
+    done = [(w, json.loads((cache / name(w)).read_text())) for w in work if (cache / name(w)).exists()]
+    todo = sorted((w for w in work if not (cache / name(w)).exists()), key=lambda w: w[0] != 'spot')
+    if todo:
+        import multiprocessing as mp
+        with mp.get_context('spawn').Pool(threads, initializer=_cv_init, initargs=(specs, labels_path)) as pool:
+            for w, out in pool.imap_unordered(_cv_point, todo, chunksize=1):
+                tmp = cache / (name(w) + '.tmp')
+                tmp.write_text(json.dumps(out))
+                tmp.replace(cache / name(w))
+                done.append((w, json.loads(json.dumps(out))))
+                print(f'cv {arm} {len(done)}/{len(work)} {w}', flush=True)
     points = {job: {} for job in jobs}
-    for job, out in done:
+    for w, out in done:
         for res in out:
-            points[job].update(res)
+            points[tuple(w[:3])].update(res)
     names = sorted(points[jobs[0]])
     fold = cv_folds(names)
     order = lambda job: (-job[1], job[2])                        # ties: larger level, then smaller q

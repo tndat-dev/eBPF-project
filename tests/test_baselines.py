@@ -262,6 +262,15 @@ def test_pool_cv_reading_chooses_a_low_q_that_detects(tmp_path):
     assert cv['pot/U1_recording']['grid']['0.98|0.0001'] == pytest.approx(s['own']['recording_scenario_mean']['f1'])
     assert len(cv['pot/U1_recording']['folds']) == 4 and 'pot/U3_window_process' not in cv
     assert cv['detected_at_choice']['pot/U1_recording']['detected'] == 16
+    # a stopped pool resumes from the finished jobs it kept and gives the same reading
+    cache = list(path.parent.glob('.cv-cache-*'))
+    assert len(cache) == 1
+    kept = sorted(cache[0].glob('*.json'))
+    assert len(kept) == len(cd.CV_LEVELS) * len(cd.CV_QS) + len(cd.SPOT_LEVELS) * len(cd.CV_QS) * max(1, 4 * 2 // 14)
+    for f in kept[::2]:
+        f.unlink()
+    cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None, cv=True, threads=2))
+    assert json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']['cv'] == cv
 
 
 def test_screening_subset_keeps_named_scenarios_and_a_fixed_normal_sample():
