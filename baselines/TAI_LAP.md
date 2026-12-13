@@ -369,6 +369,18 @@ Tác giả không trả lời, chủ đồ án quyết định tự dựng. Đ�
 
 U-SCAD không còn chỗ nào phải chờ tác giả: thuật toán template đã thay bằng Drain3 (mục 3.3), tham số POT bài không nêu chọn bằng kiểm định chéo (amendment 12).
 
+### 4.10 Amendment 16: U-SCAD bản 3 trên LID-DS, lượt chạy ngắn (14/12)
+
+Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đạt một cách đọc trên CB-DS. [Amendment 16](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-16.json) (00:51) chốt trước khi có điểm nào:
+
+- Cấu hình: đúng cấu hình đã đạt trên CB-DS (fastText 100, học trên mọi chuỗi, decode teacher, bước 128).
+- Kịch bản: Bruteforce_CWE-307 và CVE-2012-2122, hai kịch bản đầu tiên theo thứ tự tên (cùng luật amendment 13 dùng cho CB-DS), phần development. Mỗi kịch bản học trên bản ghi train của nó, validation để hiệu chỉnh ngưỡng.
+- Cách đọc: các ngưỡng của protocol gốc (gumbel, POT của U-SCAD, max), AUC bản ghi; và SPOT tại điểm CV đã chọn trên CB-DS (level 0,98, q 10⁻³), hiệu chỉnh trên validation của từng kịch bản. Kết quả SPOT luôn ghi kèm rằng cổng chính trên CB-DS không đạt.
+- Đối chiếu: t3 và U-SCAD bản 2 trên cùng hai kịch bản (shard chép nguyên từ NFS).
+- Chạy tiếp: U-SCAD không công bố số trên LID-DS, nên không có mốc "sát số công bố". 13 kịch bản còn lại chỉ chạy khi chủ đồ án xem kết quả lượt ngắn và đồng ý.
+- Code: `pool --spot-point 0.98,0.001` trong `compare_detectors.py`, test `test_pool_spot_point_overrides_the_shard_q_and_level` (20 test qua).
+- Chạy trên host GPU sau DeSFAM amendment 15, unit `uscad-a16-lidds`; kết quả `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
@@ -434,11 +446,11 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Đã đăng ký, code và test xong; chạy sau pool U-SCAD ft100 |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu. U-SCAD bản 3 đủ điều kiện (bước 128, SPOT 0,98 / 10⁻³), chạy ngắn 2 kịch bản trước; chờ chủ đồ án |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: chưa bắt đầu |

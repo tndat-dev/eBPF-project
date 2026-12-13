@@ -172,6 +172,8 @@ def spot_reading(a, arm, ds, labels):
     numbers as a threshold rule ('spot'): recordings, window counts under both labels and the scenario means."""
     from baselines.pot import SPOT
     out_docs = []
+    if not ds:
+        return None
     for d in ds:
         sc = scores_path(shard_path(a.out, a.part, arm, d['scenario']))
         st_ = d.get('settings') or {}
@@ -180,7 +182,8 @@ def spot_reading(a, arm, ds, labels):
         with np.load(sc) as z:
             val = [z[k] for k in sorted(z.files) if k.startswith('validation/')]
             tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
-        spot = SPOT(np.concatenate([v[:, 1] for v in val if len(v)] or [np.zeros(0)]), st_['q'], st_['level'])
+        level, q = getattr(a, 'spot_point', None) or (st_['level'], st_['q'])     # amendment 16: point chosen on CB-DS
+        spot = SPOT(np.concatenate([v[:, 1] for v in val if len(v)] or [np.zeros(0)]), q, level)
         recs = {}
         names = list(d['recordings'])
         streamed = _spot_streams(spot, [tests.get(n, np.zeros((0, 3)))[:, 1] for n in names], getattr(a, 'threads', 1) or 1)
@@ -200,7 +203,7 @@ def spot_reading(a, arm, ds, labels):
         out_docs.append(dict(scenario=d['scenario'], recordings=recs, initial=spot.initial()))
     att = [r for d in out_docs for r in d['recordings'].values() if r['exploit'] is not None]
     nor = [r for d in out_docs for r in d['recordings'].values() if r['exploit'] is None]
-    res = dict(initial_threshold=[d['initial'] for d in out_docs], detected=sum(r['detected'] for r in att), attack_recordings=len(att),
+    res = dict(level=level, q=q, initial_threshold=[d['initial'] for d in out_docs], detected=sum(r['detected'] for r in att), attack_recordings=len(att),
                false_alarm_recordings=sum(r['alarmed_before'] for r in nor), normal_recordings=len(nor),
                window_scenario_mean=scenario_mean_f1(out_docs, 'spot'))
     if all('windows_proc' in r for d in out_docs for r in d['recordings'].values()):
@@ -671,6 +674,8 @@ def main():
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
+    ap.add_argument('--spot-point', type=lambda v: tuple(float(x) for x in v.split(',')),
+                    help='pool: LEVEL,Q of the SPOT reading instead of each shard\'s own (amendment 16: 0.98,0.001)')
     a = ap.parse_args()
     if a.part == 'official' and a.cmd != 'pool' and not a.choices:
         ap.error('official needs --choices (the development summary)')

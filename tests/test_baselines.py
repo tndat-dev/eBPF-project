@@ -222,6 +222,28 @@ def test_pool_reads_saved_scores_for_spot(tmp_path):
     assert s['own']['recording_scenario_mean']['recall'] == pytest.approx(1.0)
 
 
+def test_pool_spot_point_overrides_the_shard_q_and_level(tmp_path):
+    """Amendment 16: SPOT at the point chosen by CB-DS cross-validation, not at the shard's own q and level."""
+    import argparse, json
+    import compare_detectors as cd
+    from baselines.pot import SPOT
+    rng = np.random.default_rng(2)
+    val = [np.column_stack([np.arange(300.), rng.exponential(1., 300), np.arange(300.) - 1]) for _ in range(4)]
+    tests = {'A_1': np.column_stack([np.arange(100.), rng.exponential(1., 100), np.arange(100.) - 1])}
+    alarms = {'A_1': dict(split='test-normal_and_attack', subset='development', exploit=49.5)}
+    path = cd.shard_path(tmp_path, 'development', 'uscad', 'S')
+    cd.save_scores(path, val, tests)
+    cd.finish(path, 'S', 'uscad', 'development', [float(v[:, 1].max()) for v in val], 5.0, tests, alarms,
+              dict(settings=dict(q=1e-4, level=0.98)))
+    allv = np.concatenate([v[:, 1] for v in val])
+    for point, q, level in ((None, 1e-4, 0.98), ((0.95, 1e-2), 1e-2, 0.95)):
+        cd.pool(argparse.Namespace(out=str(tmp_path), part='development', choices=None, reference_arm='t3', labels=None,
+                                   spot_point=point))
+        s = json.loads((tmp_path / 'development-summary.json').read_text())['arms']['uscad']['spot']
+        assert s['initial_threshold'] == [pytest.approx(SPOT(allv, q, level).initial())]
+        assert (s['level'], s['q']) == (level, q)
+
+
 def test_cv_folds_balanced_per_scenario():
     import compare_detectors as cd
     names = [f'A_{i}' for i in range(10)] + [f'B_{i}' for i in range(4)] + [f'normal_{i}' for i in range(9)]
