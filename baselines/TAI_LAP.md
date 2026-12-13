@@ -367,6 +367,21 @@ Tác giả không trả lời, chủ đồ án quyết định tự dựng. Đ�
 - Code: [../scripts/analysis/desfam_dongting_a15.py](../scripts/analysis/desfam_dongting_a15.py) (`split_benign`, `fit_with_feedback`, `shares_of`, `readings`); test trong [../tests/test_desfam.py](../tests/test_desfam.py).
 - Chạy trên host (CPU, 4 luồng), unit `desfam-a15`, tự bắt đầu sau pool U-SCAD ft100; kết quả `/home/tndat/Data/compare-gpu/desfam/dongting-a15/dongting-a15-summary.json`, log `/home/tndat/Data/compare-gpu/desfam/logs/dongting-a15.log`.
 
+**Kết quả (14/12 01:03, chạy 32 phút trên CPU):**
+
+| Nhánh, cách đọc | Chọn trên validation | F1 test | P | R | Accuracy | AUC | Báo nhầm chuỗi benign | Kết luận |
+|---|---|---|---|---|---|---|---|---|
+| `a15_full`, D1 (nhánh chính) | validation + EMA, α 0,25, k 2 % | **0,904** | 0,824 | 1,000 | 0,849 | 0,749 | 348/678 (51 %) | **Đạt cổng F1** (0,92 ± 0,03) |
+| `a15_full`, D2 (tỉ lệ 25,4 %) | validation + EMA, α 0,5, k 10 % | 0,530 | 0,532 | 0,527 | 0,762 | 0,782 | 16 % | Chưa đạt |
+| `a15_feedback`, D1 (chỉ độ dài 15) | validation + EMA, α 0, k 10 % | 0,799 | 0,801 | 0,797 | 0,717 | 0,742 | | Chưa đạt |
+| `a15_feedback`, D2 | validation + EMA, α 0,5, k 10 % | 0,435 | 0,429 | 0,442 | 0,709 | 0,771 | | Chưa đạt |
+| Bài (bảng 11, tóm tắt) | | 0,92 | 0,94 | 0,90 | 0,96 | 0,94 | khoảng 2 % | |
+
+- Cổng đã đăng ký chỉ xét F1, và D1 của `a15_full` nằm trong khoảng: **đạt**. Nhưng các số khác vẫn xa bài: precision 0,82 (bài 0,94), accuracy 0,85 (0,96), AUC 0,75 (0,94). Mô hình bắt mọi chuỗi tấn công bằng cách báo nhầm 51 % chuỗi benign.
+- Tập test có 70,7 % chuỗi tấn công (1.633/2.311). Gọi mọi chuỗi là tấn công đã cho F1 0,828, nên F1 trên tập này không tách tốt mô hình mạnh với mô hình yếu. Khi viết, F1 phải đi kèm tỉ lệ báo nhầm benign và AUC.
+- Phần tăng so với amendment 12 (D1 0,803) đến từ cửa sổ nhiều độ dài: chỉ vòng phản hồi (`a15_feedback`) giữ nguyên 0,799. Vòng phản hồi giảm số chuỗi benign bị cờ ở nửa phản hồi (độ dài 5: 96 → 45 chuỗi/342 qua 3 vòng; 15: 32 → 18) nhưng không nâng AUC.
+- Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a15/dongting-a15-summary.json`, log `/home/tndat/Data/compare-gpu/desfam/logs/dongting-a15.log` (host).
+
 U-SCAD không còn chỗ nào phải chờ tác giả: thuật toán template đã thay bằng Drain3 (mục 3.3), tham số POT bài không nêu chọn bằng kiểm định chéo (amendment 12).
 
 ### 4.10 Amendment 16: U-SCAD bản 3 trên LID-DS, lượt chạy ngắn (14/12)
@@ -450,7 +465,7 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
-| DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Đã đăng ký, code và test xong; chạy sau pool U-SCAD ft100 |
+| DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: chưa bắt đầu |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3: amendment 16 đã đăng ký, lượt ngắn 2 kịch bản (Bruteforce_CWE-307, CVE-2012-2122) chạy trên host sau DeSFAM amendment 15. DeSFAM: chưa bắt đầu, chờ chủ đồ án (amendment 13 cho phép lượt ngắn vì DongTing đạt cổng F1) |
