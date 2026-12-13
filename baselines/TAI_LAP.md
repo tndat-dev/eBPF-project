@@ -425,6 +425,7 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
 - Cùng hai kịch bản với amendment 16; 13 kịch bản còn lại chỉ chạy khi chủ đồ án đồng ý.
 - Code: [../scripts/analysis/desfam_lidds_a17.py](../scripts/analysis/desfam_lidds_a17.py); test `test_lidds_a17_fit_and_share_rule`, `test_lidds_a17_run_writes_a_shard_and_r1` (29 test DeSFAM + baseline qua).
 - Chạy trên host (CPU, 4 luồng) sau lượt U-SCAD của amendment 16, unit `desfam-a17-lidds`; kết quả `/home/tndat/Data/compare-gpu/a17/lidds2021/` (host).
+- **Chạy đủ (14/12 03:29, chủ đồ án quyết định trước khi có điểm lượt ngắn):** 13 kịch bản còn lại chạy cạnh job U-SCAD bản 2 trên worker1 .235 (7 kịch bản) và worker2 .236 (6 kịch bản), unit hệ thống `desfam-a17-full` (CPUWeight 20, Nice 10, MemoryMax 8G); ngoại lệ cho quy tắc 1 job nặng mỗi máy, chủ đồ án đồng ý. Code `/var/tmp/compare/src-a17` (commit 545cfeb), cùng phiên bản thư viện với host; thêm `prefixspan` 0.5.2 vào venv `/home/dat/.venvs/compare` của hai worker. Kết quả `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/` (NFS qua .234); hai kịch bản lượt ngắn giữ shard của host.
 
 ## 5. CHIDS
 
@@ -498,4 +499,4 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); 13 kịch bản còn lại chờ chủ đồ án. DeSFAM: amendment 17 đã đăng ký, lượt ngắn cùng 2 kịch bản chạy sau U-SCAD |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); 13 kịch bản còn lại chờ chủ đồ án. DeSFAM (amendment 17): lượt ngắn 2 kịch bản trên host; 13 kịch bản còn lại chạy từ 14/12 03:29 trên .235 và .236 |
