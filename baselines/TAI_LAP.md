@@ -339,6 +339,18 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 - Theo quy tắc chạy ngắn, fastText 100 chạy đủ 9 kịch bản và mọi bản ghi normal (unit `uscad-a13-full100`, ra `/home/tndat/Data/compare-gpu/a13/cbds-full100`), sau đó tự pool `--cv` (unit `uscad-a13-pool-full100`, 14 tiến trình).
 - Hồ sơ py-spy của bước pool: gần như toàn bộ thời gian là SPOT khớp lại phân phối Pareto (scipy `genpareto.fit`) mỗi khi thêm một đỉnh; lượt ngắn mất 2,5 giờ với 6 tiến trình.
 
+**U-SCAD bản 3 fastText 100, chạy đủ (9 kịch bản, 891 bản ghi tấn công / 1.410 normal; pool `--cv` xong 14/12 00:31):**
+
+| Bước cửa sổ | AUC bản ghi | POT của U-SCAD (own) | CV theo bản ghi: POT / SPOT | CV theo cửa sổ nhãn thời gian: POT / SPOT | CV nhãn tiến trình: POT / SPOT |
+|---|---|---|---|---|---|
+| 128 | 0,989 | bắt 0 | 0,699 / **0,967** | 0,890 / 0,881 | 0,822 / 0,686 |
+| 32 | 0,991 | bắt 0 | 0,780 / 0,821 | 0,890 / 0,883 | 0,820 / 0,708 |
+
+- Cổng (amendment 12: trung bình 4 fold giữ ra trong 0,991 ± 0,03, tức ≥ 0,961): **đạt một cách đọc, SPOT theo bản ghi ở bước 128: 0,967**. Cả 4 fold chọn cùng điểm level 0,98, q 10⁻³, các fold giữ ra 0,954–0,976; ở điểm này trên toàn tập bắt 837/891 bản ghi tấn công, 0/1.410 báo nhầm. Mọi cách đọc khác chưa đạt, kể cả cổng chính (POT của U-SCAD bắt 0).
+- So với lượt ngắn: theo bản ghi giảm từ 0,985–1,000 xuống 0,70–0,97 khi thêm 7 kịch bản; bước 32 giảm mạnh nhất (SPOT 0,990 → 0,821). Lượt ngắn chỉ có 2 kịch bản nên lạc quan; cổng tính theo lượt đủ.
+- Theo amendment 12, cấu hình đi tiếp sang LID-DS là bước 128 với SPOT level 0,98, q 10⁻³ (chọn trên cả 4 fold), mọi kết quả LID-DS phải ghi cách đọc này và ghi rằng cổng chính không đạt. LID-DS chạy ngắn trước (amendment 13: tối đa 2 kịch bản, nêu trong amendment khởi động).
+- Thời gian: học và chấm 74 phút (bước 128) và 98 phút (bước 32) trên GPU; pool `--cv` 14 tiến trình, lần cuối chạy 13/12 12:32 → 14/12 00:31, qua hai lần host tắt (12/12 19:41, 13/12 sau 20:02); lần sau giữ được 76/84 phần nhờ lưu từng phần. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds-full100/all-summary.json` (host).
+
 ### 4.9 Amendment 15: tự dựng phần bài nêu nhưng không mô tả (13/12)
 
 Tác giả không trả lời, chủ đồ án quyết định tự dựng. Đọc lại bài, có hai cơ chế bài nêu rõ nhưng bản cài lại của amendment 8 chưa làm. [Amendment 15](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-15.json) chốt cách dựng trước khi có điểm nào:
@@ -418,15 +430,15 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 
 | Việc | Trạng thái |
 |---|---|
-| U-SCAD bản 2 trên LID-DS development (CPU, lab) | 6/15 kịch bản với teacher, 5/15 với free; phần còn lại đang chạy |
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | 10/15 kịch bản với teacher, 10/15 với free (14/12 00:32); phần còn lại đang chạy |
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
 | Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng) | Đã đăng ký |
-| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000), theo cửa sổ chưa đạt (0,92); chạy đủ: học và chấm xong 12/12, pool `--cv` chạy lại 13/12 12:32 (lần trước mất khi host tắt), nay lưu từng phần |
+| U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Đã đăng ký, code và test xong; chạy sau pool U-SCAD ft100 |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu; chạy sau kiểm tra tái lập |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | Chưa bắt đầu. U-SCAD bản 3 đủ điều kiện (bước 128, SPOT 0,98 / 10⁻³), chạy ngắn 2 kịch bản trước; chờ chủ đồ án |
