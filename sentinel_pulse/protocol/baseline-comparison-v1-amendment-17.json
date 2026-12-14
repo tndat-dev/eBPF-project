@@ -26,6 +26,13 @@
     "owner_decision": "14/12 (after 03:14, before any screening score of this amendment existed): 'ok, chạy DeSFAM đủ trên .235 và .236'. This replaces the go_on condition 'after the owner has seen the screening result'; the screening result is still reported on its own",
     "scenarios": "the 13 other LID-DS 2021 development scenarios; the two screening scenarios keep their host shards (same code at commit 545cfeb, same library versions: torch 2.15.0, scikit-learn 1.10.0, numpy 2.5.5, prefixspan 0.5.2; CPU on both)",
     "where": "beside the running U-SCAD version 2 job on worker1 10.1.16.235 and worker2 10.1.16.236 (an exception to one heavy job per machine, agreed by the owner): system units desfam-a17-full with User=dat, CPUWeight 20, Nice 10, MemoryMax 8G, OOMPolicy=continue, 4 threads; code /var/tmp/compare/src-a17 (git archive of 545cfeb); archives read from /mnt/sentinel-pulse-archive/compare-1210/lid-ds-2021/; output /mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/ (NFS via .234). worker1: CVE-2014-0160, CVE-2020-23839, PHP_CWE-434, CVE-2020-9484, Juice-Shop, ZipSlip, CVE-2020-13942; worker2: CWE-89-SQL-injection, CVE-2018-3760, CVE-2017-7529, CVE-2019-5418, EPS_CWE-434, CVE-2017-12635_6 (balanced by archive size)",
-    "pooling": "R1 and R2 over all 15 scenarios with the t3 shards of compare-1210/v2; a scenario that cannot finish (out of memory) is named, not replaced"
+    "pooling": "R1 and R2 over all 15 scenarios with the t3 shards of compare-1210/v2; a scenario that cannot finish (out of memory) is named, not replaced",
+    "early_stop": {
+      "decided_at": "2026-12-14T10:59+07:00",
+      "owner_decision": "14/12 (after 10:40): 'ok, dừng sau các kịch bản đang chạy', after seeing the interim pool of 3 finished scenarios (R1 111/114 detected, 489/685 false alarms; R2 gumbel 65/114, 11/685, AUC 0.64; t3 114/114, 1/685) and the cost (CWE-89-SQL-injection still fitting after 7 h, memory peaks 7.1-7.7 of 8 GB, the three largest scenarios expected to exceed it)",
+      "scenarios_scored": "Bruteforce_CWE-307 and CVE-2012-2122 (host), CVE-2014-0160, CVE-2020-23839 and PHP_CWE-434 (worker1), CWE-89-SQL-injection (worker2): the ones finished or running at the decision. Not run: CVE-2020-9484, Juice-Shop, ZipSlip, CVE-2020-13942, CVE-2018-3760, CVE-2017-7529, CVE-2019-5418, EPS_CWE-434, CVE-2017-12635_6",
+      "how": "a unit desfam-a17-stop on each worker waits for the running scenario's process to end, then stops desfam-a17-full",
+      "reporting": "R1 and R2 pooled over the scenarios scored, each result naming them and that 9 of 15 development scenarios were not run"
+    }
   }
 }
