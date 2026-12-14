@@ -124,19 +124,6 @@ def test_uscad_cuda_matches_cpu():
     assert np.allclose(cpu[:, 1], gpu[:, 1], rtol=1e-3, atol=1e-5)
 
 
-def test_fedmon_modes():
-    pytest.importorskip('torch'); pytest.importorskip('sklearn')
-    from baselines.fedmon.detector import FedMon, Settings
-    train = [parse(f'n{i}', lines(600, seed=i)) for i in range(9)]
-    scores = {}
-    for mode in ('federated', 'centralized', 'local'):
-        det = FedMon(Settings(mode=mode, rounds=3, threads=1, trees=50)).fit(lambda: iter(train))
-        s, c = det.score(parse('a', lines(600, seed=51, odd=True)))
-        assert c['windows'] == len(s) > 0
-        scores[mode] = s
-    assert scores['federated'].shape == scores['centralized'].shape
-
-
 def test_pool_helpers():
     import compare_detectors as cd
     assert cd.auc([3, 4], [1, 2]) == 1.0 and cd.auc([1], [1]) == .5

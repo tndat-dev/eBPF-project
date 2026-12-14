@@ -1,24 +1,25 @@
 #!/usr/bin/env python3
-"""Pulse (t3), U-SCAD and FedMon on the same LID-DS / CB-DS recordings (protocol baseline-comparison-v1).
+"""U-SCAD and DeSFAM on the same CB-DS / LID-DS recordings (protocol baseline-comparison-v1).
+
+Reproduction-package copy of scripts/analysis/compare_detectors.py: identical scoring, without the Pulse (t3) and FedMon
+parts; the shared rules come from common.py (copied unchanged from the repository's evaluation code).
 
     compare_detectors.py run  --archives DIR --scenario S --alarms A.json.gz --part development|official|all --arm ARM --out DIR
-    compare_detectors.py t3   --caches DIR --scenario S --alarms A.json.gz --part development|official|all --out DIR
-    compare_detectors.py pool --out DIR --part P [--choices development-summary.json] [--reference-arm t3]
+    compare_detectors.py pool --out DIR --part P [--choices development-summary.json] [--reference-arm ARM]
 
-ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, fedmon (federated, 3 clients),
-fedmon-central, fedmon-local, desfam (SyscallAD: VAE + Isolation Forest), desfam-risk (severity score >= 8),
-desfam-profile (allowed-syscall profile). A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
+ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, desfam (SyscallAD: VAE + Isolation
+Forest), desfam-risk (severity score >= 8), desfam-profile (allowed-syscall profile). A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
 
 Same rules as scripts/analysis/lidds_baselines.py for every arm: the model learns the training recordings (one in ten
 kept for early stopping), the held-out maxima are the validation recordings' largest window scores, an attack recording
 is detected when a window ending after the exploit is above the threshold, a test normal recording with any window above
-it is a false-alarm recording. Thresholds: 'gumbel' (trimmed Gumbel of the held-out maxima at t3's trim and alpha'),
-'own' (the method's own rule: POT for U-SCAD, a percentile for FedMon, t3's Gumbel for t3), 'max' (largest held-out
+it is a false-alarm recording. Thresholds: 'gumbel' (trimmed Gumbel of the held-out maxima, trim 0.005 and level 0.0003, common.TRIM / common.ALPHA),
+'own' (the method's own rule: POT for U-SCAD, p99.5 of validation windows for DeSFAM), 'max' (largest held-out
 maximum), 'dev' (official only: alpha' and trim chosen on development, as amendment 1 of token-baseline-v2).
 A shard keeps, per test recording, the largest score before the exploit (whole recording when normal) and the ladder of
 new maxima after it, so the pooled step can score any threshold with its first detection time.
 """
-# So Pulse (t3), U-SCAD và FedMon trên cùng bản ghi dataset, cùng luật ngưỡng và cách tính bản ghi phát hiện/báo nhầm.
+# So U-SCAD và DeSFAM trên cùng bản ghi dataset, cùng luật ngưỡng và cách tính bản ghi phát hiện/báo nhầm.
 import argparse
 import json
 import math
@@ -32,12 +33,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import lidds_baselines as lb  # noqa: E402
-from sentinel_pulse.lidds import recordings, signals  # noqa: E402
+import common  # noqa: E402
 
-lp, scoring, st = lb.lp, lb.scoring, lb.st
-ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'fedmon', 'fedmon-central', 'fedmon-local',
-        'desfam', 'desfam-risk', 'desfam-profile')
+scoring = common
+ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'desfam', 'desfam-risk', 'desfam-profile')
 
 
 def overrides(pairs):
@@ -66,20 +65,16 @@ def make(arm, threads, pairs=()):
         if 'window' in extra and 'stride' not in extra:
             extra['stride'] = extra['window'] // 2
         return USCAD(Settings(params=arm != 'uscad-onehot', filtering=arm != 'uscad-nofilter', threads=threads, **extra))
-    if arm.startswith('desfam'):
-        from baselines.desfam.detector import DeSFAM, Settings
-        mode = {'desfam': 'syscallad', 'desfam-risk': 'risk', 'desfam-profile': 'profile'}[arm]
-        return DeSFAM(Settings(mode=mode, threads=threads, **extra))
-    from baselines.fedmon.detector import FedMon, Settings
-    mode = {'fedmon': 'federated', 'fedmon-central': 'centralized', 'fedmon-local': 'local'}[arm]
-    return FedMon(Settings(mode=mode, threads=threads, **extra))
+    from baselines.desfam.detector import DeSFAM, Settings
+    mode = {'desfam': 'syscallad', 'desfam-risk': 'risk', 'desfam-profile': 'profile'}[arm]
+    return DeSFAM(Settings(mode=mode, threads=threads, **extra))
 
 
 def read(archive, splits, keep=lambda name, split: True):
     from baselines.events import parse
     for split, name, blob in scoring.split_recordings(archive, set(splits)):
         if keep(name, split):
-            yield split, name, parse(name, recordings.recording(blob)[1])
+            yield split, name, parse(name, common.recording(blob)[1])
 
 
 def summary(a, exploit):
@@ -372,7 +367,7 @@ def load_labels(path):
 def window_counts_proc(a, attack_ts, thresholds, width):
     """Per threshold: (windows, above) of windows holding an attack-process event and of the others. A row of a holds
     [end, score, first event time] (U-SCAD: the window spans its first to its last event) or [end, score] (a time window
-    [end - width, end), t3 and FedMon). attack_ts is None for a normal recording: every window is normal."""
+    [end - width, end), time-window arms). attack_ts is None for a normal recording: every window is normal."""
     if attack_ts is None or not len(a):
         att = np.zeros(len(a), bool)
     elif a.shape[1] > 2:
@@ -403,10 +398,10 @@ def shard_path(out, part, arm, scenario):
 
 
 def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=None, labels=None, width=None):
-    fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
-    thresholds = dict(gumbel=scoring.threshold(fit, lp.ALPHA), own=own, max=max(maxima) if maxima else math.inf)
+    fit = scoring.trimmed_gumbel(maxima, common.TRIM)
+    thresholds = dict(gumbel=scoring.threshold(fit, common.ALPHA), own=own, max=max(maxima) if maxima else math.inf)
     if choice:
-        thresholds['dev'] = lb.dev_threshold(maxima, choice)
+        thresholds['dev'] = common.dev_threshold(maxima, choice)
     recs = {}
     for name, a in tests.items():
         r = alarms[name]
@@ -450,11 +445,11 @@ def run(a):
     t0 = time.time()
 
     def training():
-        for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
+        for _, _, rec in read(archive, ['training'], lambda n, s: common.fold_of(n, 10) != 0):
             yield rec
     if a.arm.startswith('uscad'):
         def stopping():                                           # read lazily: fit takes only its first windows
-            for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0):
+            for _, _, rec in read(archive, ['training'], lambda n, s: common.fold_of(n, 10) == 0):
                 stop_names.add(rec.name)
                 yield rec
         det.fit(training, stopping())
@@ -513,24 +508,6 @@ def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
                  load_labels(a.labels), getattr(det.s, 'window_s', None))
     print(json.dumps(dict(scenario=a.scenario, arm=name, fit_s=round(fit_s), score_s=round(score_s), tests=len(tests),
                           thresholds=doc['thresholds'], test_counts=test_counts)))
-
-
-def run_t3(a):
-    """Pulse's t3 on the token cache of the scenario, through lidds_baselines (cross-fitted maxima, as registered)."""
-    path = shard_path(a.out, a.part, 't3', a.scenario)
-    if path.exists():
-        print('have', path); return
-    alarms = scoring.load(a.alarms)['scenarios'][a.scenario]['alarms']
-    data = lb.Data(Path(a.caches) / f'{a.scenario}.npz')
-    wanted = scoring.part_filter(a.scenario, alarms, a.part)
-    tests = sorted(n for n, r in alarms.items() if n in data.split and wanted(n, r))
-    t0 = time.time()
-    maxima, scores = lb.run_arm(data, 't3', tests)
-    fit = scoring.trimmed_gumbel(maxima, lp.TRIM)
-    own = scoring.threshold(fit, lp.ALPHA)
-    finish(path, a.scenario, 't3', a.part, maxima, own, scores, alarms, dict(seconds=dict(total=time.time() - t0)),
-           choice_of(a.choices, 't3'), load_labels(a.labels), signals.WINDOW_NS / 1e9)
-    print('t3', a.scenario, round(time.time() - t0), 's')
 
 
 # ------------------------------------------------------------------------------------------------ pooling
@@ -627,8 +604,8 @@ def pool(a):
         if getattr(a, 'cv', False) and (cv := cv_reading(a, arm, ds, getattr(a, 'labels', None), a.threads)) is not None:
             res['cv'] = cv                                                                                  # amendment 12
         res['auc_recording'] = auc(np.nan_to_num(pos, neginf=-1e30), np.nan_to_num(neg, neginf=-1e30))
-        res['choice'] = choice_of(a.choices, arm) if a.choices else lb.choose(runs, lp.T3_DEVELOPMENT['false_alarm_recordings'])
-        res['budget'] = lb.at_budgets(runs, sorted({*lb.BUDGETS, 5, 15}))
+        res['choice'] = choice_of(a.choices, arm) if a.choices else common.choose(runs, common.CHOICE_BUDGET)
+        res['budget'] = common.at_budgets(runs, sorted({*common.BUDGETS, 5, 15}))
         res['scenarios'] = len(ds)
         res['seconds'] = sum(sum(d.get('seconds', {}).values()) for d in ds)
         res['test_counts'] = {k: sum(d.get('test_counts', {}).get(k, 0) for d in ds) for k in ('events', 'unfiltered', 'windows')}
@@ -644,11 +621,11 @@ def pool(a):
                 continue
             for rule in ('gumbel', 'own', 'dev'):
                 if rule in outcome[arm] and rule in outcome[ref]:
-                    common = outcome[arm][rule].keys() & outcome[ref]['gumbel' if rule != 'dev' else 'dev'].keys()
-                    x = {k: outcome[ref]['gumbel' if rule != 'dev' else 'dev'][k] for k in common}
-                    y = {k: outcome[arm][rule][k] for k in common}
+                    shared = outcome[arm][rule].keys() & outcome[ref]['gumbel' if rule != 'dev' else 'dev'].keys()
+                    x = {k: outcome[ref]['gumbel' if rule != 'dev' else 'dev'][k] for k in shared}
+                    y = {k: outcome[arm][rule][k] for k in shared}
                     only_ref, only_arm, p = mcnemar(x, y)
-                    tests.append(dict(arm=arm, rule=rule, reference=ref, recordings=len(common), only_reference=only_ref, only_arm=only_arm, p=p))
+                    tests.append(dict(arm=arm, rule=rule, reference=ref, recordings=len(shared), only_reference=only_ref, only_arm=only_arm, p=p))
                     ps.append(p)
         for t, h in zip(tests, holm(ps)):
             t['p_holm'] = h
@@ -665,21 +642,21 @@ def pool(a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('cmd', choices=('run', 't3', 'pool'))
-    ap.add_argument('--archives'); ap.add_argument('--caches'); ap.add_argument('--scenario'); ap.add_argument('--alarms')
+    ap.add_argument('cmd', choices=('run', 'pool'))
+    ap.add_argument('--archives'); ap.add_argument('--scenario'); ap.add_argument('--alarms')
     ap.add_argument('--part', choices=('development', 'official', 'all'), required=True)
     ap.add_argument('--arm', choices=ARMS); ap.add_argument('--out', required=True); ap.add_argument('--choices')
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
-    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', help='pool: arm the others are compared with (McNemar); the repository uses t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     ap.add_argument('--spot-point', type=lambda v: tuple(float(x) for x in v.split(',')),
                     help='pool: LEVEL,Q of the SPOT reading instead of each shard\'s own (amendment 16: 0.98,0.001)')
     a = ap.parse_args()
     if a.part == 'official' and a.cmd != 'pool' and not a.choices:
         ap.error('official needs --choices (the development summary)')
-    {'run': run, 't3': run_t3, 'pool': pool}[a.cmd](a)
+    {'run': run, 'pool': pool}[a.cmd](a)
 
 
 if __name__ == '__main__':
