@@ -425,6 +425,17 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
 - Cùng hai kịch bản với amendment 16; 13 kịch bản còn lại chỉ chạy khi chủ đồ án đồng ý.
 - Code: [../scripts/analysis/desfam_lidds_a17.py](../scripts/analysis/desfam_lidds_a17.py); test `test_lidds_a17_fit_and_share_rule`, `test_lidds_a17_run_writes_a_shard_and_r1` (29 test DeSFAM + baseline qua).
 - Chạy trên host (CPU, 4 luồng) sau lượt U-SCAD của amendment 16, unit `desfam-a17-lidds`; kết quả `/home/tndat/Data/compare-gpu/a17/lidds2021/` (host).
+- **Kết quả lượt ngắn (host, xong 14/12 11:03; Bruteforce_CWE-307 + CVE-2012-2122, 78 tấn công / 459 normal):**
+
+| Cách đọc | Phát hiện | Báo nhầm | AUC bản ghi |
+|---|---|---|---|
+| R1 (luật tỉ lệ của DongTing, k 2 %) | 78/78 | 308/459 (67 %) | |
+| R2 gumbel | 30/78 | 5/459 | 0,862 |
+| R2 ngưỡng riêng (A / T0 > 1) | 78/78 | 449/459 | |
+| R2 max | 63/78 | 18/459 | |
+| t3 (Pulse) | 78/78 | 0/459 | 1,000 |
+
+  Ở 5 báo nhầm DeSFAM bắt 33/78, ở 15 báo nhầm 55/78. Điểm vận hành của DongTing báo nhầm phần lớn bản ghi normal: mỗi bản ghi LID-DS dài, nên ở T0 = p99,5 hầu như bản ghi nào cũng có trên 2 % cửa sổ bị cờ. Vòng phản hồi không gỡ được: 24–30/30 bản ghi của nửa phản hồi vẫn bị cờ sau mỗi vòng. Kết quả `/home/tndat/Data/compare-gpu/a17/lidds2021/` (host), học 35 và 21 phút, chấm 10 và 4 phút trên CPU.
 - **Chạy đủ (14/12 03:29, chủ đồ án quyết định trước khi có điểm lượt ngắn):** 13 kịch bản còn lại chạy cạnh job U-SCAD bản 2 trên worker1 .235 (7 kịch bản) và worker2 .236 (6 kịch bản), unit hệ thống `desfam-a17-full` (CPUWeight 20, Nice 10, MemoryMax 8G); ngoại lệ cho quy tắc 1 job nặng mỗi máy, chủ đồ án đồng ý. Code `/var/tmp/compare/src-a17` (commit 545cfeb), cùng phiên bản thư viện với host; thêm `prefixspan` 0.5.2 vào venv `/home/dat/.venvs/compare` của hai worker. Kết quả `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/` (NFS qua .234); hai kịch bản lượt ngắn giữ shard của host.
 - **Dừng sớm (14/12 10:59, chủ đồ án):** sau khi xem kết quả tạm 3 kịch bản (R1 báo nhầm 489/685; R2 gumbel 65/114, AUC 0,64; t3 114/114) và chi phí (CWE-89-SQL-injection học hơn 7 giờ, RAM sát trần 8G), chỉ chấm 6 kịch bản: Bruteforce_CWE-307, CVE-2012-2122 (host), CVE-2014-0160, CVE-2020-23839, PHP_CWE-434 (.235), CWE-89-SQL-injection (.236). 9 kịch bản còn lại không chạy; mọi kết quả ghi tên 6 kịch bản này.
 
