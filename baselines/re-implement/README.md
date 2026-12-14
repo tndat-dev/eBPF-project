@@ -2,7 +2,7 @@
 
 Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 14/12/2026. Code đủ để chạy lại hai phương pháp trên CB-DS, và DeSFAM trên DongTing. Gói không chứa code của Pulse.
 
-Mô tả quá trình và kết luận: [QUA_TRINH_TAI_LAP.docx](QUA_TRINH_TAI_LAP.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó.
+Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó.
 
 ## Kết luận
 
