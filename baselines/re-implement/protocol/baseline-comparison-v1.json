@@ -1,0 +1,34 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1",
+ "registered_at": "2026-12-10T11:21+07:00",
+ "owner_decision": "10/12: the supervisor asked to compare Pulse with U-SCAD and FedMon implemented on the same system; strategy compare/COMPARISON_STRATEGY.md; owner: 'triển khai hết' (all tiers, the FedMon-style fixtures and the federated variants included), old Pulse data may be deleted if space runs out",
+ "registered_before": "any U-SCAD or FedMon score on any recording of LID-DS 2021, LID-DS 2019 or CB-DS (only synthetic test data in tests/test_baselines.py was scored), and any official scoring of this protocol",
+ "seen_before": [
+  "both papers (compare/uscad.pdf, compare/Fedmon: Federated eBPF.pdf) and their published numbers",
+  "t3 on every split of LID-DS 2021 (development 529/544, 5 false-alarm recordings; official 1236/1271, 15/7938), LID-DS 2019 and CB-DS",
+  "the token-baseline-v2 results (STIDE, BoSC-IF, AE, LSTM) on LID-DS 2021"
+ ],
+ "questions": {
+  "C1": "on the same recordings and at the same false-alarm budget, do U-SCAD and FedMon detect more or fewer attack recordings than Pulse's t3, and in which scenarios?",
+  "C2": "does the difference come from the representation, the model or the threshold rule (factorial stage, registered as an amendment before it is run)?",
+  "C3": "on the AIMS cluster: alarm burden, latency, benign binaries and admin commands, slow and padded attacks, real-time feasibility at 3 cores / 3 GB per node (live stage, registered as an amendment before the run)",
+  "C4": "FedMon only: federated against centralised against per-client models"
+ },
+ "implementations": {
+  "U-SCAD": "baselines/uscad/ (CHOICES.md): sequence filter of 16 syscall types (90 % coverage, accepted below the 60th loss percentile), single-point filter on Drain3 templates of the parameters, Syscall2vec (one-hot type/direction/fd type/mode, signed normalised numbers, fastText template and variable vectors), Transformer reconstruction model of Table 6 (input 512, 3 encoder layers, 8 heads, feed-forward 512, window 256, MSE) with random masking of the syscall type, 256-event windows every 128 events analysed when they hold an unfiltered event; window score = largest per-event reconstruction error; own threshold POT (q 1e-4, initial level 0.98) on the validation window scores",
+  "FedMon": "baselines/fedmon/ (CHOICES.md): 0.5 s window features (syscall-name frequencies, log count, inter-event gap mean and deviation, hashed syscall 3-grams), VAE (hidden 128/64, latent 16) trained by FedAvg over 3 clients (recordings assigned by a hash of their name), Isolation Forest per client on the VAE mean, score = mean of the two scores scaled by their 50th/99th training percentiles; own threshold the 99th percentile of the validation window scores",
+  "t3": "Pulse's registered detector on the token caches (scripts/analysis/lidds_baselines.py arm t3, unchanged)"
+ },
+ "common_rules": "scripts/analysis/compare_detectors.py: same recordings and split as lidds-evaluation-v2/v4 (LID-DS 2021 development 30 % / official 70 %); learning = training recordings (one in ten kept for early stopping of the neural models), held-out maxima = validation recordings; detected = a window ending after the exploit above the threshold; false alarm = a test normal recording with any window above the threshold; thresholds gumbel (t3's trimmed Gumbel, trim 0.005, alpha' 0.0003), own, max, and on official dev (alpha' and trim chosen on development as token-baseline-v2 amendment 1); budget sweep descriptive only",
+ "stages": {
+  "fidelity": "CB-DS, every recording (part all, as cbds-confirmation-v1): U-SCAD at its own threshold must reach a window F1 within 0.03 of 0.991 (paper Table 8). If not, the gap is reported and U-SCAD is still run but every result names the failed gate. FedMon has no published number to match: its CB-DS window F1 is reported only",
+  "development": "LID-DS 2021 development. Configurations tried (at most 24 per method, paper values first): U-SCAD fastText 50 or 100 x window 256 or 128 (stride half the window); FedMon federated, centralised, local x window 0.5 s or 5 s. The configuration of each method with the most detected recordings at the gumbel threshold with at most 5 false-alarm recordings (t3's development count; ties: fewer false alarms, then the paper's value) goes to official. Ablations reported at the chosen configuration: uscad-onehot (no parameters, the paper's Table 9), uscad-nofilter",
+  "official": "LID-DS 2021 official, scored once with the chosen configurations, after this stage's commit. Gate: t3 1236/1271 and 15/7938 (validation-evidence/results-20261119/improvement-round/improvement-official2021.json), else nothing of the stage is reported",
+  "second_datasets": "LID-DS 2019 (development 30 % / holdout 70 % of lidds2019-development-v1, holdout scored once) and CB-DS (part all), chosen configurations unchanged"
+ },
+ "metrics": "per arm and threshold: detected / attack recordings, false-alarm / normal recordings, Wilson 95 % intervals, p50/p95 latency, detected within 3 s, recording AUC (largest score after the exploit against largest normal score), window F1 and window FPR (paper-style, comparison with the papers only), fit and scoring CPU time, share of events left by U-SCAD's filters",
+ "statistics": "paired exact McNemar test of each arm against t3 on the same recordings (detections and false alarms), Holm correction over all pairs of a stage",
+ "reading": "a method 'detects more than t3' only when its official detected count is higher at no more false-alarm recordings under the same threshold rule (gumbel or dev) and McNemar p_holm < 0.05; otherwise the difference is reported as not shown. Numbers from the papers are never compared with ours",
+ "compute": "CPU only (PyTorch). Jobs on .234 run in systemd units with MemoryMax and OOMPolicy=continue, never during a live run. If a method cannot score a dataset within 72 h of wall time at 16 cores, the scenarios left are named and the method is reported on the rest only",
+ "not_claimed": "no KAS-DS result unless its authors send the captures; no WAN bandwidth or enforcement comparison (FedMon); U-SCAD's template miner is replaced by Drain3 (its own miner is unpublished)"
+}

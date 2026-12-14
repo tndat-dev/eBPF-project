@@ -1,0 +1,29 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-10",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-9)",
+  "registered_at": "2026-12-11T22:15+07:00",
+  "registered_after": "a second reading of both papers (baselines/TAI_LAP.md section 4.6, commit ec2ccc7) after these results were seen: U-SCAD version 2 CB-DS gate (failed; at the max rule 891/891 attack recordings, 1/1,410 false alarms); U-SCAD version 3 gate configurations 1 and 2 (ft50 teacher and free, stride 128; both failed); DeSFAM DongTing under amendments 8 and 9 (chosen validation+EMA, test F1 0.796, failed). The CHIDS paper (El Khairi et al., CCSW 2022, Table 4 and section 5.2) was read for the first time",
+  "registered_before": "any score of the readings below; U-SCAD version 3 configurations 3-8 not yet scored; DeSFAM on CB-DS still scoring its first arm, no result read",
+  "owner_decision": "11/12 22:14: 'Làm theo đề xuất' (register amendment 10 with the three readings and score them)",
+  "status_of_readings": "secondary readings. Every result of amendments 5, 6, 8 and 9 stays reported unchanged and remains the primary gate verdict. Each reading below gets its own verdict, named with the reading; no reading replaces or is merged with another, and no 'best of' verdict is formed across readings",
+  "uscad_recording_reading": {
+    "why": "Table 8's HIDS column equals, number for number after rounding, Table 4 of the CB-DS paper (CHIDS), which counts traces: 'we consider a trace malicious if one of its sequences is malicious' (section 5.2, 4-fold cross-validation, 99 attack traces per scenario). U-SCAD states its result is 'roughly the same as HIDS'",
+    "definition": "for each CB-DS attack scenario: TP = attack recordings of that scenario with any window above the threshold anywhere in the recording (before or after the exploit), FN = the others; FP = test normal recordings with any window above the threshold (the same normal recordings for every scenario). P, R, F1 per scenario, mean over the 9 scenarios. Also reported: balanced precision TPR / (TPR + FPR), as CHIDS's near-equal accuracy and F1 suggest similar class sizes",
+    "verdict": "mean per-scenario recording F1 at U-SCAD's own threshold within 0.03 of 0.991, for each gate configuration of amendment 8 and for version 2; gumbel and max reported alongside",
+    "data": "computed from the existing shards (largest score before the exploit and the ladder after it); no new scoring"
+  },
+  "uscad_spot_reading": {
+    "why": "section 3.4.3: 'In the testing phase, the POT threshold (Peak Over Threshold) method [33] is then used to dynamically select the threshold'; [33] is SPOT (Siffer et al., KDD 2017)",
+    "definition": "SPOT as in [33], Algorithm 1: calibration on the validation window scores (level 0.98, q 1e-4 as the fixed POT); then each test recording is a stream in time order starting from the calibrated state: a window above z is an alarm and is not added; a window above t is added to the peaks, the generalised Pareto is refitted and z updated; otherwise only n grows. Each recording restarts from the calibrated state (one stream per container; no order dependence between recordings). Window and recording metrics as the fixed POT, both labels",
+    "data": "needs every window score: compare_detectors.py run now also writes <shard>.scores.npz (window rows of the validation and test recordings). Available for every configuration scored after this amendment (U-SCAD version 3 ft100 configurations; DeSFAM arms not yet started). The ft50 configurations 1-4 are scored by processes started before this change and get the SPOT reading only if the ft50 fit is run again with saved scores after the gate (same settings and seed, output in a separate directory); this is optional and reported if done",
+    "verdict": "mean per-scenario window F1 under SPOT within 0.03 of 0.991, time label and process label reported separately"
+  },
+  "desfam_dongting_readings": {
+    "why": "the paper's precision 0.94 and recall 0.90 (abstract) with accuracy 0.96 (Table 11) imply about 25 % attack sequences in its test set (accuracy = 1 - p (1 - R + R (1 - P) / P) gives p = 0.254), while the official DTDS-test has 70.7 %; the paper applied sampling for balance without saying how. Algorithm 2 flags windows ('Ensure: Anomaly flag for each syscall window')",
+    "window_reading": "every window of a DongTing sequence carries the sequence's label; window P, R, F1, accuracy, AUC and AP on DTDS-validation and DTDS-test. For each of the four amendment-9 configurations (EMA flags per window, restarted per sequence) alpha is chosen in the same grid by validation window F1, the configuration by validation window F1 (ties as amendment 9)",
+    "prevalence_reading": "sequence-level TPR and FPR of the amendment-9 decision rules re-weighted to an attack share p = 0.254 (the share implied by the paper) and p = 0.5: precision = TPR p / (TPR p + FPR (1 - p)), accuracy = p TPR + (1 - p)(1 - FPR), F1 from that precision and TPR. Alpha and configuration chosen on validation by the re-weighted F1 at p = 0.254. No sequence is dropped (re-weighting instead of sub-sampling, so the result does not depend on a sampling seed)",
+    "verdict": "test attack F1 within 0.03 of 0.92 for each reading separately; accuracy against 0.96 and AUC / AP against 0.94 / 0.87 reported",
+    "data": "one re-run of scripts/analysis/desfam_dongting.py with the same settings and seed (the amendment-9 numbers must come out unchanged, as a determinism check)"
+  },
+  "unchanged": "everything else of amendments 1-9, t3, datasets, splits, labels, thresholds of the primary readings, scoring rules"
+}

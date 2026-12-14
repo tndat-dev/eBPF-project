@@ -1,0 +1,25 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-16",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-15)",
+  "registered_at": "2026-12-14T00:51+07:00",
+  "registered_after": "the full CB-DS result of U-SCAD version 3 ft100 (14/12 00:31, /home/tndat/Data/compare-gpu/a13/cbds-full100/all-summary.json): amendment 12's cross-validated SPOT recording reading U1 at stride 128 is 0.967 (within 0.991 +- 0.03; every fold chose level 0.98, q 1e-3; 837/891 attack recordings, 0/1,410 false alarms); every other reading fails, the primary gate (own POT) detects 0. Seen earlier on LID-DS 2021 development: t3 on every scenario and U-SCAD version 2 (teacher and decode=free) on 10 of 15 scenarios, the two below included",
+  "registered_before": "any LID-DS score of U-SCAD version 3 or of the SPOT reading at the point below",
+  "owner_decision": "14/12 (after 00:33): 'ok, đăng ký amendment và chạy LID-DS ngắn'",
+  "configuration": "the one that met amendment 12's band, as amendment 12's lidds rule requires: arm uscad, settings device=cuda, train_all=1, fasttext_dim=100, batch_score=256, scored with decode=teacher, stride=128 (same command shape as the CB-DS full run: --set for the fit, --variant decode=teacher,stride=128 for scoring); everything else as amendments 8 and 11",
+  "screening_run": {
+    "what": "amendment 13's short run on LID-DS 2021: at most 2 scenarios, named here",
+    "scenarios": "Bruteforce_CWE-307 and CVE-2012-2122, the first two scenarios of LID-DS 2021 in name order (the rule amendment 13 used for CB-DS); not chosen on any result",
+    "part": "development (lidds-evaluation-v2 split, as the base protocol): per scenario the model learns that scenario's training recordings (one in ten kept for early stopping), the validation recordings give the maxima and calibrate POT and SPOT, every development test recording is scored",
+    "readings": "(a) the base protocol's thresholds gumbel, own (POT q 1e-4, level 0.98, U-SCAD's primary rule) and max, recording AUC and the budget sweep; (b) amendment 12's reading carried over: SPOT (amendment 10 stream rule) at level 0.98, q 1e-3, the point chosen on all 4 CB-DS folds, calibrated on the scenario's validation window scores (compare_detectors.py pool --spot-point 0.98,0.001). Every result of (b) names the reading and states that the primary CB-DS gate failed",
+    "reference": "t3 and U-SCAD version 2 (teacher and decode=free) shards of the same two scenarios, copied unchanged from /mnt/sentinel-pulse-archive/compare-1210/v2/lidds2021/development/ (NFS via .234); McNemar against t3 as the base protocol, descriptive only on two scenarios",
+    "go_on": "U-SCAD publishes no LID-DS number, so amendment 13's test 'close to the published number' cannot apply here. The other 13 development scenarios run only after the owner has seen the screening result and agrees; otherwise the screening result is reported as the result, naming the two scenarios"
+  },
+  "code": "compare_detectors.py pool gains --spot-point LEVEL,Q (SPOT reading at that point instead of each shard's own q and level; the summary records level and q); test test_pool_spot_point_overrides_the_shard_q_and_level. Added before any score of this amendment",
+  "run": "host GPU after the DeSFAM amendment-15 run ends (one heavy job per machine), systemd user unit with MemoryMax and OOMPolicy=continue; archives copied from /mnt/sentinel-pulse-archive/compare-1210/lid-ds-2021/ to /home/tndat/Data/mnt/sentinel-pulse-archive/compare-1210/lid-ds-2021/ (md5 checked); output /home/tndat/Data/compare-gpu/a16/lidds2021/",
+  "unchanged": "everything else of amendments 1-15",
+  "outcome": {
+    "decided_at": "2026-12-14T16:09+07:00",
+    "owner_decision": "14/12 (after 12:39): 'Tái lập Uscad ok chưa? rồi thì mới chạy đủ', then 'Không đạt tái lập à': the full LID-DS development run is made conditional on the reproduction passing. The registered primary gate (U-SCAD's own POT threshold) fails on CB-DS (0/891 detected); only amendment 12's recording-level SPOT reading with level and q chosen by cross-validation passes (0.967). The reproduction is therefore reported as not passed under the paper's threshold rule",
+    "result": "the other 13 development scenarios are not run. U-SCAD's LID-DS result is this screening run on Bruteforce_CWE-307 and CVE-2012-2122, every number naming the two scenarios and that the primary CB-DS gate failed"
+  }
+}

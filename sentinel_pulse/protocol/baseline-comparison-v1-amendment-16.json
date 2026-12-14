@@ -16,5 +16,10 @@
   },
   "code": "compare_detectors.py pool gains --spot-point LEVEL,Q (SPOT reading at that point instead of each shard's own q and level; the summary records level and q); test test_pool_spot_point_overrides_the_shard_q_and_level. Added before any score of this amendment",
   "run": "host GPU after the DeSFAM amendment-15 run ends (one heavy job per machine), systemd user unit with MemoryMax and OOMPolicy=continue; archives copied from /mnt/sentinel-pulse-archive/compare-1210/lid-ds-2021/ to /home/tndat/Data/mnt/sentinel-pulse-archive/compare-1210/lid-ds-2021/ (md5 checked); output /home/tndat/Data/compare-gpu/a16/lidds2021/",
-  "unchanged": "everything else of amendments 1-15"
+  "unchanged": "everything else of amendments 1-15",
+  "outcome": {
+    "decided_at": "2026-12-14T16:09+07:00",
+    "owner_decision": "14/12 (after 12:39): 'Tái lập Uscad ok chưa? rồi thì mới chạy đủ', then 'Không đạt tái lập à': the full LID-DS development run is made conditional on the reproduction passing. The registered primary gate (U-SCAD's own POT threshold) fails on CB-DS (0/891 detected); only amendment 12's recording-level SPOT reading with level and q chosen by cross-validation passes (0.967). The reproduction is therefore reported as not passed under the paper's threshold rule",
+    "result": "the other 13 development scenarios are not run. U-SCAD's LID-DS result is this screening run on Bruteforce_CWE-307 and CVE-2012-2122, every number naming the two scenarios and that the primary CB-DS gate failed"
+  }
 }

@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 13/12/2026. Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 14/12/2026. Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -411,7 +411,7 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 - Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (ngưỡng POT): 67 bản ghi chỉ t3 bắt, 9 chỉ U-SCAD; p_holm 4·10⁻¹².
 - Bản 3 tốt hơn bản 2 (AUC 0,83 so với 0,56) nhưng vẫn kém xa t3. Trên CB-DS, bản 3 tách hai lớp gần hoàn toàn (AUC 0,99); trên LID-DS thì không.
 - Học 46 và 49 phút, chấm 2 và 4 phút trên GPU. Kết quả: `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
-- Theo amendment 16, 13 kịch bản còn lại chỉ chạy khi chủ đồ án xem kết quả này và đồng ý.
+- **Kết luận (14/12, chủ đồ án):** U-SCAD **chưa đạt tái lập** theo cổng chính: luật ngưỡng POT của bài bắt 0/891 bản ghi tấn công trên CB-DS. Chỉ cách đọc phụ theo bản ghi, với level và q của SPOT chọn bằng kiểm định chéo (bài không cho), đạt 0,967; theo cửa sổ chỉ 0,89. Mô hình phân biệt được bản ghi (AUC 0,99), chỗ hỏng là luật ngưỡng. Vì chưa đạt tái lập, 13 kịch bản LID-DS còn lại không chạy; kết quả LID-DS của U-SCAD là lượt ngắn 2 kịch bản này (ghi vào `outcome` của amendment 16).
 
 ### 4.11 Amendment 17: DeSFAM trên LID-DS, lượt chạy ngắn (14/12)
 
@@ -511,4 +511,4 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); 13 kịch bản còn lại chờ chủ đồ án. DeSFAM (amendment 17): lượt ngắn 2 kịch bản trên host; 13 kịch bản còn lại chạy từ 14/12 03:29 trên .235 và .236, dừng sớm theo chủ đồ án (14/12 10:59): chấm 6/15 kịch bản |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): lượt ngắn 2 kịch bản trên host; 13 kịch bản còn lại chạy từ 14/12 03:29 trên .235 và .236, dừng sớm theo chủ đồ án (14/12 10:59): chấm 6/15 kịch bản |

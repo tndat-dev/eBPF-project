@@ -1,0 +1,21 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-9",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-8)",
+  "registered_at": "2026-12-11T20:27+07:00",
+  "registered_after": "the DeSFAM DongTing gate of amendment 8 was scored once (11/12 20:21, /home/tndat/Data/compare-gpu/desfam/dongting/dongting-summary.json on the host): alpha chosen on validation = 0 (iForest only); test attack F1 0.514 (precision 0.889, recall 0.361), AUC 0.820, AP 0.910, accuracy 0.517; gate failed. Seen alongside: T0 on benign validation windows is 2.7 times the training 99.5th percentile for alpha 1, so alpha >= 0.25 flags almost nothing; the EMA rule gave test F1 0.796 at alpha 0; labelling every test sequence an attack gives F1 0.828 (1,633 of 2,311 test sequences are attacks). No U-SCAD version 3 score yet",
+  "registered_before": "any score of the configurations below other than the amendment-8 one, any DeSFAM score on LID-DS or CB-DS",
+  "owner_decision": "11/12: 'cố gắng tái lập đạt cổng trung thành (kiểm tra tái lập)' — the gate may be retried with readings the paper itself supports, chosen on validation only and reported in full",
+  "why": "The paper states two different sources for T0 and makes the EMA rule the runtime decision: Section III-D-2-a 'anomalies are flagged when MSRE exceeds the 99.5th percentile of benign training errors'; Section III-D-2-d and Algorithm 2 'T0 ... 99.5th percentile ... on benign validation data' and 'T is updated using an Exponential Moving Average' (Equation 3) for every unflagged window. Amendment 8 took the validation source and a fixed threshold, with EMA reported alongside. Each of the four combinations is a literal reading of the paper",
+  "desfam_dongting_configurations": {
+    "fit": "unchanged from amendment 8 (same settings, same seed); one fit serves every configuration",
+    "t0_source": {"validation": "99.5th percentile of A on benign DTDS-validation windows (amendment 8)", "training": "99.5th percentile of A on benign DTDS-train windows, scored by the same path as test windows (bypassed windows score 0)"},
+    "decision": {"fixed": "a sequence is an attack when any window's A > T0 (amendment 8)", "ema": "Algorithm 2: T starts at T0 for each sequence; a window with A > T is flagged; otherwise T <- max(0.5, 0.9 T + 0.1 A); a sequence is an attack when any window is flagged"},
+    "configurations": ["validation+fixed (amendment 8)", "validation+ema", "training+fixed", "training+ema"],
+    "alpha": "per configuration, chosen in {0, 0.25, 0.5, 0.7, 0.85, 1} by attack F1 on DTDS-validation; ties go to the alpha nearest 0.7",
+    "choice": "the configuration with the highest DTDS-validation attack F1 at its alpha; ties go to the earlier configuration in the list above. The gate (test attack F1 within 0.03 of 0.92) is judged on that configuration only; the test numbers of all four are reported",
+    "reported_only": "(a) a label-tuned reference: the sequence score (largest A) thresholded at the value that maximises validation attack F1, for each alpha; it uses attack labels to set the threshold, so it is never the DeSFAM configuration and never passes the gate; it shows how far the score's ranking (AUC) allows. (b) the all-attack F1 and accuracy of each split",
+    "not_tried": "training on a class-balanced set with synthesised malicious sequences (the paper does not say how); windows of 5 and 10 next to 15 (Algorithm 2 line 1 names them, the feature and model sections describe only 15)"
+  },
+  "lidds_and_cbds": "DeSFAM's 'own' threshold on LID-DS and CB-DS uses the chosen configuration's T0 source; the EMA rule is not representable by the protocol's fixed-threshold scoring and is reported on DongTing only. alpha stays 0.7 (development grid {0.7, 1.0}) as amendment 8",
+  "unchanged": "everything else of amendment 8, t3, datasets, splits, labels, scoring rules"
+}

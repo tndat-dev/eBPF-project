@@ -1,0 +1,16 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-7",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "registered_at": "2026-12-11T04:26+07:00",
+ "owner_decision": "11/12: 'Bỏ hẳn FedMon khỏi phép so sánh'",
+ "registered_after": "FedMon's CB-DS result under amendments 5-6 (428/891 attack recordings alarmed, 402/1410 normal recordings alarmed, own threshold p99 of validation). No FedMon score exists on LID-DS 2021; none was queued",
+ "registered_before": "any FedMon score on LID-DS 2021 and any official scoring of this protocol",
+ "reason": "owner decision. FedMon is an unreviewed arXiv preprint that leaves the features, window length, VAE size, score combination, threshold and metric unit undefined, so the re-implementation is a method built from the description rather than a replication; its main claim (federated learning across clusters) cannot be tested on one two-worker cluster",
+ "change": {
+  "methods": "FedMon is removed from every stage (dataset tier, factorial stage, live stage). The compared methods are Pulse's t3 and U-SCAD; DeSFAM's detector stays a proposal that needs its own amendment",
+  "questions": "C4 (federated against centralised against per-client models) is dropped. C1-C3 read without FedMon",
+  "live_stage": "the three self-written behaviours planned after FedMon's attack types (CPU loop, HTTP POST to an in-cluster sink, reverse shell to an in-cluster listener) stay in the live campaign as attack behaviours; they are no longer named after FedMon"
+ },
+ "documented_not_changed": "the CB-DS FedMon result above stays in docs/notes/WORKLOG.md (10/12) and is reported, if at all, as a dropped method with this amendment named; baselines/fedmon/ and its tests stay in the repository unchanged",
+ "unchanged": "U-SCAD (amendments 2-3, 5-6), t3, datasets, splits, labels, thresholds, the development grid and selection rule for U-SCAD, the fidelity gate and its reporting rule, compute limits"
+}

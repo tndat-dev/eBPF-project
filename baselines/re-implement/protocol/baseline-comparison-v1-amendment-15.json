@@ -1,0 +1,22 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-15",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-14)",
+  "registered_at": "2026-12-13T12:40+07:00",
+  "registered_after": "every DeSFAM DongTing result of amendments 8, 9, 10 and 12 (best registered reading: D1 test F1 0.803, AUC 0.742 by flagged share, 0.82 by largest window score; benign sequences flagged 11-53 %, paper about 2 %)",
+  "registered_before": "any DongTing score of the mechanisms below; no code for them existed at registration",
+  "owner_decision": "13/12 (message before 12:37): the authors of both papers did not answer and the university mail address used is deactivated: 'tự dựng thôi' (build the missing parts ourselves). No further contact with the authors is planned",
+  "status": "fidelity reading of DeSFAM with two mechanisms the paper names but the re-implementation of amendment 8 left out. The paper does not give their details, so the choices below are ours and are fixed here before any score. Earlier verdicts stay reported unchanged; this reading gets its own verdict",
+  "mechanisms": {
+    "feedback": "Section IV.D.6 (DevOps feedback): flagged windows judged false positives are appended to the benign training set and VAE + iForest are retrained. On DongTing the benign DTDS-validation sequences are split in two halves (sequence ids sorted, permuted with numpy default_rng(1212), first half = feedback half F, second half = selection half S). Round r: fit on DTDS-train benign plus every window appended so far (early stopping on the windows of S); T0 = 99.5th percentile of A at alpha 0.7 (the paper's alpha) on the windows of S; the EMA rule of Algorithm 2 runs over each sequence of F; every flagged window of F (all benign, so every flag is a false positive) is appended as its own benign training sequence. At most 3 retraining rounds; stop early when no window of F is flagged. The model after the last round is scored",
+    "multi_length": "Algorithm 2 line 1: windows of lengths 5, 10 and 15. One model per length (each with the feedback above, stride 3 for every length, the paper gives a stride only for 15). For a sequence, each length's windows are flagged by that length's own T0 and rule; the flagged share is (flagged windows of all lengths) / (windows of all lengths); the sequence score for AUC is the largest A / T0 over its windows of all lengths",
+    "not_built": "data augmentation of malicious sequences and class balancing (section IV.D.1/3): the paper's VAE and iForest learn only benign windows ('learns to reconstruct benign syscall windows'), so attack sequences, synthetic or real, have no place in their training; the paper does not say where else they enter. Not built"
+  },
+  "arms": {
+    "a15_full": "PRIMARY: feedback + lengths {5, 10, 15}",
+    "a15_feedback": "feedback + length 15 only (same length-15 model as a15_full); reported as an ablation"
+  },
+  "readings": "as amendment 12 (code amendment_12 in desfam_dongting.py), computed per arm: configurations {validation, training} x {fixed, ema} (validation = windows of S; training = the final training set including appended windows), alpha in {0, 0.25, 0.5, 0.7, 0.85, 1}, flagged-share rule k in {0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5}. D1: choice by attack F1 on the selection data = every DTDS-validation attack sequence + the benign sequences of S (F is never used for selection); D2: choice by the same F1 re-weighted to a 25.4 % attack share. Ties as amendment 12. DTDS-test scored once with the chosen point",
+  "gate": "D1 of a15_full: test attack F1 within 0.03 of 0.92 (paper Table 11). D2 and a15_feedback have their own verdicts named with them; no best-of verdict",
+  "run": "scripts/analysis/desfam_dongting_a15.py on the host (CPU, 4 threads) after the U-SCAD ft100 pool finishes (one heavy job per machine); output /home/tndat/Data/compare-gpu/desfam/dongting-a15/",
+  "unchanged": "everything else of amendments 1-14"
+}
