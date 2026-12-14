@@ -2,7 +2,7 @@
 
 Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 14/12/2026. Code đủ để chạy lại hai phương pháp trên CB-DS, và DeSFAM trên DongTing. Gói không chứa code của Pulse.
 
-Mô tả quá trình và kết luận: [QUA_TRINH_TAI_LAP.docx](QUA_TRINH_TAI_LAP.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó. Nhật ký chi tiết từng bước: [TAI_LAP.md](TAI_LAP.md). Các liên kết tương đối trong `TAI_LAP.md` trỏ tới vị trí của file trong repo, không phải trong gói này.
+Mô tả quá trình và kết luận: [QUA_TRINH_TAI_LAP.docx](QUA_TRINH_TAI_LAP.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó.
 
 ## Kết luận
 
@@ -30,7 +30,6 @@ Mô tả quá trình và kết luận: [QUA_TRINH_TAI_LAP.docx](QUA_TRINH_TAI_LA
 | `protocol/` | Protocol `baseline-comparison-v1` và 17 amendment, đúng như đã đăng ký |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả các lượt LID-DS 2021 và CHIDS |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
-| `PAPERS.md` | Tóm tắt các bài báo |
 
 Kiểm tra bản rút gọn của bộ chấm (14/12): gộp cùng các shard DeSFAM trên CB-DS (3 nhánh) bằng `compare_detectors.py` của repo và của gói cho ra cùng một file kết quả.
 

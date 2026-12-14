@@ -1,5 +1,5 @@
 """Syscall events with their parameters, read from the LID-DS 2021 line format (LID-DS 2019 and CB-DS are converted to it
-by sentinel_pulse/lidds): ``timestamp_ns user_id process_id process_name thread_id syscall direction args...``.
+by data/cbds.py): ``timestamp_ns user_id process_id process_name thread_id syscall direction args...``.
 
 Both directions are kept, as Sysdig/Falco emit them (U-SCAD's evt.dir is a feature). The fields follow U-SCAD's Table 1
 where LID-DS records them; proc.sname, proc.pname, proc.exe, proc.args and evt.buflen are not in LID-DS (CHOICES.md).

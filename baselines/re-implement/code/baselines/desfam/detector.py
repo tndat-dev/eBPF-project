@@ -1,6 +1,6 @@
 """DeSFAM re-implemented (Zehra et al., IEEE Access 13, 2025, doi:10.1109/ACCESS.2025.3592192): the SyscallAD detector of
 phase 2, the MITRE risk score of phase 3 and a syscall allow-list learnt from normal data. No code was published; every
-choice where the paper is open is registered in amendment 8 of baseline-comparison-v1 and written in baselines/TAI_LAP.md.
+choice where the paper is open is registered in amendment 8 of baseline-comparison-v1 and its later amendments (protocol/).
 
 SyscallAD (section IV.D):
  - windows of 15 syscalls, stride 3; a sequence shorter than 15 is one window;

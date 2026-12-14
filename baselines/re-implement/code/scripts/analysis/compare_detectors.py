@@ -10,7 +10,7 @@ parts; the shared rules come from common.py (copied unchanged from the repositor
 ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, desfam (SyscallAD: VAE + Isolation
 Forest), desfam-risk (severity score >= 8), desfam-profile (allowed-syscall profile). A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
 
-Same rules as scripts/analysis/lidds_baselines.py for every arm: the model learns the training recordings (one in ten
+Same rules as the repository's evaluation (common.py) for every arm: the model learns the training recordings (one in ten
 kept for early stopping), the held-out maxima are the validation recordings' largest window scores, an attack recording
 is detected when a window ending after the exploit is above the threshold, a test normal recording with any window above
 it is a false-alarm recording. Thresholds: 'gumbel' (trimmed Gumbel of the held-out maxima, trim 0.005 and level 0.0003, common.TRIM / common.ALPHA),
@@ -357,7 +357,7 @@ def cv_reading(a, arm, ds, labels_path, threads=4):
 
 
 def load_labels(path):
-    """CB-DS attack-process events (amendment 6): {attack recording: sorted event times s} (scripts/analysis/cbds_attack_events.py)."""
+    """CB-DS attack-process events (amendment 6): {attack recording: sorted event times s} (data/cbds_attack_events.py)."""
     if not path:
         return None
     with np.load(path) as z:

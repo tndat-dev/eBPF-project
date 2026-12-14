@@ -1,4 +1,4 @@
-"""Re-implemented U-SCAD and FedMon (baselines/), and the pooled scoring of scripts/analysis/compare_detectors.py."""
+"""Re-implemented U-SCAD (baselines/), and the pooled scoring of scripts/analysis/compare_detectors.py."""
 # Kiểm hai baseline cài lại và phần chấm chung trên dữ liệu tổng hợp nhỏ.
 import math
 from pathlib import Path

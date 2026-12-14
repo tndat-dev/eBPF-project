@@ -1,7 +1,7 @@
 """Shared scoring rules of protocol baseline-comparison-v1, copied unchanged from the repository's evaluation code so this
 package runs without the Pulse system.
 
-Sources in the repository (same function bodies):
+Sources in the project repository, not in this package (same function bodies):
 - split_recordings, load, part_filter (+ normal_dev), metrics (+ wilson), gumbel, threshold, trimmed_gumbel:
   scripts/analysis/lidds_scoring.py
 - recording: sentinel_pulse/lidds/recordings.py

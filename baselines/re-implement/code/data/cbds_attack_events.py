@@ -6,7 +6,7 @@ recording of the archive (on CB-DS: apache2, bash, cat, ls, rm, runc:[2:INIT]). 
 events: an attack's own bash or cat is not labelled. scripts/analysis/compare_detectors.py --labels counts, for every
 arm, the windows that hold at least one labelled event (windows_proc).
 
-    python scripts/analysis/cbds_attack_events.py --archive /var/tmp/cb-ds/archives/CB-DS.zip --out cbds-attack-events.npz
+    python data/cbds_attack_events.py --archive /var/tmp/cb-ds/archives/CB-DS.zip --out cbds-attack-events.npz
 """
 # Nhãn sự kiện tấn công cho CB-DS: sự kiện của process không có tên trong mọi bản ghi normal training.
 from __future__ import annotations
