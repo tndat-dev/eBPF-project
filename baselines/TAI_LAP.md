@@ -105,6 +105,21 @@ Kết quả kiểm tra tái lập trên CB-DS (amendment 6, có trường proces
 
 Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gian). POT đặt ngưỡng 19,8, gấp khoảng 20 lần điểm normal cao nhất (0,98), nên không bắt được cửa sổ nào.
 
+**Bản 2 trên LID-DS 2021 development, giải mã teacher (xong 15/12, amendment 18: 14 kịch bản, bỏ CVE-2020-13942 vì hết RAM):**
+
+| | Bắt được (509 bản ghi tấn công) | Báo nhầm (3.176 bản ghi normal) | AUC bản ghi |
+|---|---|---|---|
+| U-SCAD, ngưỡng POT của bài (own) | 195 | 394 | 0,542 |
+| U-SCAD, ngưỡng max | 144 | 45 | |
+| U-SCAD, ngưỡng Gumbel | 0 | 0 | |
+| t3 (Pulse), Gumbel | 495 | 5 | 0,992 |
+
+- U-SCAD bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529, CVE-2020-9484, EPS_CWE-434 (36/36) và CVE-2018-3760 (32/37); chín kịch bản còn lại từ 0 đến 7 bản ghi.
+- t3 sót 13 bản ghi ở Juice-Shop và 1 ở ZipSlip.
+- Theo F1 cửa sổ (nhãn thời gian, gộp mọi cửa sổ) U-SCAD cao hơn: 0,926 so với 0,369. Số này đếm mọi cửa sổ sau khi khai thác là tấn công, nên kịch bản có nhiều cửa sổ nhất chi phối; phải báo kèm khi trích bảng trên.
+- U-SCAD bản 2 chưa đạt kiểm tra tái lập, nên bảng này chỉ là so với bản cài lại.
+- Nhánh giải mã free còn 2 kịch bản đang chạy. Kết quả: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (host; bản gốc `/var/tmp/compare/pool-a18/` trên .234).
+
 ### 3.5 Bản 3 (GPU): kế hoạch
 
 Mục tiêu là gỡ các chỗ cắt giảm và thử những cách hiểu hợp lý của các chỗ bài không nêu, trong một tập cấu hình đăng ký trước:
@@ -556,7 +571,7 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 
 | Việc | Trạng thái |
 |---|---|
-| U-SCAD bản 2 trên LID-DS development (CPU, lab) | 13/15 kịch bản với teacher, 11/15 với free (15/12); phần còn lại đang chạy. Bỏ CVE-2020-13942 vì hết RAM (amendment 18), gộp U-SCAD và t3 trên cùng 14 kịch bản |
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Teacher xong 14/14: bắt 195/509, báo nhầm 394/3.176, AUC 0,542 (t3 495/509, 5/3.176, 0,992; mục 3.4). Free 12/14, còn lại đang chạy. Bỏ CVE-2020-13942 vì hết RAM (amendment 18) |
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
