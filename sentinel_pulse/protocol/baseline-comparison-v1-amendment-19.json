@@ -1,0 +1,38 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-19",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-18)",
+  "registered_at": "2026-12-15T12:22+07:00",
+  "kind": "diagnostic, not a gate: it asks why the DeSFAM reproduction differs from the paper and whether its metrics were compared like with like. No earlier gate verdict changes",
+  "registered_after": "every DongTing result of amendments 8, 9, 10, 12 and 15, and every U-SCAD CB-DS result",
+  "registered_before": "any number of the readings below",
+  "owner_request": "15/12: 'Thử research sâu xem tái lập đúng chưa?'",
+  "found_in_the_paper": {
+    "figure_15": "the DeSFAM ROC curve has a single knee near (0.02, 0.895) and the precision-recall curve is a step, so AUC 0.94 and AP 0.87 were computed from 0/1 predictions: (0.90 + 0.98)/2 = 0.94 and 0.94*0.895 + 0.265*0.105 = 0.87. Comparable number for a reproduction: balanced accuracy at the operating point, not the AUC of the score",
+    "attack_share": "the precision-recall curve ends at about 0.265, the attack share of the paper's test set (DTDS-test: 0.707). Comparable precision, F1, accuracy: re-weighted to 0.265",
+    "scale": "equation 2 adds the raw MSRE and the raw iForest score, and equation 3 has an absolute floor T_min = 0.5. The reproduction divides each component by its 99.5th training percentile, so 0.5 and the EMA act on another scale",
+    "bypass": "windows matched by the benign pattern database bypass scoring. The reproduction gives them A = 0 and lets that 0 pull the EMA threshold down"
+  },
+  "desfam_readings": {
+    "data_and_model": "as amendment 8: same split, cut, model, seed; one fit of window length 15",
+    "scale": {
+      "S0": "current: each component / its 99.5th training percentile",
+      "S1": "raw MSRE and raw -score_samples",
+      "S2": "raw MSRE and -decision_function (contamination 2 % puts 0 at the cut)",
+      "S3": "each component min-max scaled on the training windows, clipped to [0, 1]"
+    },
+    "t0": {
+      "V": "99.5th percentile of A_VAE (same scale) on benign validation windows, the paper's text",
+      "A": "99.5th percentile of A on benign validation windows (current)"
+    },
+    "rule": "fixed, EMA (beta 0.9, T_min 0.5; bypassed windows neither flagged nor used in the EMA)",
+    "alpha": "0.7 (paper) and the paper's grid",
+    "sequence": "share of flagged windows > 0 or >= k, k of amendment 12; also the window itself as unit",
+    "choice": "per scale, by balanced accuracy on DTDS-validation; DTDS-test scored once. The paper's literal setting (alpha 0.7, T0 V, EMA, any flagged window) is reported for every scale",
+    "reported": "recall, false-positive rate, balanced accuracy, and precision, F1, accuracy at attack share 0.265, beside the paper's 0.94 / 0.90 / 0.92 / 0.96 / 0.94; also F1 at the test's own share with the all-attack F1",
+    "ceiling": "for every scale and alpha, the largest balanced accuracy any threshold reaches on DTDS-test when a sequence is scored by its largest, mean or 95th-percentile window A (labels used; an upper bound, never a result)"
+  },
+  "positive_control": "on the same loaded sequences: an interpolated trigram model of the benign training sequences (weights 0.6/0.3/0.1, add-one unigram), score = mean negative log-likelihood per syscall; AUC and balanced accuracy with the threshold at the 98th percentile of benign validation. An external reference: a Transformer 0.979 and an LSTM 0.972 AUC on DongTing, trained on normal data only, 50/50 test (Helsinki System Security Lab poster). If the control is near that, loading and labels are right and the gap belongs to DeSFAM's features and model. Also the AUC of sequence length alone",
+  "uscad_readings": "from the saved window scores of the fastText-100 full run (strides 128 and 32): tail of the validation scores and POT fit; POT at level 0.98, q 1e-4 on the score and on its square (the paper's figures 9-10 show scores of 0-0.05, the size of a mean squared error); the largest mean F1 over the 9 scenarios any single threshold reaches per label (labels used; an upper bound)",
+  "code": "scripts/analysis/reproduction_check_a19.py",
+  "unchanged": "everything else of amendments 1-18"
+}
