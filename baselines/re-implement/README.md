@@ -45,6 +45,7 @@ Kiểm tra bản rút gọn của bộ chấm (14/12): gộp cùng các shard De
 | `results/uscad/lidds2021-v3-screening-a16.json` | LID-DS 2021, 2 kịch bản, cùng Pulse và U-SCAD bản 2 |
 | `results/desfam/dongting-a8.json` … `dongting-a15.json` | Các bước trên DongTing |
 | `results/desfam/lidds2021-screening-a17-r1.json`, `-r2.json` | LID-DS 2021, 2 kịch bản (R1: luật tỉ lệ cửa sổ bị cờ; R2: ngưỡng chung, cùng Pulse) |
+| `results/desfam/lidds2021-6scenarios-a17-r1.json`, `-r2.json` | LID-DS 2021, 6 kịch bản sau khi dừng sớm (221 tấn công / 1.370 normal), cùng hai cách đọc và Pulse |
 | `results/chids/cbds-screening-a14.json`, `cbds-full-a14.json` | CHIDS trên CB-DS |
 
 ## Chạy lại

@@ -1,0 +1,479 @@
+{
+ "schema": "baseline-comparison-v1",
+ "protocol": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "part": "development",
+ "arms": {
+  "desfam-a17": {
+   "gumbel": {
+    "detected": 96,
+    "attack_recordings": 221,
+    "recall": 0.4343891402714932,
+    "recall_ci95": [
+     0.37070924808290484,
+     0.5003110613260303
+    ],
+    "false_alarm_recordings": 11,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.008029197080291971,
+    "false_alarm_ci95": [
+     0.004489197956909003,
+     0.014320539643117084
+    ],
+    "latency_p50": 0.8442225456237793,
+    "latency_p95": 3.098478853702545,
+    "precision_base_rate": 0.897196261682243,
+    "detected_within_3s": 89,
+    "window_f1": 0.00023879136623606564,
+    "window_fpr": 3.0376116508594827e-06
+   },
+   "max": {
+    "detected": 130,
+    "attack_recordings": 221,
+    "recall": 0.5882352941176471,
+    "recall_ci95": [
+     0.5223794259226885,
+     0.6510760200446059
+    ],
+    "false_alarm_recordings": 57,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.041605839416058395,
+    "false_alarm_ci95": [
+     0.03225076556710045,
+     0.05352447955577251
+    ],
+    "latency_p50": 0.8481934070587158,
+    "latency_p95": 3.0499325752258297,
+    "precision_base_rate": 0.6951871657754011,
+    "detected_within_3s": 122,
+    "window_f1": 0.005091368125273167,
+    "window_fpr": 5.320537177281827e-06
+   },
+   "own": {
+    "detected": 221,
+    "attack_recordings": 221,
+    "recall": 1.0,
+    "recall_ci95": [
+     0.9829141938146678,
+     1.0
+    ],
+    "false_alarm_recordings": 1316,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.9605839416058394,
+    "false_alarm_ci95": [
+     0.9489263002839385,
+     0.9696657703012002
+    ],
+    "latency_p50": 0.001383066177368164,
+    "latency_p95": 0.5090804100036621,
+    "precision_base_rate": 0.14378659726740403,
+    "detected_within_3s": 221,
+    "window_f1": 0.18028592116369913,
+    "window_fpr": 0.005351724581374191
+   },
+   "auc_recording": 0.7574941374640817,
+   "choice": {
+    "alpha": 5e-05,
+    "trim": 0.05,
+    "detected": 77,
+    "false_alarm_recordings": 5
+   },
+   "budget": {
+    "3": null,
+    "5": [
+     59,
+     5
+    ],
+    "12": [
+     100,
+     12
+    ],
+    "15": [
+     100,
+     12
+    ],
+    "34": [
+     117,
+     29
+    ]
+   },
+   "scenarios": 6,
+   "seconds": 127675.10064005852,
+   "test_counts": {
+    "events": 0,
+    "unfiltered": 0,
+    "windows": 0
+   },
+   "per_scenario": {
+    "Bruteforce_CWE-307": {
+     "gumbel": [
+      29,
+      42,
+      5,
+      230
+     ],
+     "own": [
+      42,
+      42,
+      225,
+      230
+     ],
+     "max": [
+      30,
+      42,
+      13,
+      230
+     ]
+    },
+    "CVE-2012-2122": {
+     "gumbel": [
+      1,
+      36,
+      0,
+      229
+     ],
+     "own": [
+      36,
+      36,
+      224,
+      229
+     ],
+     "max": [
+      33,
+      36,
+      5,
+      229
+     ]
+    },
+    "CVE-2014-0160": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      227
+     ],
+     "own": [
+      36,
+      36,
+      187,
+      227
+     ],
+     "max": [
+      0,
+      36,
+      8,
+      227
+     ]
+    },
+    "CVE-2020-23839": {
+     "gumbel": [
+      36,
+      36,
+      6,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      224,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      11,
+      228
+     ]
+    },
+    "CWE-89-SQL-injection": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      228,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      20,
+      228
+     ]
+    },
+    "PHP_CWE-434": {
+     "gumbel": [
+      30,
+      35,
+      0,
+      228
+     ],
+     "own": [
+      35,
+      35,
+      228,
+      228
+     ],
+     "max": [
+      31,
+      35,
+      0,
+      228
+     ]
+    }
+   }
+  },
+  "t3": {
+   "gumbel": {
+    "detected": 221,
+    "attack_recordings": 221,
+    "recall": 1.0,
+    "recall_ci95": [
+     0.9829141938146678,
+     1.0
+    ],
+    "false_alarm_recordings": 1,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.00072992700729927,
+    "false_alarm_ci95": [
+     0.000128858347734441,
+     0.004123160225585801
+    ],
+    "latency_p50": 0.37737274169921875,
+    "latency_p95": 1.6764514446258545,
+    "precision_base_rate": 0.9954954954954955,
+    "detected_within_3s": 221,
+    "window_f1": 0.3985175811262768,
+    "window_fpr": 1.8814144473815415e-05
+   },
+   "max": {
+    "detected": 221,
+    "attack_recordings": 221,
+    "recall": 1.0,
+    "recall_ci95": [
+     0.9829141938146678,
+     1.0
+    ],
+    "false_alarm_recordings": 3,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.0021897810218978104,
+    "false_alarm_ci95": [
+     0.0007449830010164372,
+     0.006418579377644974
+    ],
+    "latency_p50": 0.37737274169921875,
+    "latency_p95": 1.7890558242797852,
+    "precision_base_rate": 0.9866071428571429,
+    "detected_within_3s": 221,
+    "window_f1": 0.3965320639287589,
+    "window_fpr": 3.762828894763083e-05
+   },
+   "own": {
+    "detected": 221,
+    "attack_recordings": 221,
+    "recall": 1.0,
+    "recall_ci95": [
+     0.9829141938146678,
+     1.0
+    ],
+    "false_alarm_recordings": 1,
+    "normal_recordings": 1370,
+    "false_alarm_rate": 0.00072992700729927,
+    "false_alarm_ci95": [
+     0.000128858347734441,
+     0.004123160225585801
+    ],
+    "latency_p50": 0.37737274169921875,
+    "latency_p95": 1.6764514446258545,
+    "precision_base_rate": 0.9954954954954955,
+    "detected_within_3s": 221,
+    "window_f1": 0.3985175811262768,
+    "window_fpr": 1.8814144473815415e-05
+   },
+   "auc_recording": 0.9977210423754005,
+   "choice": {
+    "alpha": 5e-05,
+    "trim": 0,
+    "detected": 221,
+    "false_alarm_recordings": 1
+   },
+   "budget": {
+    "3": [
+     221,
+     1
+    ],
+    "5": [
+     221,
+     1
+    ],
+    "12": [
+     221,
+     1
+    ],
+    "15": [
+     221,
+     1
+    ],
+    "34": [
+     221,
+     1
+    ]
+   },
+   "scenarios": 6,
+   "seconds": 55.949321031570435,
+   "test_counts": {
+    "events": 0,
+    "unfiltered": 0,
+    "windows": 0
+   },
+   "per_scenario": {
+    "Bruteforce_CWE-307": {
+     "gumbel": [
+      42,
+      42,
+      0,
+      230
+     ],
+     "own": [
+      42,
+      42,
+      0,
+      230
+     ],
+     "max": [
+      42,
+      42,
+      0,
+      230
+     ]
+    },
+    "CVE-2012-2122": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      229
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      229
+     ],
+     "max": [
+      36,
+      36,
+      0,
+      229
+     ]
+    },
+    "CVE-2014-0160": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      227
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      227
+     ],
+     "max": [
+      36,
+      36,
+      2,
+      227
+     ]
+    },
+    "CVE-2020-23839": {
+     "gumbel": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      1,
+      228
+     ]
+    },
+    "CWE-89-SQL-injection": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      0,
+      228
+     ]
+    },
+    "PHP_CWE-434": {
+     "gumbel": [
+      35,
+      35,
+      0,
+      228
+     ],
+     "own": [
+      35,
+      35,
+      0,
+      228
+     ],
+     "max": [
+      35,
+      35,
+      0,
+      228
+     ]
+    }
+   }
+  }
+ },
+ "computed_at_unix": 1797302141.449656,
+ "mcnemar": [
+  {
+   "arm": "desfam-a17",
+   "rule": "gumbel",
+   "reference": "t3",
+   "recordings": 1591,
+   "only_reference": 126,
+   "only_arm": 11,
+   "p": 6.647795917854296e-26,
+   "p_holm": 6.647795917854296e-26
+  },
+  {
+   "arm": "desfam-a17",
+   "rule": "own",
+   "reference": "t3",
+   "recordings": 1591,
+   "only_reference": 0,
+   "only_arm": 1315,
+   "p": 0.0,
+   "p_holm": 0.0
+  }
+ ]
+}

@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 14/12/2026. Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 15/12/2026. Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -438,6 +438,17 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
   Ở 5 báo nhầm DeSFAM bắt 33/78, ở 15 báo nhầm 55/78. Điểm vận hành của DongTing báo nhầm phần lớn bản ghi normal: mỗi bản ghi LID-DS dài, nên ở T0 = p99,5 hầu như bản ghi nào cũng có trên 2 % cửa sổ bị cờ. Vòng phản hồi không gỡ được: 24–30/30 bản ghi của nửa phản hồi vẫn bị cờ sau mỗi vòng. Kết quả `/home/tndat/Data/compare-gpu/a17/lidds2021/` (host), học 35 và 21 phút, chấm 10 và 4 phút trên CPU.
 - **Chạy đủ (14/12 03:29, chủ đồ án quyết định trước khi có điểm lượt ngắn):** 13 kịch bản còn lại chạy cạnh job U-SCAD bản 2 trên worker1 .235 (7 kịch bản) và worker2 .236 (6 kịch bản), unit hệ thống `desfam-a17-full` (CPUWeight 20, Nice 10, MemoryMax 8G); ngoại lệ cho quy tắc 1 job nặng mỗi máy, chủ đồ án đồng ý. Code `/var/tmp/compare/src-a17` (commit 545cfeb), cùng phiên bản thư viện với host; thêm `prefixspan` 0.5.2 vào venv `/home/dat/.venvs/compare` của hai worker. Kết quả `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/` (NFS qua .234); hai kịch bản lượt ngắn giữ shard của host.
 - **Dừng sớm (14/12 10:59, chủ đồ án):** sau khi xem kết quả tạm 3 kịch bản (R1 báo nhầm 489/685; R2 gumbel 65/114, AUC 0,64; t3 114/114) và chi phí (CWE-89-SQL-injection học hơn 7 giờ, RAM sát trần 8G), chỉ chấm 6 kịch bản: Bruteforce_CWE-307, CVE-2012-2122 (host), CVE-2014-0160, CVE-2020-23839, PHP_CWE-434 (.235), CWE-89-SQL-injection (.236). 9 kịch bản còn lại không chạy; mọi kết quả ghi tên 6 kịch bản này.
+- **Kết quả 6 kịch bản (xong 15/12 00:52, gộp 09:35; 221 tấn công / 1.370 normal, phần development):**
+
+| Cách đọc | Phát hiện | Báo nhầm | AUC bản ghi |
+|---|---|---|---|
+| R1 (luật tỉ lệ của DongTing, k 2 %) | 218/221 | 1.035/1.370 (76 %) | |
+| R2 gumbel | 96/221 | 11/1.370 | 0,757 |
+| R2 ngưỡng riêng (A / T0 > 1) | 221/221 | 1.316/1.370 | |
+| R2 max | 130/221 | 57/1.370 | |
+| t3 (Pulse) | 221/221 | 1/1.370 | 0,998 |
+
+  Ở 5 báo nhầm DeSFAM bắt 59/221, ở 12 báo nhầm 100/221. Theo kịch bản, R1 báo nhầm 140–218 trên 227–230 bản ghi normal mỗi kịch bản; R2 gumbel bắt 0/36 ở CVE-2014-0160 và CWE-89-SQL-injection, 1/36 ở CVE-2012-2122, 29/42 ở Bruteforce_CWE-307, 30/35 ở PHP_CWE-434, 36/36 ở CVE-2020-23839. McNemar với t3 ở ngưỡng gumbel: 126 bản ghi chỉ t3 đúng, 11 chỉ DeSFAM đúng, p (Holm) 7·10⁻²⁶. Chi phí trên worker (4 luồng, cạnh job U-SCAD bản 2): PHP_CWE-434 16 giờ 44 (học 15,4 giờ, RAM đỉnh 7,6 GB), CWE-89-SQL-injection 13 giờ 10. Kết quả `/home/tndat/Data/compare-gpu/a17-full/lidds2021/development-summary.json` (R2) và `development-a17-r1.json` (R1) trên host; shard của 4 kịch bản lab ở `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/` (NFS qua .234).
 
 ## 5. CHIDS
 
@@ -511,4 +522,4 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): lượt ngắn 2 kịch bản trên host; 13 kịch bản còn lại chạy từ 14/12 03:29 trên .235 và .236, dừng sớm theo chủ đồ án (14/12 10:59): chấm 6/15 kịch bản |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370) |
