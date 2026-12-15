@@ -208,3 +208,24 @@ def test_lidds_a17_run_writes_a_shard_and_r1(tmp_path, monkeypatch):
     a17.pool(a)
     r1 = json.loads((tmp_path / 'development-a17-r1.json').read_text())
     assert r1['total']['attack_recordings'] == 1 and r1['total']['normal_recordings'] == 1
+
+
+def test_a19_ema_and_ceiling_match_direct_computation():
+    import numpy as np
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'analysis'))
+    from reproduction_check_a19 import auc, ceiling, ema
+    from baselines.desfam.detector import DeSFAM
+    r, det = np.random.default_rng(0), DeSFAM()
+    A, t0 = r.gamma(2, .4, (300, 3)), np.array([1.5, 2., .7])
+    cuts = ((0, 100), (100, 180), (180, 300))
+    want = np.column_stack([np.concatenate([det.ema_flags(A[a:b, c], t0[c]) for a, b in cuts]) for c in range(3)])
+    assert (ema(A, np.array([a for a, _ in cuts]), t0) == want).all()
+    y = r.random(400) < .4
+    s = np.round(y + r.normal(size=400), 1)                      # with ties
+    best = max(((s >= c)[y].mean() + 1 - (s >= c)[~y].mean()) / 2 for c in s)
+    got = ceiling(s, y)
+    assert abs(got['balanced_accuracy'] - best) < 1e-12
+    pairs = [(a > b) + .5 * (a == b) for a in s[y] for b in s[~y]]
+    assert abs(got['auc'] - np.mean(pairs)) < 1e-12 and abs(auc(s[y], s[~y]) - got['auc']) < 1e-12

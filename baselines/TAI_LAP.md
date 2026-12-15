@@ -450,6 +450,51 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
 
   Ở 5 báo nhầm DeSFAM bắt 59/221, ở 12 báo nhầm 100/221. Theo kịch bản, R1 báo nhầm 140–218 trên 227–230 bản ghi normal mỗi kịch bản; R2 gumbel bắt 0/36 ở CVE-2014-0160 và CWE-89-SQL-injection, 1/36 ở CVE-2012-2122, 29/42 ở Bruteforce_CWE-307, 30/35 ở PHP_CWE-434, 36/36 ở CVE-2020-23839. McNemar với t3 ở ngưỡng gumbel: 126 bản ghi chỉ t3 đúng, 11 chỉ DeSFAM đúng, p (Holm) 7·10⁻²⁶. Chi phí trên worker (4 luồng, cạnh job U-SCAD bản 2): PHP_CWE-434 16 giờ 44 (học 15,4 giờ, RAM đỉnh 7,6 GB), CWE-89-SQL-injection 13 giờ 10. Kết quả `/home/tndat/Data/compare-gpu/a17-full/lidds2021/development-summary.json` (R2) và `development-a17-r1.json` (R1) trên host; shard của 4 kịch bản lab ở `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/` (NFS qua .234).
 
+### 4.12 Amendment 19: kiểm lại vì sao khác bài (15/12)
+
+Chủ đồ án yêu cầu nghiên cứu kỹ xem tái lập đã đúng chưa. Đọc lại bài, lần này xem cả hình, rồi chấm chẩn đoán. [Amendment 19](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-19.json) đăng ký trước khi chấm. Đây là chẩn đoán, không phải cổng, không đổi kết luận của các cổng trước.
+
+**Ba điều thấy trong bài DeSFAM:**
+- **AUC 0,94 và AP 0,87 tính từ nhãn 0/1, không phải từ điểm.** Đường ROC ở hình 15 chỉ có một điểm gãy. Tính lại: (0,90 + 0,98)/2 = 0,94; 0,94·0,895 + 0,265·0,105 = 0,87. Số tương ứng của bản cài lại là độ chính xác cân bằng (balanced accuracy) ở điểm hoạt động, không phải AUC của điểm. Các bảng ở 4.5–4.9 đặt hai loại AUC cạnh nhau là chưa đúng.
+- **Tập test của bài có khoảng 26,5 % tấn công** (mút phải của đường PR). Tập DTDS-test chính thức có 70,7 %.
+- **Thang điểm:** bài cộng điểm thô và đặt sàn T_min = 0,5 tuyệt đối. Bản cài lại chia từng thành phần cho p99,5.
+
+**Cổng F1 của amendment 15 không phân biệt được.** F1 0,904 ứng với recall 1,00 và báo nhầm 51 %. Đổi về tỉ lệ 26,5 % của bài thì F1 chỉ còn 0,584, độ chính xác cân bằng 0,743. Cổng vẫn ghi là đạt như đã đăng ký, nhưng không được dùng làm bằng chứng đã tái lập.
+
+**DeSFAM trên DTDS-test, quy về 26,5 % tấn công** (một lần học, cửa sổ 15):
+
+| Cách đọc | Recall | Báo nhầm | Độ chính xác cân bằng | Precision | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| Bài | 0,90 | 0,02 | 0,94 | 0,94 | 0,92 | 0,96 |
+| Amendment 15, D1 | 1,00 | 0,51 | 0,743 | 0,413 | 0,584 | 0,623 |
+| Đúng chữ của bài (α 0,7, T0 từ lỗi VAE, EMA), thang thô S1 | 0,048 | 0,009 | 0,520 | 0,663 | 0,090 | 0,741 |
+| Như trên, thang hiện tại S0 | 0,259 | 0,025 | 0,617 | 0,788 | 0,390 | 0,785 |
+| Như trên, thang min–max S3 | 0,457 | 0,475 | 0,491 | 0,258 | 0,329 | 0,507 |
+| Theo chuỗi, chọn trên validation, tốt nhất (S3, α 0,7, ngưỡng cố định, k 20 %) | 0,993 | 0,324 | 0,834 | 0,524 | 0,686 | 0,760 |
+| Trần: ngưỡng tốt nhất chọn bằng nhãn test | 0,994 | 0,279 | 0,858 | 0,562 | 0,718 | 0,793 |
+
+- **Không ngưỡng hay thang điểm nào đã thử tới được số của bài.** Trần 0,858 (72 cách tính điểm chuỗi) so với 0,94.
+- **AUC của điểm phụ thuộc cách gộp cửa sổ:** điểm lớn nhất cho 0,820, trung bình các cửa sổ cho 0,921. Phần AUC thấp trước đây chủ yếu do gộp bằng điểm lớn nhất; bài không nói gộp thế nào.
+- **Đối chứng:** mô hình trigram chỉ học chuỗi benign, trên đúng dữ liệu đã nạp, đạt AUC 0,914 (recall 0,744, báo nhầm 3,4 %). Riêng độ dài chuỗi cho AUC 0,361. Khâu đọc dữ liệu và nhãn vì vậy không phải nguyên nhân. Mốc bên ngoài: poster của Helsinki System Security Lab báo Transformer 0,979 và LSTM 0,972 (chỉ học normal, test 50/50; không phải bài có phản biện).
+- Dữ liệu của bài có thể khác: bài mô tả DongTing là container web, cơ sở dữ liệu kèm thời điểm và PID; Readme của DongTing ghi phần normal là bốn bộ regression test của kernel, và chuỗi chỉ có tên syscall.
+
+**U-SCAD, đọc lại điểm cửa sổ đã lưu** (fastText 100, CB-DS đủ):
+
+| Ngưỡng tĩnh tốt nhất chọn bằng nhãn (trần F1 trung bình 9 kịch bản) | Bước 128 | Bước 32 | Bài |
+|---|---|---|---|
+| Cửa sổ, nhãn thời gian | 0,890 | 0,890 | 0,991 |
+| Cửa sổ, nhãn tiến trình | 0,823 | 0,823 | 0,991 |
+| Bản ghi | 0,719 | 0,793 | 0,991 |
+
+- Theo cửa sổ, **không tham số POT nào đưa mô hình này tới 0,961**. Nhãn cửa sổ của bài không được nêu, nên một phần khoảng cách có thể do nhãn.
+- POT mặc định cho ngưỡng 1,52, cao hơn điểm tấn công cao nhất (1,08). Nguyên nhân: 6/58 bản ghi validation và 97/1.409 bản ghi normal của test có một đợt cửa sổ điểm cao (thường 4–5 cửa sổ, tới 0,89), phần lớn ở giây 6–7. Đợt này nằm giữa bản ghi, không phải lỗi đệm cửa sổ. Mô hình dựng lại kém hành vi normal hiếm này.
+- SPOT đạt 0,967 theo bản ghi vì ngưỡng tự hạ trong lúc đọc bản ghi tấn công (0,92 xuống khoảng 0,86 khi báo lần đầu, mẫu 40 bản ghi). Điểm SPOT này đồ án chọn bằng nhãn.
+- **Bài U-SCAD có số không khớp nhau:** 4 ô F1 ở bảng 7 và 9 không suy ra được từ P và R (ví dụ P 0,802, R 0,822 ghi F1 0,779, tính lại 0,812); hai cặp hàng LSTM-VAE ở bảng 7 trùng hệt nhau; báo nhầm 1,4 % và precision 0,91 cần khoảng 13 % cửa sổ bất thường, trong khi bài ghi dữ liệu có 0,005 % sự kiện bất thường.
+
+**Kết luận:** phần bài mô tả đã được cài, và đối chứng loại trừ lỗi dữ liệu. Cả hai bài **chưa được tái lập**. Chưa thể nói số của bài sai: phần thiếu (code, dữ liệu đã lấy mẫu, nhãn cửa sổ, tham số học) có thể giải thích chênh lệch, nhưng chưa kiểm được. Không tìm thấy bản tái lập độc lập nào của hai bài (tìm web 15/12).
+
+Code: [reproduction_check_a19.py](../scripts/analysis/reproduction_check_a19.py). Kết quả: `/home/tndat/Data/compare-gpu/a19/` (host).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
@@ -515,11 +560,11 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
-| DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94); D2 và nhánh chỉ phản hồi chưa đạt |
+| DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370) |
