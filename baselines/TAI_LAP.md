@@ -118,7 +118,7 @@ Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gi
 - t3 sót 13 bản ghi ở Juice-Shop và 1 ở ZipSlip.
 - Theo F1 cửa sổ (nhãn thời gian, gộp mọi cửa sổ) U-SCAD cao hơn: 0,926 so với 0,369. Số này đếm mọi cửa sổ sau khi khai thác là tấn công, nên kịch bản có nhiều cửa sổ nhất chi phối; phải báo kèm khi trích bảng trên.
 - U-SCAD bản 2 chưa đạt kiểm tra tái lập, nên bảng này chỉ là so với bản cài lại.
-- Nhánh giải mã free còn 2 kịch bản đang chạy. Kết quả: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (host; bản gốc `/var/tmp/compare/pool-a18/` trên .234).
+- Nhánh giải mã free còn 1 kịch bản đang chạy (CVE-2017-12635_6). Kết quả: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (host; bản gốc `/var/tmp/compare/pool-a18/` trên .234).
 
 ### 3.5 Bản 3 (GPU): kế hoạch
 
