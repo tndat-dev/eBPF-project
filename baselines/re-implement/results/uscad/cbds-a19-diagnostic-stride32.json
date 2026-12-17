@@ -1,0 +1,89 @@
+{
+ "settings": {
+  "window": 256,
+  "stride": 32,
+  "sequence": 16,
+  "coverage": 0.9,
+  "accept": 60.0,
+  "min_count": 10,
+  "min_recordings": 2,
+  "fasttext_dim": 100,
+  "d_model": 512,
+  "layers": 3,
+  "heads": 8,
+  "ff": 512,
+  "mask": 0.15,
+  "train_windows": 3000,
+  "batch": 16,
+  "epochs": 20,
+  "lr": 0.0001,
+  "patience": 3,
+  "score": "window",
+  "decode": "teacher",
+  "params": true,
+  "filtering": true,
+  "q": 0.0001,
+  "level": 0.98,
+  "threads": 8,
+  "seed": 0,
+  "device": "cuda",
+  "train_all": 1,
+  "batch_score": 256
+ },
+ "windows": 19791,
+ "recordings": 58,
+ "percentiles": {
+  "50": 0.11077789184732684,
+  "90": 0.1697788182376305,
+  "98": 0.21515014387620718,
+  "99": 0.3643150956096176,
+  "99.9": 0.8711847928863873,
+  "100": 0.8905476475888062
+ },
+ "largest_recordings": [
+  0.8905476475888062,
+  0.8852679115540467,
+  0.8808229182335978,
+  0.87983331715733,
+  0.8766453571702223,
+  0.8741052654524354,
+  0.37643134655508037,
+  0.3299137467012122
+ ],
+ "pot_score": {
+  "level": 0.21515014387620718,
+  "peaks": 396,
+  "gamma": -0.09600647896386016,
+  "sigma": 0.25846368246789464,
+  "threshold": 1.2885989474939616
+ },
+ "pot_square": {
+  "level": 0.04628958635539679,
+  "peaks": 396,
+  "gamma": 1.0445307189377822,
+  "sigma": 0.06741296137075496,
+  "threshold": 16.332021338130435,
+  "as_score": 4.0412895637569
+ },
+ "ceiling": {
+  "time_label": {
+   "mean_f1": 0.8904236634283623,
+   "threshold": 0.28921290776308234,
+   "false_alarm_recordings": 130,
+   "each_scenario_own_threshold": 0.8914847848892923
+  },
+  "process_label": {
+   "mean_f1": 0.8227553846305659,
+   "threshold": 0.6381759150876923,
+   "false_alarm_recordings": 97,
+   "each_scenario_own_threshold": 0.8302648225018321
+  },
+  "recording": {
+   "mean_f1": 0.7926425713777091,
+   "threshold": 0.8906447934891712,
+   "false_alarm_recordings": 3,
+   "each_scenario_own_threshold": 0.9248839891124399
+  }
+ },
+ "normal_test_recordings": 1410
+}

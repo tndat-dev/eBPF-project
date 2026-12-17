@@ -9,7 +9,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | Phương pháp | Code | Kiểm tra trên | Số của bài | Kết quả | Kết luận |
 |---|---|---|---|---|---|
 | U-SCAD (Future Internet 2025) | Tự cài | CB-DS, 9 kịch bản | F1 0,991 | Luật ngưỡng của bài bắt 0/891; theo bản ghi, SPOT chọn bằng kiểm định chéo: 0,967; theo cửa sổ: 0,89 | Chưa đạt |
-| DeSFAM (IEEE Access 2025) | Tự cài, tự dựng phần bài không mô tả | DongTing | F1 0,92, AUC 0,94 | F1 0,904, AUC 0,75, báo nhầm 51 % chuỗi benign | Đạt mốc F1, các chỉ số khác xa bài |
+| DeSFAM (IEEE Access 2025) | Tự cài, tự dựng phần bài không mô tả | DongTing | F1 0,92, AUC 0,94 | F1 0,904, nhưng chỉ 0,584 khi quy về tỉ lệ tấn công của bài (khoảng 26,5 %); báo nhầm 51 % chuỗi benign | Chưa đạt (F1 qua mốc đã đăng ký, nhưng mốc này không đủ phân biệt) |
 | CHIDS (CCSW 2022), để đối chiếu | Code tác giả (`github.com/Asbatel/ContainerHIDS`, commit 84f5b86), không có trong gói | CB-DS, 9 kịch bản | F1 0,9943–0,9981 | F1 0,9996 | Đạt |
 
 ## Cấu trúc
@@ -27,7 +27,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `code/tests/` | 33 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
 | `run/host/` | Script đã chạy trên laptop (GPU) cho CB-DS và DongTing |
-| `protocol/` | Protocol `baseline-comparison-v1` và amendment 1–17, 20, đúng như đã đăng ký. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi. Amendment 18 và 19 chỉ có trong repo (U-SCAD bản 2 trên LID-DS; chẩn đoán vì sao khác bài), kết quả của chúng không nằm trong gói |
+| `protocol/` | Protocol `baseline-comparison-v1` và 20 amendment, đúng như đã đăng ký. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả các lượt LID-DS 2021 và CHIDS |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
@@ -46,6 +46,8 @@ Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard c�
 | `results/desfam/dongting-a8.json` … `dongting-a15.json` | Các bước trên DongTing |
 | `results/desfam/lidds2021-screening-a17-r1.json`, `-r2.json` | LID-DS 2021, 2 kịch bản (R1: luật tỉ lệ cửa sổ bị cờ; R2: ngưỡng chung, cùng Pulse) |
 | `results/desfam/lidds2021-6scenarios-a17-r1.json`, `-r2.json` | LID-DS 2021, 6 kịch bản sau khi dừng sớm (221 tấn công / 1.370 normal), cùng hai cách đọc và Pulse |
+| `results/uscad/lidds2021-v2-14scenarios-a18-teacher.json`, `results/uscad/lidds2021-v2-14scenarios-a18-free.json` | LID-DS 2021, U-SCAD bản 2 (CPU) trên 14 kịch bản (509 tấn công / 3.176 normal), hai cách giải mã, cùng Pulse (`t3`) |
+| `results/desfam/dongting-a19-diagnostic.json`, `results/uscad/cbds-a19-diagnostic-stride128.json`, `results/uscad/cbds-a19-diagnostic-stride32.json` | Chẩn đoán vì sao khác bài (amendment 19): DeSFAM quy về tỉ lệ tấn công của bài, mức trần theo ngưỡng, đối chứng trigram. Script chạy nằm trong repo (`scripts/analysis/reproduction_check_a19.py`), không có trong gói |
 | `results/chids/cbds-screening-a14.json`, `cbds-full-a14.json` | CHIDS trên CB-DS |
 
 ## Chạy lại

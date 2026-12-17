@@ -1,0 +1,15 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-18",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-17)",
+  "registered_at": "2026-12-15T12:19+07:00",
+  "registered_after": "U-SCAD version 2 shards on LID-DS 2021 development for 13 of 15 scenarios with teacher decoding and 11 of 15 with decode=free; an interim pool of the first four scenarios (10/12: gumbel 0/150 detected, 0/913 false alarms; own 6/150, 36/913; t3 150/150, 1/913) and the amendment-16 comparison on two scenarios; t3 on all 15 scenarios, CVE-2020-13942 included",
+  "registered_before": "the final pool of U-SCAD version 2 on LID-DS. No U-SCAD version 2 shard or score exists for CVE-2020-13942: both jobs were killed before writing one",
+  "owner_decision": "15/12 (after 11:55): 'ok đồng ý', to dropping CVE-2020-13942 from the U-SCAD version 2 run and reporting 14 of 15 scenarios with the reason",
+  "dropped": {
+    "scenario": "CVE-2020-13942, for both decodings of U-SCAD version 2",
+    "why": "memory, not results. Teacher: killed 14/12 05:52 UTC at the unit's 14 GB limit, after a 15,783 s fit and more than 50 of 262 recordings scored (the first 50 took 34,820 s). decode=free: killed 15/12 03:44 UTC at 12.8 GB when worker2 10.1.16.236 ran out of memory as a whole, after a 14,167 s fit. A rerun needs more than 14 GB and more than two days for the teacher decoding alone, while U-SCAD has not met its reproduction gate"
+  },
+  "reporting": "U-SCAD version 2 and t3 are pooled over the same 14 scenarios (the t3 shard of CVE-2020-13942 is left out of that pool), naming the dropped scenario and the reason beside the numbers. t3 over all 15 scenarios stays reported as before. Another scenario that cannot finish is named, not replaced",
+  "rerun": "ZipSlip with teacher decoding failed 14/12 14:20 UTC because the disk of worker2 was full and its archive could not be copied; it was rerun 15/12 as unit compare-zipslip-uscad with unchanged code and settings",
+  "unchanged": "everything else of amendments 1-17"
+}

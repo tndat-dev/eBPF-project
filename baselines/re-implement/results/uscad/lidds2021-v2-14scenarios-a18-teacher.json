@@ -1,0 +1,821 @@
+{
+ "schema": "baseline-comparison-v1",
+ "protocol": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+ "part": "development",
+ "arms": {
+  "t3": {
+   "gumbel": {
+    "detected": 495,
+    "attack_recordings": 509,
+    "recall": 0.9724950884086444,
+    "recall_ci95": [
+     0.9543648178665303,
+     0.9835466152153414
+    ],
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.0015743073047858943,
+    "false_alarm_ci95": [
+     0.0006726216773166491,
+     0.003680299549954546
+    ],
+    "latency_p50": 0.379047155380249,
+    "latency_p95": 1.5913306951522819,
+    "precision_base_rate": 0.99,
+    "detected_within_3s": 493,
+    "window_f1": 0.3686707359499035,
+    "window_fpr": 3.0008916935317925e-05
+   },
+   "max": {
+    "detected": 460,
+    "attack_recordings": 509,
+    "recall": 0.9037328094302554,
+    "recall_ci95": [
+     0.8750016056566722,
+     0.9264154400744072
+    ],
+    "false_alarm_recordings": 15,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.004722921914357683,
+    "false_alarm_ci95": [
+     0.002864263928979576,
+     0.007778278768744739
+    ],
+    "latency_p50": 0.38293755054473877,
+    "latency_p95": 1.6640747308731074,
+    "precision_base_rate": 0.968421052631579,
+    "detected_within_3s": 458,
+    "window_f1": 0.368689823085801,
+    "window_fpr": 7.287879827148639e-05
+   },
+   "own": {
+    "detected": 495,
+    "attack_recordings": 509,
+    "recall": 0.9724950884086444,
+    "recall_ci95": [
+     0.9543648178665303,
+     0.9835466152153414
+    ],
+    "false_alarm_recordings": 5,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.0015743073047858943,
+    "false_alarm_ci95": [
+     0.0006726216773166491,
+     0.003680299549954546
+    ],
+    "latency_p50": 0.379047155380249,
+    "latency_p95": 1.5913306951522819,
+    "precision_base_rate": 0.99,
+    "detected_within_3s": 493,
+    "window_f1": 0.3686707359499035,
+    "window_fpr": 3.0008916935317925e-05
+   },
+   "auc_recording": 0.992082069351175,
+   "choice": {
+    "alpha": 0.00018,
+    "trim": 0.02,
+    "detected": 495,
+    "false_alarm_recordings": 5
+   },
+   "budget": {
+    "3": [
+     454,
+     3
+    ],
+    "5": [
+     495,
+     5
+    ],
+    "12": [
+     496,
+     8
+    ],
+    "15": [
+     496,
+     8
+    ],
+    "34": [
+     496,
+     8
+    ]
+   },
+   "scenarios": 14,
+   "seconds": 269.6068172454834,
+   "test_counts": {
+    "events": 0,
+    "unfiltered": 0,
+    "windows": 0
+   },
+   "per_scenario": {
+    "Bruteforce_CWE-307": {
+     "gumbel": [
+      42,
+      42,
+      0,
+      230
+     ],
+     "own": [
+      42,
+      42,
+      0,
+      230
+     ],
+     "max": [
+      42,
+      42,
+      0,
+      230
+     ]
+    },
+    "CVE-2012-2122": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      229
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      229
+     ],
+     "max": [
+      36,
+      36,
+      0,
+      229
+     ]
+    },
+    "CVE-2014-0160": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      227
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      227
+     ],
+     "max": [
+      36,
+      36,
+      2,
+      227
+     ]
+    },
+    "CVE-2017-12635_6": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      226
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      226
+     ],
+     "max": [
+      36,
+      36,
+      1,
+      226
+     ]
+    },
+    "CVE-2017-7529": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      219
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      219
+     ],
+     "max": [
+      0,
+      36,
+      0,
+      219
+     ]
+    },
+    "CVE-2018-3760": {
+     "gumbel": [
+      37,
+      37,
+      0,
+      221
+     ],
+     "own": [
+      37,
+      37,
+      0,
+      221
+     ],
+     "max": [
+      37,
+      37,
+      2,
+      221
+     ]
+    },
+    "CVE-2019-5418": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      0,
+      228
+     ]
+    },
+    "CVE-2020-23839": {
+     "gumbel": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      1,
+      228
+     ]
+    },
+    "CVE-2020-9484": {
+     "gumbel": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      4,
+      228
+     ]
+    },
+    "CWE-89-SQL-injection": {
+     "gumbel": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      0,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      0,
+      228
+     ]
+    },
+    "EPS_CWE-434": {
+     "gumbel": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      1,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      2,
+      228
+     ]
+    },
+    "Juice-Shop": {
+     "gumbel": [
+      23,
+      36,
+      1,
+      228
+     ],
+     "own": [
+      23,
+      36,
+      1,
+      228
+     ],
+     "max": [
+      23,
+      36,
+      1,
+      228
+     ]
+    },
+    "PHP_CWE-434": {
+     "gumbel": [
+      35,
+      35,
+      0,
+      228
+     ],
+     "own": [
+      35,
+      35,
+      0,
+      228
+     ],
+     "max": [
+      35,
+      35,
+      0,
+      228
+     ]
+    },
+    "ZipSlip": {
+     "gumbel": [
+      34,
+      35,
+      1,
+      228
+     ],
+     "own": [
+      34,
+      35,
+      1,
+      228
+     ],
+     "max": [
+      35,
+      35,
+      2,
+      228
+     ]
+    }
+   }
+  },
+  "uscad": {
+   "gumbel": {
+    "detected": 0,
+    "attack_recordings": 509,
+    "recall": 0.0,
+    "recall_ci95": [
+     0.0,
+     0.0074908119778114715
+    ],
+    "false_alarm_recordings": 0,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.0,
+    "false_alarm_ci95": [
+     0.0,
+     0.001208110492044635
+    ],
+    "latency_p50": null,
+    "latency_p95": null,
+    "precision_base_rate": null,
+    "detected_within_3s": 0,
+    "window_f1": 0.0,
+    "window_fpr": 0.0
+   },
+   "max": {
+    "detected": 144,
+    "attack_recordings": 509,
+    "recall": 0.2829076620825147,
+    "recall_ci95": [
+     0.24551703778534262,
+     0.3235506821500136
+    ],
+    "false_alarm_recordings": 45,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.014168765743073047,
+    "false_alarm_ci95": [
+     0.01060607735116525,
+     0.01890532975791842
+    ],
+    "latency_p50": 0.6977682113647461,
+    "latency_p95": 2.2486246705055235,
+    "precision_base_rate": 0.7619047619047619,
+    "detected_within_3s": 139,
+    "window_f1": 0.9252532173454903,
+    "window_fpr": 1.7490480995831943e-05
+   },
+   "own": {
+    "detected": 195,
+    "attack_recordings": 509,
+    "recall": 0.3831041257367387,
+    "recall_ci95": [
+     0.34189520755981595,
+     0.42606433394383736
+    ],
+    "false_alarm_recordings": 394,
+    "normal_recordings": 3176,
+    "false_alarm_rate": 0.12405541561712846,
+    "false_alarm_ci95": [
+     0.11304284552424322,
+     0.13597635090365434
+    ],
+    "latency_p50": 0.8580572605133057,
+    "latency_p95": 3.5661078929901002,
+    "precision_base_rate": 0.3310696095076401,
+    "detected_within_3s": 184,
+    "window_f1": 0.9264929073350702,
+    "window_fpr": 0.00017596944793197875
+   },
+   "auc_recording": 0.5421314327000638,
+   "choice": {
+    "alpha": 0.01,
+    "trim": 0,
+    "detected": 102,
+    "false_alarm_recordings": 5
+   },
+   "budget": {
+    "3": [
+     93,
+     3
+    ],
+    "5": [
+     96,
+     5
+    ],
+    "12": [
+     109,
+     7
+    ],
+    "15": [
+     110,
+     13
+    ],
+    "34": [
+     115,
+     30
+    ]
+   },
+   "scenarios": 14,
+   "seconds": 373858.8620817661,
+   "test_counts": {
+    "events": 1557230142,
+    "unfiltered": 389303390,
+    "windows": 9141086
+   },
+   "per_scenario": {
+    "Bruteforce_CWE-307": {
+     "gumbel": [
+      0,
+      42,
+      0,
+      230
+     ],
+     "own": [
+      0,
+      42,
+      0,
+      230
+     ],
+     "max": [
+      0,
+      42,
+      2,
+      230
+     ]
+    },
+    "CVE-2012-2122": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      229
+     ],
+     "own": [
+      5,
+      36,
+      3,
+      229
+     ],
+     "max": [
+      4,
+      36,
+      1,
+      229
+     ]
+    },
+    "CVE-2014-0160": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      227
+     ],
+     "own": [
+      0,
+      36,
+      2,
+      227
+     ],
+     "max": [
+      0,
+      36,
+      2,
+      227
+     ]
+    },
+    "CVE-2017-12635_6": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      226
+     ],
+     "own": [
+      36,
+      36,
+      39,
+      226
+     ],
+     "max": [
+      36,
+      36,
+      1,
+      226
+     ]
+    },
+    "CVE-2017-7529": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      219
+     ],
+     "own": [
+      36,
+      36,
+      3,
+      219
+     ],
+     "max": [
+      36,
+      36,
+      3,
+      219
+     ]
+    },
+    "CVE-2018-3760": {
+     "gumbel": [
+      0,
+      37,
+      0,
+      221
+     ],
+     "own": [
+      32,
+      37,
+      35,
+      221
+     ],
+     "max": [
+      32,
+      37,
+      9,
+      221
+     ]
+    },
+    "CVE-2019-5418": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      7,
+      36,
+      66,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      2,
+      228
+     ]
+    },
+    "CVE-2020-23839": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      4,
+      36,
+      14,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      4,
+      228
+     ]
+    },
+    "CVE-2020-9484": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      53,
+      228
+     ],
+     "max": [
+      36,
+      36,
+      7,
+      228
+     ]
+    },
+    "CWE-89-SQL-injection": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      2,
+      36,
+      20,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      0,
+      228
+     ]
+    },
+    "EPS_CWE-434": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      36,
+      36,
+      68,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      5,
+      228
+     ]
+    },
+    "Juice-Shop": {
+     "gumbel": [
+      0,
+      36,
+      0,
+      228
+     ],
+     "own": [
+      1,
+      36,
+      51,
+      228
+     ],
+     "max": [
+      0,
+      36,
+      0,
+      228
+     ]
+    },
+    "PHP_CWE-434": {
+     "gumbel": [
+      0,
+      35,
+      0,
+      228
+     ],
+     "own": [
+      0,
+      35,
+      23,
+      228
+     ],
+     "max": [
+      0,
+      35,
+      2,
+      228
+     ]
+    },
+    "ZipSlip": {
+     "gumbel": [
+      0,
+      35,
+      0,
+      228
+     ],
+     "own": [
+      0,
+      35,
+      17,
+      228
+     ],
+     "max": [
+      0,
+      35,
+      7,
+      228
+     ]
+    }
+   }
+  }
+ },
+ "computed_at_unix": 1797352092.2838287,
+ "mcnemar": [
+  {
+   "arm": "uscad",
+   "rule": "gumbel",
+   "reference": "t3",
+   "detections": {
+    "recordings": 509,
+    "only_reference": 495,
+    "only_arm": 0,
+    "p": 1.955159272639747e-149,
+    "p_holm": 7.820637090558988e-149
+   },
+   "false_alarms": {
+    "recordings": 3176,
+    "only_reference": 5,
+    "only_arm": 0,
+    "p": 0.0625,
+    "p_holm": 0.0625
+   }
+  },
+  {
+   "arm": "uscad",
+   "rule": "own",
+   "reference": "t3",
+   "detections": {
+    "recordings": 509,
+    "only_reference": 301,
+    "only_arm": 1,
+    "p": 7.437276599926056e-89,
+    "p_holm": 1.4874553199852111e-88
+   },
+   "false_alarms": {
+    "recordings": 3176,
+    "only_reference": 3,
+    "only_arm": 392,
+    "p": 2.5458669572560794e-112,
+    "p_holm": 7.637600871768238e-112
+   }
+  }
+ ],
+ "mcnemar_note": "amendment 20 (17/12): detections and false alarms tested apart"
+}
