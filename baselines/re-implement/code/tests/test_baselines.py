@@ -130,6 +130,13 @@ def test_pool_helpers():
     a = {i: i < 5 for i in range(10)}; b = {i: i < 2 for i in range(10)}
     assert cd.mcnemar(a, b)[:2] == (3, 0)
     assert cd.holm([.01, .04, .03]) == [.03, .06, .06]
+    # amendment 20: a false alarm of one arm is not a detection in its favour
+    ref = {f'a{i}': (True, i < 8) for i in range(10)} | {f'n{i}': (False, i < 1) for i in range(20)}
+    arm = {f'a{i}': (True, i < 2) for i in range(10)} | {f'n{i}': (False, 0 < i < 7) for i in range(20)}
+    (r,) = cd.paired_tests(dict(t3=dict(gumbel=ref, own=ref), b=dict(own=arm)), 't3')
+    assert (r['detections']['only_reference'], r['detections']['only_arm'], r['detections']['recordings']) == (6, 0, 10)
+    assert (r['false_alarms']['only_reference'], r['false_alarms']['only_arm'], r['false_alarms']['recordings']) == (1, 6, 20)
+    assert r['detections']['p'] == 2 / 2 ** 6 and r['detections']['p_holm'] == 2 * r['detections']['p']
     before, ladder = cd.summary(np.array([[1., 5.], [2., 1.], [3., 2.], [4., 3.], [5., 2.5]]), 1.5)
     assert before == 5 and ladder == [(2.0, 1.0), (3.0, 2.0), (4.0, 3.0)]
     doc = dict(recordings=dict(x=dict(split='test-normal_and_attack', subset='development', exploit=1.5, before=5., ladder=ladder)))

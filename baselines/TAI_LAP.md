@@ -105,20 +105,25 @@ Kết quả kiểm tra tái lập trên CB-DS (amendment 6, có trường proces
 
 Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gian). POT đặt ngưỡng 19,8, gấp khoảng 20 lần điểm normal cao nhất (0,98), nên không bắt được cửa sổ nào.
 
-**Bản 2 trên LID-DS 2021 development, giải mã teacher (xong 15/12, amendment 18: 14 kịch bản, bỏ CVE-2020-13942 vì hết RAM):**
+**Bản 2 trên LID-DS 2021 development, giải mã teacher và free (xong 16/12, amendment 18: 14 kịch bản, bỏ CVE-2020-13942 vì hết RAM):**
 
 | | Bắt được (509 bản ghi tấn công) | Báo nhầm (3.176 bản ghi normal) | AUC bản ghi |
 |---|---|---|---|
-| U-SCAD, ngưỡng POT của bài (own) | 195 | 394 | 0,542 |
-| U-SCAD, ngưỡng max | 144 | 45 | |
-| U-SCAD, ngưỡng Gumbel | 0 | 0 | |
+| U-SCAD teacher, ngưỡng POT của bài (own) | 195 | 394 | 0,542 |
+| U-SCAD teacher, ngưỡng max | 144 | 45 | |
+| U-SCAD teacher, ngưỡng Gumbel | 0 | 0 | |
+| U-SCAD free, ngưỡng POT của bài (own) | 152 | 329 | 0,497 |
+| U-SCAD free, ngưỡng max | 147 | 53 | |
+| U-SCAD free, ngưỡng Gumbel | 38 | 2 | |
 | t3 (Pulse), Gumbel | 495 | 5 | 0,992 |
 
-- U-SCAD bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529, CVE-2020-9484, EPS_CWE-434 (36/36) và CVE-2018-3760 (32/37); chín kịch bản còn lại từ 0 đến 7 bản ghi.
+- Teacher (POT) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529, CVE-2020-9484, EPS_CWE-434 (36/36) và CVE-2018-3760 (32/37); chín kịch bản còn lại từ 0 đến 7 bản ghi.
 - t3 sót 13 bản ghi ở Juice-Shop và 1 ở ZipSlip.
 - Theo F1 cửa sổ (nhãn thời gian, gộp mọi cửa sổ) U-SCAD cao hơn: 0,926 so với 0,369. Số này đếm mọi cửa sổ sau khi khai thác là tấn công, nên kịch bản có nhiều cửa sổ nhất chi phối; phải báo kèm khi trích bảng trên.
 - U-SCAD bản 2 chưa đạt kiểm tra tái lập, nên bảng này chỉ là so với bản cài lại.
-- Nhánh giải mã free còn 1 kịch bản đang chạy (CVE-2017-12635_6). Kết quả: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (host; bản gốc `/var/tmp/compare/pool-a18/` trên .234).
+- Free (POT) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529 (36/36), EPS_CWE-434 (35/36) và CVE-2020-23839 (30/36); CWE-89-SQL-injection 9/36, chín kịch bản còn lại từ 0 đến 3. F1 cửa sổ 0,924. Free không tốt hơn teacher: AUC bản ghi 0,497, ngang đoán ngẫu nhiên.
+- McNemar với t3 (amendment 20, tách hai loại), ngưỡng POT: teacher có 301 bản ghi tấn công chỉ t3 bắt và 1 chỉ U-SCAD bắt; free 344 và 1; p_holm < 10⁻⁸⁷ ở cả hai. Báo nhầm chỉ một bên: teacher 3 của t3, 392 của U-SCAD; free 4 và 328.
+- Kết quả trên host: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (teacher) và `/home/tndat/Data/var/tmp/compare/pool-a18-free/development-summary.json` (free); bản gốc ở `/var/tmp/compare/` trên .234.
 
 ### 3.5 Bản 3 (GPU): kế hoạch
 
@@ -423,7 +428,7 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 | U-SCAD bản 2 (teacher), POT của U-SCAD | 5/78 | 3/459 | 0,563 |
 
 - Theo kịch bản (POT của U-SCAD): Bruteforce_CWE-307 bắt 1/42 (1 báo nhầm/230), CVE-2012-2122 bắt 10/36 (8/229). t3 bắt đủ cả hai, 0 báo nhầm.
-- Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (ngưỡng POT): 67 bản ghi chỉ t3 bắt, 9 chỉ U-SCAD; p_holm 4·10⁻¹².
+- Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (ngưỡng POT, đã đính chính theo amendment 20): 67 bản ghi tấn công chỉ t3 bắt, 0 chỉ U-SCAD, p_holm 1·10⁻¹⁹; báo nhầm 0 chỉ t3, 9 chỉ U-SCAD, p_holm 0,02.
 - Bản 3 tốt hơn bản 2 (AUC 0,83 so với 0,56) nhưng vẫn kém xa t3. Trên CB-DS, bản 3 tách hai lớp gần hoàn toàn (AUC 0,99); trên LID-DS thì không.
 - Học 46 và 49 phút, chấm 2 và 4 phút trên GPU. Kết quả: `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
 - **Kết luận (14/12, chủ đồ án):** U-SCAD **chưa đạt tái lập** theo cổng chính: luật ngưỡng POT của bài bắt 0/891 bản ghi tấn công trên CB-DS. Chỉ cách đọc phụ theo bản ghi, với level và q của SPOT chọn bằng kiểm định chéo (bài không cho), đạt 0,967; theo cửa sổ chỉ 0,89. Mô hình phân biệt được bản ghi (AUC 0,99), chỗ hỏng là luật ngưỡng. Vì chưa đạt tái lập, 13 kịch bản LID-DS còn lại không chạy; kết quả LID-DS của U-SCAD là lượt ngắn 2 kịch bản này (ghi vào `outcome` của amendment 16).
@@ -463,7 +468,7 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
 | R2 max | 130/221 | 57/1.370 | |
 | t3 (Pulse) | 221/221 | 1/1.370 | 0,998 |
 
-  Ở 5 báo nhầm DeSFAM bắt 59/221, ở 12 báo nhầm 100/221. Theo kịch bản, R1 báo nhầm 140–218 trên 227–230 bản ghi normal mỗi kịch bản; R2 gumbel bắt 0/36 ở CVE-2014-0160 và CWE-89-SQL-injection, 1/36 ở CVE-2012-2122, 29/42 ở Bruteforce_CWE-307, 30/35 ở PHP_CWE-434, 36/36 ở CVE-2020-23839. McNemar với t3 ở ngưỡng gumbel: 126 bản ghi chỉ t3 đúng, 11 chỉ DeSFAM đúng, p (Holm) 7·10⁻²⁶. Chi phí trên worker (4 luồng, cạnh job U-SCAD bản 2): PHP_CWE-434 16 giờ 44 (học 15,4 giờ, RAM đỉnh 7,6 GB), CWE-89-SQL-injection 13 giờ 10. Kết quả `/home/tndat/Data/compare-gpu/a17-full/lidds2021/development-summary.json` (R2) và `development-a17-r1.json` (R1) trên host; shard của 4 kịch bản lab ở `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/` (NFS qua .234).
+  Ở 5 báo nhầm DeSFAM bắt 59/221, ở 12 báo nhầm 100/221. Theo kịch bản, R1 báo nhầm 140–218 trên 227–230 bản ghi normal mỗi kịch bản; R2 gumbel bắt 0/36 ở CVE-2014-0160 và CWE-89-SQL-injection, 1/36 ở CVE-2012-2122, 29/42 ở Bruteforce_CWE-307, 30/35 ở PHP_CWE-434, 36/36 ở CVE-2020-23839. McNemar với t3 ở ngưỡng gumbel (đã đính chính theo amendment 20): 125 bản ghi tấn công chỉ t3 bắt, 0 chỉ DeSFAM, p_holm 1·10⁻³⁷; báo nhầm 1 chỉ t3, 11 chỉ DeSFAM, p_holm 0,013. Chi phí trên worker (4 luồng, cạnh job U-SCAD bản 2): PHP_CWE-434 16 giờ 44 (học 15,4 giờ, RAM đỉnh 7,6 GB), CWE-89-SQL-injection 13 giờ 10. Kết quả `/home/tndat/Data/compare-gpu/a17-full/lidds2021/development-summary.json` (R2) và `development-a17-r1.json` (R1) trên host; shard của 4 kịch bản lab ở `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/` (NFS qua .234).
 
 ### 4.12 Amendment 19: kiểm lại vì sao khác bài (15/12)
 
@@ -571,11 +576,11 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 
 | Việc | Trạng thái |
 |---|---|
-| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Teacher xong 14/14: bắt 195/509, báo nhầm 394/3.176, AUC 0,542 (t3 495/509, 5/3.176, 0,992; mục 3.4). Free 12/14, còn lại đang chạy. Bỏ CVE-2020-13942 vì hết RAM (amendment 18) |
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Xong cả hai cách giải mã, 14 kịch bản. POT: teacher 195/509, báo nhầm 394/3.176, AUC 0,542; free 152/509, 329/3.176, 0,497 (t3 495/509, 5/3.176, 0,992; mục 3.4). Bỏ CVE-2020-13942 vì hết RAM (amendment 18) |
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |

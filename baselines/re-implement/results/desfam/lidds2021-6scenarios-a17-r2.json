@@ -459,21 +459,40 @@
    "arm": "desfam-a17",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 1591,
-   "only_reference": 126,
-   "only_arm": 11,
-   "p": 6.647795917854296e-26,
-   "p_holm": 6.647795917854296e-26
+   "detections": {
+    "recordings": 221,
+    "only_reference": 125,
+    "only_arm": 0,
+    "p": 4.70197740328915e-38,
+    "p_holm": 1.410593220986745e-37
+   },
+   "false_alarms": {
+    "recordings": 1370,
+    "only_reference": 1,
+    "only_arm": 11,
+    "p": 0.00634765625,
+    "p_holm": 0.0126953125
+   }
   },
   {
    "arm": "desfam-a17",
    "rule": "own",
    "reference": "t3",
-   "recordings": 1591,
-   "only_reference": 0,
-   "only_arm": 1315,
-   "p": 0.0,
-   "p_holm": 0.0
+   "detections": {
+    "recordings": 221,
+    "only_reference": 0,
+    "only_arm": 0,
+    "p": 1.0,
+    "p_holm": 1.0
+   },
+   "false_alarms": {
+    "recordings": 1370,
+    "only_reference": 0,
+    "only_arm": 1315,
+    "p": 0.0,
+    "p_holm": 0.0
+   }
   }
- ]
+ ],
+ "mcnemar_note": "amendment 20 (17/12): detections and false alarms tested apart"
 }

@@ -1870,61 +1870,116 @@
    "arm": "fedmon",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 9.08584078976083e-269
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.4537345263617328e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "fedmon",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 465,
-   "only_arm": 401,
-   "p": 0.03222838184985306,
-   "p_holm": 0.03222838184985306
+   "detections": {
+    "recordings": 891,
+    "only_reference": 463,
+    "only_arm": 0,
+    "p": 8.397345134458861e-140,
+    "p_holm": 5.878141594121203e-139
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 2,
+    "only_arm": 401,
+    "p": 7.881402250303461e-117,
+    "p_holm": 4.728841350182077e-116
+   }
   },
   {
    "arm": "uscad",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 9.08584078976083e-269
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.4537345263617328e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "uscad",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 9.08584078976083e-269
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.4537345263617328e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "uscad@decode=free",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 9.08584078976083e-269
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.4537345263617328e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "uscad@decode=free",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 9.08584078976083e-269
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.4537345263617328e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   }
- ]
+ ],
+ "mcnemar_note": "amendment 20 (17/12): detections and false alarms tested apart"
 }

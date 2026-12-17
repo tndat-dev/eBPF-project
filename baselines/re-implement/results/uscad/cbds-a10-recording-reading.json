@@ -3730,81 +3730,154 @@
    "arm": "v2-free",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v2-free",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v2-teacher",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v2-teacher",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v3-ft50-free-s128",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v3-ft50-free-s128",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v3-ft50-teacher-s128",
    "rule": "gumbel",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   },
   {
    "arm": "v3-ft50-teacher-s128",
    "rule": "own",
    "reference": "t3",
-   "recordings": 2301,
-   "only_reference": 894,
-   "only_arm": 0,
-   "p": 1.5143067982934716e-269,
-   "p_holm": 1.2114454386347773e-268
+   "detections": {
+    "recordings": 891,
+    "only_reference": 891,
+    "only_arm": 0,
+    "p": 1.2114454386347773e-268,
+    "p_holm": 1.9383127018156437e-267
+   },
+   "false_alarms": {
+    "recordings": 1410,
+    "only_reference": 3,
+    "only_arm": 0,
+    "p": 0.25,
+    "p_holm": 1.0
+   }
   }
- ]
+ ],
+ "mcnemar_note": "amendment 20 (17/12): detections and false alarms tested apart"
 }

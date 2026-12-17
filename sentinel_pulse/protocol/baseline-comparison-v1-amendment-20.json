@@ -1,0 +1,11 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-20",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-19)",
+  "registered_at": "2026-12-17T15:38+07:00",
+  "registered_after": "all results of amendments 1-19 and the decode=free pool of amendment 18 (38/509 and 2/3176 gumbel, 152/509 and 329/3176 own, t3 495/509 and 5/3176); this is a correction found while reading that pool, not a new analysis chosen before results",
+  "what": "correction of the McNemar test in scripts/analysis/compare_detectors.py",
+  "error": "the pool compared the flag (alarm or no alarm) of the two arms over attack and normal recordings together, so a false alarm of one arm counted as a discordant pair in its favour. The base protocol asks for the paired test on detections and on false alarms. Texts that read the old numbers as 'only this method right' were wrong",
+  "correction": "two exact McNemar tests per arm and rule: 'detections' over attack recordings (only_reference, only_arm = detected by that one alone) and 'false_alarms' over normal recordings (only_reference, only_arm = false alarm of that one alone). Holm correction over all tests of a pool, both kinds together",
+  "unchanged": "detected and false-alarm counts, AUC, budgets, window F1 and every reproduction verdict. The reading rule of the base protocol now uses the p_holm of 'detections'",
+  "rerun": "every stored pool with a McNemar block whose shards are kept is pooled again; all other fields must be identical before the block is replaced"
+}

@@ -579,6 +579,31 @@ def holm(ps):
     return out
 
 
+def paired_tests(outcome, ref):
+    """McNemar of every arm and rule against the reference, detections (attack recordings) and false alarms (normal
+    recordings) apart (amendment 20); Holm over all tests. outcome[arm][rule] = {recording: (is_attack, flagged)}."""
+    tests, ps = [], []
+    for arm in outcome:
+        if arm == ref:
+            continue
+        for rule in ('gumbel', 'own', 'dev'):
+            if rule in outcome[arm] and rule in outcome[ref]:
+                x, y = outcome[ref]['gumbel' if rule != 'dev' else 'dev'], outcome[arm][rule]
+                shared = x.keys() & y.keys()
+                test = dict(arm=arm, rule=rule, reference=ref)
+                for kind, attack in (('detections', True), ('false_alarms', False)):
+                    keys = [k for k in shared if x[k][0] == attack]
+                    only_ref, only_arm, p = mcnemar({k: x[k][1] for k in keys}, {k: y[k][1] for k in keys})
+                    test[kind] = dict(recordings=len(keys), only_reference=only_ref, only_arm=only_arm, p=p)
+                    ps.append(p)
+                tests.append(test)
+    adjusted = iter(holm(ps))
+    for t in tests:
+        for kind in ('detections', 'false_alarms'):
+            t[kind]['p_holm'] = next(adjusted)
+    return tests
+
+
 def pool(a):
     base = Path(a.out) / a.part
     arms = sorted(p.name for p in base.iterdir() if p.is_dir())
@@ -615,7 +640,7 @@ def pool(a):
                     attack_recordings_alarmed_only_elsewhere=sum(1 for d in ds for r in d['recordings'].values()
                                                                  if r['exploit'] is not None and r['windows_proc'][rule][1] == 0
                                                                  and r['windows_proc'][rule][3] > 0))
-            outcome.setdefault(arm, {})[rule] = {f"{d['scenario']}/{n}": (x[1] if x[0] == 'test-normal_and_attack' else x[3])
+            outcome.setdefault(arm, {})[rule] = {f"{d['scenario']}/{n}": ((True, x[1]) if x[0] == 'test-normal_and_attack' else (False, x[3]))
                                                  for d in ds for n, x in rows_at(d, d['thresholds'][rule]).items()}
         runs = [dict(maxima=d['maxima'], fit=d['fit'],
                      nor=[r['before'] for r in d['recordings'].values() if r['exploit'] is None],
@@ -638,21 +663,7 @@ def pool(a):
         out['arms'][arm] = res
     ref = a.reference_arm
     if ref in outcome:
-        tests, ps = [], []
-        for arm in outcome:
-            if arm == ref:
-                continue
-            for rule in ('gumbel', 'own', 'dev'):
-                if rule in outcome[arm] and rule in outcome[ref]:
-                    common = outcome[arm][rule].keys() & outcome[ref]['gumbel' if rule != 'dev' else 'dev'].keys()
-                    x = {k: outcome[ref]['gumbel' if rule != 'dev' else 'dev'][k] for k in common}
-                    y = {k: outcome[arm][rule][k] for k in common}
-                    only_ref, only_arm, p = mcnemar(x, y)
-                    tests.append(dict(arm=arm, rule=rule, reference=ref, recordings=len(common), only_reference=only_ref, only_arm=only_arm, p=p))
-                    ps.append(p)
-        for t, h in zip(tests, holm(ps)):
-            t['p_holm'] = h
-        out['mcnemar'] = tests
+        out['mcnemar'] = paired_tests(outcome, ref)
     path = Path(a.out) / f'{a.part}-summary.json'
     if a.part == 'official' and path.exists():
         raise SystemExit(f'{path} exists: official is pooled once')
