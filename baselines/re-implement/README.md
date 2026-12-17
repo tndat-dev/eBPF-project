@@ -1,6 +1,6 @@
 # Gói tái lập U-SCAD và DeSFAM
 
-Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 14/12/2026. Code đủ để chạy lại hai phương pháp trên CB-DS, và DeSFAM trên DongTing. Gói không chứa code của Pulse.
+Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 17/12/2026. Code đủ để chạy lại hai phương pháp trên CB-DS, và DeSFAM trên DongTing. Gói không chứa code của Pulse.
 
 Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó.
 
@@ -27,11 +27,11 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `code/tests/` | 33 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
 | `run/host/` | Script đã chạy trên laptop (GPU) cho CB-DS và DongTing |
-| `protocol/` | Protocol `baseline-comparison-v1` và amendment 1–17, 20 (đính chính phép kiểm McNemar của bộ chấm), đúng như đã đăng ký |
+| `protocol/` | Protocol `baseline-comparison-v1` và amendment 1–17, 20, đúng như đã đăng ký. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi. Amendment 18 và 19 chỉ có trong repo (U-SCAD bản 2 trên LID-DS; chẩn đoán vì sao khác bài), kết quả của chúng không nằm trong gói |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả các lượt LID-DS 2021 và CHIDS |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
-Kiểm tra bản rút gọn của bộ chấm (14/12): gộp cùng các shard DeSFAM trên CB-DS (3 nhánh) bằng `compare_detectors.py` của repo và của gói cho ra cùng một file kết quả.
+Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard của CB-DS (8 nhánh) và DeSFAM trên LID-DS (6 kịch bản) bằng `compare_detectors.py` của repo và của gói, cùng `--reference-arm t3`, cho ra cùng một kết quả. Không đặt `--reference-arm` thì gói bỏ qua McNemar.
 
 ## Kết quả
 
