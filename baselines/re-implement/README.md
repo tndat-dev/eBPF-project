@@ -27,7 +27,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `code/tests/` | 33 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
 | `run/host/` | Script đã chạy trên laptop (GPU) cho CB-DS và DongTing |
-| `protocol/` | Protocol `baseline-comparison-v1` và 17 amendment, đúng như đã đăng ký |
+| `protocol/` | Protocol `baseline-comparison-v1` và amendment 1–17, 20 (đính chính phép kiểm McNemar của bộ chấm), đúng như đã đăng ký |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả các lượt LID-DS 2021 và CHIDS |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
