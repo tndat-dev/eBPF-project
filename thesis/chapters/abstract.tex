@@ -1,7 +1,7 @@
 \chapter*{Tóm tắt}
 \addcontentsline{toc}{chapter}{Tóm tắt}
 
-Sentinel Pulse phát hiện hành vi bất thường của container Kubernetes bằng một mô hình ngôn ngữ trên token syscall do eBPF dựng trong kernel, học chỉ từ normal. Trên dataset công khai LID-DS 2021, hệ thống cuối (t3) phát hiện 97,25\% bản ghi tấn công với 0,19\% bản ghi normal bị báo nhầm. Trên một cụm thật, qua năm lượt live blind, nó bắt mọi tấn công ở tốc độ chính (lượt cuối, 50 giờ dưới tải theo giờ trong ngày: 311/311, không control idle nào bị báo), kể cả tấn công chậm 0,1 lần/s, và cảnh báo tới cuối cửa sổ báo sau p95 dưới 0,5 s.
+Sentinel Pulse phát hiện hành vi bất thường của container Kubernetes bằng một mô hình ngôn ngữ trên token syscall do eBPF dựng trong kernel, học chỉ từ normal. Trên dataset công khai LID-DS 2021, hệ thống cuối (t3) phát hiện 97,25\% bản ghi tấn công với 0,19\% bản ghi normal bị báo nhầm. Trên một cụm thật, qua năm lượt live xác nhận (dữ liệu mới, bộ tấn công đã dùng khi chọn hệ thống), nó bắt mọi tấn công ở tốc độ chính (lượt cuối, 50 giờ dưới tải theo giờ trong ngày: 311/311, không control idle nào bị báo), kể cả tấn công chậm 0,1 lần/s, và cảnh báo tới cuối cửa sổ báo sau p95 dưới 0,5 s.
 
 \textbf{Bài toán.} Công cụ runtime dựa trên luật (Falco, Tetragon) chỉ bắt được hành vi đã biết trước. Phát hiện bất thường từ syscall thì có từ thập niên 1990, nhưng phần lớn công trình đánh giá offline trên trace đã ghi sẵn. Chúng hiếm khi đo độ trễ tới người nhận, gánh cảnh báo trên tải thật, hay khả năng tách tấn công khỏi một process vô hại mới.
 
@@ -24,7 +24,7 @@ Sentinel Pulse phát hiện hành vi bất thường của container Kubernetes 
 \item
   \textbf{LID-DS 2021 official} (15 kịch bản lỗ hổng thật), t3: recall 97,25\% (CI 96,19--98,01\%), 0,19\% bản ghi normal bị báo nhầm, precision theo tỉ lệ của dataset 98,8\%, p95 1,54 s; 13/15 kịch bản đạt 100\%, ZipSlip 97,6\%, Juice-Shop 61,2\%. CB-DS (9 kịch bản thoát container): 891/891, 3/1.410 bản ghi normal bị báo nhầm.
 \item
-  \textbf{Năm lượt live blind} (24, 24, 26, 45 và 50 giờ) trên cụm 3 worker chạy ứng dụng AIMS (21 workload). Mỗi trial gồm tấn công, control idle, một binary vô hại và (từ lượt thứ hai) một lệnh quản trị thật; lượt thứ ba thêm trial pha loãng và một bước tấn công chỉ dùng tool của image; lượt thứ tư chạy t3 và thêm tốc độ 0,1 và 0,5 lần/s, nhịp bật--tắt 10 s và một hành động của event-generator của Falco; lượt cuối chạy cùng campaign dưới tải theo giờ trong ngày, với nhánh session (S1a) và $\alpha'$ theo workload (A6) trên đường cảnh báo. Lượt cuối (lượt thứ tư trong ngoặc):
+  \textbf{Năm lượt live xác nhận} (24, 24, 26, 45 và 50 giờ) trên cụm 3 worker chạy ứng dụng AIMS (21 workload). Mỗi trial gồm tấn công, control idle, một binary vô hại và (từ lượt thứ hai) một lệnh quản trị thật; lượt thứ ba thêm trial pha loãng và một bước tấn công chỉ dùng tool của image; lượt thứ tư chạy t3 và thêm tốc độ 0,1 và 0,5 lần/s, nhịp bật--tắt 10 s và một hành động của event-generator của Falco; lượt cuối chạy cùng campaign dưới tải theo giờ trong ngày, với nhánh session (S1a) và $\alpha'$ theo workload (A6) trên đường cảnh báo. Lượt cuối (lượt thứ tư trong ngoặc):
 \end{itemize}
 
 \begin{longtable}[]{@{}>{\raggedright\arraybackslash}p{\dimexpr 0.5\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.25\linewidth-2\tabcolsep\relax}@{}}

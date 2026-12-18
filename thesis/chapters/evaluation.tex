@@ -13,8 +13,12 @@ Kết quả được chia hai loại:
 \item
   \textbf{development:} trên dữ liệu đã nhìn khi chọn thiết kế;
 \item
-  \textbf{blind:} trên dữ liệu chưa dùng để chỉnh gì (LID-DS official, lượt live). Chỉ kết quả blind được dùng để kết luận.
+  \textbf{blind:} trên dữ liệu chưa dùng để chỉnh gì (LID-DS 2021 official);
+\item
+  \textbf{lượt live xác nhận:} dữ liệu mới thu trên cụm, mô hình và ngưỡng khoá trước khi lượt bắt đầu, nhưng bộ tấn công đã được dùng khi chọn hệ thống.
 \end{itemize}
+
+Chỉ kết quả blind và lượt live xác nhận được dùng để kết luận. Khả năng bắt tấn công chưa thấy chỉ được chứng minh trên kết quả blind; lượt live xác nhận cho thấy hệ thống chạy đúng trên cụm thật với dữ liệu mới.
 
 \textbf{Dataset.} LID-DS 2021 \citep{grimmer2022} có 15 kịch bản lỗ hổng thật. Mô hình của mỗi kịch bản học từ bản ghi training và validation. Bản ghi test của mỗi kịch bản được chia theo seed ghi trong protocol: 30\% là development (544 bản ghi tấn công, 3.403 normal), 70\% là official (1.271 tấn công, 7.938 normal). Một bản ghi tấn công được tính là phát hiện khi có cảnh báo kết thúc sau thời điểm exploit đầu tiên mà dataset ghi lại; độ trễ tính từ thời điểm đó. Một bản ghi normal bị báo nhầm khi có bất kỳ cảnh báo nào. CB-DS \citep{elkhairi2022} gồm 1.700 bản ghi normal của một container E-shop và 9 kịch bản thoát container, mỗi kịch bản 99 bản ghi; normal được chia 210 training, 60 validation, phần còn lại là test (1.410 bản ghi có cửa sổ để chấm). CB-DS không có thời điểm exploit, nên bản ghi tấn công được tính là phát hiện khi có bất kỳ cửa sổ nào báo, và không đo độ trễ.
 
@@ -403,7 +407,7 @@ Kết quả này đúng như kỳ vọng: benchmark tĩnh không có tấn công
 
 \section{RQ3: trên cụm thật}\label{sec:token-live}
 
-Mô hình token đã chạy năm lượt live blind trên cả 21 workload: hai lượt 24 giờ với cấu hình v5 (bên dưới), lượt v6 sau khi đổi cụm (mục~\ref{sec:token-live-v6}), lượt thứ tư 45 giờ với t3 (mục~\ref{sec:token-live-final}) và lượt cuối 50 giờ dưới tải theo giờ trong ngày, với t3 cùng nhánh session và A6 (mục~\ref{sec:token-live-diurnal}). Ngưỡng fit trước khi lượt chạy bắt đầu và không đổi trong lượt.
+Mô hình token đã chạy năm lượt live xác nhận trên cả 21 workload: hai lượt 24 giờ với cấu hình v5 (bên dưới), lượt v6 sau khi đổi cụm (mục~\ref{sec:token-live-v6}), lượt thứ tư 45 giờ với t3 (mục~\ref{sec:token-live-final}) và lượt cuối 50 giờ dưới tải theo giờ trong ngày, với t3 cùng nhánh session và A6 (mục~\ref{sec:token-live-diurnal}). Ngưỡng fit trước khi lượt chạy bắt đầu và không đổi trong lượt. Dữ liệu của mỗi lượt là mới, nhưng bộ tấn công đã được dùng khi chọn hệ thống, nên các lượt này xác nhận hệ thống trên cụm thật, không chứng minh khả năng bắt tấn công chưa thấy.
 
 \begin{itemize}
 \tightlist

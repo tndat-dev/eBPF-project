@@ -57,7 +57,8 @@ số báo nhầm một cách đáng kể. Không đo được chính xác, vì d
   dòng 16) và viết "năm lượt live blind" (`abstract.tex`, `evaluation.tex` dòng 406). Theo nghĩa dữ liệu thì đúng: trace
   của mỗi lượt là mới. Nhưng loại tấn công thì đã được dùng để chọn hệ thống. Người phản biện sẽ gọi lượt 1128 là lượt
   xác nhận trên một bộ tấn công đã thấy.
-- Đề xuất cách viết (chờ chủ đồ án, vì đang scope freeze): gọi các lượt live là "lượt live xác nhận: dữ liệu mới, bộ
+- Đề xuất cách viết (chủ đồ án đồng ý 18/12 18:37, đã sửa trong `thesis/chapters/abstract.tex`, `evaluation.tex`,
+  `discussion.tex` và `docs/PROJECT_DETAIL.docx`): gọi các lượt live là "lượt live xác nhận: dữ liệu mới, bộ
   tấn công đã dùng khi chọn hệ thống". Chỉ giữ chữ "blind" cho LID-DS 2021 official. Nói rõ khả năng bắt tấn công
   chưa thấy chỉ được chứng minh trên dataset.
 
