@@ -31,7 +31,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả DeSFAM, các lượt LID-DS 2021 và CHIDS. Các file ghi trước 18/12 còn khoá của POT cố định (`own`, `pot/...`); giữ nguyên như đã ghi, không dùng trong báo cáo |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
-Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard của CB-DS (8 nhánh) và DeSFAM trên LID-DS (6 kịch bản) bằng `compare_detectors.py` của repo và của gói, cùng `--reference-arm t3`, cho ra cùng một kết quả. Không đặt `--reference-arm` thì gói bỏ qua McNemar.
+Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard của CB-DS (8 nhánh) và DeSFAM trên LID-DS (6 kịch bản) bằng `compare_detectors.py` của repo và của gói, cùng `--reference-arm t3`, cho ra cùng một kết quả. Không đặt `--reference-arm` thì gói bỏ qua McNemar. Kiểm lại sau khi bỏ POT cố định (18/12): gộp lại hai shard U-SCAD bản 3 fastText 100 trên CB-DS (bước 128 và 32, có `--cv`) bằng bộ chấm của gói. Mọi giá trị chung với `all-summary.json` gốc trùng khớp (523 giá trị mỗi nhánh: SPOT, kiểm định chéo của SPOT, Gumbel, max, AUC, ngân sách báo nhầm). Phần mất đi chỉ là các khoá của POT cố định (`own`, `cv/pot/...`); phần thêm là `spot.level` và `spot.q`.
 
 ## Kết quả
 
