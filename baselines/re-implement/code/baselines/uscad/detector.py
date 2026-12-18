@@ -1,5 +1,5 @@
 """U-SCAD re-implemented (Ye et al., Future Internet 17(5):218, 2025): two filters mined without labels, Syscall2vec,
-a reconstruction model, a POT threshold. Choices for what the paper leaves open: baselines/uscad/CHOICES.md.
+a reconstruction model, a SPOT threshold. Choices for what the paper leaves open: baselines/uscad/CHOICES.md.
 
 Fit (normal recordings of one application):
  1. pass over the training recordings: distinct parameter texts, vocabularies, numeric ranges, counts of 16-event
@@ -14,7 +14,7 @@ rule. A 256-event window ending at every 128th event (and at the last event) is 
 event (the paper's filter window of 128 with the events before and after); its score is the largest per-event
 reconstruction error, its time the time of its last event.
 """
-# U-SCAD cài lại: lọc theo chuỗi 16 loại syscall và theo template tham số, Syscall2vec, Transformer tái tạo có che, ngưỡng POT.
+# U-SCAD cài lại: lọc theo chuỗi 16 loại syscall và theo template tham số, Syscall2vec, Transformer tái tạo có che, ngưỡng SPOT.
 from __future__ import annotations
 
 from collections import Counter
@@ -23,7 +23,6 @@ import math
 
 import numpy as np
 
-from baselines.pot import pot_threshold
 from baselines.uscad.templates import Templates
 
 NUMERIC = 5
@@ -53,7 +52,7 @@ class Settings:
     decode: str = 'teacher'      # scoring: teacher = decoder sees the true previous events; free = it sees its own outputs (section 3.4.3 "iterates")
     params: bool = True          # False: one-hot syscall type only (the paper's ablation, Table 9)
     filtering: bool = True       # False: every window is analysed
-    q: float = 1e-4              # POT risk (SPOT default)
+    q: float = 1e-4              # SPOT risk (default of the SPOT authors' code)
     level: float = .98
     threads: int = 4
     seed: int = 0
@@ -392,6 +391,3 @@ class USCAD:
             sc = [float(r[-n:].max()) for r, n in zip(err, real)]
         out = np.column_stack([times, sc, starts]) if len(times) else np.zeros((0, 3))
         return out, dict(events=len(rec), unfiltered=int(keep.sum()), windows=len(times))
-
-    def own_threshold(self, validation_scores):
-        return pot_threshold(np.concatenate([a[:, 1] for a in validation_scores if len(a)] or [np.zeros(0)]), self.s.q, self.s.level)

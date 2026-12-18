@@ -1,6 +1,8 @@
-# Gói tái lập U-SCAD và DeSFAM
+# Gói tái lập U-SCAD (và kết quả DeSFAM)
 
-Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 17/12/2026. Code đủ để chạy lại hai phương pháp trên CB-DS, và DeSFAM trên DongTing. Gói không chứa code của Pulse.
+Gói này chứa code, protocol và kết quả của việc tái lập U-SCAD và DeSFAM cho đồ án Sentinel Pulse, ở trạng thái ngày 18/12/2026. Code đủ để chạy lại U-SCAD trên CB-DS. Từ 18/12 gói tạm không chứa code DeSFAM (code vẫn ở `baselines/desfam/` và `scripts/analysis/desfam_*.py` trong repo); kết quả DeSFAM vẫn giữ trong `results/`. Gói không chứa code của Pulse.
+
+Ngưỡng của U-SCAD trong gói chỉ là SPOT (ngưỡng động, đúng như bài ghi). Ngưỡng POT cố định (hiệu chỉnh trên validation rồi giữ nguyên) đã bỏ khỏi code và khỏi báo cáo ngày 18/12.
 
 Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạy lại có tóm tắt ở phụ lục C của file đó.
 
@@ -8,7 +10,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 
 | Phương pháp | Code | Kiểm tra trên | Số của bài | Kết quả | Kết luận |
 |---|---|---|---|---|---|
-| U-SCAD (Future Internet 2025) | Tự cài | CB-DS, 9 kịch bản | F1 0,991 | Luật ngưỡng của bài bắt 0/891; theo bản ghi, SPOT chọn bằng kiểm định chéo: 0,967; theo cửa sổ: 0,89 | Chưa đạt |
+| U-SCAD (Future Internet 2025) | Tự cài | CB-DS, 9 kịch bản | F1 0,991 | Bài ghi ngưỡng POT "động", trích bài SPOT [33] (Siffer và c.s., KDD 2017), không cho level và q. SPOT với tham số mặc định trong code của tác giả SPOT (level 0,98, đúng mục 4.3.3 bài SPOT; q 10⁻⁴): F1 cửa sổ 0,024, bản ghi 433/891 bắt, 0 báo nhầm. Tham số chọn bằng nhãn (kiểm định chéo 4 phần trên tập test, đồ án thêm): theo cửa sổ 0,881 (level 0,99; q 10⁻²); theo bản ghi 0,967 (level 0,98; q 10⁻³; 837/891 bắt, 0 báo nhầm) | Chưa đạt. Thầy hướng dẫn chấp nhận (18/12) cách đọc theo bản ghi, level 0,98, q 10⁻³ làm baseline U-SCAD; đây là cách đọc đồ án thêm, không phải tái lập |
 | DeSFAM (IEEE Access 2025) | Tự cài, tự dựng phần bài không mô tả | DongTing | F1 0,92, AUC 0,94 | F1 0,904, nhưng chỉ 0,584 khi quy về tỉ lệ tấn công của bài (khoảng 26,5 %); báo nhầm 51 % chuỗi benign | Chưa đạt (F1 qua mốc đã đăng ký, nhưng mốc này không đủ phân biệt) |
 | CHIDS (CCSW 2022), để đối chiếu | Code tác giả (`github.com/Asbatel/ContainerHIDS`, commit 84f5b86), không có trong gói | CB-DS, 9 kịch bản | F1 0,9943–0,9981 | F1 0,9996 | Đạt |
 
@@ -16,19 +18,17 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 
 | Thư mục | Nội dung |
 |---|---|
-| `code/baselines/uscad/` | U-SCAD: `detector.py` (Syscall2vec, Transformer, luật lọc, POT), `templates.py` (Drain3 + fastText), `CHOICES.md` (mọi chỗ bài không nêu và lựa chọn) |
-| `code/baselines/desfam/` | DeSFAM: `detector.py` (SyscallAD: đặc trưng cửa sổ, PrefixSpan, VAE + Isolation Forest, EMA), `groups.py` (10 nhóm chức năng, độ nghiêm trọng) |
-| `code/baselines/events.py`, `pot.py` | Đọc bản ghi CB-DS; ngưỡng POT và SPOT |
+| `code/baselines/uscad/` | U-SCAD: `detector.py` (Syscall2vec, Transformer, luật lọc, SPOT), `templates.py` (Drain3 + fastText), `CHOICES.md` (mọi chỗ bài không nêu và lựa chọn) |
+| `code/baselines/events.py`, `pot.py` | Đọc bản ghi CB-DS; ngưỡng SPOT |
 | `code/data/cbds.py` | Đổi bản phát hành CB-DS (scap) thành archive `CB-DS.zip` theo bố cục LID-DS 2021: giải mã bằng `sysdig -r` trong container ghim theo sha256, chia training 210 / validation 60 / test theo seed cố định; `--proc` giữ các trường tiến trình mà U-SCAD cần |
 | `code/data/cbds_attack_events.py` | Nhãn sự kiện của tiến trình tấn công (amendment 6), cho cách đọc theo cửa sổ |
-| `code/scripts/analysis/compare_detectors.py` | Bộ chấm chung: `run` (học và chấm một phương pháp), `pool` (gộp: bản ghi bắt được, báo nhầm, AUC, F1 cửa sổ, SPOT, kiểm định chéo POT/SPOT). Bản rút gọn của file cùng tên trong repo: bỏ phần Pulse và FedMon, phần chấm không đổi |
+| `code/scripts/analysis/compare_detectors.py` | Bộ chấm chung: `run` (học và chấm một phương pháp), `pool` (gộp: bản ghi bắt được, báo nhầm, AUC, F1 cửa sổ, SPOT, kiểm định chéo level và q của SPOT). Bản rút gọn của file cùng tên trong repo: bỏ phần Pulse, FedMon, DeSFAM và các cách đọc POT cố định; các cách đọc còn lại chấm như repo |
 | `code/scripts/analysis/common.py` | Các hàm chấm dùng chung (đọc archive, ngưỡng Gumbel, chỉ số theo bản ghi), chép nguyên từ code đánh giá của repo; docstring ghi nguồn từng hàm |
-| `code/scripts/analysis/desfam_dongting.py`, `desfam_dongting_a15.py` | DeSFAM trên DongTing (amendment 8, 9, 12; amendment 15: vòng phản hồi và cửa sổ 5/10/15) |
-| `code/tests/` | 33 test trên dữ liệu tổng hợp nhỏ |
+| `code/tests/` | 25 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
-| `run/host/` | Script đã chạy trên laptop (GPU) cho CB-DS và DongTing |
-| `protocol/` | Protocol `baseline-comparison-v1` và 20 amendment, đúng như đã đăng ký. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
-| `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả các lượt LID-DS 2021 và CHIDS |
+| `run/host/` | Script U-SCAD đã chạy trên laptop (GPU) cho CB-DS |
+| `protocol/` | Protocol `baseline-comparison-v1` và 21 amendment, đúng như đã đăng ký. Amendment 21 (18/12) chọn cấu hình DeSFAM a15_full D1 (cấu hình duy nhất qua mốc F1 trên DongTing) làm baseline và chạy tiếp 9 kịch bản LID-DS 2021 còn lại trên cụm. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
+| `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả DeSFAM, các lượt LID-DS 2021 và CHIDS. Các file ghi trước 18/12 còn khoá của POT cố định (`own`, `pot/...`); giữ nguyên như đã ghi, không dùng trong báo cáo |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
 Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard của CB-DS (8 nhánh) và DeSFAM trên LID-DS (6 kịch bản) bằng `compare_detectors.py` của repo và của gói, cùng `--reference-arm t3`, cho ra cùng một kết quả. Không đặt `--reference-arm` thì gói bỏ qua McNemar.
@@ -52,11 +52,11 @@ Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard c�
 
 ## Chạy lại
 
-Môi trường: Python 3.12, các gói trong `env/host-compare-gpu.txt`. U-SCAD cần GPU CUDA (đồ án dùng RTX 3060 Laptop 6 GB); DeSFAM chạy trên CPU. Chuẩn bị CB-DS cần Docker (ảnh `sysdig/sysdig` ghim theo sha256 trong `data/cbds.py`).
+Môi trường: Python 3.12, các gói trong `env/host-compare-gpu.txt`. U-SCAD cần GPU CUDA (đồ án dùng RTX 3060 Laptop 6 GB). Chuẩn bị CB-DS cần Docker (ảnh `sysdig/sysdig` ghim theo sha256 trong `data/cbds.py`).
 
 ```bash
 cd code
-python -m pytest -q tests/                      # 33 test
+python -m pytest -q tests/                      # 25 test
 export PYTHONPATH=$PWD
 ALARMS=validation-evidence/results-20261101/lidds-v4/lidds-evaluation-v2-cbds-alarms.json.gz
 
@@ -71,21 +71,10 @@ python scripts/analysis/compare_detectors.py run --archives <cbds> --scenario CB
   --threads 8 --out <out-uscad> --labels <cbds>/cbds-attack-events.npz
 python scripts/analysis/compare_detectors.py pool --part all --out <out-uscad> --cv --threads 14 \
   --labels <cbds>/cbds-attack-events.npz             # -> <out-uscad>/all-summary.json
-
-# 3. DeSFAM trên CB-DS (CPU): ba nhánh
-for arm in desfam desfam-risk desfam-profile; do
-  python scripts/analysis/compare_detectors.py run --archives <cbds> --scenario CB-DS --alarms $ALARMS \
-    --part all --arm $arm --threads 4 --out <out-desfam> --labels <cbds>/cbds-attack-events.npz
-done
-python scripts/analysis/compare_detectors.py pool --part all --out <out-desfam> --labels <cbds>/cbds-attack-events.npz
-
-# 4. DeSFAM trên DongTing (CPU); <dongting> chứa Normal_data.zip, Abnormal_data.zip, split/kernel_convert_baseline.csv
-python -I scripts/analysis/desfam_dongting.py --data <dongting> --out <out-dongting> --threads 4           # amendment 8, 9, 12
-python -I scripts/analysis/desfam_dongting_a15.py --data <dongting> --out <out-dongting-a15> --threads 4   # amendment 15
 ```
 
-Thời gian trên laptop của đồ án: dựng archive CB-DS khoảng 10 phút; U-SCAD học 48 phút, chấm 27 phút (bước 128) và 51 phút (bước 32) trên GPU, gộp có kiểm định chéo khoảng 10 giờ CPU (14 tiến trình); DeSFAM trên CB-DS khoảng 2,7 giờ; mỗi script DongTing 15–35 phút.
+Thời gian trên laptop của đồ án: dựng archive CB-DS khoảng 10 phút; U-SCAD học 48 phút, chấm 27 phút (bước 128) và 51 phút (bước 32) trên GPU, gộp có kiểm định chéo khoảng 10 giờ CPU (14 tiến trình).
 
-Kết quả nên khớp với `results/uscad/cbds-v3-ft100-full-a12.json`, `results/cbds-pool-1212-uscad-desfam.json` (các nhánh `desfam*`) và `results/desfam/dongting-a12.json`, `dongting-a15.json`. Học trên GPU có thể lệch nhẹ giữa các máy. Lệnh đúng như đã chạy (đường dẫn trên máy của đồ án) nằm trong `run/host/`.
+Kết quả nên khớp với `results/uscad/cbds-v3-ft100-full-a12.json` (trừ các khoá POT cố định, gói không còn tính). Học trên GPU có thể lệch nhẹ giữa các máy. Lệnh đúng như đã chạy (đường dẫn trên máy của đồ án) nằm trong `run/host/`.
 
 Dữ liệu không nằm trong gói: CB-DS (bài CHIDS), DongTing (Zenodo 6627050), LID-DS 2021. Bài báo gốc của U-SCAD và DeSFAM ở `baselines/source/` trong repo.

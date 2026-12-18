@@ -1,0 +1,20 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-21",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-20)",
+  "registered_at": "2026-12-18T16:40+07:00",
+  "registered_after": "amendment 17's early stop (14/12): DeSFAM a15_full scored on 6 of 15 LID-DS 2021 development scenarios (221 attack / 1,370 normal recordings): R1 218/221 detected, 1,035/1,370 false alarms; R2 gumbel 96/221, 11/1,370, AUC 0.757; t3 221/221, 1/1,370. The per-scenario cost of those runs (fit 0.5-15.4 h, memory peak 0.7-7.6 GB, about 4.3 h and 2 GB per GB of archive at about 2 busy cores)",
+  "registered_before": "any DeSFAM score on the 9 development scenarios not run under amendment 17",
+  "owner_decisions": [
+    "18/12 (after 16:03): 'nếu DeSFAM đạt cấu hình tốt nhất gần cổng kiểm tra tái lập thì chọn, nếu nhiều cấu hình đạt cổng thì chọn cấu hình sát với bài nhất'. Only one DeSFAM configuration meets the DongTing gate band (F1 0.92 +- 0.03): a15_full, reading D1_sequence_rule (validation T0, EMA rule, alpha 0.25, k 0.02, window lengths 5/10/15, feedback loop of at most 3 rounds), test F1 0.904. It is the DeSFAM baseline configuration; it is the configuration amendment 17 already runs on LID-DS",
+    "18/12 (after 16:35): 'Tao vừa bật lại cụm, có thể triển khai các cấu hình desfam lên': resume amendment 17's full run on the cluster for the 9 scenarios not run"
+  ],
+  "run": {
+    "what": "amendment 17's full run, unchanged: same code (git archive of 545cfeb in /var/tmp/compare/src-a17), same runner (scripts/analysis/desfam_lidds_a17.py run, --threads 4, --rounds 3), same settings, archives and alarms, output beside the 6 scored shards in /mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/",
+    "where": "one heavy job per machine, scenarios in sequence, smallest first so that the largest (most likely to run out of memory) come last: master 10.1.16.234 (MemoryMax 16G): CVE-2018-3760, CVE-2020-9484, CVE-2017-7529; worker1 10.1.16.235 (MemoryMax 26G): Juice-Shop, ZipSlip, CVE-2020-13942; worker2 10.1.16.236 (MemoryMax 26G): CVE-2019-5418, EPS_CWE-434, CVE-2017-12635_6. System units desfam-a21 (User dat, Nice 10, OOMPolicy=continue); a scenario that fails goes on to the next",
+    "differences_from_amendment_17": "memory caps raised from 8G (amendment 17 expected the three largest to exceed 8G) and no U-SCAD job beside it; prefixspan 0.5.2 installed in /home/dat/.venvs/compare on .234 (same versions as the workers: torch 2.15.0, scikit-learn 1.10.0, numpy 2.5.5)",
+    "expected_cost": "about 330 CPU-bound hours in total, 4-6 days of wall clock; CVE-2020-13942 (15.6 GB archive, about 30 GB expected) and CVE-2017-12635_6 (12.4 GB) may not fit"
+  },
+  "pooling": "R1 and R2 as amendment 17 over every scenario scored (6 + those of this amendment), with the t3 shards of compare-1210/v2; a scenario that cannot finish is named, not replaced; amendment 17's 6-scenario result stays reported as it is",
+  "stopping": "the owner may stop the run at any time; then the result is pooled over the scenarios finished and names the ones not run",
+  "unchanged": "everything else of amendments 1-20"
+}

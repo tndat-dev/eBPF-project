@@ -1,5 +1,5 @@
 """Re-implemented U-SCAD (baselines/), and the pooled scoring of scripts/analysis/compare_detectors.py."""
-# Kiểm hai baseline cài lại và phần chấm chung trên dữ liệu tổng hợp nhỏ.
+# Kiểm U-SCAD cài lại, SPOT và phần chấm chung trên dữ liệu tổng hợp nhỏ.
 import math
 from pathlib import Path
 import sys
@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
 
 from baselines.events import parse  # noqa: E402
-from baselines.pot import pot_threshold  # noqa: E402
 
 
 def lines(n, t0=1_600_000_000_000_000_000, odd=False, seed=0):
@@ -43,9 +42,10 @@ def test_parse_fields():
     assert r.numeric[1, 1] == 3 and r.numeric[2, 2] == float(0x7FB7ACAB3000) and r.numeric[1, 0] == 1
 
 
-def test_pot_threshold_above_bulk():
+def test_spot_initial_threshold_above_bulk():
+    from baselines.pot import SPOT
     x = np.random.default_rng(0).exponential(1.0, 20000)
-    t = pot_threshold(x, q=1e-4)
+    t = SPOT(x, q=1e-4).initial()
     assert np.quantile(x, .999) < t < 20                  # exponential tail: about ln(1e4) = 9.2
 
 
@@ -65,7 +65,8 @@ def test_uscad_scores_new_behaviour_higher():
     attack, c_a = det.score(parse('a', lines(400, seed=51, odd=True)))
     assert c_a['unfiltered'] > c_n['unfiltered']           # the new calls survive both filters
     assert len(attack) and attack[:, 1].max() > (normal[:, 1].max() if len(normal) else -math.inf)
-    assert math.isfinite(det.own_threshold([attack]))
+    from baselines.pot import SPOT
+    assert math.isfinite(SPOT(normal[:, 1], det.s.q, det.s.level).initial())      # SPOT calibrates on U-SCAD scores
     assert attack.shape[1] == 3 and (attack[:, 2] <= attack[:, 0]).all()      # [end, score, first event time]
 
 
@@ -133,7 +134,7 @@ def test_pool_helpers():
     # amendment 20: a false alarm of one arm is not a detection in its favour
     ref = {f'a{i}': (True, i < 8) for i in range(10)} | {f'n{i}': (False, i < 1) for i in range(20)}
     arm = {f'a{i}': (True, i < 2) for i in range(10)} | {f'n{i}': (False, 0 < i < 7) for i in range(20)}
-    (r,) = cd.paired_tests(dict(t3=dict(gumbel=ref, own=ref), b=dict(own=arm)), 't3')
+    (r,) = cd.paired_tests(dict(t3=dict(gumbel=ref), b=dict(gumbel=arm)), 't3')
     assert (r['detections']['only_reference'], r['detections']['only_arm'], r['detections']['recordings']) == (6, 0, 10)
     assert (r['false_alarms']['only_reference'], r['false_alarms']['only_arm'], r['false_alarms']['recordings']) == (1, 6, 20)
     assert r['detections']['p'] == 2 / 2 ** 6 and r['detections']['p_holm'] == 2 * r['detections']['p']
@@ -145,15 +146,15 @@ def test_pool_helpers():
 
 def test_scenario_mean_f1_counts_every_normal_recording_in_each_scenario():
     import compare_detectors as cd
-    rec = lambda w: dict(windows=dict(own=w))
+    rec = lambda w: dict(windows=dict(gumbel=w))
     doc = dict(scenario='CB-DS', recordings={'A_1': rec([10, 9, 2, 0]), 'A_2': rec([10, 10, 0, 1]), 'M_X_1': rec([4, 2, 0, 0]),
                                              'normal_1': rec([0, 0, 50, 1]), 'normal_2': rec([0, 0, 50, 0])})
-    sm = cd.scenario_mean_f1([doc], 'own')
+    sm = cd.scenario_mean_f1([doc], 'gumbel')
     # A: tp 19, fn 1, fp 1 + 1 (normal); M_X: tp 2, fn 2, fp 0 + 1
     assert sm['per_scenario']['A'] == pytest.approx([19 / 21, 19 / 20, 38 / 41])
     assert sm['per_scenario']['M_X'] == pytest.approx([2 / 3, 2 / 4, 4 / 7])
     assert sm['f1'] == pytest.approx((38 / 41 + 4 / 7) / 2) and sm['scenarios'] == 2
-    assert cd.scenario_mean_f1([dict(doc, scenario='CVE-2014-0160')], 'own') is None
+    assert cd.scenario_mean_f1([dict(doc, scenario='CVE-2014-0160')], 'gumbel') is None
 
 
 def test_parse_reads_cbds_process_fields():
@@ -167,18 +168,21 @@ def test_window_counts_proc_spans():
     import compare_detectors as cd
     attack = np.array([10.2, 10.3])
     events = np.array([[10.2, 5., 9.0], [12.0, 5., 10.25], [14.0, 1., 12.5]])      # U-SCAD: [end, score, first event]
-    assert cd.window_counts_proc(events, attack, {'own': 2.}, None) == {'own': [2, 2, 1, 0]}
+    assert cd.window_counts_proc(events, attack, {'gumbel': 2.}, None) == {'gumbel': [2, 2, 1, 0]}
     timed = np.array([[10.0, 5.], [10.5, 1.], [11.0, 5.]])                         # 0.5 s windows [end - 0.5, end)
-    assert cd.window_counts_proc(timed, attack, {'own': 2.}, 0.5) == {'own': [1, 0, 2, 2]}
-    assert cd.window_counts_proc(timed, None, {'own': 2.}, 0.5) == {'own': [0, 0, 3, 2]}
+    assert cd.window_counts_proc(timed, attack, {'gumbel': 2.}, 0.5) == {'gumbel': [1, 0, 2, 2]}
+    assert cd.window_counts_proc(timed, None, {'gumbel': 2.}, 0.5) == {'gumbel': [0, 0, 3, 2]}
 
 
-def test_spot_matches_pot_at_start_and_adapts():
+def test_spot_starts_at_the_gpd_quantile_and_adapts():
+    from scipy.stats import genpareto
     from baselines.pot import SPOT
     rng = np.random.default_rng(0)
     cal = rng.exponential(1.0, 5000)
     sp = SPOT(cal, q=1e-3, level=0.98)
-    assert sp.initial() == pytest.approx(pot_threshold(cal, 1e-3, 0.98))
+    t = np.quantile(cal, 0.98); peaks = cal[cal > t] - t
+    g, _, sig = genpareto.fit(peaks, floc=0)                  # Siffer et al. 2017, equation (1)
+    assert sp.initial() == pytest.approx(t + sig / g * ((1e-3 * len(cal) / len(peaks)) ** (-g) - 1))
     flags, zs = sp.stream(np.r_[rng.exponential(1.0, 300), [50.0]])
     assert flags[-1] and zs[0] == pytest.approx(sp.initial())
     flags2, _ = sp.stream(np.array([50.0]))                   # every stream restarts from the calibrated state
@@ -188,10 +192,10 @@ def test_spot_matches_pot_at_start_and_adapts():
 def test_scenario_mean_recording_counts_alarms_anywhere():
     import compare_detectors as cd
     r = lambda before, ladder=(): dict(before=before, ladder=list(ladder))
-    doc = dict(scenario='CB-DS', thresholds=dict(own=1.0),
+    doc = dict(scenario='CB-DS', thresholds=dict(gumbel=1.0),
                recordings={'A_1': r(2.0), 'A_2': r(0.5, [(9.0, 1.5)]), 'A_3': r(0.5), 'normal_1': r(1.2), 'normal_2': r(0.1),
                            'normal_3': r(0.2), 'normal_4': r(0.3)})
-    rm = cd.scenario_mean_recording([doc], 'own')
+    rm = cd.scenario_mean_recording([doc], 'gumbel')
     a = rm['per_scenario']['A']                                # tp 2 (alarm before the exploit counts), fn 1, fp 1
     assert (a['tp'], a['attack']) == (2, 3) and a['precision'] == pytest.approx(2 / 3) and a['recall'] == pytest.approx(2 / 3)
     assert a['balanced_precision'] == pytest.approx((2 / 3) / (2 / 3 + 1 / 4)) and rm['false_alarm_recordings'] == 1
@@ -208,12 +212,12 @@ def test_pool_reads_saved_scores_for_spot(tmp_path):
               'normal_1': dict(split='test-normal', subset='development', exploit=None)}
     path = cd.shard_path(tmp_path, 'all', 'uscad', 'CB-DS')
     cd.save_scores(path, val, tests)
-    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], 5.0, tests, alarms,
+    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], tests, alarms,
               dict(settings=dict(q=1e-3, level=0.98)))
     cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None))
     s = json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']
     assert s['spot']['detected'] == 1 and s['spot']['window_scenario_mean']['recall'] == pytest.approx(1.0)
-    assert s['own']['recording_scenario_mean']['recall'] == pytest.approx(1.0)
+    assert set(s) >= {'gumbel', 'max'} and 'own' not in s                   # no fixed-POT rule in the package
 
 
 def test_pool_spot_point_overrides_the_shard_q_and_level(tmp_path):
@@ -227,7 +231,7 @@ def test_pool_spot_point_overrides_the_shard_q_and_level(tmp_path):
     alarms = {'A_1': dict(split='test-normal_and_attack', subset='development', exploit=49.5)}
     path = cd.shard_path(tmp_path, 'development', 'uscad', 'S')
     cd.save_scores(path, val, tests)
-    cd.finish(path, 'S', 'uscad', 'development', [float(v[:, 1].max()) for v in val], 5.0, tests, alarms,
+    cd.finish(path, 'S', 'uscad', 'development', [float(v[:, 1].max()) for v in val], tests, alarms,
               dict(settings=dict(q=1e-4, level=0.98)))
     allv = np.concatenate([v[:, 1] for v in val])
     for point, q, level in ((None, 1e-4, 0.98), ((0.95, 1e-2), 1e-2, 0.95)):
@@ -249,8 +253,8 @@ def test_cv_folds_balanced_per_scenario():
 
 
 def test_pool_cv_reading_chooses_a_low_q_that_detects(tmp_path):
-    """Amendment 12: attack windows score 40, normal windows are exponential; every POT point keeps normal recordings
-    clean only above their largest score, and the cross-validated choice must detect every attack recording."""
+    """Amendment 12: attack windows score 40, normal windows are exponential; the cross-validated SPOT choice must
+    detect every attack recording."""
     import argparse, json
     import compare_detectors as cd
     rng = np.random.default_rng(2)
@@ -265,24 +269,20 @@ def test_pool_cv_reading_chooses_a_low_q_that_detects(tmp_path):
         alarms[f'normal_{i}'] = dict(split='test-normal', subset='development', exploit=None)
     path = cd.shard_path(tmp_path, 'all', 'uscad', 'CB-DS')
     cd.save_scores(path, val, tests)
-    from baselines.pot import pot_threshold
-    own = pot_threshold(np.concatenate([v[:, 1] for v in val]), 1e-4, 0.98)
-    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], own, tests, alarms,
+    cd.finish(path, 'CB-DS', 'uscad', 'all', [float(v[:, 1].max()) for v in val], tests, alarms,
               dict(settings=dict(q=1e-4, level=0.98)))
     cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None, cv=True, threads=2))
     s = json.loads((tmp_path / 'all-summary.json').read_text())['arms']['uscad']
     cv = s['cv']
-    assert set(cv['pot/U1_recording']['grid']) == {f'{lv}|{q}' for lv in cd.CV_LEVELS for q in cd.CV_QS}
-    assert len(cv['spot/U1_recording']['grid']) == len(cd.SPOT_LEVELS) * len(cd.CV_QS)
-    # the default point equals the shard's own threshold reading
-    assert cv['pot/U1_recording']['grid']['0.98|0.0001'] == pytest.approx(s['own']['recording_scenario_mean']['f1'])
-    assert len(cv['pot/U1_recording']['folds']) == 4 and 'pot/U3_window_process' not in cv
-    assert cv['detected_at_choice']['pot/U1_recording']['detected'] == 16
+    assert set(cv['spot/U1_recording']['grid']) == {f'{lv}|{q}' for lv in cd.SPOT_LEVELS for q in cd.CV_QS}
+    assert not any(k.startswith('pot/') for k in cv)                         # no fixed-POT cross-validation
+    assert len(cv['spot/U1_recording']['folds']) == 4 and 'spot/U3_window_process' not in cv
+    assert cv['detected_at_choice']['spot/U1_recording']['detected'] == 16
     # a stopped pool resumes from the finished jobs it kept and gives the same reading
     cache = list(path.parent.glob('.cv-cache-*'))
     assert len(cache) == 1
     kept = sorted(cache[0].glob('*.json'))
-    assert len(kept) == len(cd.CV_LEVELS) * len(cd.CV_QS) + len(cd.SPOT_LEVELS) * len(cd.CV_QS) * max(1, 4 * 2 // 14)
+    assert len(kept) == len(cd.SPOT_LEVELS) * len(cd.CV_QS) * max(1, 4 * 2 // 14)
     for f in kept[::2]:
         f.unlink()
     cd.pool(argparse.Namespace(out=str(tmp_path), part='all', choices=None, reference_arm='t3', labels=None, cv=True, threads=2))

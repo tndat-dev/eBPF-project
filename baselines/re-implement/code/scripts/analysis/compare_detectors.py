@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
-"""U-SCAD and DeSFAM on the same CB-DS / LID-DS recordings (protocol baseline-comparison-v1).
+"""U-SCAD on CB-DS / LID-DS recordings (protocol baseline-comparison-v1).
 
-Reproduction-package copy of scripts/analysis/compare_detectors.py: identical scoring, without the Pulse (t3) and FedMon
-parts; the shared rules come from common.py (copied unchanged from the repository's evaluation code).
+Reproduction-package copy of scripts/analysis/compare_detectors.py: identical scoring, without the Pulse (t3), FedMon and
+DeSFAM parts and without the fixed-POT readings (the 'own' rule and the fixed-POT cross-validation; owner, 18/12). The
+shared rules come from common.py (copied unchanged from the repository's evaluation code).
 
     compare_detectors.py run  --archives DIR --scenario S --alarms A.json.gz --part development|official|all --arm ARM --out DIR
     compare_detectors.py pool --out DIR --part P [--choices development-summary.json] [--reference-arm ARM]
 
-ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter, desfam (SyscallAD: VAE + Isolation
-Forest), desfam-risk (severity score >= 8), desfam-profile (allowed-syscall profile). A job writes one shard <out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
+ARM: uscad, uscad-onehot (no parameters, Table 9 of the paper), uscad-nofilter. A job writes one shard
+<out>/<part>/<arm>/<scenario>.json and is skipped when it exists.
 
 Same rules as the repository's evaluation (common.py) for every arm: the model learns the training recordings (one in ten
 kept for early stopping), the held-out maxima are the validation recordings' largest window scores, an attack recording
 is detected when a window ending after the exploit is above the threshold, a test normal recording with any window above
-it is a false-alarm recording. Thresholds: 'gumbel' (trimmed Gumbel of the held-out maxima, trim 0.005 and level 0.0003, common.TRIM / common.ALPHA),
-'own' (the method's own rule: POT for U-SCAD, p99.5 of validation windows for DeSFAM), 'max' (largest held-out
-maximum), 'dev' (official only: alpha' and trim chosen on development, as amendment 1 of token-baseline-v2).
+it is a false-alarm recording. Static thresholds of the shared protocol: 'gumbel' (trimmed Gumbel of the held-out maxima, trim 0.005 and level 0.0003,
+common.TRIM / common.ALPHA), 'max' (largest held-out maximum), 'dev' (official only: alpha' and trim chosen on
+development, as amendment 1 of token-baseline-v2). U-SCAD's own rule is SPOT (amendment 10), computed by `pool` from the
+saved window scores; its level and q chosen by cross-validation with labels (amendment 12) is the reading the supervisor
+accepted (18/12: level 0.98, q 1e-3, scored per recording). Shards written before 18/12 also hold a fixed-POT 'own'
+threshold; `pool` skips it.
 A shard keeps, per test recording, the largest score before the exploit (whole recording when normal) and the ladder of
 new maxima after it, so the pooled step can score any threshold with its first detection time.
 """
-# So U-SCAD và DeSFAM trên cùng bản ghi dataset, cùng luật ngưỡng và cách tính bản ghi phát hiện/báo nhầm.
+# Chấm U-SCAD trên bản ghi dataset theo luật chung của protocol và SPOT; không còn DeSFAM và POT cố định.
 import argparse
 import json
 import math
@@ -36,7 +40,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
 
 scoring = common
-ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter', 'desfam', 'desfam-risk', 'desfam-profile')
+ARMS = ('uscad', 'uscad-onehot', 'uscad-nofilter')
+DROPPED = ('own',)                # fixed-POT threshold of shards written before 18/12: never reported
 
 
 def overrides(pairs):
@@ -60,14 +65,10 @@ def label(arm, pairs):
 
 def make(arm, threads, pairs=()):
     extra = overrides(pairs)
-    if arm.startswith('uscad'):
-        from baselines.uscad.detector import USCAD, Settings
-        if 'window' in extra and 'stride' not in extra:
-            extra['stride'] = extra['window'] // 2
-        return USCAD(Settings(params=arm != 'uscad-onehot', filtering=arm != 'uscad-nofilter', threads=threads, **extra))
-    from baselines.desfam.detector import DeSFAM, Settings
-    mode = {'desfam': 'syscallad', 'desfam-risk': 'risk', 'desfam-profile': 'profile'}[arm]
-    return DeSFAM(Settings(mode=mode, threads=threads, **extra))
+    from baselines.uscad.detector import USCAD, Settings
+    if 'window' in extra and 'stride' not in extra:
+        extra['stride'] = extra['window'] // 2
+    return USCAD(Settings(params=arm != 'uscad-onehot', filtering=arm != 'uscad-nofilter', threads=threads, **extra))
 
 
 def read(archive, splits, keep=lambda name, split: True):
@@ -208,7 +209,7 @@ def spot_reading(a, arm, ds, labels):
 
 # ------------------------------------------------------------------------------------------------ amendment 12
 
-CV_LEVELS, CV_QS, SPOT_LEVELS, CV_FOLDS, CV_SEED = (0.90, 0.95, 0.98, 0.99), (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), (0.98, 0.99), 4, 1212
+CV_QS, SPOT_LEVELS, CV_FOLDS, CV_SEED = (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), (0.98, 0.99), 4, 1212
 _CV = {}                                                          # per-worker data, filled by _cv_init
 
 
@@ -223,24 +224,20 @@ def _cv_init(specs, labels_path):
 
 
 def _cv_point(job):
-    """Per recording of every shard: (hit anywhere, time-label window counts, process-label window counts) at one POT point.
+    """Per recording of every shard: (hit anywhere, time-label window counts, process-label window counts) at one SPOT point.
     A job (kind, level, q, part, parts) covers the recordings whose position in the shard is part modulo parts; every
     recording is computed on its own (SPOT restarts from the calibrated state), so the parts of a point join exactly."""
-    from baselines.pot import SPOT, pot_threshold
+    from baselines.pot import SPOT
     kind, level, q, part, parts = job
     out = []
     for val, tests, recs in _CV['shards']:
-        if kind == 'pot':
-            z = pot_threshold(val, q, level)
-            spot = None
-        else:
-            spot = SPOT(val, q, level)
+        spot = SPOT(val, q, level)
         res = {}
         for i, (name, (ex, lab)) in enumerate(recs.items()):
             if i % parts != part:
                 continue
             w = tests.get(name, np.zeros((0, 3)))
-            flags = (w[:, 1] > z) if spot is None else (spot.stream(w[:, 1])[0] if len(w) else np.zeros(0, bool))
+            flags = spot.stream(w[:, 1])[0] if len(w) else np.zeros(0, bool)
             att = w[:, 0] > ex if ex is not None else np.zeros(len(w), bool)
             tw = [int(att.sum()), int((flags & att).sum()), int((~att).sum()), int((flags & ~att).sum())]
             pw = None
@@ -298,8 +295,9 @@ def cv_metric(point, names, reading):
 
 
 def cv_reading(a, arm, ds, labels_path, threads=4):
-    """Amendment 12, U-SCAD fidelity readings: POT level and q (fixed POT and SPOT) chosen by 4-fold cross-validation on
-    the CB-DS test recordings, per reading; returns the held-out means, the chosen points and the whole grid."""
+    """Amendment 12, U-SCAD fidelity readings: SPOT level and q chosen by 4-fold cross-validation on the CB-DS test
+    recordings, per reading; returns the held-out means, the chosen points and the whole grid. (The repository's copy
+    also cross-validates the fixed POT; the package does not, which leaves every SPOT result unchanged.)"""
     if not ds or any(d['scenario'] != 'CB-DS' for d in ds):
         return None
     specs = []
@@ -308,14 +306,14 @@ def cv_reading(a, arm, ds, labels_path, threads=4):
         if not sc.exists() or 'q' not in (d.get('settings') or {}):
             return None
         specs.append((str(sc), {n: r['exploit'] for n, r in d['recordings'].items()}))
-    jobs = [('pot', lv, q) for lv in CV_LEVELS for q in CV_QS] + [('spot', lv, q) for lv in SPOT_LEVELS for q in CV_QS]
+    jobs = [('spot', lv, q) for lv in SPOT_LEVELS for q in CV_QS]
     parts = max(1, 4 * threads // len(SPOT_LEVELS) // len(CV_QS))   # SPOT points are slow: split them over recordings
-    work = [(*j, 0, 1) for j in jobs if j[0] == 'pot'] + [(*j, p, parts) for j in jobs if j[0] == 'spot' for p in range(parts)]
+    work = [(*j, p, parts) for j in jobs for p in range(parts)]
     cache = cv_cache_dir(specs, labels_path)                      # each finished job is kept, so a stopped pool resumes
     cache.mkdir(exist_ok=True)
     name = lambda w: '_'.join(map(str, w)) + '.json'
     done = [(w, json.loads((cache / name(w)).read_text())) for w in work if (cache / name(w)).exists()]
-    todo = sorted((w for w in work if not (cache / name(w)).exists()), key=lambda w: w[0] != 'spot')
+    todo = [w for w in work if not (cache / name(w)).exists()]
     if todo:
         import multiprocessing as mp
         with mp.get_context('spawn').Pool(threads, initializer=_cv_init, initargs=(specs, labels_path)) as pool:
@@ -333,7 +331,7 @@ def cv_reading(a, arm, ds, labels_path, threads=4):
     fold = cv_folds(names)
     order = lambda job: (-job[1], job[2])                        # ties: larger level, then smaller q
     out = {}
-    for kind in ('pot', 'spot'):
+    for kind in ('spot',):
         kj = [j for j in jobs if j[0] == kind]
         for reading in ('U1_recording', 'U2_window_time', 'U3_window_process'):
             if cv_metric(points[kj[0]], names, reading) is None:
@@ -397,9 +395,9 @@ def shard_path(out, part, arm, scenario):
     return Path(out) / part / arm / f'{scenario}.json'
 
 
-def finish(path, scenario, arm, part, maxima, own, tests, alarms, extra, choice=None, labels=None, width=None):
+def finish(path, scenario, arm, part, maxima, tests, alarms, extra, choice=None, labels=None, width=None):
     fit = scoring.trimmed_gumbel(maxima, common.TRIM)
-    thresholds = dict(gumbel=scoring.threshold(fit, common.ALPHA), own=own, max=max(maxima) if maxima else math.inf)
+    thresholds = dict(gumbel=scoring.threshold(fit, common.ALPHA), max=max(maxima) if maxima else math.inf)
     if choice:
         thresholds['dev'] = common.dev_threshold(maxima, choice)
     recs = {}
@@ -490,7 +488,6 @@ def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
             counts[k] += c.get(k, 0)
         if len(s):
             maxima.append(float(s[:, 1].max()))
-    own = det.own_threshold(validation)
     tests, test_counts = {}, dict(events=0, windows=0, unfiltered=0)
     for _, test, rec in read(archive, ['test-normal', 'test-normal_and_attack'], lambda n, s: n in alarms and wanted(n, alarms[n])):
         s, c = det.score(rec)
@@ -504,7 +501,7 @@ def score_variant(a, det, name, alarms, wanted, archive, fit_s, stop_names):
                  test_counts=test_counts, stopping=len(stop_names), history=getattr(det, 'history', None),
                  settings=vars(det.s))
     save_scores(path, validation, tests)
-    doc = finish(path, a.scenario, name, a.part, maxima, own, tests, alarms, extra, choice_of(a.choices, name),
+    doc = finish(path, a.scenario, name, a.part, maxima, tests, alarms, extra, choice_of(a.choices, name),
                  load_labels(a.labels), getattr(det.s, 'window_s', None))
     print(json.dumps(dict(scenario=a.scenario, arm=name, fit_s=round(fit_s), score_s=round(score_s), tests=len(tests),
                           thresholds=doc['thresholds'], test_counts=test_counts)))
@@ -563,7 +560,7 @@ def paired_tests(outcome, ref):
     for arm in outcome:
         if arm == ref:
             continue
-        for rule in ('gumbel', 'own', 'dev'):
+        for rule in ('gumbel', 'dev'):
             if rule in outcome[arm] and rule in outcome[ref]:
                 x, y = outcome[ref]['gumbel' if rule != 'dev' else 'dev'], outcome[arm][rule]
                 shared = x.keys() & y.keys()
@@ -592,7 +589,7 @@ def pool(a):
     outcome = {}
     for arm, ds in docs.items():
         res = {}
-        for rule in sorted({k for d in ds for k in d['thresholds']}):
+        for rule in sorted({k for d in ds for k in d['thresholds']} - set(DROPPED)):
             rows = [x for d in ds for x in rows_at(d, d['thresholds'][rule]).values()]
             m = scoring.metrics(rows)
             m['detected_within_3s'] = sum(1 for x in rows if x[0] == 'test-normal_and_attack' and x[2] is not None and x[2] <= 3.0)
@@ -636,7 +633,7 @@ def pool(a):
         res['test_counts'] = {k: sum(d.get('test_counts', {}).get(k, 0) for d in ds) for k in ('events', 'unfiltered', 'windows')}
         res['per_scenario'] = {d['scenario']: {rule: [(m := scoring.metrics(list(rows_at(d, t).values())))['detected'], m['attack_recordings'],
                                                       m['false_alarm_recordings'], m['normal_recordings']]
-                                               for rule, t in d['thresholds'].items()} for d in ds}
+                                               for rule, t in d['thresholds'].items() if rule not in DROPPED} for d in ds}
         out['arms'][arm] = res
     ref = a.reference_arm
     if ref in outcome:
@@ -647,7 +644,7 @@ def pool(a):
     path.write_text(json.dumps(out, indent=1, default=float))
     for arm, r in out['arms'].items():
         print(arm, {rule: (r[rule]['detected'], r[rule]['attack_recordings'], r[rule]['false_alarm_recordings'], r[rule]['normal_recordings'],
-                           r[rule]['window_f1']) for rule in ('gumbel', 'own', 'max', 'dev') if rule in r}, 'auc', r['auc_recording'],
+                           r[rule]['window_f1']) for rule in ('gumbel', 'max', 'dev') if rule in r}, 'auc', r['auc_recording'],
               'budget', r['budget'])
 
 
@@ -660,7 +657,7 @@ def main():
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
-    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', help='pool: arm the others are compared with (McNemar); the repository uses t3')
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated SPOT readings'); ap.add_argument('--reference-arm', help='pool: arm the others are compared with (McNemar); the repository uses t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     ap.add_argument('--spot-point', type=lambda v: tuple(float(x) for x in v.split(',')),
                     help='pool: LEVEL,Q of the SPOT reading instead of each shard\'s own (amendment 16: 0.98,0.001)')
