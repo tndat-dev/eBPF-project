@@ -1,0 +1,33 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-22",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-21)",
+  "registered_at": "2026-12-19T23:44+07:00",
+  "registered_after": "amendment 21's end (19/12 22:11): CVE-2018-3760, CVE-2017-7529 and ZipSlip scored, six scenarios killed for lack of memory. Pooled over 9 of 15: R1 326/329 detected, 1,369/2,038 false alarms; R2 gumbel over 7 scenarios 96/256, 14/1,598, AUC 0.723; t3 328/329, 2/2,038. R2 was undefined on CVE-2017-7529 and CVE-2018-3760 (T0 of length 5 = 0, score A / T0 = 0/0)",
+  "registered_before": "any DeSFAM score on the six scenarios below (none of them reached a shard; CVE-2020-9484 was killed while scoring and printed no result)",
+  "owner_decision": "19/12 (after 23:05): 'Có thể không cần chạy pod của cụm để nhường chỗ cho việc hoàn thiện tái lập desfam'. Amendment 21's 'a scenario that cannot finish is named, not replaced' still holds for any that fails again here",
+  "scenarios": [
+    "CVE-2020-13942",
+    "CVE-2017-12635_6",
+    "Juice-Shop",
+    "CVE-2019-5418",
+    "EPS_CWE-434",
+    "CVE-2020-9484"
+  ],
+  "unchanged_method": "configuration a15_full D1, feedback loop, split, seeds, thresholds, readings R1 and R2, archives and alarms as amendment 17; 4 threads; library versions torch 2.15.0, scikit-learn 1.10.0, numpy 2.5.5, prefixspan 0.5.2",
+  "storage_only_changes": {
+    "code": {
+      "baselines/desfam/lean.py": "d709f96373dee8dfabb4d66d38f302fbda61ddd5cb582ec240310edbdc04abdb",
+      "scripts/analysis/desfam_lidds_a22.py": "aa368cbc86a8b35e899630cc98f518d4002e269a69704b8ce2d8fd5bf01e2052"
+    },
+    "what": "LeanDeSFAM keeps window ids as int16 instead of int64, fills the features in chunks and keeps the training windows between feedback rounds; each window length is fitted in its own process and its model is saved, so a killed scenario continues. The loop, scoring and shard code are desfam_lidds_a17.py's, on the code of 545cfeb",
+    "identity_check": "tests/test_desfam_lean.py, and a re-run of CVE-2017-7529 (worker2) and CVE-2014-0160 (worker1) compared with their amendment 21 and 17 shards: every field except the timings and every saved window score must be equal. The run starts only when both are identical: both were identical (281 and 293 score arrays, 19/12 23:37 and 23:46)"
+  },
+  "where": "master 10.1.16.234 and workers 10.1.16.235-237 with the cluster stopped (kubelet and all containers except cilium), one scenario per machine from a shared queue in the order above; system units desfam-a22 (User dat, Nice 10, MemoryMax 28G, OOMPolicy=continue). Three window lengths at a time; after a kill the rest with two, then one. Output /mnt/sentinel-pulse-archive/compare-1210/a22/",
+  "pooling": {
+    "R1": "over every scenario scored (9 + those of this amendment)",
+    "R2": "over the scenarios where T0 is above 0 for every window length; the others are named. This rule was chosen after seeing the undefined scores of CVE-2017-7529 and CVE-2018-3760, before any score of the six scenarios",
+    "reference": "the t3 shards of compare-1210/v2 over the same scenarios; amendments 17 and 21 stay reported as they are"
+  },
+  "stopping": "the owner may stop the run at any time; the result is then pooled over the scenarios finished and names the others",
+  "unchanged": "everything else of amendments 1-21"
+}
