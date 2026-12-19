@@ -46,6 +46,7 @@ Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard c�
 | `results/desfam/dongting-a8.json` … `dongting-a15.json` | Các bước trên DongTing |
 | `results/desfam/lidds2021-screening-a17-r1.json`, `-r2.json` | LID-DS 2021, 2 kịch bản (R1: luật tỉ lệ cửa sổ bị cờ; R2: ngưỡng chung, cùng Pulse) |
 | `results/desfam/lidds2021-6scenarios-a17-r1.json`, `-r2.json` | LID-DS 2021, 6 kịch bản sau khi dừng sớm (221 tấn công / 1.370 normal), cùng hai cách đọc và Pulse |
+| `results/desfam/lidds2021-9scenarios-a21-r1.json`, `lidds2021-7scenarios-a21-r2.json` | LID-DS 2021, thêm 3 kịch bản của amendment 21: R1 trên 9 kịch bản (326/329, 1.369/2.038 báo nhầm), R2 trên 7 (gumbel 96/256, 14/1.598, AUC 0,723; CVE-2017-7529 và CVE-2018-3760 có T0 = 0 nên điểm R2 không xác định) và Pulse |
 | `results/uscad/lidds2021-v2-14scenarios-a18-teacher.json`, `results/uscad/lidds2021-v2-14scenarios-a18-free.json` | LID-DS 2021, U-SCAD bản 2 (CPU) trên 14 kịch bản (509 tấn công / 3.176 normal), hai cách giải mã, cùng Pulse (`t3`) |
 | `results/desfam/dongting-a19-diagnostic.json`, `results/uscad/cbds-a19-diagnostic-stride128.json`, `results/uscad/cbds-a19-diagnostic-stride32.json` | Chẩn đoán vì sao khác bài (amendment 19): DeSFAM quy về tỉ lệ tấn công của bài, mức trần theo ngưỡng, đối chứng trigram. Script chạy nằm trong repo (`scripts/analysis/reproduction_check_a19.py`), không có trong gói |
 | `results/chids/cbds-screening-a14.json`, `cbds-full-a14.json` | CHIDS trên CB-DS |

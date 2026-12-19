@@ -470,6 +470,16 @@ DongTing đạt cổng F1 (mục 4.9), chủ đồ án đồng ý chạy ngắn 
 
   Ở 5 báo nhầm DeSFAM bắt 59/221, ở 12 báo nhầm 100/221. Theo kịch bản, R1 báo nhầm 140–218 trên 227–230 bản ghi normal mỗi kịch bản; R2 gumbel bắt 0/36 ở CVE-2014-0160 và CWE-89-SQL-injection, 1/36 ở CVE-2012-2122, 29/42 ở Bruteforce_CWE-307, 30/35 ở PHP_CWE-434, 36/36 ở CVE-2020-23839. McNemar với t3 ở ngưỡng gumbel (đã đính chính theo amendment 20): 125 bản ghi tấn công chỉ t3 bắt, 0 chỉ DeSFAM, p_holm 1·10⁻³⁷; báo nhầm 1 chỉ t3, 11 chỉ DeSFAM, p_holm 0,013. Chi phí trên worker (4 luồng, cạnh job U-SCAD bản 2): PHP_CWE-434 16 giờ 44 (học 15,4 giờ, RAM đỉnh 7,6 GB), CWE-89-SQL-injection 13 giờ 10. Kết quả `/home/tndat/Data/compare-gpu/a17-full/lidds2021/development-summary.json` (R2) và `development-a17-r1.json` (R1) trên host; shard của 4 kịch bản lab ở `/mnt/sentinel-pulse-archive/compare-1210/a17/lidds2021/development/desfam-a17/` (NFS qua .234).
 
+- **Chạy tiếp (amendment 21, 18–19/12):** 3 kịch bản nữa xong (CVE-2018-3760, CVE-2017-7529, ZipSlip), 6 kịch bản hết RAM (CVE-2019-5418, Juice-Shop, EPS_CWE-434, CVE-2020-13942, CVE-2017-12635_6, CVE-2020-9484). Chấm được 9/15:
+
+| Cách đọc | Kịch bản | Phát hiện | Báo nhầm | AUC bản ghi |
+|---|---|---|---|---|
+| R1 | 9 | 326/329 | 1.369/2.038 (67 %) | |
+| R2 gumbel | 7 | 96/256 | 14/1.598 | 0,723 |
+| t3 (Pulse) | 9 | 328/329 | 2/2.038 | 0,996 |
+
+  R2 bỏ CVE-2017-7529 và CVE-2018-3760 vì T0 của độ dài 5 bằng 0, điểm A / T0 thành 0/0. Chi tiết: [biên nhận](../validation-evidence/results-20261219/desfam-a21/README.md).
+
 ### 4.12 Amendment 19: kiểm lại vì sao khác bài (15/12)
 
 Chủ đồ án yêu cầu nghiên cứu kỹ xem tái lập đã đúng chưa. Đọc lại bài, lần này xem cả hình, rồi chấm chẩn đoán. [Amendment 19](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-19.json) đăng ký trước khi chấm. Đây là chẩn đoán, không phải cổng, không đổi kết luận của các cổng trước.
@@ -587,4 +597,4 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370) |
+| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Chạy tiếp (amendment 21) dừng 19/12: 9/15 kịch bản, R1 326/329 với 1.369/2.038 báo nhầm; 6 kịch bản hết RAM |

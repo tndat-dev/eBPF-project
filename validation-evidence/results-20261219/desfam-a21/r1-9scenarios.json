@@ -1,0 +1,88 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 17",
+ "reading": "R1_share_rule",
+ "alpha": 0.25,
+ "k": 0.02,
+ "per_scenario": {
+  "Bruteforce_CWE-307": {
+   "detected": 42,
+   "attack_recordings": 42,
+   "false_alarm_recordings": 144,
+   "normal_recordings": 230,
+   "latency_p50": 0.002711653709411621,
+   "latency_p95": 0.00420635938644409
+  },
+  "CVE-2012-2122": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 164,
+   "normal_recordings": 229,
+   "latency_p50": 0.0006413459777832031,
+   "latency_p95": 0.0017982721328735352
+  },
+  "CVE-2014-0160": {
+   "detected": 33,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 140,
+   "normal_recordings": 227,
+   "latency_p50": 0.0017528533935546875,
+   "latency_p95": 0.0022779464721679687
+  },
+  "CVE-2017-7529": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 3,
+   "normal_recordings": 219,
+   "latency_p50": 0.0014302730560302734,
+   "latency_p95": 0.0025290250778198242
+  },
+  "CVE-2018-3760": {
+   "detected": 37,
+   "attack_recordings": 37,
+   "false_alarm_recordings": 104,
+   "normal_recordings": 221,
+   "latency_p50": 3.743171691894531e-05,
+   "latency_p95": 0.000263738632202148
+  },
+  "CVE-2020-23839": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 205,
+   "normal_recordings": 228,
+   "latency_p50": 0.00011932849884033203,
+   "latency_p95": 0.00021690130233764648
+  },
+  "CWE-89-SQL-injection": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 164,
+   "normal_recordings": 228,
+   "latency_p50": 2.491474151611328e-05,
+   "latency_p95": 0.0031976699829101562
+  },
+  "PHP_CWE-434": {
+   "detected": 35,
+   "attack_recordings": 35,
+   "false_alarm_recordings": 218,
+   "normal_recordings": 228,
+   "latency_p50": 2.0742416381835938e-05,
+   "latency_p95": 0.001222085952758786
+  },
+  "ZipSlip": {
+   "detected": 35,
+   "attack_recordings": 35,
+   "false_alarm_recordings": 227,
+   "normal_recordings": 228,
+   "latency_p50": 0.0002689361572265625,
+   "latency_p95": 1.0013082504272461
+  }
+ },
+ "total": {
+  "detected": 326,
+  "attack_recordings": 329,
+  "false_alarm_recordings": 1369,
+  "normal_recordings": 2038,
+  "latency_p50": 0.00012505054473876953,
+  "latency_p95": 0.004401147365570068
+ }
+}
