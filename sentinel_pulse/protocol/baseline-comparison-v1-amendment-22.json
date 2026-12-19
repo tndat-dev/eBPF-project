@@ -20,7 +20,7 @@
       "scripts/analysis/desfam_lidds_a22.py": "aa368cbc86a8b35e899630cc98f518d4002e269a69704b8ce2d8fd5bf01e2052"
     },
     "what": "LeanDeSFAM keeps window ids as int16 instead of int64, fills the features in chunks and keeps the training windows between feedback rounds; each window length is fitted in its own process and its model is saved, so a killed scenario continues. The loop, scoring and shard code are desfam_lidds_a17.py's, on the code of 545cfeb",
-    "identity_check": "tests/test_desfam_lean.py, and a re-run of CVE-2017-7529 (worker2) and CVE-2014-0160 (worker1) compared with their amendment 21 and 17 shards: every field except the timings and every saved window score must be equal. The run starts only when both are identical: both were identical (281 and 293 score arrays, 19/12 23:37 and 23:46)"
+    "identity_check": "tests/test_desfam_lean.py, and a re-run of CVE-2017-7529 (worker2) and CVE-2014-0160 (worker1) compared with their amendment 21 and 17 shards: every field except the timings and every saved window score must be equal. The run starts only when both are identical: both were identical (281 and 293 score arrays; the re-runs ended 19/12 23:32:36 and 23:43:52)"
   },
   "where": "master 10.1.16.234 and workers 10.1.16.235-237 with the cluster stopped (kubelet and all containers except cilium), one scenario per machine from a shared queue in the order above; system units desfam-a22 (User dat, Nice 10, MemoryMax 28G, OOMPolicy=continue). Three window lengths at a time; after a kill the rest with two, then one. Output /mnt/sentinel-pulse-archive/compare-1210/a22/",
   "pooling": {
