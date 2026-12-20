@@ -2,11 +2,13 @@
 
 Same algorithm, seeds and order of operations as detector.DeSFAM; only the storage differs: window ids are int16 instead
 of int64, features are filled in chunks into one float32 array, distinct windows are found once, and the windows of the
-training sequences are kept between feedback rounds (the rounds only append sequences). tests/test_desfam_lean.py and the
+training sequences are kept between feedback rounds (the rounds only append sequences), and equal syscall names share one
+string. tests/test_desfam_lean.py and the
 re-run of scored scenarios check that the results are identical.
 """
 # DeSFAM bản tiết kiệm RAM: cùng thuật toán, seed và thứ tự phép tính với detector.py, chỉ đổi cách lưu dữ liệu.
 import math
+import sys
 
 import numpy as np
 
@@ -35,6 +37,11 @@ def distinct(U):
 
 
 class LeanDeSFAM(DeSFAM):
+    @staticmethod
+    def sequence(rec):
+        names, ts = DeSFAM.sequence(rec)            # the parser makes a new string per event: keep one per name
+        return [sys.intern(n) for n in names], ts
+
     def windows(self, ids, ts):
         b = window_bounds(len(ids), self.s.window, self.s.stride)
         M, W = len(b), self.s.window

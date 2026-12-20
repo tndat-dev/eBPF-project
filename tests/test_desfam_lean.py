@@ -46,3 +46,10 @@ def test_lean_is_identical(tmp_path, monkeypatch):
             assert type(ref[0][L]) is DeSFAM and type(new[0][L]) is lean.LeanDeSFAM
             assert ref[0][L].bypass == new[0][L].bypass and ref[0][L].patterns == new[0][L].patterns
             assert ref[0][L].allowed == new[0][L].allowed
+
+
+def test_sequence_shares_names():
+    from baselines.events import parse
+    rec = parse('r', [f'{1000 + i} 0 7 nginx 7 {c} {d} fd=3' for i, (c, d) in enumerate(zip(CALLS * 3, '><>' * 12))])
+    (a, ta), (b, tb) = DeSFAM.sequence(rec), lean.LeanDeSFAM.sequence(rec)
+    assert a == b and np.array_equal(ta, tb) and len({id(n) for n in b}) == len(set(b)) < len(b)
