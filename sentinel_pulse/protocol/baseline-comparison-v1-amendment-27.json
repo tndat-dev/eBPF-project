@@ -1,0 +1,26 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-27",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-26)",
+  "registered_at": "2026-12-22T13:58+07:00",
+  "registered_after": "U-SCAD on LID-DS 2021 development: version 2 (3,000 training windows, fastText 50) on 14 scenarios, version 3 (every training window, fastText 100, GPU) on Bruteforce_CWE-307 and CVE-2012-2122 (SPOT 49/78, 37/459, AUC 0.833); t3 on all 15",
+  "registered_before": "any LID-DS score of the configuration below",
+  "owner_decision": "18/12 the supervisor accepted U-SCAD as a baseline with the reading 'level and q chosen with labels, scored per recording'; 22/12 the owner agreed ('ok') to run it on the lab machines, not on the host, with at most 21,000 training windows per scenario. This replaces the outcome of amendment 16 ('the other 13 scenarios are not run')",
+  "configuration": {
+    "settings": "arm uscad, fasttext_dim=100, train_windows=21000, stride 128, decode teacher, everything else as version 3 on CPU; 12 threads",
+    "cut_down": "the accepted CB-DS configuration trains on every window (20,993 on CB-DS). The lab has no GPU and trains about 10 windows/s; the 14 scenarios measured hold about 7.5 million training windows, 2.4 million in the largest. The cap keeps the amount of training of the CB-DS fit. The windows are a uniform reservoir sample, fixed over the epochs, while version 3 draws new offsets every epoch. Every result names this cut"
+  },
+  "scenarios": "all 15 LID-DS 2021 development scenarios (lidds-evaluation-v2 split, 544 attack and 3,403 normal recordings). A scenario that cannot finish is named, not replaced; pooled results are then given over the finished ones, next to Pulse (t3) on the same ones. The two scenarios of amendment 16 run again so that all 15 use one configuration; amendment 16's numbers stay reported",
+  "readings": {
+    "primary": "SPOT at level 0.98, q 1e-3 (chosen on all 4 CB-DS folds), calibrated on the scenario's validation window scores, restarted for each recording, scored per recording (pool --spot-point 0.98,0.001). Precision, recall, F1, accuracy, balanced accuracy; McNemar against t3 (gumbel), detections and false alarms apart",
+    "secondary": "recording AUC; the protocol's gumbel and max. U-SCAD's fixed POT stays in the shards and is not presented (owner 18/12)"
+  },
+  "storage_only_changes": "the training windows are kept in one array instead of three copies; compare_detectors.py run gains --checkpoints (the fitted model is saved, a cut scoring goes on from it). Same numbers",
+  "code": {
+    "baselines/uscad/detector.py": "6300f0266154ab3eb1034417572d07ec4fa4f3ec1221165629ba10f13a8af7b6",
+    "scripts/analysis/compare_detectors.py": "a97e22d15ecf735051594634e533e6df7fdf50882145eac6dd5f04a7020d7868",
+    "scripts/compare_a26.sh": "2dc63eeb5685653a487dd59dd94e121bc1b6644f4b2cc2150778eb6a1de8e592"
+  },
+  "tests": "tests/test_baselines.py (21 tests, among them test_run_goes_on_from_a_saved_model)",
+  "where": "lab machines 10.1.16.234-237 (16 vCPU Xeon Gold 6140, about 30 GB RAM, no GPU), cluster stopped; one job per machine from two shared queues: 234 and 235 start with DeSFAM, 236 and 237 with U-SCAD, a machine whose queue is empty helps with the other. System units compare-a26 (User dat, Nice 10, MemoryMax 28G, OOMPolicy=continue), a temporary swap file per machine removed afterwards. Output /mnt/sentinel-pulse-archive/compare-1210/a26/",
+  "unchanged": "everything else of amendments 1-26"
+}

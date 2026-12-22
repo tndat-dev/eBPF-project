@@ -323,3 +323,30 @@ def test_spot_streams_in_parallel_match_the_serial_loop():
     parallel = _spot_streams(spot, series, 3)
     assert len(parallel) == len(serial) and all(np.array_equal(p, q) for p, q in zip(parallel, serial))
     assert any(p.any() for p in parallel)
+
+
+def test_run_goes_on_from_a_saved_model(tmp_path, monkeypatch):
+    pytest.importorskip('torch'); pytest.importorskip('gensim'); pytest.importorskip('drain3')
+    import argparse
+    import json
+    import compare_detectors as cd
+    from baselines.uscad.detector import USCAD
+    data = {'training': [parse(f't{i}', lines(400, seed=i)) for i in range(12)], 'validation': [parse('v', lines(300, seed=50))],
+            'test-normal': [parse('n', lines(300, seed=60))], 'test-normal_and_attack': []}
+    alarms = {'n': dict(split='test-normal', subset='development', exploit=None)}
+    monkeypatch.setattr(cd, 'read', lambda archive, splits, keep=lambda n, s: True:
+                        ((s, r.name, r) for s in splits for r in data[s] if keep(r.name, s)))
+    monkeypatch.setattr(cd.scoring, 'load', lambda p: {'scenarios': {'S': {'alarms': alarms}}})
+    monkeypatch.setattr(cd.scoring, 'part_filter', lambda s, al, part: lambda n, r: True)
+    small = ['window=32', 'stride=16', 'd_model=16', 'heads=2', 'ff=16', 'layers=1', 'epochs=1', 'fasttext_dim=8', 'train_windows=40']
+    a = argparse.Namespace(arm='uscad', set=small, variant=None, out=str(tmp_path), part='development', scenario='S', alarms='x',
+                           archives='x', threads=1, checkpoints=str(tmp_path / 'm'), choices=None, labels=None)
+    cd.run(a)
+    path = cd.shard_path(tmp_path, 'development', cd.label('uscad', small), 'S')
+    first = json.loads(path.read_text()); path.unlink()
+    monkeypatch.setattr(USCAD, 'fit', None)
+    cd.run(a)
+    again = json.loads(path.read_text())
+    for d in (first, again):
+        d['seconds'].pop('score')
+    assert first == again

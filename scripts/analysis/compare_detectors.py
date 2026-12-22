@@ -446,13 +446,17 @@ def run(a):
         wanted = lambda n, r: n in keep and full(n, r)
     archive = Path(a.archives) / f'{a.scenario}.zip'
     stop_names = set()
+    model = Path(a.checkpoints) / label(a.arm, a.set) / f'{a.scenario}.pkl' if getattr(a, 'checkpoints', None) else None
     det = make(a.arm, a.threads, a.set)
     t0 = time.time()
 
     def training():
         for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) != 0):
             yield rec
-    if a.arm.startswith('uscad'):
+    if model and model.exists():                      # a model this script saved before the scoring was cut
+        import cloudpickle
+        det, fit_s, stop_names = cloudpickle.loads(model.read_bytes())
+    elif a.arm.startswith('uscad'):
         def stopping():                                           # read lazily: fit takes only its first windows
             for _, _, rec in read(archive, ['training'], lambda n, s: st.fold_of(n, 10) == 0):
                 stop_names.add(rec.name)
@@ -460,7 +464,14 @@ def run(a):
         det.fit(training, stopping())
     else:
         det.fit(training)
-    fit_s = time.time() - t0
+    if not (model and model.exists()):
+        fit_s = time.time() - t0
+        if model:
+            import cloudpickle
+            model.parent.mkdir(parents=True, exist_ok=True)
+            part = model.with_suffix('.part')
+            part.write_bytes(cloudpickle.dumps((det, fit_s, stop_names)))
+            part.rename(model)
     print(json.dumps(dict(fitted=label(a.arm, a.set), scenario=a.scenario, seconds=round(fit_s),
                           stats=getattr(det, 'stats', {}))), flush=True)
     for v in todo:                                    # scoring settings changed after the fit (decode, stride)
@@ -683,6 +694,7 @@ def main():
     ap.add_argument('--set', action='append', help='setting override key=value (repeatable)')
     ap.add_argument('--variant', action='append', help='scoring-only overrides applied after one fit, e.g. '
                     '"decode=free,stride=32" (repeatable; each gives its own shard, named with the fit and variant settings)')
+    ap.add_argument('--checkpoints', help='run: keep the fitted model here and go on from it (amendment 27)')
     ap.add_argument('--threads', type=int, default=4); ap.add_argument('--subset', help='run: comma-separated CB-DS attack scenarios (amendment 13 screening run)'); ap.add_argument('--normal-sample', type=int, default=300); ap.add_argument('--cv', action='store_true', help='pool: amendment 12 cross-validated POT readings'); ap.add_argument('--reference-arm', default='t3')
     ap.add_argument('--labels', help='CB-DS attack-process event times (.npz, amendment 6): adds windows_proc to the shard')
     ap.add_argument('--spot-point', type=lambda v: tuple(float(x) for x in v.split(',')),

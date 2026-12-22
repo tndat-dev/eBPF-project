@@ -151,7 +151,12 @@ class USCAD:
         self.templates = Templates(dim=self.s.fasttext_dim, seed=self.s.seed)
         self.templates.learn(sorted(texts, key=texts.get))
         self.text_counts = {t: (text_recs[t], text_events[t]) for t in texts}
-        x = [self.window_matrix(w) for w in reservoir]
+        x = np.zeros((0, self.s.window, 0), np.float32)
+        for i, w in enumerate(reservoir):                         # one array, no second copy of the training windows
+            f = self.window_matrix(w)
+            if not i:
+                x = np.empty((len(reservoir), *f.shape), np.float32)
+            x[i] = f
         from itertools import islice                               # first 500 windows, built lazily
         stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
                             for e in self.window_ends(len(r))), 500))
@@ -159,7 +164,7 @@ class USCAD:
         self.train_model(x, stop, torch, store, rng)
         self.decide_rules(reservoir, x, seq, torch)
         self.stats = dict(training_windows=len(x) if store is None else len(self.epoch_windows(store, rng)), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
-                          sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x[0].shape[1]) if x else 0)
+                          sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x.shape[2]))
         return self
 
     def window_ends(self, n):
@@ -274,7 +279,7 @@ class USCAD:
     def train_model(self, x, stop, torch, store=None, rng=None):
         """x: reservoir windows (used when store is None); store: every training recording's features (train_all)."""
         dev = torch.device(self.s.device)
-        X = torch.tensor(np.stack(x))
+        X = torch.from_numpy(x)
         S = (torch.tensor(np.stack(stop)) if stop else X[:min(len(X), 64)]).to(dev)
         self.net = self.build(X.shape[2], torch).to(dev)
         opt = torch.optim.Adam(self.net.parameters(), lr=self.s.lr)

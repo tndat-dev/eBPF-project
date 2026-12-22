@@ -1,0 +1,38 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-26",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-25)",
+  "registered_at": "2026-12-22T13:58+07:00",
+  "registered_after": "amendments 24-25 on DongTing (DTDS-test seen: F1 0.926, 140/678 benign flagged, balanced accuracy 0.865) and the LID-DS 2021 development results of the earlier configuration a15_full on all 15 scenarios (amendment 22: R1 448/544, 1,914/3,403 false alarms) and of t3 (529/544, 5/3,403)",
+  "registered_before": "any LID-DS score of the configuration below",
+  "owner_decision": "22/12: 'chốt cấu hình α 0,25, chạy lại LID-DS đi'; machines agreed the same day ('ok'). It replaces a15_full D1 as the DeSFAM baseline; the a15_full results stay reported",
+  "configuration": {
+    "source": "amendment 25's rule (arm feedback-5+10+15)",
+    "components": "min-max scaled on the scored training windows, clipped to [0, 1]",
+    "alpha": 0.25,
+    "windows": "5/10/15 syscalls, stride 3, one threshold in stream order (window end, then length)",
+    "T0": "99.5th percentile of the scaled VAE error over the scored windows of S, all lengths pooled",
+    "ema": "equation 3: updated after every scored window, beta 0.9, floor 0.5, restarted at T0 for each recording; bypassed windows neither flagged nor used",
+    "k": 0.02,
+    "feedback": "as amendment 17 (at most 3 rounds, alpha 0.7, F and S split seed 1212)",
+    "reproduction": "NOT reproduced on DongTing: F1 within 0.03 of the paper, balanced accuracy and accuracy at the paper's attack share are not. Every result says so"
+  },
+  "scenarios": "all 15 LID-DS 2021 development scenarios (lidds-evaluation-v2 split, 544 attack and 3,403 normal recordings). A scenario that cannot finish is named, not replaced; pooled results are then given over the finished ones, next to Pulse (t3) on the same ones",
+  "readings": {
+    "R1": "primary, the paper's own decision: a recording is reported when at least 2 % of its windows (bypassed ones counted) are flagged; an attack recording counts as detected when in addition a flagged window ends after the exploit time (as amendment 17). Counts, precision, recall, F1, accuracy, balanced accuracy and the AUC of the share; McNemar against t3 (gumbel), detections and false alarms apart. The share needs the whole recording, so R1's latency is that of the first flagged window, not of a usable alarm",
+    "R2": "the protocol's thresholds on the window score A (bypassed = 0): gumbel, max, own = max(T0, 0.5); recording AUC"
+  },
+  "undefined_cases": {
+    "no_scored_training_window": "the scale is taken over the bypassed training windows",
+    "no_scored_window_in_S": "T0 = 0.5, the paper's floor",
+    "diverged_VAE": "a length whose scale is not finite contributes no flag; scenario and length are named, totals given with and without those scenarios. Expected for CVE-2019-5418, seen under amendment 22"
+  },
+  "code": {
+    "scripts/analysis/desfam_lidds_a26.py": "cd05b3a049855116eef96775bc855dcb4feafd33ff37d988721cc8e4b29a837c",
+    "scripts/analysis/desfam_lidds_a22.py": "ff564b0106e4218ab428664fcf61a22174a511d61a4a4e9b914120b2f9f033c3",
+    "baselines/desfam/minmax.py": "4ae4d049c6724e4ac7c701c30f7d03476a627dfc295b909f76c28a57e8ec4be9",
+    "scripts/compare_a26.sh": "2dc63eeb5685653a487dd59dd94e121bc1b6644f4b2cc2150778eb6a1de8e592"
+  },
+  "tests": "tests/test_desfam_a26.py: T0 and flagged share equal amendment 24's DongTing code on the same models; run, checkpoint, process pool and pooling",
+  "where": "lab machines 10.1.16.234-237 (16 vCPU Xeon Gold 6140, about 30 GB RAM, no GPU), cluster stopped; one job per machine from two shared queues: 234 and 235 start with DeSFAM, 236 and 237 with U-SCAD, a machine whose queue is empty helps with the other. System units compare-a26 (User dat, Nice 10, MemoryMax 28G, OOMPolicy=continue), a temporary swap file per machine removed afterwards. Output /mnt/sentinel-pulse-archive/compare-1210/a26/",
+  "unchanged": "everything else of amendments 1-25"
+}

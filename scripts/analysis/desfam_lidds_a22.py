@@ -47,7 +47,8 @@ def fit_one(L, train, sel, feedback, rounds, kw, path):
                           max_rss_gb=round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1048576, 1))), flush=True)
 
 
-def fit_scenario(train, val, rounds, kw, directory, parallel, lengths=a17.LENGTHS):
+def fit_lengths(train, val, rounds, kw, directory, parallel, lengths=a17.LENGTHS):
+    """Model and feedback log of every length, and the split; the caller's process runs no model."""
     fb, sl = a17.split_benign(list(val))
     feedback, sel = [val[n] for n in fb], [val[n] for n in sl]
     directory.mkdir(parents=True, exist_ok=True)
@@ -68,6 +69,12 @@ def fit_scenario(train, val, rounds, kw, directory, parallel, lengths=a17.LENGTH
                 raise SystemExit(f'length {L} failed; finished lengths are kept in {directory}')
     loaded = {L: cloudpickle.loads(paths[L].read_bytes()) for L in lengths}      # files written by fit_one only
     dets, logs = {L: x[0] for L, x in loaded.items()}, {L: x[1] for L, x in loaded.items()}
+    return dets, logs, fb, sl
+
+
+def fit_scenario(train, val, rounds, kw, directory, parallel, lengths=a17.LENGTHS):
+    dets, logs, fb, sl = fit_lengths(train, val, rounds, kw, directory, parallel, lengths)
+    sel = [val[n] for n in sl]
     return dets, {L: a17.t0_of(d, sel, a17.ALPHA) for L, d in dets.items()}, logs, fb, sl
 
 

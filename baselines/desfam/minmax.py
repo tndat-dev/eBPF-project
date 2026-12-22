@@ -26,10 +26,14 @@ class MinMaxDeSFAM(lean.LeanDeSFAM):
             v, f, scored = self.raw_components(*(x[k:k + CHUNK] for x in arrays))
             if scored.any():
                 lows.append((v[scored].min(), f[scored].min())); highs.append((v[scored].max(), f[scored].max()))
+        if not lows:                    # every training window is bypassed: range over the bypassed windows (amendment 26)
+            for k in range(0, len(arrays[0]), CHUNK):
+                x = self.components((self.raw_features(*(x[k:k + CHUNK] for x in arrays)) - self.mu) / self.sd)
+                lows.append([c.min() for c in x]); highs.append([c.max() for c in x])
         self.lo, self.hi = np.min(lows, 0), np.max(highs, 0)
         return self
 
     def scaled_components(self, U, lengths, gaps):
         v, f, scored = self.raw_components(U, lengths, gaps)
-        v, f = (np.where(scored, np.clip((x - lo) / (hi - lo), 0, 1), 0.0) for x, lo, hi in zip((v, f), self.lo, self.hi))
+        v, f = (np.where(scored, np.clip((x - lo) / np.maximum(hi - lo, 1e-12), 0, 1), 0.0) for x, lo, hi in zip((v, f), self.lo, self.hi))
         return v, f, scored
