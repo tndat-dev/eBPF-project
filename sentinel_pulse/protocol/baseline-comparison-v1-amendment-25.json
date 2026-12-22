@@ -1,0 +1,18 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-25",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-24)",
+ "registered_at": "2026-12-22T12:48+07:00",
+ "registered_after": "amendment 24's models and part of its validation output, seen 12:48: the chosen rows of first-15 and first-5+10+15 (alpha 0.25, T0 from V, update after every window; k 0.1 and 0.02), and that the feedback loop flagged nothing in round 0 at every length on this scale, so the feedback arms hold the same models as the first ones",
+ "registered_before": "any DTDS-test score of amendment 24 or of this amendment was seen",
+ "owner_decision": "22/12: 'Càng sát bài báo càng tốt, cả về số liệu và cách dựng'",
+ "rule": {
+  "points": "one each: alpha 0.7; T0 from the VAE error; windows of 5, 10 and 15 (Algorithm 2); feedback loop run. All candidates keep EMA. The EMA update gets no point: Algorithm 2 and equation 3 contradict each other",
+  "balanced": "among the configurations within 0.02 of the best validation balanced accuracy, the one with most points; ties by validation value, then the unflagged update, then smaller k. This is the proposed DeSFAM baseline and replaces amendment 24's overall choice in that role",
+  "faithful": "all four points, k and update by validation balanced accuracy; reported beside it"
+ },
+ "reported": "as amendment 24, on DTDS-test; amendment 24's four choices stay reported",
+ "lid_ds": "as amendment 24: not run here",
+ "code": {
+  "scripts/analysis/desfam_dongting_a25.py": "a6ba2f508d6d1c9c630680f7e966ae5e945cd7f2af04832f66f8d28ef15fd0f9"
+ }
+}

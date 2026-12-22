@@ -59,3 +59,15 @@ def test_search_end_to_end(tmp_path):
     for arm in doc['arms'].values():
         assert len(arm['grid']) == 4 * 2 * 2 * 8 and arm['test']['attack'] == 10 and 'test' not in arm['grid'][0]
         assert arm['chosen']['selection']['balanced_accuracy'] == max(g['selection']['balanced_accuracy'] for g in arm['grid'])
+
+
+def test_a25_choice_prefers_the_paper_within_the_tolerance():
+    from desfam_dongting_a25 import choose
+
+    def g(alpha, src, val, k=.1):
+        return dict(alpha=alpha, t0_from=src, update='every', k=k, selection=dict(balanced_accuracy=val))
+    doc = dict(arms={'first-15': dict(grid=[g(.25, 'A', .80), g(.7, 'A', .79)]),
+                     'feedback-5+10+15': dict(grid=[g(.5, 'V', .785), g(.7, 'V', .70), g(.7, 'V', .72, .2)])})
+    got = choose(doc)
+    assert (got['balanced']['arm'], got['balanced']['alpha']) == ('feedback-5+10+15', .5)
+    assert got['faithful']['alpha'] == .7 and got['faithful']['k'] == .2
