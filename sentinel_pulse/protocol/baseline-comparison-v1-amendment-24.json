@@ -1,0 +1,45 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-24",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-23)",
+ "registered_at": "2026-12-22T12:37+07:00",
+ "registered_after": "amendment 23's results; a re-reading (22/12) of the EMA configurations already scored in amendments 15, 19 and 23. Best of them by validation balanced accuracy with both models in use: amendment 19's scale S3, windows of 15, alpha 0.25, T0 from the VAE error, k 0.2: validation 0.792; test F1 0.921, recall 0.987, false-positive rate 0.376, balanced accuracy 0.805. The same scale with a fixed threshold (alpha 0.7) reached 0.834 on test",
+ "registered_before": "any score of the arms below (code tested on synthetic data only)",
+ "owner_decision": "22/12: chose the min-max configuration as the DeSFAM baseline, then stopped its LID-DS run before anything was registered or started: 'Bài nhấn mạnh EMA thì tìm cấu hình nào cải thiện dựa trên EMA chứ?'",
+ "purpose": "the best DeSFAM configuration that keeps the paper's EMA threshold (equation 3, Algorithm 2); no fixed-threshold configuration is a candidate",
+ "unchanged": "amendment 15's data, cut, split (F / S, seed 1212), feedback loop (at most 3 rounds) and model settings",
+ "scale": "both components min-max scaled on the scored training windows and clipped to [0, 1] (S3), so the floor T_min 0.5 lies inside the range of A",
+ "arms": {
+  "first-15": "windows of 15, model before any feedback round",
+  "first-5+10+15": "windows of 5, 10 and 15 under one threshold in stream order (a23_shared)",
+  "feedback-15": "as first-15 after the feedback loop",
+  "feedback-5+10+15": "as first-5+10+15 after the feedback loop"
+ },
+ "grid": {
+  "alpha": [
+   0.25,
+   0.5,
+   0.7,
+   0.85
+  ],
+  "alpha_note": "0 and 1 are left out: they drop one of the two models",
+  "T0": "99.5th percentile over the scored windows of S of V (scaled VAE error, the paper's text) or A (fused score)",
+  "ema": "beta 0.9, floor 0.5, T restarts at T0 per sequence; update after unflagged windows only (Algorithm 2) or after every window (equation 3's text); bypassed windows neither flagged nor used",
+  "k": "amendment 12's grid"
+ },
+ "feedback_loop_detail": "inside the loop the flags use amendment 15's code: alpha 0.7, T0 from A, update after unflagged windows, bypassed windows as A = 0",
+ "choice": "per arm, then over the four arms, by balanced accuracy on the DTDS-validation attacks + S; ties: alpha nearest 0.7, T0 from V, unflagged update, smaller k. DTDS-test is computed only for the four chosen configurations, after all are fixed; the overall choice is the one with the best validation value whatever the test says",
+ "reported": "for the four choices: F1, precision, recall, accuracy on DTDS-test; false alarms; balanced accuracy; F1 and accuracy at attack share 0.265",
+ "rules": {
+  "candidate": "the overall choice is proposed as the DeSFAM baseline if its test F1 is within 0.92 +/- 0.03",
+  "reproduced": "as amendment 23: F1, balanced accuracy and accuracy at share 0.265 each within 0.03 of the paper"
+ },
+ "caveat": "DTDS-test has been scored under many configurations since amendment 8, and the min-max scale was picked for this search after its test numbers were seen; the test numbers here are not a blind estimate",
+ "lid_ds": "not run under this amendment; it needs the owner's decision on the configuration and its own amendment",
+ "run": "host laptop, user unit desfam-a24, 2 lengths at a time with 4 threads each, MemoryMax 5G; output /home/tndat/Data/compare-gpu/desfam/dongting-a24/",
+ "code": {
+  "scripts/analysis/desfam_dongting_a24.py": "11dbb71bfa52b06551d4b1ef3bdadee320368c6db1a9feb9bf88aedcb0e4ef58",
+  "baselines/desfam/minmax.py": "1bd8f37db16db529c99435ad013ec7f8284cff3f3247d9a5e4fbe5ee1d034306",
+  "baselines/desfam/lean.py": "ec94979d937d901394f82b1545c3e950e937695892071f97eb9613118166d44b",
+  "scripts/analysis/desfam_dongting_a15.py": "832ea40665aaf3fa62c8a2653c36db544ff0f459cf37653be09e8c376d0d6ccf"
+ }
+}
