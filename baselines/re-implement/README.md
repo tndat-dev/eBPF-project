@@ -27,7 +27,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `code/tests/` | 25 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
 | `run/host/` | Script U-SCAD đã chạy trên laptop (GPU) cho CB-DS |
-| `protocol/` | Protocol `baseline-comparison-v1` và 21 amendment, đúng như đã đăng ký. Amendment 21 (18/12) chọn cấu hình DeSFAM a15_full D1 (cấu hình duy nhất qua mốc F1 trên DongTing) làm baseline và chạy tiếp 9 kịch bản LID-DS 2021 còn lại trên cụm. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
+| `protocol/` | Protocol `baseline-comparison-v1` và 22 amendment, đúng như đã đăng ký. Amendment 21 (18/12) chọn cấu hình DeSFAM a15_full D1 (cấu hình duy nhất qua mốc F1 trên DongTing) làm baseline và chạy tiếp 9 kịch bản LID-DS 2021 còn lại trên cụm. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả DeSFAM, các lượt LID-DS 2021 và CHIDS. Các file ghi trước 18/12 còn khoá của POT cố định (`own`, `pot/...`); giữ nguyên như đã ghi, không dùng trong báo cáo |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 
@@ -47,6 +47,7 @@ Kiểm tra bản rút gọn của bộ chấm (17/12): gộp cùng các shard c�
 | `results/desfam/lidds2021-screening-a17-r1.json`, `-r2.json` | LID-DS 2021, 2 kịch bản (R1: luật tỉ lệ cửa sổ bị cờ; R2: ngưỡng chung, cùng Pulse) |
 | `results/desfam/lidds2021-6scenarios-a17-r1.json`, `-r2.json` | LID-DS 2021, 6 kịch bản sau khi dừng sớm (221 tấn công / 1.370 normal), cùng hai cách đọc và Pulse |
 | `results/desfam/lidds2021-9scenarios-a21-r1.json`, `lidds2021-7scenarios-a21-r2.json` | LID-DS 2021, thêm 3 kịch bản của amendment 21: R1 trên 9 kịch bản (326/329, 1.369/2.038 báo nhầm), R2 trên 7 (gumbel 96/256, 14/1.598, AUC 0,723; CVE-2017-7529 và CVE-2018-3760 có T0 = 0 nên điểm R2 không xác định) và Pulse |
+| `results/desfam/lidds2021-15scenarios-a22-r1.json`, `lidds2021-9scenarios-a22-r2.json` | LID-DS 2021, đủ 15 kịch bản (amendment 22): R1 448/544, 1.914/3.403 báo nhầm; R2 trên 9 kịch bản có T0 > 0 (gumbel 96/327, 33/2.053, AUC 0,668) và Pulse. CVE-2019-5418: VAE phân kỳ, DeSFAM không báo gì |
 | `results/uscad/lidds2021-v2-14scenarios-a18-teacher.json`, `results/uscad/lidds2021-v2-14scenarios-a18-free.json` | LID-DS 2021, U-SCAD bản 2 (CPU) trên 14 kịch bản (509 tấn công / 3.176 normal), hai cách giải mã, cùng Pulse (`t3`) |
 | `results/desfam/dongting-a19-diagnostic.json`, `results/uscad/cbds-a19-diagnostic-stride128.json`, `results/uscad/cbds-a19-diagnostic-stride32.json` | Chẩn đoán vì sao khác bài (amendment 19): DeSFAM quy về tỉ lệ tấn công của bài, mức trần theo ngưỡng, đối chứng trigram. Script chạy nằm trong repo (`scripts/analysis/reproduction_check_a19.py`), không có trong gói |
 | `results/chids/cbds-screening-a14.json`, `cbds-full-a14.json` | CHIDS trên CB-DS |
