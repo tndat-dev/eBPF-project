@@ -595,6 +595,31 @@ Hai chỗ đầu đổi điểm của cửa sổ, nên có thể đổi được
 
 Kết quả: [dongting-a23.json](re-implement/results/desfam/dongting-a23.json), bản gốc `/home/tndat/Data/compare-gpu/desfam/dongting-a23/dongting-a23-summary.json` (host). Code: [desfam_dongting_a23.py](../scripts/analysis/desfam_dongting_a23.py). Chạy 1 giờ 16 phút trên laptop, RAM đỉnh 1,9 GB.
 
+### 4.15 Amendment 24–25: cấu hình có EMA, sát bài nhất (22/12)
+
+Chủ đồ án: baseline phải giữ EMA vì bài nhấn mạnh, và càng sát bài càng tốt cả về số liệu lẫn cách dựng. [Amendment 24](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-24.json) tìm trên thang min–max (S3 của 4.12): α {0,25; 0,5; 0,7; 0,85}, T0 từ lỗi VAE hoặc điểm gộp, EMA cập nhật theo Algorithm 2 (chỉ cửa sổ không bị cờ) hoặc theo phương trình 3 (mọi cửa sổ), cửa sổ 15 hoặc 5/10/15 một ngưỡng, có hoặc không vòng phản hồi, k. [Amendment 25](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-25.json) đăng ký luật chọn theo độ sát cách dựng, trước khi thấy điểm test nhưng sau khi thấy một phần điểm validation.
+
+| Tập test DongTing | Bài | Chọn theo luật (amendment 25) | Trùng cả bốn điểm cách dựng | EMA, chỉ cửa sổ 15 | Min–max, ngưỡng cố định (4.12) |
+|---|---|---|---|---|---|
+| α | 0,7 | 0,25 | **0,7** | 0,25 | 0,7 |
+| Cập nhật EMA | hai chỗ mâu thuẫn | phương trình 3 | Algorithm 2 | phương trình 3 | không có |
+| Cửa sổ | 5/10/15 | 5/10/15 | 5/10/15 | 15 | 15 |
+| k | không nêu | 2 % | 10 % | 10 % | 20 % |
+| F1 | 0,92 | **0,926** | 0,909 | 0,858 | 0,933 |
+| Precision / recall | 0,94 / 0,90 | 0,916 / 0,936 | 0,849 / 0,977 | 0,963 / 0,774 | 0,881 / 0,993 |
+| Báo nhầm benign | khoảng 2 % | 140/678 (21 %) | 283/678 (42 %) | 49/678 (7 %) | 220/678 (32 %) |
+| Độ chính xác cân bằng | 0,94 | **0,865** | 0,780 | 0,851 | 0,834 |
+| Ở 26,5 % tấn công: F1 / accuracy | 0,92 / 0,96 | 0,746 / 0,831 | 0,623 / 0,687 | 0,784 / 0,887 | 0,686 / 0,760 |
+
+- **Chưa tái lập:** F1 đạt, độ chính xác cân bằng và accuracy ở 26,5 % tấn công vẫn cách bài hơn 0,03.
+- Cả hai cấu hình 5/10/15 lấy T0 từ lỗi VAE và có vòng phản hồi. Vòng phản hồi không đổi gì: trên thang này vòng đầu không có chuỗi benign nào bị cờ.
+- T0 trên thang min–max chỉ khoảng 0,009, thấp hơn sàn T_min = 0,5 của bài. Từ lần cập nhật đầu tiên của mỗi chuỗi, ngưỡng do sàn 0,5 và EMA quyết định, không phải do T0.
+- Còn khác bài: thang min–max thay cho điểm thô, k do đồ án đặt, không có tăng cường chuỗi tấn công, và α 0,25 ở cấu hình chọn theo luật.
+- Test đã được xem nhiều lần từ amendment 8, và thang min–max được chọn sau khi thấy điểm test của nó. Các số này không phải đánh giá độc lập.
+- **Đính chính:** `a15_full` D1 không phải cấu hình duy nhất qua mốc F1. Cấu hình min–max ngưỡng cố định của amendment 19 (15/12) đã có F1 0,933 trên tập test chính thức, nhưng 4.12 chỉ báo 0,686 ở tỉ lệ 26,5 %.
+
+Kết quả: [dongting-a24.json](re-implement/results/desfam/dongting-a24.json), [dongting-a25.json](re-implement/results/desfam/dongting-a25.json). Code: [desfam_dongting_a24.py](../scripts/analysis/desfam_dongting_a24.py), [desfam_dongting_a25.py](../scripts/analysis/desfam_dongting_a25.py), [minmax.py](desfam/minmax.py).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
@@ -660,12 +685,13 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing), 24–25 (cấu hình DeSFAM có EMA sát bài nhất) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | DeSFAM, hai cách đọc sát chữ trên DongTing (amendment 23) | Xong 22/12, **chưa tái lập**: ngưỡng chung F1 0,914, báo nhầm 45 %; bỏ qua theo mẫu PrefixSpan F1 0,852, báo nhầm 79 %. Chờ chủ đồ án quyết định có thay baseline bằng ngưỡng chung không |
+| DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. Chờ chủ đồ án chốt baseline rồi chạy lại LID-DS |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
