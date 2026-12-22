@@ -1,0 +1,18 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-28",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-27)",
+  "registered_at": "2026-12-22T14:19+07:00",
+  "registered_after": "the start of the runs of amendments 26-27; seen so far: the DeSFAM result of CVE-2017-7529 (35/36, 0/219, latency p50 0.002 s of the first flagged window)",
+  "registered_before": "any latency of U-SCAD under SPOT and any latency of DeSFAM under the definition below",
+  "reason": "owner, 22/12: 'Không so sánh thêm độ chính xác cân bằng hay độ trễ à'. Balanced accuracy is already registered in amendments 26-27; amendment 27 gives no latency for SPOT and amendment 26's latency is not that of a usable alarm",
+  "latency": {
+    "definition": "data time from the exploit to the end of the window that raises the alarm, over the attack recordings detected; compute time is not included (as Pulse's figures on LID-DS)",
+    "pulse": "as scored: first window after the exploit above the gumbel threshold",
+    "uscad": "first window ending after the exploit that SPOT flags",
+    "desfam": "first window end after the exploit at which a window has been flagged after the exploit and the share of flagged windows since the start of the recording is at least 2 %. The registered latency of the first flagged window is given beside it. The number of recordings whose share was already at least 2 % before the exploit is reported, since their latency is short for that reason",
+    "reported": "p50, p95, and recordings detected within 3 s over all attack recordings"
+  },
+  "compute_cost": "fit and scoring seconds per scenario on the lab machines and the threads used are reported beside it; they are not added to the latency",
+  "source": "the window scores saved with every shard; nothing is run again",
+  "unchanged": "everything else of amendments 1-27"
+}
