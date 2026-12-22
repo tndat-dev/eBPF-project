@@ -535,6 +535,38 @@ Chủ đồ án yêu cầu nghiên cứu kỹ xem tái lập đã đúng chưa. 
 
 Code: [reproduction_check_a19.py](../scripts/analysis/reproduction_check_a19.py). Kết quả: `/home/tndat/Data/compare-gpu/a19/` (host).
 
+### 4.13 Đọc lại bài DeSFAM lần ba (22/12)
+
+Đọc lại toàn văn bài, cả các bảng và hình dạng ảnh (bảng 5, 6, 11, 13; hình 6 và 15). Không chạy gì mới. Ngoài những điều đã ghi ở 4.5, 4.6 và 4.12, có ba nhóm điều cần ghi lại.
+
+**1. Số trong bài không khớp nhau:**
+
+| Đại lượng | Các chỗ trong bài |
+|---|---|
+| Báo nhầm của SyscallAD | Bảng 11: recall lớp normal 0,98, tức khoảng 2 %. Bảng 6: FPR 1,6 %. Bảng 13 (DeSFAM đầy đủ): 0,0. Kết luận: "zero false positives" |
+| F1 ở α = 0,7 | Bảng 11: 0,92. Hình 6: khoảng 0,93 |
+| Tỉ lệ chặn tấn công | Bảng 6: 94 %. Bảng 5 và bảng 13: chặn 14/14 CVE |
+| Mức giảm syscall (SRR) | Bảng 4 và mục V.C.1: 78,60 %. Bảng 12: 76,8 %. Bảng 13: 81,6 % |
+| Chi phí CPU | Tóm tắt: dưới 1 %. Mục V.D.1: 1,74 %. Kết luận: 1,94 % |
+| Độ trễ | Bảng 5: phát hiện trung bình 1,82 ms. Bảng 6: chặn 0,540 µs. Mục VI.C: syscall dưới 300 ns, trong khi bảng 10 đếm syscall ở khoảng 512–1.000 µs |
+| Cập nhật EMA | Phương trình 3: cập nhật "sau mỗi cửa sổ". Algorithm 2: chỉ cập nhật khi cửa sổ không bị cờ. Bản cài lại theo Algorithm 2 |
+| Ngữ cảnh trong đặc trưng | Mục III.C: PID, namespace và thời điểm được đưa vào đặc trưng. Mục IV.D.3: không có đặc trưng PID hay namespace |
+
+Bảng 11 tự khớp với tập test có khoảng 25 % tấn công: macro recall (0,98 + 0,90)/2 = 0,94; weighted avg 0,96 = accuracy; precision lớp normal tính lại được 0,967. Điều này khớp với 4.12: số 0,94 của bài là độ chính xác cân bằng ở một điểm vận hành.
+
+**2. Chỗ bản cài lại còn khác chữ của bài, chưa thử:**
+- **Bỏ qua chấm sâu (bypass):** bài cho những cửa sổ khớp với *cơ sở mẫu PrefixSpan* bỏ qua bước chấm. Bản cài lại (amendment 8) bỏ qua những cửa sổ 15 syscall đã xuất hiện ít nhất 5 lần trong dữ liệu benign. Mẫu PrefixSpan chỉ dài 2–5, nên nếu đọc "khớp" là "chứa một mẫu" thì gần như cửa sổ nào cũng được bỏ qua. Bài không nói rõ khớp nghĩa là gì.
+- **Một ngưỡng chung cho ba độ dài:** Algorithm 2 dùng một ngưỡng T và một cặp mô hình cho mọi cửa sổ 5, 10 và 15. `a15_full` dùng mỗi độ dài một mô hình và một T0 riêng. Ba T0 của `a15_full` gần nhau (0,73 / 0,77 / 0,78), nên dùng một ngưỡng chung chắc chắn ít ảnh hưởng.
+- **EMA:** bản cài lại đặt lại T về T0 ở đầu mỗi chuỗi (amendment 9). Algorithm 2 chạy trên một dòng syscall liên tục. Biến thể cập nhật sau mọi cửa sổ (phương trình 3) cũng chưa thử.
+- **Contamination 2 % của Isolation Forest:** tham số này không đổi `score_samples`, chỉ dời `decision_function` một hằng số. Thang S2 của amendment 19 đã thử cách dời này.
+- **Làm sạch dữ liệu:** bài viết đã bỏ các vết "hỏng hoặc không đầy đủ" và chuẩn hoá để giảm nhiễu, nhưng không nói tiêu chí. Bản cài lại không bỏ chuỗi nào, chỉ cắt mỗi chuỗi ở 4.495 syscall.
+
+Hai chỗ đầu đổi điểm của cửa sổ, nên có thể đổi được trần 0,858 của amendment 19. Hai chỗ về EMA chỉ đổi luật quyết định. Không chỗ nào chạm tới hai nguyên nhân chính đã thấy: DongTing chỉ có tên syscall, và bài huấn luyện với chuỗi tấn công sinh thêm theo cách không mô tả. Đối chứng trigram (AUC 0,914) cũng cho thấy dữ liệu phân biệt được, nhưng 11 đặc trưng còn dùng được trên DongTing (10 tỉ lệ nhóm, 1 độ phủ mẫu) bỏ mất tên từng syscall.
+
+**3. Sai sót trong tài liệu của đồ án:** amendment 9 dẫn "Section III-D-2-a" và "III-D-2-d". Đúng ra là mục IV.D.4.a (VAE) và IV.D.4.d (ngưỡng động). Amendment đã đăng ký nên không sửa file; đính chính ghi ở đây.
+
+**Kết luận không đổi:** DeSFAM chưa tái lập; `a15_full` D1 vẫn là cấu hình gần bài nhất. Các số không khớp ở nhóm 1 nên vào phần hạn chế khi viết: không có một con số nào của bài để đối chiếu chắc chắn, ngay cả tỉ lệ báo nhầm.
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
