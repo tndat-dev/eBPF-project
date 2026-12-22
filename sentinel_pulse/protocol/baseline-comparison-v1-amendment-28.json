@@ -14,5 +14,10 @@
   },
   "compute_cost": "fit and scoring seconds per scenario on the lab machines and the threads used are reported beside it; they are not added to the latency",
   "source": "the window scores saved with every shard; nothing is run again",
-  "unchanged": "everything else of amendments 1-27"
+  "unchanged": "everything else of amendments 1-27",
+  "update": {
+    "written_at": "2026-12-22T14:37+07:00",
+    "owner_decision": "22/12: compute cost (fit and scoring time per scenario) is not needed",
+    "effect": "compute_cost above is withdrawn from the comparison; the seconds stay in the shards. Everything else of this amendment holds"
+  }
 }
