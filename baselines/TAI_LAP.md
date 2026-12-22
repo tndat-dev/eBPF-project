@@ -554,9 +554,9 @@ Code: [reproduction_check_a19.py](../scripts/analysis/reproduction_check_a19.py)
 
 Bảng 11 tự khớp với tập test có khoảng 25 % tấn công: macro recall (0,98 + 0,90)/2 = 0,94; weighted avg 0,96 = accuracy; precision lớp normal tính lại được 0,967. Điều này khớp với 4.12: số 0,94 của bài là độ chính xác cân bằng ở một điểm vận hành.
 
-**2. Chỗ bản cài lại còn khác chữ của bài, chưa thử:**
+**2. Chỗ bản cài lại còn khác chữ của bài, chưa thử lúc viết mục này** (hai chỗ đầu đã thử ở mục 4.14):
 - **Bỏ qua chấm sâu (bypass):** bài cho những cửa sổ khớp với *cơ sở mẫu PrefixSpan* bỏ qua bước chấm. Bản cài lại (amendment 8) bỏ qua những cửa sổ 15 syscall đã xuất hiện ít nhất 5 lần trong dữ liệu benign. Mẫu PrefixSpan chỉ dài 2–5, nên nếu đọc "khớp" là "chứa một mẫu" thì gần như cửa sổ nào cũng được bỏ qua. Bài không nói rõ khớp nghĩa là gì.
-- **Một ngưỡng chung cho ba độ dài:** Algorithm 2 dùng một ngưỡng T và một cặp mô hình cho mọi cửa sổ 5, 10 và 15. `a15_full` dùng mỗi độ dài một mô hình và một T0 riêng. Ba T0 của `a15_full` gần nhau (0,73 / 0,77 / 0,78), nên dùng một ngưỡng chung chắc chắn ít ảnh hưởng.
+- **Một ngưỡng chung cho ba độ dài:** Algorithm 2 dùng một ngưỡng T và một cặp mô hình cho mọi cửa sổ 5, 10 và 15. `a15_full` dùng mỗi độ dài một mô hình và một T0 riêng. Ba T0 của `a15_full` gần nhau (0,73 / 0,77 / 0,78), nên lúc viết đoán là ít ảnh hưởng. Đoán này sai một phần, xem 4.14.
 - **EMA:** bản cài lại đặt lại T về T0 ở đầu mỗi chuỗi (amendment 9). Algorithm 2 chạy trên một dòng syscall liên tục. Biến thể cập nhật sau mọi cửa sổ (phương trình 3) cũng chưa thử.
 - **Contamination 2 % của Isolation Forest:** tham số này không đổi `score_samples`, chỉ dời `decision_function` một hằng số. Thang S2 của amendment 19 đã thử cách dời này.
 - **Làm sạch dữ liệu:** bài viết đã bỏ các vết "hỏng hoặc không đầy đủ" và chuẩn hoá để giảm nhiễu, nhưng không nói tiêu chí. Bản cài lại không bỏ chuỗi nào, chỉ cắt mỗi chuỗi ở 4.495 syscall.
@@ -566,6 +566,34 @@ Hai chỗ đầu đổi điểm của cửa sổ, nên có thể đổi được
 **3. Sai sót trong tài liệu của đồ án:** amendment 9 dẫn "Section III-D-2-a" và "III-D-2-d". Đúng ra là mục IV.D.4.a (VAE) và IV.D.4.d (ngưỡng động). Amendment đã đăng ký nên không sửa file; đính chính ghi ở đây.
 
 **Kết luận không đổi:** DeSFAM chưa tái lập; `a15_full` D1 vẫn là cấu hình gần bài nhất. Các số không khớp ở nhóm 1 nên vào phần hạn chế khi viết: không có một con số nào của bài để đối chiếu chắc chắn, ngay cả tỉ lệ báo nhầm.
+
+### 4.14 Amendment 23: hai cách đọc sát chữ của bài trên DongTing (22/12)
+
+[Amendment 23](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-23.json) đăng ký 22/12 10:32, trước khi chấm. Hai nhánh giữ mọi thứ khác của `a15_full` (vòng phản hồi, cửa sổ 5/10/15, cách chọn trên validation):
+- `a23_shared`: một ngưỡng chung cho ba độ dài, như Algorithm 2. T0 là p99,5 của điểm gộp từ cửa sổ của cả ba độ dài; EMA chạy một dòng qua mọi cửa sổ của chuỗi. Dùng chung mô hình với `a15_full`.
+- `a23_pattern`: cửa sổ được mẫu PrefixSpan benign phủ hết thì bỏ qua chấm, thay cho luật "đã gặp ít nhất 5 lần". Học lại từ đầu.
+
+`a15_full` học lại trong cùng lượt ra đúng số cũ (F1 0,9037, 348 báo nhầm).
+
+| D1, tập test chính thức | `a15_full` | `a23_shared` | `a23_pattern` | Bài |
+|---|---|---|---|---|
+| Chọn trên validation | validation + EMA, α 0,25, k 2 % | validation + EMA, α 0,25, k 10 % | training + EMA, α 0, k 10 % | α 0,7 |
+| F1 | 0,904 | **0,914** | 0,852 | 0,92 |
+| Precision / recall | 0,824 / 1,000 | 0,842 / 1,000 | 0,750 / 0,986 | 0,94 / 0,90 |
+| Báo nhầm chuỗi benign | 348/678 (51 %) | **306/678 (45 %)** | 537/678 (79 %) | khoảng 2 % |
+| AUC của tỉ lệ cửa sổ bị cờ | 0,749 | **0,894** | 0,522 | |
+| AUC của điểm cửa sổ lớn nhất | 0,781 | 0,776 | 0,590 | |
+| Độ chính xác cân bằng | 0,743 | **0,774** | 0,597 | 0,94 |
+| Ở 26,5 % tấn công: F1 / accuracy | 0,584 / 0,623 | 0,615 / 0,668 | 0,471 / 0,414 | 0,92 / 0,96 |
+| Cổng F1 (0,92 ± 0,03) | Đạt | Đạt | Không đạt | |
+
+- **Chưa nhánh nào tái lập bài.** Luật đăng ký đòi F1, độ chính xác cân bằng và accuracy ở 26,5 % tấn công đều cách bài không quá 0,03. `a23_shared` chỉ đạt F1.
+- **`a23_shared` đủ điều kiện thay `a15_full` D1 làm baseline** (qua cổng F1, báo nhầm thấp hơn, độ chính xác cân bằng cao hơn). Việc thay cần chủ đồ án quyết định và một amendment cho LID-DS. Đến lúc đó, kết quả LID-DS vẫn là của `a15_full` D1.
+- AUC tăng ở *tỉ lệ cửa sổ bị cờ*, không ở điểm cửa sổ lớn nhất (0,776 so với 0,781). Mô hình không đổi; phần tăng đến từ luật ngưỡng và EMA chung. Lượt này không tách được tác dụng của T0 chung với tác dụng của dòng EMA chung.
+- `a23_pattern` kém hơn hẳn. Trên test, luật mới chỉ bỏ qua 23–52 % cửa sổ benign, luật cũ 64–74 %, nên nhiều cửa sổ benign hơn bị chấm điểm.
+- D2 (chọn theo tỉ lệ 25,4 %) của `a23_shared`: k 20 %, recall 0,922, báo nhầm 209/678 (31 %), độ chính xác cân bằng 0,807; ở 26,5 % tấn công F1 0,664. Tốt hơn D2 của `a15_full`, vẫn xa bài.
+
+Kết quả: [dongting-a23.json](re-implement/results/desfam/dongting-a23.json), bản gốc `/home/tndat/Data/compare-gpu/desfam/dongting-a23/dongting-a23-summary.json` (host). Code: [desfam_dongting_a23.py](../scripts/analysis/desfam_dongting_a23.py). Chạy 1 giờ 16 phút trên laptop, RAM đỉnh 1,9 GB.
 
 ## 5. CHIDS
 
@@ -632,11 +660,12 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
-| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar) | Đã đăng ký |
+| Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
+| DeSFAM, hai cách đọc sát chữ trên DongTing (amendment 23) | Xong 22/12, **chưa tái lập**: ngưỡng chung F1 0,914, báo nhầm 45 %; bỏ qua theo mẫu PrefixSpan F1 0,852, báo nhầm 79 %. Chờ chủ đồ án quyết định có thay baseline bằng ngưỡng chung không |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
