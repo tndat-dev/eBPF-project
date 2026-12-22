@@ -1,0 +1,32 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-23",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-22)",
+ "registered_at": "2026-12-22T10:32+07:00",
+ "registered_after": "the third reading of the DeSFAM paper (baselines/TAI_LAP.md 4.13, commit 4ba9b36), which listed readings of the paper's text not yet tried; amendment 22's LID-DS results (all 15 scenarios)",
+ "registered_before": "any DongTing score of the two readings below (code written and tested on synthetic data only)",
+ "owner_decision": "22/12: 'ok thử hai biến thể đó trên DongTing'",
+ "purpose": "Two literal readings of the DeSFAM paper that amendments 8-19 did not try, on DongTing only. Diagnostic for the reproduction question; the LID-DS baseline is not rerun under this amendment",
+ "unchanged": "amendment 15's data (Zenodo 6627050, cut 4,495), split (benign DTDS-validation into feedback half F and selection half S, seed 1212), feedback loop (at most 3 rounds, T0 at alpha 0.7 on S), window lengths 5/10/15 with stride 3, Settings, alpha grid {0, 0.25, 0.5, 0.7, 0.85, 1}, configurations {validation, training} x {fixed, ema}, k grid {0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5}, readings D1 (choice by F1 on the DTDS-validation attacks + S) and D2 (choice by F1 re-weighted to 0.254), tie order as amendment 15; DTDS-test scored once per arm",
+ "arms": {
+  "a15_full": "unchanged, refit in the same run; check: D1 test F1 0.9037078 and 348 benign false alarms as amendment 15 (reported, not a gate)",
+  "a23_shared": "a15_full's models (same fit). Algorithm 2 keeps one threshold T for every window length: T0 = 99.5th percentile of A pooled over the windows of all three lengths (S for the validation source, the final training sets for the training source); fixed rule: a window is flagged when A > T0; EMA rule: one T per sequence, starting at T0 (amendment 9), updated over the windows of all lengths in stream order (window end, then length 5, 10, 15), only after unflagged windows (Algorithm 2), floor 0.5. Each length's A keeps its own component scaling (p99.5 of the training windows), as a15_full",
+  "a23_pattern": "Section IV.D.2: windows matched by the benign pattern database bypass deep scoring. Read as: a window whose syscalls are all covered by the benign PrefixSpan patterns (the coverage feature, leftmost subsequence match, equals 1) scores 0. This replaces amendment 8's bypass (a 15-syscall window seen at least 5 times among the benign training windows). Bypassed windows enter the EMA with A = 0 as before. Refit with the feedback loop; per-length thresholds as a15_full. Reading 'contains at least one pattern' is not tried: patterns have length 2-5 and almost every window contains one"
+ },
+ "reported": "per arm: D1 and D2 (chosen configuration, selection and test metrics, score AUC and AP); at the paper's attack share 0.265 (Figure 15, amendment 19): recall, false-positive rate, balanced accuracy, precision, F1, accuracy; benign false alarms on DTDS-test; share of windows bypassed per length on benign and attack sequences; fit and scoring times",
+ "decision_rules": {
+  "f1_gate": "as amendment 15: D1 test F1 within 0.92 +/- 0.03",
+  "reproduced": "DeSFAM is called reproduced only if one arm's D1 has test F1, balanced accuracy at share 0.265 (paper 0.94) and accuracy at share 0.265 (paper 0.96) each within 0.03 of the paper",
+  "baseline": "an arm replaces a15_full D1 as the DeSFAM baseline configuration only if its D1 passes the F1 gate and has a lower false-positive rate and a higher balanced accuracy on DTDS-test than a15_full D1 in this run. A replacement would need its own LID-DS run, which needs the owner's decision and a further amendment; until then the LID-DS results stay those of a15_full D1",
+  "otherwise": "conclusion unchanged: DeSFAM not reproduced, a15_full D1 stays the closest configuration"
+ },
+ "run": "host laptop, CPU 4 threads, systemd user unit desfam-a23 with MemoryMax 6G (amendment 15 peaked at 1.9 GB); output /home/tndat/Data/compare-gpu/desfam/dongting-a23/dongting-a23-summary.json, log /home/tndat/Data/compare-gpu/desfam/logs/dongting-a23.log",
+ "code": {
+  "scripts/analysis/desfam_dongting_a23.py": "f2da2a88468d5196b5dd6de38c472a62cd155674d1cea70a49ddf236bba8efbe",
+  "scripts/analysis/desfam_dongting_a15.py": "832ea40665aaf3fa62c8a2653c36db544ff0f459cf37653be09e8c376d0d6ccf",
+  "scripts/analysis/desfam_dongting.py": "736fd262849248c9bc9b7804480c3878b53422629ef7bd1a3cedde2776ab6fc4",
+  "baselines/desfam/detector.py": "09e83219fba6291d58810925b2b7c6b0d39ea275537bc3bc4fccb34a1c90ee90"
+ },
+ "tests": "tests/test_desfam.py: test_a23_pattern_bypass_is_full_coverage, test_a23_stream_order_and_shared_threshold, test_dongting_a23_arms (synthetic data)",
+ "libraries": "torch 2.15.0, scikit-learn 1.10.0, numpy 2.5.5, prefixspan 0.5.2",
+ "not_tried_here": "EMA over a stream continuing across sequences, EMA updated after every window (Equation 3), the paper's unstated data cleaning (TAI_LAP 4.13): not registered"
+}

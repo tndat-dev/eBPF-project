@@ -229,3 +229,61 @@ def test_a19_ema_and_ceiling_match_direct_computation():
     assert abs(got['balanced_accuracy'] - best) < 1e-12
     pairs = [(a > b) + .5 * (a == b) for a in s[y] for b in s[~y]]
     assert abs(got['auc'] - np.mean(pairs)) < 1e-12 and abs(auc(s[y], s[~y]) - got['auc']) < 1e-12
+
+
+def test_a23_pattern_bypass_is_full_coverage():
+    """Amendment 23: the pattern bypass scores 0 exactly the windows whose coverage feature is 1."""
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    sys.path.insert(0, str(ROOT / 'scripts/analysis'))
+    from desfam_dongting_a23 import PatternBypass
+    det = PatternBypass(Settings(epochs=2, mine_windows=400, threads=1)).fit_sequences(
+        [(benign(300, i), None) for i in range(6)], [(benign(200, 50), None)])
+    seq = benign(90, 7) + ['setuid', 'mount', 'bpf', 'ptrace'] * 5
+    U, L, G, _, _ = det.windows(det.encode(seq), None)
+    v, f, scored = det.scaled_components(U, L, G)
+    cov = det.raw_features(U, L, G)[:, -1]
+    assert ((cov >= 1 - 1e-6) == ~scored).all() and scored.any() and (~scored).any()
+    assert (f[~scored] == 0).all() and (v[~scored] == 0).all() and (f[scored] > 0).all()
+
+
+def test_a23_stream_order_and_shared_threshold():
+    """Amendment 23: windows of every length merge by end then length; the fixed rule uses one pooled T0."""
+    sys.path.insert(0, str(ROOT / 'scripts/analysis'))
+    from desfam_dongting_a23 import shared_shares, stream_order
+    names = list(range(20))
+    order = stream_order(names, [5, 10], 3)
+    ends = [e for _, e in window_bounds(20, 5, 3)] + [e for _, e in window_bounds(20, 10, 3)]
+    lens = [5] * len(window_bounds(20, 5, 3)) + [10] * len(window_bounds(20, 10, 3))
+    merged = [(ends[i], lens[i]) for i in order]
+    assert merged == sorted(merged)
+    rng = np.random.default_rng(0)
+    n5, n10 = len(window_bounds(20, 5, 3)), len(window_bounds(20, 10, 3))
+    comps = {5: [(rng.random(n5), rng.random(n5))], 10: [(rng.random(n10) * 3, rng.random(n10) * 3)]}
+    source = {5: [(rng.random(50), rng.random(50))], 10: [(rng.random(50) * 3, rng.random(50) * 3)]}
+    det = DeSFAM(Settings())
+    share, mx, t0 = shared_shares(det, comps, [order], source, .5, 'fixed')
+    pooled = np.concatenate([.5 * source[L][0][0] + .5 * source[L][0][1] for L in (5, 10)])
+    assert t0 == pytest.approx(np.percentile(pooled, 99.5))
+    A = np.concatenate([.5 * comps[L][0][0] + .5 * comps[L][0][1] for L in (5, 10)])
+    assert share[0] == pytest.approx((A > t0).mean()) and mx[0] == pytest.approx(A.max() / t0)
+    s_ema, _, _ = shared_shares(det, comps, [order], source, .5, 'ema')
+    assert s_ema[0] == pytest.approx(det.ema_flags(A[order], t0).mean())
+
+
+def test_dongting_a23_arms(tmp_path):
+    """Amendment 23 end to end on the fake release: three arms with D1 / D2, decisions and bypass shares."""
+    pytest.importorskip('torch'); pytest.importorskip('sklearn'); pytest.importorskip('prefixspan')
+    import json, subprocess
+    fake_dongting(tmp_path)
+    out = tmp_path / 'out'
+    subprocess.run([sys.executable, str(ROOT / 'scripts/analysis/desfam_dongting_a23.py'), '--data', str(tmp_path),
+                    '--out', str(out), '--threads', '1', '--rounds', '1', '--lengths', '5,15',
+                    '--set', 'epochs=3', '--set', 'mine_windows=500'], check=True)
+    doc = json.loads((out / 'dongting-a23-summary.json').read_text())
+    assert set(doc['arms']) == {'a15_full', 'a23_shared', 'a23_pattern'}
+    for arm in doc['arms'].values():
+        assert set(arm) == {'D1_sequence_rule', 'D2_paper_share', 'grid'} and len(arm['grid']) == 4 * 6 * 8
+        p = arm['D1_sequence_rule']['test_at_paper_share']
+        assert p['p'] == 0.265 and 0 <= p['balanced_accuracy'] <= 1 and p['benign'] == 10
+    assert set(doc['decision']) == {'a23_shared', 'a23_pattern'} and 'matches_amendment_15' in doc['a15_check']
+    assert set(doc['bypassed']['a23_pattern']['DTDS-test']) == {'5_benign', '5_attack', '15_benign', '15_attack'}
