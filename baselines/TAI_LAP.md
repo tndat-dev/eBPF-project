@@ -627,6 +627,22 @@ Kết quả: [dongting-a24.json](re-implement/results/desfam/dongting-a24.json),
 - **Lượt thử cuối (amendment 31):** chia ngẫu nhiên, cắt 315 syscall, 26,5 % tấn công, 4 lượt chia. Trần độ chính xác cân bằng 0,808 (học trên benign) và 0,801 (rừng cô lập học thêm tấn công), dưới mốc 0,91; trigram 0,828. Theo luật dừng: **DeSFAM không tái lập được từ bài, không thử thêm.**
 - **Cấu hình được giữ (amendment 32, chủ đồ án):** cấu hình của mục 4.15 (α 0,25), vì gần F1 và độ chính xác cân bằng của bài nhất trong các cấu hình có EMA và cửa sổ 5/10/15. Việc chọn dùng nhãn test. Căn cứ theo chữ: Algorithm 2 đặt T = T0 và chỉ áp T_min khi cập nhật. Mọi số của nó phải kèm câu "không tái lập được" và tác dụng của ngưỡng khởi đầu; trên LID-DS báo thêm bản bắt đầu từ sàn.
 
+### 4.17 Amendment 33–34: U-SCAD học lâu hơn cho kết quả tệ hơn (24/12)
+
+Bài U-SCAD không nêu số vòng học. [Amendment 33](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-33.json) tăng giới hạn từ 20 lên 200 vòng (dừng sau 10 vòng lỗi không giảm, trước là 3). Ngưỡng giữ nguyên: SPOT level 0,98, q 10⁻³, chấm theo bản ghi. CB-DS đủ 9 kịch bản:
+
+| | Tối đa 20 vòng | Học lâu (87 vòng) | Bài |
+|---|---|---|---|
+| Bắt được | 837/891 | 836/891 | |
+| Báo nhầm | 0/1.410 | 53/1.410 | |
+| F1 trung bình kịch bản | 0,967 | **0,755** | 0,991 |
+| AUC bản ghi | 0,989 | 0,995 | |
+
+- **Học lâu hơn thì kết quả tệ hơn ở điểm vận hành đã chốt:** thêm 53 báo nhầm, không bắt thêm được bản ghi nào.
+- Khả năng phân biệt của mô hình không giảm (AUC 0,995). Điểm số đổi thang: ngưỡng khởi đầu của SPOT giảm từ 0,922 xuống 0,662, trong khi bản ghi bình thường cao nhất vẫn đạt 0,812. Level và q được chọn bằng nhãn trên điểm của bản 20 vòng, nên phép so này nghiêng về bản đó. Không chọn lại level và q cho bản học lâu.
+- LID-DS mới chấm một kịch bản với bản học lâu (CVE-2017-7529): 36/36, 5/219 báo nhầm; bản 20 vòng 36/36, 3/219.
+- **Kết luận ([amendment 34](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-34.json)):** baseline là bản tối đa 20 vòng, gần số của bài nhất. Độ dài học được chọn sau khi thấy kết quả CB-DS. LID-DS chạy tiếp 12 kịch bản còn lại với bản này.
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
