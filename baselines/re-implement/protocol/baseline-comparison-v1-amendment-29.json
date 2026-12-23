@@ -19,9 +19,34 @@
   "update": {
     "written_at": "2026-12-23T19:14+07:00",
     "owner_decision": "23/12: 'GPU không cần chạy kịch bản cũ'",
-    "effect": "the CPU/GPU check on CVE-2014-0160 is withdrawn; it was stopped before any score was written. The device therefore remains a stated, untested difference between the shards; test_uscad_cuda_matches_cpu only checks that scoring one model gives the same numbers on both",
+    "effect": "the script no longer runs the check on CVE-2014-0160. The check had already finished (19:13:47) when it was stopped, so its result is reported below; it is not pooled",
     "code": {
       "scripts/compare_a29_host.sh": "caf0a2fe770058f75e47b5f669816a3d6d9e89e9acec0cec90824054da5a4da4"
-    }
+    },
+    "check_result": {
+      "cpu": {
+        "spot": [
+          0,
+          36,
+          10,
+          227
+        ],
+        "auc_recording": 0.275,
+        "best_loss": 0.014769875444471836,
+        "epochs": 20
+      },
+      "cuda": {
+        "spot": [
+          0,
+          36,
+          10,
+          227
+        ],
+        "auc_recording": 0.277,
+        "best_loss": 0.014801041223108768,
+        "epochs": 20
+      }
+    },
+    "corrected_at": "2026-12-23T19:14+07:00: the first text of this block said the check was stopped before any score was written, which was wrong"
   }
 }
