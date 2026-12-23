@@ -1,0 +1,16 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-35",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-34)",
+  "registered_at": "2026-12-24T02:33+07:00",
+  "owner_decision": "24/12: 'chuyển toàn bộ các job còn lại sang cụm lab, không chạy bằng laptop nữa'",
+  "change": "the 11 U-SCAD scenarios of amendment 34 without scores are trained on the lab CPU (12 threads) instead of the laptop GPU, from the first epoch. Configuration, seeds, stages, SPOT point and readings are unchanged",
+  "devices": "CVE-2012-2122 was trained on the laptop GPU (amendment 34) and keeps that model; the other 14 scenarios are trained on the lab CPU. A GPU draws other random numbers than a CPU (amendment 29). Bruteforce_CWE-307 had 3 epochs on the GPU; they are discarded",
+  "registered_after": "CVE-2012-2122 of amendment 34 scored, its result not read",
+  "registered_before": "any score of the 11 scenarios in this configuration",
+  "where": "unit uscad-a35 on 10.1.16.234-237 (MemoryMax 28G, one job per machine); .234 and .235 join when their DeSFAM unit compare-a26 has ended. Output stays /mnt/sentinel-pulse-archive/compare-1210/a34/",
+  "speed": "measured 24/12 on .237: 1.65 s per batch of 16, about 36 min per epoch of 21,000 windows",
+  "code": {
+    "scripts/compare_a33_lab.sh": "fa31ae101d9c1215dda18994a833f890f1d363dc5896cbeb4414b74676be75bc"
+  },
+  "unchanged": "everything else of amendments 1-34"
+}

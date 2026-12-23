@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # U-SCAD trên LID-DS theo ba bước (amendment 33 học lâu, amendment 34 học 20 vòng), phần lab: dựng cửa sổ, rồi đặt luật và chấm khi GPU học xong.
 # Usage: compare_a33_lab.sh a33|a34 (a34 = 20 epochs, patience 3; its three finished scenarios are not run again). Lab side: one job per machine. Scoring goes first; otherwise prepare the next scenario, at most four waiting for the GPU.
+# compare_a33_lab.sh a34 cpu (amendment 35): no laptop; each machine takes one scenario from preparation to scores, longest first,
+# after its own unit compare-a26 has ended.
 set -u
-A=${1:-a33}
+A=${1:-a33}; MODE=${2:-gpu}
 W=/var/tmp/compare; SRC=$W/src-a33; N=/mnt/sentinel-pulse-archive/compare-1210; R=$N/$A; ME=$(hostname)
 PY=/home/dat/.venvs/compare/bin/python; AN=$SRC/scripts/analysis
 ALARMS=$SRC/validation-evidence/results-20261101/lidds-v4/lidds-evaluation-v2-alarms.json.gz
@@ -30,6 +32,23 @@ prepare() {
   /usr/bin/time -v $PY -u $AN/uscad_stages.py prep --archives $N/lid-ds-2021 --scenario $1 --dir $R/fit/$1 --threads 12 $SET >> $R/logs/$1.log 2>&1
   [ -e $R/fit/$1/meta.json ] && echo "done prep $1 $(date -Is)" || failed prep $1
 }
+if [ $MODE = cpu ]; then
+  while systemctl is-active -q compare-a26; do sleep 60; done
+  for s in CVE-2020-13942 CVE-2017-12635_6 CVE-2019-5418 EPS_CWE-434 CVE-2020-9484 CVE-2018-3760 PHP_CWE-434 ZipSlip CWE-89-SQL-injection CVE-2020-23839 Bruteforce_CWE-307; do
+    [ -e "$(shard $s)" ] || [ -e $R/failed/$s ] && continue
+    mine cpu-$s || continue
+    [ -e $R/fit/$s/meta.json ] || prepare $s
+    [ -e $R/fit/$s/meta.json ] || continue
+    if [ ! -e $R/fit/$s/net.pt ]; then
+      echo "start train $s $(date -Is)"
+      $PY -u $AN/uscad_stages.py train --dir $R/fit/$s --device cpu --threads 12 >> $R/logs/$s.log 2>&1       # goes on from state.pt after a cut
+      [ -e $R/fit/$s/net.pt ] || { failed train $s; continue; }
+      rm -f $R/fit/$s/state.pt; echo "done train $s $(date -Is)"
+    fi
+    score $s
+  done
+  echo "queue empty $(date -Is)"; exit
+fi
 while :; do
   left=0 did=0
   for s in $order; do
