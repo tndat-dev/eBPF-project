@@ -15,5 +15,13 @@
   },
   "tests": "tests/test_baselines.py (22 tests, among them test_uscad_training_windows_on_disk_give_the_same_model and test_uscad_cuda_matches_cpu)",
   "where": "systemd user unit uscad-a29 (MemoryMax 7G, OOMPolicy=continue), output /home/tndat/Data/compare-gpu/a29/ copied to /mnt/sentinel-pulse-archive/compare-1210/a26/lidds2021/development/",
-  "unchanged": "everything else of amendments 1-28"
+  "unchanged": "everything else of amendments 1-28",
+  "update": {
+    "written_at": "2026-12-23T19:14+07:00",
+    "owner_decision": "23/12: 'GPU không cần chạy kịch bản cũ'",
+    "effect": "the CPU/GPU check on CVE-2014-0160 is withdrawn; it was stopped before any score was written. The device therefore remains a stated, untested difference between the shards; test_uscad_cuda_matches_cpu only checks that scoring one model gives the same numbers on both",
+    "code": {
+      "scripts/compare_a29_host.sh": "caf0a2fe770058f75e47b5f669816a3d6d9e89e9acec0cec90824054da5a4da4"
+    }
+  }
 }
