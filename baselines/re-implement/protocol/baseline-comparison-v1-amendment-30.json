@@ -1,0 +1,31 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-30",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-29)",
+  "registered_at": "2026-12-23T19:37+07:00",
+  "owner_decision": "23/12: 'Tạm dừng lại DeSFAM và U-SCAD, kiểm tra kĩ lại xem tái lập đúng chưa', then 'kết quả hơi thấp một cách bất thường, hãy kiểm tra lại tái lập - uscad trên cb-ds và desfam trên dongting'",
+  "paused": "units compare-a26 on 10.1.16.234-237 frozen 23/12 19:28 (state kept); uscad-a29 on the host frozen, then stopped while learning CVE-2012-2122, nothing scored. LID-DS results so far (DeSFAM 5 scenarios, U-SCAD 3) stay recorded, not to be reported before this check ends",
+  "registered_after": {
+    "desfam": "diagnostics on DTDS-test with the models of amendment 24, not registered beforehand: of amendment 25's 1,529 detections and 140 false alarms, 675 and 84 exist only because the threshold starts at T0 = 0.009 below the floor 0.5, so the first scored window is always flagged and is 2 % of a sequence of at most 50 windows (median attack sequence: 27 windows). Starting at the floor gives 854/1,633, 56/678, F1 0.672, balanced accuracy 0.720. Without any model, 'a window outside the benign database' gives F1 0.900. Without the VAE term F1 is 0.924",
+    "uscad": "saved histories: every U-SCAD version 3 fit (CB-DS, LID-DS) and those of amendment 27 stopped at the limit of 20 epochs with the stopping loss still falling (CB-DS 0.00942 to 0.00882 over the last six). The limit and patience are ours, the paper gives none"
+  },
+  "registered_before": "any score of the two parts below",
+  "desfam": {
+    "what": "the corrected grid on DongTing, same models (after the feedback loop), data and split as amendment 24",
+    "grid": "threshold starting at max(T0, 0.5); scale M (min-max, as amendment 24) or P (training minimum to 99.5th percentile, not clipped); windows 15 or 5/10/15; alpha, T0 source, update and k as amendment 24. Starting at T0 is also computed, for comparison only",
+    "choice": "best balanced accuracy on DTDS-validation attacks + S among the configurations that start at the floor; ties: alpha nearest 0.7, T0 from V, three lengths, smaller k. Beside it the best k for the paper's point (alpha 0.7, T0 from V, 5/10/15)",
+    "test": "DTDS-test for these two, for amendment 25's choice and for it started at the floor; controls without a model",
+    "reading": "reproduced only as amendment 23 (F1, balanced accuracy and accuracy at attack share 0.265 each within 0.03 of the paper) and clearly above the controls. Amendment 25's configuration is no longer to be described as close to the paper's numbers"
+  },
+  "uscad": {
+    "what": "CB-DS again with the accepted configuration, trained until the stopping loss stops falling: epochs at most 200, patience 10 (was 20 and 3); nothing else changes (fastText 100, train_all, stride 128, teacher, seed 0)",
+    "readings": "the accepted one (SPOT 0.98 / 1e-3 per recording), recording and window AUC, the best fixed threshold per amendment 19 (ceiling), then amendment 12's cross-validation",
+    "decision": "if the longer training brings the numbers closer to the paper, the owner decides whether the LID-DS runs are redone with it; the choice of the number of epochs uses the stopping loss of normal data only"
+  },
+  "caveat": "DTDS-test and CB-DS have been scored many times; nothing here is a blind estimate",
+  "code": {
+    "scripts/analysis/reproduction_check_a30.py": "9c79575f000768586c518d9420a7b3f23f8b19610ee6fc2cdc66cdbc1fa44e38",
+    "baselines/uscad/detector.py": "c78a8f2a3aa53247837b33428d92f6f88437f6d75d616c677197d0ddd421bc36"
+  },
+  "where": "host, user units desfam-a30 and uscad-a30, output /home/tndat/Data/compare-gpu/a30/",
+  "unchanged": "everything else of amendments 1-29"
+}

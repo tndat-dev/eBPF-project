@@ -314,6 +314,7 @@ class USCAD:
             with torch.no_grad():
                 loss = float(sum(((self.net(b) - b) ** 2).mean() * len(b) for b in S.split(64)) / len(S))
             self.history.append(loss)
+            print(f'epoch {len(self.history)} stop-loss {loss:.6f}', flush=True)
             if loss < best * (1 - 1e-3):
                 best, bad, state = loss, 0, {k: v.detach().clone() for k, v in self.net.state_dict().items()}
             else:
