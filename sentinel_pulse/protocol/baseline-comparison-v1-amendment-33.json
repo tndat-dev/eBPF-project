@@ -1,0 +1,32 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-33",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-32)",
+  "registered_at": "2026-12-23T22:50+07:00",
+  "owner_decision": "23/12: 'uscad vẫn tiếp tục lấy cấu hình được chấp nhận làm baseline, học lâu hơn'. The accepted configuration stays the U-SCAD baseline; only the length of the training changes",
+  "change": "epochs at most 200 and patience 10 (were 20 and 3), as amendment 30, on CB-DS and on all 15 LID-DS 2021 development scenarios. The paper gives neither number. The epoch kept is the one with the lowest loss on normal stopping windows; no label is used",
+  "registered_after": "the 20-epoch results on CB-DS (0.967) and on LID-DS (CVE-2017-7529, CVE-2014-0160, Juice-Shop: 63/108, 215/674), and the losses of the long CB-DS fit up to epoch 69 (lowest 0.00719, against 0.00882 at epoch 20)",
+  "registered_before": "any score of a long-trained model",
+  "cbds": {
+    "model": "the one of unit uscad-a30",
+    "scored": "first amendment 30's 399 recordings, then all 9 scenarios and 1,410 normal recordings",
+    "reading": "SPOT at level 0.98 and q 1e-3 per recording, fixed, not chosen again; recording AUC. Reported beside the 20-epoch model, whichever is better; amendment 12's cross-validation is not repeated"
+  },
+  "lid_ds": {
+    "configuration": "amendment 27 (fastText 100, at most 21,000 reservoir windows, stride 128, teacher) with the longer training",
+    "replaces": "amendment 27's 20-epoch run: its two frozen jobs (CVE-2017-12635_6 while scoring, CVE-2019-5418 while learning) were stopped, nothing of them was scored. The three finished scenarios stay recorded and are not pooled",
+    "difference_from_cbds": "the 21,000 windows are fixed over the epochs, while the CB-DS fit draws new offsets every epoch; longer training can fit them more closely. The stopping windows come from recordings that are not trained on",
+    "readings": "as amendment 27; amendment 28's latency",
+    "stages": "the lab (10.1.16.236 and .237, one job each) reads the recordings and builds the windows, the laptop GPU trains the network, the lab sets the filtering rules and scores. A test shows that the three stages give the same model, thresholds and scores as one fit on one machine. A GPU draws other random numbers than a CPU (amendment 29)",
+    "failure": "a scenario that cannot finish is named, not replaced"
+  },
+  "tests": "tests/test_uscad_stages.py, tests/test_uscad_resume.py (2 passed), tests/test_baselines.py -k uscad (5 passed, 1 skipped: no GPU on the lab), 23/12 on 10.1.16.237",
+  "where": "units uscad-a33 on .236 and .237 (MemoryMax 28G) and user unit uscad-a33 on the laptop (MemoryMax 6G, one job at a time); output /mnt/sentinel-pulse-archive/compare-1210/a33/ and /home/tndat/Data/compare-gpu/a33/ (host)",
+  "unchanged": "everything else of amendments 1-32",
+  "code": {
+    "baselines/uscad/detector.py": "61ce5d891c8d108eadbdb4a3376b1f4228ac77f2715c6d2a03e3bcd52930fef1",
+    "scripts/analysis/uscad_stages.py": "9d7ac91b740ad2789976431169ff4156a6d21eba0c022c05dd3950203d9ba331",
+    "scripts/compare_a33_lab.sh": "b05648ae0e14b64aabfbe15c67194534fa13cbb3fb647bac1c2c8a9faed13178",
+    "scripts/compare_a33_host.sh": "0780a30da72d4f1f7ea670cbc7d955e1f6f57f35f070049d43028e775e6cb645",
+    "tests/test_uscad_stages.py": "cb581e543ee5317505d29e80e77725d10ff9e58e11fba26f1573034ce32d77dd"
+  }
+}

@@ -120,6 +120,14 @@ class USCAD:
         """training: callable returning an iterable of events.Recording (one pass); stopping: recordings kept for the
         early stopping of the model."""
         import torch
+        reservoir, x, stop, seq, seen, rng = self.prepare(training, stopping)
+        store = self.training_store(training) if self.s.train_all else None
+        self.train_model(x, stop, torch, store, rng)
+        return self.finish_fit(reservoir, x, seq, seen, torch, store, rng)
+
+    def prepare(self, training, stopping=()):
+        """First part of fit(), without the network: vocabularies, templates and the training and stopping windows."""
+        import torch
         torch.manual_seed(self.s.seed)
         torch.set_num_threads(self.s.threads)
         rng = np.random.default_rng(self.s.seed)
@@ -164,8 +172,10 @@ class USCAD:
         from itertools import islice                               # first 500 windows, built lazily
         stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
                             for e in self.window_ends(len(r))), 500))
-        store = self.training_store(training) if self.s.train_all else None
-        self.train_model(x, stop, torch, store, rng)
+        return reservoir, x, stop, seq, seen, rng
+
+    def finish_fit(self, reservoir, x, seq, seen, torch, store=None, rng=None):
+        """Last part of fit(), after train_model: the filtering rules and the counts."""
         self.decide_rules(reservoir, x, seq, torch)
         self.stats = dict(training_windows=len(x) if store is None else len(self.epoch_windows(store, rng)), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
                           sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x.shape[2]))

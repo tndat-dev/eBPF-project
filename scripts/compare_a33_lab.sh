@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# U-SCAD học lâu trên LID-DS (amendment 33), phần lab: dựng cửa sổ, rồi đặt luật và chấm khi GPU học xong.
+# Amendment 33, lab side: one job per machine. Scoring goes first; otherwise prepare the next scenario, at most four waiting for the GPU.
+set -u
+W=/var/tmp/compare; SRC=$W/src-a33; N=/mnt/sentinel-pulse-archive/compare-1210; R=$N/a33; ME=$(hostname)
+PY=/home/dat/.venvs/compare/bin/python; AN=$SRC/scripts/analysis
+ALARMS=$SRC/validation-evidence/results-20261101/lidds-v4/lidds-evaluation-v2-alarms.json.gz
+SET="--set fasttext_dim=100 --set train_windows=21000 --set epochs=200 --set patience=10"
+ARM='uscad@epochs=200,fasttext_dim=100,patience=10,train_windows=21000'
+order="CVE-2017-7529 CVE-2014-0160 CVE-2012-2122 Bruteforce_CWE-307 CVE-2020-23839 CWE-89-SQL-injection PHP_CWE-434 CVE-2018-3760 CVE-2020-9484 CVE-2019-5418 Juice-Shop ZipSlip EPS_CWE-434 CVE-2017-12635_6 CVE-2020-13942"
+export PYTHONPATH=$SRC PYTHONDONTWRITEBYTECODE=1
+mkdir -p $R/logs $R/fit $R/claims $R/failed $W/a33-models
+
+mine() { mkdir $R/claims/$1 2>/dev/null && echo $ME > $R/claims/$1/host; [ "$(cat $R/claims/$1/host 2>/dev/null)" = $ME ]; }
+shard() { echo "$R/lidds2021/development/$ARM/$1.json"; }
+failed() { echo "FAILED $1 $2 $(date -Is)"; touch $R/failed/$2; }
+
+score() {   # scenario: trained weights are on NFS
+  echo "start score $1 $(date -Is)"
+  { $PY -u $AN/uscad_stages.py finish --scenario $1 --dir $R/fit/$1 --checkpoints $W/a33-models --threads 12 $SET &&
+    /usr/bin/time -v $PY -u $AN/compare_detectors.py run --archives $N/lid-ds-2021 --scenario $1 --alarms $ALARMS --part development \
+      --arm uscad $SET --out $R/lidds2021 --checkpoints $W/a33-models --threads 12; } >> $R/logs/$1.log 2>&1
+  if [ -e "$(shard $1)" ]; then rm -f $R/fit/$1/windows.npy; echo "done score $1 $(date -Is)"; else failed score $1; fi
+}
+prepare() {
+  echo "start prep $1 $(date -Is)"
+  /usr/bin/time -v $PY -u $AN/uscad_stages.py prep --archives $N/lid-ds-2021 --scenario $1 --dir $R/fit/$1 --threads 12 $SET >> $R/logs/$1.log 2>&1
+  [ -e $R/fit/$1/meta.json ] && echo "done prep $1 $(date -Is)" || failed prep $1
+}
+while :; do
+  left=0 did=0
+  for s in $order; do
+    [ -e "$(shard $s)" ] || [ -e $R/failed/$s ] && continue
+    left=1
+    [ -e $R/fit/$s/net.pt ] && mine score-$s && { score $s; did=1; break; }
+  done
+  [ $left = 0 ] && break
+  [ $did = 1 ] && continue
+  waiting=0; for s in $order; do [ -e $R/fit/$s/meta.json ] && [ ! -e $R/fit/$s/net.pt ] && [ ! -e $R/failed/$s ] && waiting=$((waiting + 1)); done
+  if [ $waiting -lt 4 ]; then
+    for s in $order; do
+      [ -e $R/fit/$s/meta.json ] || [ -e $R/failed/$s ] && continue
+      mine prep-$s && { prepare $s; did=1; break; }
+    done
+  fi
+  [ $did = 1 ] || sleep 60
+done
+echo "queue empty $(date -Is)"
