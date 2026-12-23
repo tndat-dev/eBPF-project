@@ -1,0 +1,19 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-29",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-28)",
+  "registered_at": "2026-12-23T18:57+07:00",
+  "registered_after": "U-SCAD of amendment 27 scored on CVE-2017-7529 (SPOT 36/36, 3/219), CVE-2014-0160 (0/36, 10/227) and Juice-Shop (SPOT not read yet), DeSFAM of amendment 26 on five scenarios",
+  "registered_before": "any host score of this configuration, and any score of it on the scenarios below",
+  "owner_decision": "23/12: 'có thể chạy trên host một vài kịch bản để tăng tốc độ'. This lifts the 22/12 rule 'not on the host' for some scenarios",
+  "what": "part of amendment 27's U-SCAD scenarios run on the host GPU (RTX 3060 Laptop), one at a time: CVE-2012-2122, Bruteforce_CWE-307, CVE-2020-23839, CWE-89-SQL-injection, PHP_CWE-434, CVE-2018-3760, ZipSlip, in this order. Chosen by archive size and because the host's memory is small, not on any result. Each is claimed in the lab's queue just before it starts; what a lab machine has already claimed stays there",
+  "same": "settings, seed, training windows sampled, thresholds and readings of amendment 27",
+  "differs": "device=cuda: the random mask and dropout come from the GPU's generator and floating-point sums differ, so the trained model is that of another random draw. The training windows lie in a file instead of memory (same float32 values). The shards name their device; no run time is compared (amendment 28 update)",
+  "check": "CVE-2014-0160, already scored on the lab CPU, is first run again on the GPU. The GPU result is not pooled; both results (detected, false alarms, AUC, epochs' losses) are reported. No pass rule: the lab result stays in the pool whatever comes out, and a clear difference is stated as a limit of the pooled numbers",
+  "code": {
+    "baselines/uscad/detector.py": "9bfb0cf80736b1b6428b2c4d25f3e3c438db76682de6406a7bdd10959723f08f",
+    "scripts/compare_a29_host.sh": "509854dac1cfc779cb70fdc89b8383fe42d13c56d98bac05a516daece8db3f43"
+  },
+  "tests": "tests/test_baselines.py (22 tests, among them test_uscad_training_windows_on_disk_give_the_same_model and test_uscad_cuda_matches_cpu)",
+  "where": "systemd user unit uscad-a29 (MemoryMax 7G, OOMPolicy=continue), output /home/tndat/Data/compare-gpu/a29/ copied to /mnt/sentinel-pulse-archive/compare-1210/a26/lidds2021/development/",
+  "unchanged": "everything else of amendments 1-28"
+}

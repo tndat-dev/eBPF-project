@@ -350,3 +350,12 @@ def test_run_goes_on_from_a_saved_model(tmp_path, monkeypatch):
     for d in (first, again):
         d['seconds'].pop('score')
     assert first == again
+
+
+def test_uscad_training_windows_on_disk_give_the_same_model(tmp_path, monkeypatch):
+    pytest.importorskip('torch'); pytest.importorskip('gensim'); pytest.importorskip('drain3')
+    train = [parse(f't{i}', lines(300, seed=i)) for i in range(6)]
+    a = small_uscad().fit(lambda: iter(train)).score(parse('x', lines(200, odd=True)))[0]
+    monkeypatch.setenv('USCAD_WINDOWS_DIR', str(tmp_path))
+    b = small_uscad().fit(lambda: iter(train)).score(parse('x', lines(200, odd=True)))[0]
+    assert np.array_equal(a, b) and not list(tmp_path.iterdir())

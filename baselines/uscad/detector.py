@@ -20,6 +20,8 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass
 import math
+import os
+import tempfile
 
 import numpy as np
 
@@ -155,7 +157,8 @@ class USCAD:
         for i, w in enumerate(reservoir):                         # one array, no second copy of the training windows
             f = self.window_matrix(w)
             if not i:
-                x = np.empty((len(reservoir), *f.shape), np.float32)
+                shape, folder = (len(reservoir), *f.shape), os.environ.get('USCAD_WINDOWS_DIR')      # on disk where RAM is short
+                x = np.memmap(tempfile.TemporaryFile(dir=folder), np.float32, 'w+', shape=shape) if folder else np.empty(shape, np.float32)
             x[i] = f
         from itertools import islice                               # first 500 windows, built lazily
         stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
