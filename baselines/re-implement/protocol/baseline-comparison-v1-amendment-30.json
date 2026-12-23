@@ -27,5 +27,21 @@
     "baselines/uscad/detector.py": "c78a8f2a3aa53247837b33428d92f6f88437f6d75d616c677197d0ddd421bc36"
   },
   "where": "host, user units desfam-a30 and uscad-a30, output /home/tndat/Data/compare-gpu/a30/",
-  "unchanged": "everything else of amendments 1-29"
+  "unchanged": "everything else of amendments 1-29",
+  "update_uscad": {
+    "at": "2026-12-23T19:48+07:00",
+    "owner": "23/12: 'Học lại 1 bài kịch bản CB-DS thôi'",
+    "state_before": "the nine-scenario fit was stopped after epoch 4; no model saved, nothing scored",
+    "change": "tests are the 99 attack recordings of CVE-2022-0492 and amendment 13's fixed sample of 300 normal recordings (seed 1212). Training, validation and every setting stay as registered above: CB-DS has one normal training set shared by its nine attack scenarios, so the fit is the same",
+    "why_this_scenario": "lowest attack scores of the nine under the 20-epoch model (median of the recordings' largest score 0.872, initial SPOT threshold 0.922), chosen from those old scores before the new model exists",
+    "comparison": "the 20-epoch model of amendment 13 read on the same 399 recordings",
+    "dropped": "amendment 12's cross-validation and the mean over scenarios; one scenario cannot confirm or refute the CB-DS gate, it only shows whether longer training helps"
+  },
+  "result_desfam": {
+    "at": "2026-12-23T19:48+07:00",
+    "output": "/home/tndat/Data/compare-gpu/a30/dongting-a30.json (host)",
+    "corrected": "scale P, windows 5/10/15, alpha 0.25, T0 from V, update after unflagged windows, k 0.1: test 949/1633, 55/678, F1 0.720, balanced accuracy 0.750; at share 0.265 F1 0.644, accuracy 0.829",
+    "corrected_paper_point": "alpha 0.7, T0 from V, k 0.02: 881/1633, 58/678, F1 0.685, balanced accuracy 0.727",
+    "reading": "not reproduced, and below the control without a model (window outside the benign database, at most 50 windows: F1 0.779, balanced accuracy 0.779)"
+  }
 }
