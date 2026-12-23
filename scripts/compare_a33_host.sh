@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# U-SCAD học lâu (amendment 33), phần laptop: một việc GPU tại một thời điểm.
-# Amendment 33, laptop side: after unit uscad-a30, score all of CB-DS with its model; then train the LID-DS networks the lab has prepared.
+# U-SCAD theo ba bước (amendment 33, 34), phần laptop: một việc GPU tại một thời điểm.
+# Usage: compare_a33_host.sh a33|a34. a33 first scores all of CB-DS with the model of unit uscad-a30; then both train the LID-DS networks the lab has prepared.
 set -u
-D=/home/tndat/Data/compare-gpu/a33; SRC=$D/src; A30=/home/tndat/Data/compare-gpu/a30; PY=/home/tndat/.venvs/compare-gpu/bin/python
-LAB=10.1.16.234; R=/mnt/sentinel-pulse-archive/compare-1210/a33
-order=$(sed -n 's/^order="\(.*\)"$/\1/p' $SRC/scripts/compare_a33_lab.sh)
+A=${1:-a33}; D=/home/tndat/Data/compare-gpu/$A; SRC=/home/tndat/Data/compare-gpu/a33/src; A30=/home/tndat/Data/compare-gpu/a30; PY=/home/tndat/.venvs/compare-gpu/bin/python
+LAB=10.1.16.234; R=/mnt/sentinel-pulse-archive/compare-1210/$A
+order=$(sed -n 's/^order_'$A'="\(.*\)"$/\1/p' $SRC/scripts/compare_a33_lab.sh)
 export PYTHONDONTWRITEBYTECODE=1
 mkdir -p $D/fit $D/logs
 until_ok() { until "$@"; do echo "retry in 60 s: $1 $(date -Is)"; sleep 60; done; }
 
+if [ $A = a33 ]; then
 while systemctl --user is-active -q uscad-a30; do sleep 60; done
 M="uscad@batch_score=256,device=cuda,epochs=200,fasttext_dim=100,patience=10,train_all=1"
 if [ -e "$A30/models/$M/CB-DS.pkl" ]; then
@@ -19,6 +20,7 @@ if [ -e "$A30/models/$M/CB-DS.pkl" ]; then
     --variant decode=teacher,stride=128 --threads 4 --out $D/cbds --checkpoints $A30/models --labels /home/tndat/Data/var/tmp/compare/a6/cbds-attack-events.npz >> $D/logs/CB-DS.log 2>&1
   echo "end CB-DS rc=$? $(date -Is)"
 else echo "FAILED uscad-a30 left no model $(date -Is)"; fi
+fi
 
 export PYTHONPATH=$SRC
 bad=" "

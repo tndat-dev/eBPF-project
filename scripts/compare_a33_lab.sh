@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
-# U-SCAD học lâu trên LID-DS (amendment 33), phần lab: dựng cửa sổ, rồi đặt luật và chấm khi GPU học xong.
-# Amendment 33, lab side: one job per machine. Scoring goes first; otherwise prepare the next scenario, at most four waiting for the GPU.
+# U-SCAD trên LID-DS theo ba bước (amendment 33 học lâu, amendment 34 học 20 vòng), phần lab: dựng cửa sổ, rồi đặt luật và chấm khi GPU học xong.
+# Usage: compare_a33_lab.sh a33|a34 (a34 = 20 epochs, patience 3; its three finished scenarios are not run again). Lab side: one job per machine. Scoring goes first; otherwise prepare the next scenario, at most four waiting for the GPU.
 set -u
-W=/var/tmp/compare; SRC=$W/src-a33; N=/mnt/sentinel-pulse-archive/compare-1210; R=$N/a33; ME=$(hostname)
+A=${1:-a33}
+W=/var/tmp/compare; SRC=$W/src-a33; N=/mnt/sentinel-pulse-archive/compare-1210; R=$N/$A; ME=$(hostname)
 PY=/home/dat/.venvs/compare/bin/python; AN=$SRC/scripts/analysis
 ALARMS=$SRC/validation-evidence/results-20261101/lidds-v4/lidds-evaluation-v2-alarms.json.gz
-SET="--set fasttext_dim=100 --set train_windows=21000 --set epochs=200 --set patience=10"
-ARM='uscad@epochs=200,fasttext_dim=100,patience=10,train_windows=21000'
-order="CVE-2017-7529 CVE-2014-0160 CVE-2012-2122 Bruteforce_CWE-307 CVE-2020-23839 CWE-89-SQL-injection PHP_CWE-434 CVE-2018-3760 CVE-2020-9484 CVE-2019-5418 Juice-Shop ZipSlip EPS_CWE-434 CVE-2017-12635_6 CVE-2020-13942"
+SET="--set fasttext_dim=100 --set train_windows=21000"; ARM='uscad@fasttext_dim=100,train_windows=21000'
+[ $A = a33 ] && { SET="$SET --set epochs=200 --set patience=10"; ARM='uscad@epochs=200,fasttext_dim=100,patience=10,train_windows=21000'; }
+order_a33="CVE-2017-7529 CVE-2014-0160 CVE-2012-2122 Bruteforce_CWE-307 CVE-2020-23839 CWE-89-SQL-injection PHP_CWE-434 CVE-2018-3760 CVE-2020-9484 CVE-2019-5418 Juice-Shop ZipSlip EPS_CWE-434 CVE-2017-12635_6 CVE-2020-13942"
+order_a34="CVE-2012-2122 Bruteforce_CWE-307 CVE-2020-23839 CWE-89-SQL-injection PHP_CWE-434 CVE-2018-3760 CVE-2020-9484 CVE-2019-5418 ZipSlip EPS_CWE-434 CVE-2017-12635_6 CVE-2020-13942"
+o=order_$A; order=${!o}
 export PYTHONPATH=$SRC PYTHONDONTWRITEBYTECODE=1
-mkdir -p $R/logs $R/fit $R/claims $R/failed $W/a33-models
+mkdir -p $R/logs $R/fit $R/claims $R/failed $W/$A-models
 
 mine() { mkdir $R/claims/$1 2>/dev/null && echo $ME > $R/claims/$1/host; [ "$(cat $R/claims/$1/host 2>/dev/null)" = $ME ]; }
 shard() { echo "$R/lidds2021/development/$ARM/$1.json"; }
@@ -17,9 +20,9 @@ failed() { echo "FAILED $1 $2 $(date -Is)"; touch $R/failed/$2; }
 
 score() {   # scenario: trained weights are on NFS
   echo "start score $1 $(date -Is)"
-  { $PY -u $AN/uscad_stages.py finish --scenario $1 --dir $R/fit/$1 --checkpoints $W/a33-models --threads 12 $SET &&
+  { $PY -u $AN/uscad_stages.py finish --scenario $1 --dir $R/fit/$1 --checkpoints $W/$A-models --threads 12 $SET &&
     /usr/bin/time -v $PY -u $AN/compare_detectors.py run --archives $N/lid-ds-2021 --scenario $1 --alarms $ALARMS --part development \
-      --arm uscad $SET --out $R/lidds2021 --checkpoints $W/a33-models --threads 12; } >> $R/logs/$1.log 2>&1
+      --arm uscad $SET --out $R/lidds2021 --checkpoints $W/$A-models --threads 12; } >> $R/logs/$1.log 2>&1
   if [ -e "$(shard $1)" ]; then rm -f $R/fit/$1/windows.npy; echo "done score $1 $(date -Is)"; else failed score $1; fi
 }
 prepare() {

@@ -1,0 +1,26 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-34",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-33)",
+  "registered_at": "2026-12-24T01:04+07:00",
+  "owner_decision": "24/12, 'ok, ghi rõ là học lâu hơn thì kết quả tệ hơn': the 20-epoch U-SCAD (at most 20 epochs, patience 3) is the baseline again, and the reports say that longer training gave a worse result",
+  "finding_to_report": "At the accepted point (SPOT 0.98, q 1e-3, per recording) longer training is worse on CB-DS: F1 0.755 against 0.967, 53/1410 false alarms against 0/1410, detections 836/891 against 837/891. The recording AUC is not worse (0.995 against 0.989): the scores moved, and the point was chosen with labels on the 20-epoch scores. Both facts are given together",
+  "selection": "the training length is chosen after seeing the CB-DS test results, for closeness to the paper (0.991). This favours the baseline and is disclosed. On LID-DS one scenario of the long training had been scored (CVE-2017-7529: 36/36, 5/219, against 36/36, 3/219); it plays no part in the choice and is not pooled",
+  "registered_after": "amendment 33's CB-DS result; 20-epoch LID-DS scores of CVE-2017-7529, CVE-2014-0160 and Juice-Shop (63/108, 215/674)",
+  "registered_before": "any score of the accepted configuration on the other 12 scenarios",
+  "stopped": "amendment 33's LID-DS queue: 1 of 15 scenarios scored, CVE-2014-0160 stopped at epoch 98, not scored",
+  "lid_ds": {
+    "configuration": "amendment 27 unchanged (fastText 100, at most 21,000 reservoir windows, stride 128, teacher, at most 20 epochs, patience 3)",
+    "reused": "the three finished scenarios of amendment 27, trained and scored on the lab CPU",
+    "run": "the other 12 scenarios, in amendment 33's three stages: lab prepares, laptop GPU trains, lab sets rules and scores. The GPU draws other random numbers than a CPU (amendment 29)",
+    "readings": "as amendment 27: SPOT 0.98, q 1e-3 per recording, fixed; recording AUC; amendment 28's latency",
+    "failure": "a scenario that cannot finish is named, not replaced"
+  },
+  "where": "units uscad-a34 on .236 and .237 (MemoryMax 28G) and user unit uscad-a34 on the laptop (MemoryMax 6G, one job); output /mnt/sentinel-pulse-archive/compare-1210/a34/ and /home/tndat/Data/compare-gpu/a34/ (host)",
+  "code": {
+    "baselines/uscad/detector.py": "61ce5d891c8d108eadbdb4a3376b1f4228ac77f2715c6d2a03e3bcd52930fef1",
+    "scripts/analysis/uscad_stages.py": "9d7ac91b740ad2789976431169ff4156a6d21eba0c022c05dd3950203d9ba331",
+    "scripts/compare_a33_lab.sh": "41c1a9edaae6dc95be1f01ce3ff60a3cb4496fec23b80728fa786131f65e1e36",
+    "scripts/compare_a33_host.sh": "659b0276a174914c486b0a08fae22de39b53ae707d84f14c55c885c719945ae0"
+  },
+  "unchanged": "everything else of amendments 1-33; DeSFAM (amendment 32) is not affected"
+}
