@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Hàng đợi LID-DS 2021 development của DeSFAM (amendment 26) và U-SCAD (amendment 27): mỗi máy một job tại một thời điểm.
 # Queue of amendments 26 (DeSFAM) and 27 (U-SCAD), one job per machine. $1 = the method this machine starts with; when its
-# queue is empty the machine helps with the other one. mkdir on NFS claims a scenario; fitted models are kept on local disk.
+# queue is empty the machine helps with the other one (desfam-only: it stops, amendment 32). mkdir on NFS claims a scenario; fitted models are kept on local disk.
 set -u
 W=/var/tmp/compare; SRC=$W/src-a26; N=/mnt/sentinel-pulse-archive/compare-1210; OUT=$N/a26
 PY=/home/dat/.venvs/compare/bin/python
@@ -33,7 +33,7 @@ one() {   # method scenario
   done
   [ -e "$shard" ] && echo "done $m $s $(date -Is)" || echo "FAILED $m $s $(date -Is)"
 }
-case $1 in desfam) order="desfam uscad";; uscad) order="uscad desfam";; *) exit 2;; esac
+case $1 in desfam-only) order="desfam";; desfam) order="desfam uscad";; uscad) order="uscad desfam";; *) exit 2;; esac
 for m in $order; do
   o=${m}_order
   for s in ${!o}; do one $m $s; done

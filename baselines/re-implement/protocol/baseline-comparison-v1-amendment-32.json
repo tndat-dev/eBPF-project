@@ -1,0 +1,27 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-32",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-31)",
+  "registered_at": "2026-12-23T22:42+07:00",
+  "owner_decision": "23/12, after the threshold-start fault of amendment 30 and the stop rule of amendment 31 were reported: 'vẫn giữ desfam', then 'Cấu hình nào gần với kết quả trong bài nhất thì chọn'. This replaces the 23/12 decision to stop DeSFAM on LID-DS; no further reproduction attempt is made (amendment 31 stands)",
+  "choice": {
+    "configuration": "amendment 26, unchanged: min-max scale, windows 5/10/15 under one threshold, alpha 0.25, T0 from the VAE error, EMA of equation 3 started at T0, k 2 %",
+    "how": "chosen by closeness of the DTDS-test numbers already computed, so with test labels; among the configurations with EMA and the 5/10/15 windows of Algorithm 2 it is the nearest to F1 0.92 and balanced accuracy 0.94 (0.926, 0.865)",
+    "runner_up": "window 15 only, alpha 0.25, k 10 % (amendment 24): nearer at the paper's attack share (F1 0.784, accuracy 0.887 against 0.746, 0.831), farther on F1 and balanced accuracy of the official test (0.858, 0.851), and more dependent on the start of the threshold (validation balanced accuracy 0.830, from the floor 0.587; the chosen one 0.840 and 0.706)",
+    "literal_basis": "Algorithm 2 sets T to T0 (line 4) and applies T_min only when T is updated (line 16); the text calls T_min a lower bound of the threshold. Both readings are possible"
+  },
+  "must_be_said": "with every DeSFAM number: rebuilt from the paper, published results NOT reproduced; on DongTing 675 of 1,529 detections and 84 of 140 false alarms exist only because the threshold starts at T0 = 0.009 below the floor 0.5; started at the floor F1 is 0.672",
+  "registered_after": "five LID-DS 2021 development scenarios of this configuration (91/180, 3/1,129 false alarms) and Pulse on them",
+  "registered_before": "any score of the other ten scenarios",
+  "lid_ds": {
+    "scenarios": "the ten without a result: the queue of amendment 26 goes on; fitted window lengths of CVE-2018-3760 (.234) and EPS_CWE-434 (.235) are reused; the five finished ones are kept",
+    "readings": "R1 and R2 as amendment 26",
+    "added": "R1-floor: the same saved window scores with the threshold started at max(T0, 0.5), reported beside R1, to show how much the start decides on LID-DS",
+    "where": "units compare-a26 on 10.1.16.234 and .235, mode desfam-only (no help for U-SCAD, which stays frozen on .236/.237); MemoryMax 28G, temporary swap file /swap-a26 removed afterwards"
+  },
+  "unchanged": "everything else of amendments 1-31",
+  "code": {
+    "scripts/compare_a26.sh": "ee7b80556762cd0eb16e44c08def8f36fb927e0b914bc77a859c2af20f9d1735",
+    "scripts/analysis/desfam_lidds_a26.py": "cd05b3a049855116eef96775bc855dcb4feafd33ff37d988721cc8e4b29a837c",
+    "baselines/desfam/minmax.py": "4ae4d049c6724e4ac7c701c30f7d03476a627dfc295b909f76c28a57e8ec4be9"
+  }
+}
