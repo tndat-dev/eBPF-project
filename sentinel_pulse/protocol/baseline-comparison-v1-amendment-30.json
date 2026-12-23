@@ -43,5 +43,13 @@
     "corrected": "scale P, windows 5/10/15, alpha 0.25, T0 from V, update after unflagged windows, k 0.1: test 949/1633, 55/678, F1 0.720, balanced accuracy 0.750; at share 0.265 F1 0.644, accuracy 0.829",
     "corrected_paper_point": "alpha 0.7, T0 from V, k 0.02: 881/1633, 58/678, F1 0.685, balanced accuracy 0.727",
     "reading": "not reproduced, and below the control without a model (window outside the benign database, at most 50 windows: F1 0.779, balanced accuracy 0.779)"
+  },
+  "restart_uscad": {
+    "at": "2026-12-23T20:24+07:00",
+    "why": "the laptop ran out of RAM and restarted; the fit was lost after epoch 10, nothing scored",
+    "change": "same data, seed and settings; the state is saved after every epoch (USCAD_RESUME) and the reservoir windows lie on disk (USCAD_WINDOWS_DIR). A test shows that a cut and resumed fit equals an uncut one",
+    "code": {
+      "baselines/uscad/detector.py": "6a152da99472f7a8c6f34cbf519d1f058d480b405174f8c60fa8f9fb8aa14c58"
+    }
   }
 }

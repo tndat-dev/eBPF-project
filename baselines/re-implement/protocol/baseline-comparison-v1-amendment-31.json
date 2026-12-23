@@ -1,0 +1,27 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-31",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-30)",
+  "registered_at": "2026-12-23T20:23+07:00",
+  "owner_decision": "23/12: agreed ('ok') to stop DeSFAM on LID-DS for good on 10.1.16.234/.235 and to make one last attempt on DongTing; later 'laptop bị hết ram, hạn chế chạy trên laptop quá nhiều task', so it runs on .234/.235",
+  "registered_before": "any score of the arms below on DongTing (code tested on synthetic data; only sequence lengths were counted)",
+  "purpose": "last attempt to reproduce DeSFAM on DongTing: data prepared as the paper describes it, which no earlier amendment tried",
+  "data": {
+    "cut": "first 315 syscalls of every sequence: the smallest cut that gives the paper's 2.6 million syscalls over all 18,966 sequences",
+    "split": "random per class (seeds 1212-1215, four splits): benign 80/10/10, half of the benign validation part for the feedback loop; attack sequences of validation and test sampled to 26.5 % (read from Figure 15). The official DTDS split is not used",
+    "controls": "trigram model, no-model rules, and the share of test sequences identical to a training one"
+  },
+  "arms": {
+    "A": "VAE and Isolation Forest on benign windows, after at most 3 feedback rounds",
+    "B": "same VAE; the forest fitted on equally many benign and attack windows, every second attack sequence with high-risk syscalls inserted (one per 15). Which model the paper balances and how it augments is our guess"
+  },
+  "threshold": "as amendment 30: starts at max(T0, 0.5), beta 0.9, floor 0.5; scales M and P; alpha 0.25/0.5/0.7/0.85; update unflagged or every; k as amendment 12",
+  "choice": "per split and arm, balanced accuracy on validation; beside it the paper's point (alpha 0.7, T0 from V, windows 5/10/15)",
+  "stop_rule": "ceiling = best balanced accuracy with the test labels over 48 ways of turning windows into a sequence score, averaged over the splits. If it is below 0.91 (0.94 - 0.03) for both arms, DeSFAM is recorded as not reproducible from the paper and no further attempt is made",
+  "reproduced": "mean F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96; it would hold only under our assumptions on the split and the cut",
+  "caveat": "random splits put near-identical sequences in training and test, which flatters every method; all DongTing data have been seen in earlier amendments",
+  "lid_ds": "no LID-DS run under this amendment",
+  "run": "units desfam-a31 on .234 (splits 0, 1) and .235 (splits 2, 3), MemoryMax 20G; output /var/tmp/compare/a31/ there, then /home/tndat/Data/compare-gpu/a31/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a31.py": "368b2394c9be1a7424686ed588cf00a7e5f50d9f726bb502d684fcd5d0b8effa"
+  }
+}

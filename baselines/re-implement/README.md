@@ -27,7 +27,7 @@ Mô tả quá trình và kết luận: [Tai_lap.docx](Tai_lap.docx); cách chạ
 | `code/tests/` | 25 test trên dữ liệu tổng hợp nhỏ |
 | `code/validation-evidence/.../lidds-evaluation-v2-cbds-alarms.json.gz` | Cách chia và nhãn của CB-DS mà mọi lượt chạy đã dùng |
 | `run/host/` | Script U-SCAD đã chạy trên laptop (GPU) cho CB-DS |
-| `protocol/` | Protocol `baseline-comparison-v1` và 30 amendment, đúng như đã đăng ký. Amendment 21 (18/12) chọn cấu hình DeSFAM a15_full D1 (lúc đó ghi là cấu hình duy nhất qua mốc F1 trên DongTing; không đúng, xem TAI_LAP 4.15) làm baseline và chạy tiếp 9 kịch bản LID-DS 2021 còn lại trên cụm. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
+| `protocol/` | Protocol `baseline-comparison-v1` và 31 amendment, đúng như đã đăng ký. Amendment 21 (18/12) chọn cấu hình DeSFAM a15_full D1 (lúc đó ghi là cấu hình duy nhất qua mốc F1 trên DongTing; không đúng, xem TAI_LAP 4.15) làm baseline và chạy tiếp 9 kịch bản LID-DS 2021 còn lại trên cụm. Amendment 20 (17/12) đính chính phép kiểm McNemar của bộ chấm: tách bản ghi bắt được và báo nhầm, số bắt được, báo nhầm và AUC không đổi |
 | `results/` | Kết quả tổng hợp từng bước (xem bảng dưới), gồm cả DeSFAM, các lượt LID-DS 2021 và CHIDS. Các file ghi trước 18/12 còn khoá của POT cố định (`own`, `pot/...`); giữ nguyên như đã ghi, không dùng trong báo cáo |
 | `env/host-compare-gpu.txt` | Phiên bản thư viện trên laptop |
 

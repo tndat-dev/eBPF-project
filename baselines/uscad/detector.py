@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
+import json
 import math
 import os
 import tempfile
@@ -289,6 +290,16 @@ class USCAD:
         nt = self.types.size
         best, bad, state = math.inf, 0, None
         self.history = []
+        keep = os.environ.get('USCAD_RESUME')              # file with the state after every epoch: a cut fit goes on from it
+        if keep and os.path.exists(keep):
+            c = torch.load(keep, map_location=dev, weights_only=True)
+            self.net.load_state_dict(c['net']); opt.load_state_dict(c['opt'])
+            best, bad, state, self.history = c['best'], c['bad'], c['state'], c['history']
+            torch.set_rng_state(c['cpu'].cpu())
+            if c['cuda'] is not None:
+                torch.cuda.set_rng_state(c['cuda'].cpu())
+            if rng is not None:
+                rng.bit_generator.state = json.loads(c['rng'])
 
         def batches():
             if store is None:
@@ -300,7 +311,7 @@ class USCAD:
             for k in range(0, len(order), self.s.batch):
                 yield torch.tensor(np.stack([self.pad(store[i][a:b].astype(np.float32))
                                              for i, a, b in (wins[j] for j in order[k:k + self.s.batch])]))
-        for _ in range(self.s.epochs):
+        while len(self.history) < self.s.epochs and bad < self.s.patience:
             self.net.train()
             for xb in batches():
                 xb = xb.to(dev)
@@ -319,8 +330,11 @@ class USCAD:
                 best, bad, state = loss, 0, {k: v.detach().clone() for k, v in self.net.state_dict().items()}
             else:
                 bad += 1
-                if bad >= self.s.patience:
-                    break
+            if keep:
+                torch.save(dict(net=self.net.state_dict(), opt=opt.state_dict(), best=best, bad=bad, state=state, history=self.history,
+                                cpu=torch.get_rng_state(), cuda=torch.cuda.get_rng_state() if dev.type == 'cuda' else None,
+                                rng=json.dumps(rng.bit_generator.state) if rng is not None else 'null'), keep + '.part')
+                os.replace(keep + '.part', keep)
         if state:
             self.net.load_state_dict(state)
         self.net.eval()
