@@ -620,6 +620,13 @@ Chủ đồ án: baseline phải giữ EMA vì bài nhấn mạnh, và càng sá
 
 Kết quả: [dongting-a24.json](re-implement/results/desfam/dongting-a24.json), [dongting-a25.json](re-implement/results/desfam/dongting-a25.json). Code: [desfam_dongting_a24.py](../scripts/analysis/desfam_dongting_a24.py), [desfam_dongting_a25.py](../scripts/analysis/desfam_dongting_a25.py), [minmax.py](desfam/minmax.py).
 
+### 4.16 Amendment 30–32: lỗi khởi đầu ngưỡng, lượt thử cuối và cấu hình được giữ (23/12)
+
+- **F1 0,926 ở mục 4.15 không phải bằng chứng gần tái lập.** T0 = 0,009 thấp hơn sàn 0,5, nên cửa sổ đầu tiên được chấm của mỗi chuỗi luôn bị báo; với k 2 %, chuỗi có từ 50 cửa sổ trở xuống bị báo chỉ vì cửa sổ đó. 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có nhờ điều này. Bắt đầu từ sàn: 854/1.633, 56/678, F1 0,672. Bỏ VAE: F1 0,924.
+- **Sửa khởi đầu ngưỡng và thang điểm (amendment 30):** α 0,25 F1 0,720, độ chính xác cân bằng 0,750; α 0,7 F1 0,685 và 0,727.
+- **Lượt thử cuối (amendment 31):** chia ngẫu nhiên, cắt 315 syscall, 26,5 % tấn công, 4 lượt chia. Trần độ chính xác cân bằng 0,808 (học trên benign) và 0,801 (rừng cô lập học thêm tấn công), dưới mốc 0,91; trigram 0,828. Theo luật dừng: **DeSFAM không tái lập được từ bài, không thử thêm.**
+- **Cấu hình được giữ (amendment 32, chủ đồ án):** cấu hình của mục 4.15 (α 0,25), vì gần F1 và độ chính xác cân bằng của bài nhất trong các cấu hình có EMA và cửa sổ 5/10/15. Việc chọn dùng nhãn test. Căn cứ theo chữ: Algorithm 2 đặt T = T0 và chỉ áp T_min khi cập nhật. Mọi số của nó phải kèm câu "không tái lập được" và tác dụng của ngưỡng khởi đầu; trên LID-DS báo thêm bản bắt đầu từ sàn.
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
