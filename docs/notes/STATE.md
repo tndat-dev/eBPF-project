@@ -6,6 +6,7 @@ git: `git show 8b1bc44:SENTINEL_PULSE_STATUS.md` (tương tự với ba file kia
 
 ## Mục tiêu và quyết định đang áp dụng
 
+- **23/12 22:28: DeSFAM lượt cuối trên DongTing (amendment 31) xong, 4 lượt chia: trần độ chính xác cân bằng 0,808 (cách A) và 0,801 (cách B), dưới 0,91; chọn trên kiểm định F1 0,619 / 0,515. Theo luật dừng: không tái lập được từ bài, không thử thêm.** Còn chạy: `uscad-a30` trên laptop. Chờ chủ đồ án: có giữ DeSFAM trong bảng so sánh không.
 - **23/12 20:24: DeSFAM trên LID-DS đã dừng hẳn; lượt thử cuối trên DongTing (amendment 31) đang chạy trên .234/.235** (`desfam-a31`, ra `/var/tmp/compare/a31/`). Trần dưới 0,91 thì ghi không tái lập được. Laptop chỉ chạy `uscad-a30`; việc khác đưa lên lab. U-SCAD trên .236/.237 còn đóng băng.
 - **23/12 19:48: DeSFAM đã sửa lỗi ngưỡng chỉ đạt F1 0,720 trên DongTing, chưa tái lập được; chờ chủ đồ án quyết định.** `uscad-a30` (host) đang học lại CB-DS, chỉ chấm CVE-2022-0492 và 300 bản ghi bình thường.
 - **23/12 19:37: TẠM DỪNG hai lượt LID-DS (chủ đồ án) để kiểm lại tái lập.** `compare-a26` trên .234–.237 đang đóng băng (`systemctl thaw compare-a26` để chạy tiếp), `uscad-a29` đã dừng. F1 0,926 của DeSFAM phần lớn do ngưỡng khởi đầu dưới sàn, không phải do mô hình; không trích số này là sát bài. Kiểm tiếp theo amendment 30. Chưa đưa số LID-DS vào báo cáo.
