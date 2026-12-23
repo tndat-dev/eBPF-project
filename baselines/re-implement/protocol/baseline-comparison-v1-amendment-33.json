@@ -28,5 +28,39 @@
     "scripts/compare_a33_lab.sh": "b05648ae0e14b64aabfbe15c67194534fa13cbb3fb647bac1c2c8a9faed13178",
     "scripts/compare_a33_host.sh": "0780a30da72d4f1f7ea670cbc7d955e1f6f57f35f070049d43028e775e6cb645",
     "tests/test_uscad_stages.py": "cb581e543ee5317505d29e80e77725d10ff9e58e11fba26f1573034ce32d77dd"
+  },
+  "result_cbds": {
+    "recorded_at": "2026-12-24T00:32+07:00",
+    "fit": "87 epochs, lowest stop loss 0.007015 (epoch 20: 0.00882)",
+    "point": "SPOT level 0.98, q 1e-3, per recording, fixed",
+    "epochs_20": {
+      "detected": "837/891",
+      "false_alarms": "0/1410",
+      "f1_scenario_mean": 0.9671,
+      "f1_folds": 0.9665,
+      "auc_recording": 0.9892
+    },
+    "long": {
+      "detected": "836/891",
+      "false_alarms": "53/1410",
+      "f1_scenario_mean": 0.7555,
+      "f1_folds": 0.7555,
+      "auc_recording": 0.9945
+    },
+    "amendment_30_check": "399 recordings (CVE-2022-0492 and 300 normal), long model: 99/99, 12/300 false alarms, F1 0.943",
+    "reading": "longer training separates slightly better (AUC) but the fixed point, chosen with labels on the 20-epoch scores, no longer fits: the initial threshold falls from 0.922 to 0.662 and the highest normal score is 0.812. The long model at this point is further from the paper (0.991) than the 20-epoch model. The point was not chosen again",
+    "code": {
+      "scripts/analysis/uscad_cbds_a33.py": "4ec2cb175c1aa19b0a571d9c7be94709b05e35bce3803e9e236567b08c685322"
+    },
+    "check": "the script gives 837/891, 0/1410 and 0.9665 for the 20-epoch model, as amendment 12",
+    "data": "/home/tndat/Data/compare-gpu/a33/cbds-spot/ (host)"
+  },
+  "interim_lid_ds": {
+    "recorded_at": "2026-12-24T00:32+07:00",
+    "CVE-2017-7529": {
+      "epochs_20": "36/36, 3/219, AUC 0.9958",
+      "long": "36/36, 5/219, AUC 1.0000"
+    },
+    "note": "one scenario, not pooled"
   }
 }
