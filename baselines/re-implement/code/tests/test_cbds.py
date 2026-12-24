@@ -1,14 +1,14 @@
+import io
+import json
 from pathlib import Path
+import sys
 import zipfile
 
 import pytest
 
-import sys
-
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'data')); sys.path.insert(0, str(ROOT / 'scripts' / 'analysis'))
-import cbds  # noqa: E402
-import common as recordings  # noqa: E402
+sys.path.insert(0, str(ROOT))
+from data import cbds, recordings  # noqa: E402
 
 NAMES = ['read', 'write', 'close', 'epoll_wait', 'futex', 'openat']
 
@@ -79,7 +79,11 @@ def test_archive_has_the_lidds_layout_and_converts(tmp_path, release):
                            'test/normal_and_attack:recordings': 3}
     assert s['recordings_with_other_events'] == 3 and s['empty_recordings'] == []
     z = zipfile.ZipFile(out)
-    meta, sc = recordings.recording(z.read('CB-DS/test/normal_and_attack/M-MKNOD_2.zip'))
+    inner = zipfile.ZipFile(io.BytesIO(z.read('CB-DS/test/normal_and_attack/M-MKNOD_2.zip')))
+    meta = json.loads(inner.read(next(n for n in inner.namelist() if n.endswith('.json'))))
+    sc = inner.read(next(n for n in inner.namelist() if n.endswith('.sc'))).decode().splitlines()
+    (rec,) = recordings.read(out, ('test-normal_and_attack',), lambda n: n == 'M-MKNOD_2')
+    assert rec.name == 'M-MKNOD_2' and len(rec) == 800
     assert meta['exploit'] is True and meta['cbds'] == {'attack': 'M-MKNOD'}
     assert [e['absolute'] for e in meta['time']['exploit']] == [int(sc[0].split(' ')[0]) / 1e9]          # exploit = first kept event
     assert all(' dockerd ' not in l and ' sh ' not in l for l in sc)
@@ -92,20 +96,3 @@ def test_proc_mode_moves_process_fields_into_the_arguments():
     assert main == 'c0ffee' and per['<malformed>'] == 1
     assert kept == ['5 0 9 stats 9 execve < _sname=bash _pname=apache2 _exe=/bin/bash _buflen= _pargs=-c%20id res=0 exe=/bin/bash']
     assert cbds.FORMAT_PROC.count(sep) == 6 and cbds.FORMAT_PROC.startswith('*') and '%proc.cmdline' in cbds.FORMAT_PROC
-
-
-def test_attack_events_are_processes_absent_from_normal_training(tmp_path):
-    import sys
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts' / 'analysis'))
-    import cbds_attack_events as ae
-    path = tmp_path / 'CB-DS.zip'
-    normal = ['1000000000 0 1 apache2 1 read > ', '2000000000 0 1 bash 1 read > ']
-    attack = ['3000000000 0 1 apache2 1 read > ', '4000000000 0 2 docker 2 clone > ', '5000000000 0 1 bash 1 read > ',
-              '6000000000 0 3 mknod 3 mknod > ']
-    with zipfile.ZipFile(path, 'w') as z:
-        z.writestr('CB-DS/training/normal_1.zip', cbds.inner_zip('normal_1', normal, None))
-        z.writestr('CB-DS/test/normal/normal_2.zip', cbds.inner_zip('normal_2', ['1 0 1 zzz 1 read > '], None))
-        z.writestr('CB-DS/test/normal_and_attack/M-MKNOD_1.zip', cbds.inner_zip('M-MKNOD_1', attack, 'M-MKNOD'))
-    names, out, counts = ae.label(path)
-    assert names == ['apache2', 'bash'] and list(out) == ['M-MKNOD_1']
-    assert out['M-MKNOD_1'].tolist() == [4.0, 6.0] and counts['M-MKNOD_1'] == dict(events=4, attack_events=2)

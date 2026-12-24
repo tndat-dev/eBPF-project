@@ -1,0 +1,35 @@
+{
+ "t0": 0.0094752044146615,
+ "start_t0": {
+  "detected": 1529,
+  "attack": 1633,
+  "false_alarms": 140,
+  "benign": 678,
+  "precision": 0.9161174355901738,
+  "recall": 0.936313533374158,
+  "false_alarm_rate": 0.20648967551622419,
+  "balanced_accuracy": 0.8649119289289668,
+  "f1": 0.92610539067232,
+  "accuracy": 0.8944180008654263,
+  "at_paper_share": {
+   "f1": 0.7463549387556032,
+   "accuracy": 0.8313531748397271
+  }
+ },
+ "start_floor": {
+  "detected": 854,
+  "attack": 1633,
+  "false_alarms": 56,
+  "benign": 678,
+  "precision": 0.9384615384615385,
+  "recall": 0.5229638701775873,
+  "false_alarm_rate": 0.08259587020648967,
+  "balanced_accuracy": 0.7201839999855487,
+  "f1": 0.6716476602438065,
+  "accuracy": 0.6386845521419299,
+  "at_paper_share": {
+   "f1": 0.5969735021974462,
+   "accuracy": 0.8128774609952907
+  }
+ }
+}

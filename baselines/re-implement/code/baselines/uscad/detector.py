@@ -1,5 +1,6 @@
 """U-SCAD re-implemented (Ye et al., Future Internet 17(5):218, 2025): two filters mined without labels, Syscall2vec,
-a reconstruction model, a SPOT threshold. Choices for what the paper leaves open: baselines/uscad/CHOICES.md.
+a reconstruction model, a SPOT threshold. The defaults are the accepted baseline configuration (CB-DS); choices for what the
+paper leaves open: baselines/uscad/CHOICES.md.
 
 Fit (normal recordings of one application):
  1. pass over the training recordings: distinct parameter texts, vocabularies, numeric ranges, counts of 16-event
@@ -11,8 +12,8 @@ Fit (normal recordings of one application):
     `min_count` times in at least `min_recordings` recordings whose events' loss is below the same percentile.
 Detection: an event is filtered when its 16-type sequence is a sequence rule, else when its template is a single-point
 rule. A 256-event window ending at every 128th event (and at the last event) is analysed when it holds an unfiltered
-event (the paper's filter window of 128 with the events before and after); its score is the largest per-event
-reconstruction error, its time the time of its last event.
+event (the paper's filter window of 128 with the events before and after); its score is the root mean
+squared reconstruction error of the window, its time the time of its last event.
 """
 # U-SCAD cài lại: lọc theo chuỗi 16 loại syscall và theo template tham số, Syscall2vec, Transformer tái tạo có che, ngưỡng SPOT.
 from __future__ import annotations
@@ -37,29 +38,25 @@ class Settings:
     accept: float = 60.          # loss percentile of the rule decision (sections 3.3.2, 3.4.1)
     min_count: int = 10
     min_recordings: int = 2
-    fasttext_dim: int = 50       # Table 6 (section 3.4.2 says 100)
+    fasttext_dim: int = 100      # section 3.4.2 (Table 6 says 50)
     d_model: int = 512           # Table 6 input dimension
     layers: int = 3
     heads: int = 8
     ff: int = 512
     mask: float = .15
-    train_windows: int = 3000
+    train_windows: int = 3000    # reservoir of windows: decides the filter rules, and is the training set when train_all is False
     batch: int = 16
-    epochs: int = 20
+    epochs: int = 20             # not given; 200 epochs gave a worse result (README)
     lr: float = 1e-4
     patience: int = 3
-    score: str = 'window'        # window: ||O - I|| of the window (paper); event: largest per-event error
-    decode: str = 'teacher'      # scoring: teacher = decoder sees the true previous events; free = it sees its own outputs (section 3.4.3 "iterates")
-    params: bool = True          # False: one-hot syscall type only (the paper's ablation, Table 9)
-    filtering: bool = True       # False: every window is analysed
-    q: float = 1e-4              # SPOT risk (default of the SPOT authors' code)
-    level: float = .98
+    level: float = .98           # SPOT initial level and risk: chosen with labels on CB-DS (run_uscad.py choose)
+    q: float = 1e-3
     threads: int = 4
     seed: int = 0
-    device: str = 'cpu'          # 'cuda': version 3 on the host GPU; same method, other hardware
-    train_all: bool = False      # True: every epoch, one window per `stride` block of every training recording at a random
-                                 # offset (the paper trains on all sequences); False: the fixed reservoir of `train_windows`
-    batch_score: int = 32        # windows per model call when scoring
+    device: str = 'cpu'
+    train_all: bool = True       # every epoch, one window per `stride` block of every training recording at a random offset
+                                 # (the paper trains on all sequences); False (LID-DS): the fixed reservoir of `train_windows`
+    batch_score: int = 256       # windows per model call when scoring
 
 
 class Vocab:
@@ -99,16 +96,15 @@ class USCAD:
         n = len(idx)
         t = self.types.ids([rec.syscall[i] for i in idx])
         parts = [np.eye(self.types.size, dtype=np.float32)[t]]
-        if self.s.params:
-            parts.append(np.eye(2, dtype=np.float32)[rec.direction[idx]])
-            parts.append(np.eye(self.fdtypes.size, dtype=np.float32)[self.fdtypes.ids([rec.fd_type[i] for i in idx])])
-            parts.append(np.eye(self.modes.size, dtype=np.float32)[self.modes.ids([rec.mode[i] for i in idx])])
-            x = rec.numeric[idx]
-            ok = np.isfinite(x)
-            sign = np.where(ok, (x < 0).astype(np.float32), 0)
-            mag = np.where(ok, np.minimum(np.abs(np.nan_to_num(x)) / self.scale, 1.0), 0)
-            parts.append(np.column_stack([sign, mag]).astype(np.float32))
-            parts.append(np.stack([self.templates.vector(rec.text[i]) for i in idx]) if n else np.zeros((0, 2 * self.s.fasttext_dim), np.float32))
+        parts.append(np.eye(2, dtype=np.float32)[rec.direction[idx]])
+        parts.append(np.eye(self.fdtypes.size, dtype=np.float32)[self.fdtypes.ids([rec.fd_type[i] for i in idx])])
+        parts.append(np.eye(self.modes.size, dtype=np.float32)[self.modes.ids([rec.mode[i] for i in idx])])
+        x = rec.numeric[idx]
+        ok = np.isfinite(x)
+        sign = np.where(ok, (x < 0).astype(np.float32), 0)
+        mag = np.where(ok, np.minimum(np.abs(np.nan_to_num(x)) / self.scale, 1.0), 0)
+        parts.append(np.column_stack([sign, mag]).astype(np.float32))
+        parts.append(np.stack([self.templates.vector(rec.text[i]) for i in idx]) if n else np.zeros((0, 2 * self.s.fasttext_dim), np.float32))
         return np.concatenate(parts, 1)
 
     # ------------------------------------------------------------------------------------------------ fit
@@ -150,7 +146,10 @@ class USCAD:
         self.templates = Templates(dim=self.s.fasttext_dim, seed=self.s.seed)
         self.templates.learn(sorted(texts, key=texts.get))
         self.text_counts = {t: (text_recs[t], text_events[t]) for t in texts}
-        x = [self.window_matrix(w) for w in reservoir]
+        first = self.window_matrix(reservoir[0])
+        x = np.empty((len(reservoir), *first.shape), np.float32)
+        for i, w in enumerate(reservoir):
+            x[i] = self.window_matrix(w)
         from itertools import islice                               # first 500 windows, built lazily
         stop = list(islice((self.window_matrix(self.compact((r, max(0, e - self.s.window), e))) for r in stopping
                             for e in self.window_ends(len(r))), 500))
@@ -158,7 +157,7 @@ class USCAD:
         self.train_model(x, stop, torch, store, rng)
         self.decide_rules(reservoir, x, seq, torch)
         self.stats = dict(training_windows=len(x) if store is None else len(self.epoch_windows(store, rng)), windows_seen=seen, types=self.types.size, templates=len(self.templates.clusters),
-                          sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x[0].shape[1]) if x else 0)
+                          sequence_rules=len(self.seq_rules), point_rules=len(self.point_rules), dim=int(x.shape[2]))
         return self
 
     def window_ends(self, n):
@@ -237,43 +236,12 @@ class USCAD:
                 prev = torch.cat([torch.zeros_like(t[:, :1]), t[:, :-1]], 1)                   # target sequence so far
                 h = self.dec(self.inp_dec(prev) + self.pos[:, :n], z, tgt_mask=self.mask[:n, :n], tgt_is_causal=True)
                 return self.out(h)
-
-            def generate(self, x):
-                """Reconstruction where the decoder is fed its own previous outputs, one event after the other (section
-                3.4.3: "combines the compressed vector with the previously generated target sequence. This process
-                iterates"). Same weights as forward(); self-attention keys and values are cached, and the cross-attention
-                to the single compressed vector is a constant per window (softmax over one key is 1). Eval mode only."""
-                F = torch.nn.functional
-                b, n, _ = x.shape
-                d = s.d_model
-                z = self.enc(self.inp_enc(x) + self.pos[:, :n]).mean(1, keepdim=True)
-                layers = list(self.dec.layers)
-                heads = layers[0].self_attn.num_heads
-                dh = d // heads
-                const = [L.multihead_attn.out_proj(F.linear(z, L.multihead_attn.in_proj_weight[2 * d:],
-                                                            L.multihead_attn.in_proj_bias[2 * d:])) for L in layers]
-                keys = [x.new_empty(b, heads, n, dh) for _ in layers]
-                vals = [x.new_empty(b, heads, n, dh) for _ in layers]
-                prev, outs = torch.zeros_like(x[:, :1]), []
-                for k in range(n):
-                    h = self.inp_dec(prev) + self.pos[:, k:k + 1]
-                    for i, L in enumerate(layers):
-                        q, kk, vv = (t.view(b, 1, heads, dh).transpose(1, 2)
-                                     for t in F.linear(h, L.self_attn.in_proj_weight, L.self_attn.in_proj_bias).chunk(3, -1))
-                        keys[i][:, :, k:k + 1], vals[i][:, :, k:k + 1] = kk, vv
-                        a = F.scaled_dot_product_attention(q, keys[i][:, :, :k + 1], vals[i][:, :, :k + 1])
-                        h = L.norm1(h + L.self_attn.out_proj(a.transpose(1, 2).reshape(b, 1, d)))
-                        h = L.norm2(h + const[i])
-                        h = L.norm3(h + L.linear2(L.activation(L.linear1(h))))
-                    prev = self.out(h)
-                    outs.append(prev)
-                return torch.cat(outs, 1)
         return Net()
 
     def train_model(self, x, stop, torch, store=None, rng=None):
         """x: reservoir windows (used when store is None); store: every training recording's features (train_all)."""
         dev = torch.device(self.s.device)
-        X = torch.tensor(np.stack(x))
+        X = torch.from_numpy(x)
         S = (torch.tensor(np.stack(stop)) if stop else X[:min(len(X), 64)]).to(dev)
         self.net = self.build(X.shape[2], torch).to(dev)
         opt = torch.optim.Adam(self.net.parameters(), lr=self.s.lr)
@@ -316,14 +284,14 @@ class USCAD:
         self.net.eval()
 
     def errors(self, mats, torch):
-        """Per-event reconstruction error of each window (mean squared error over the features); decoding as `decode`."""
+        """Per-event reconstruction error of each window (mean squared error over the features); the decoder sees the true previous
+        events, one pass per window."""
         out, B = [], self.s.batch_score
         dev = torch.device(self.s.device)
-        run = self.net.generate if self.s.decode == 'free' else self.net
         with torch.no_grad():
             for k in range(0, len(mats), B):
                 b = torch.tensor(np.stack(mats[k:k + B])).to(dev)
-                out.append(((run(b) - b) ** 2).mean(2).cpu().numpy())
+                out.append(((self.net(b) - b) ** 2).mean(2).cpu().numpy())
         return np.concatenate(out) if out else np.zeros((0, self.s.window))
 
     def decide_rules(self, reservoir, x, seq, torch):
@@ -356,8 +324,6 @@ class USCAD:
 
     # ------------------------------------------------------------------------------------------------ detect
     def unfiltered(self, rec) -> np.ndarray:
-        if not self.s.filtering:
-            return np.ones(len(rec), bool)
         ids = np.fromiter((self.type_index.get(x, 0) for x in rec.syscall), np.int64, len(rec))
         by_seq = np.isin(gram_keys(ids, self.s.sequence), self.seq_rules)
         keep = ~by_seq
@@ -385,9 +351,6 @@ class USCAD:
             err.append(self.errors([self.pad(f[a - a0:e - a0]) for a, e in part], torch))
         err = np.concatenate(err)
         real = [min(self.s.window, e) for e in ends]
-        if self.s.score == 'window':          # L = ||O - I|| of the window (section 3.4.3), over its real events
-            sc = [float(np.sqrt(r[-n:].mean())) for r, n in zip(err, real)]
-        else:                                 # largest per-event error
-            sc = [float(r[-n:].max()) for r, n in zip(err, real)]
+        sc = [float(np.sqrt(r[-n:].mean())) for r, n in zip(err, real)]      # L = ||O - I|| over the window's real events (section 3.4.3)
         out = np.column_stack([times, sc, starts]) if len(times) else np.zeros((0, 3))
         return out, dict(events=len(rec), unfiltered=int(keep.sum()), windows=len(times))

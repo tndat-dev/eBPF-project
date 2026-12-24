@@ -593,7 +593,7 @@ Hai chỗ đầu đổi điểm của cửa sổ, nên có thể đổi được
 - `a23_pattern` kém hơn hẳn. Trên test, luật mới chỉ bỏ qua 23–52 % cửa sổ benign, luật cũ 64–74 %, nên nhiều cửa sổ benign hơn bị chấm điểm.
 - D2 (chọn theo tỉ lệ 25,4 %) của `a23_shared`: k 20 %, recall 0,922, báo nhầm 209/678 (31 %), độ chính xác cân bằng 0,807; ở 26,5 % tấn công F1 0,664. Tốt hơn D2 của `a15_full`, vẫn xa bài.
 
-Kết quả: [dongting-a23.json](re-implement/results/desfam/dongting-a23.json), bản gốc `/home/tndat/Data/compare-gpu/desfam/dongting-a23/dongting-a23-summary.json` (host). Code: [desfam_dongting_a23.py](../scripts/analysis/desfam_dongting_a23.py). Chạy 1 giờ 16 phút trên laptop, RAM đỉnh 1,9 GB.
+Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a23/dongting-a23-summary.json` (host). Code: [desfam_dongting_a23.py](../scripts/analysis/desfam_dongting_a23.py). Chạy 1 giờ 16 phút trên laptop, RAM đỉnh 1,9 GB.
 
 ### 4.15 Amendment 24–25: cấu hình có EMA, sát bài nhất (22/12)
 
@@ -618,7 +618,7 @@ Chủ đồ án: baseline phải giữ EMA vì bài nhấn mạnh, và càng sá
 - Test đã được xem nhiều lần từ amendment 8, và thang min–max được chọn sau khi thấy điểm test của nó. Các số này không phải đánh giá độc lập.
 - **Đính chính:** `a15_full` D1 không phải cấu hình duy nhất qua mốc F1. Cấu hình min–max ngưỡng cố định của amendment 19 (15/12) đã có F1 0,933 trên tập test chính thức, nhưng 4.12 chỉ báo 0,686 ở tỉ lệ 26,5 %.
 
-Kết quả: [dongting-a24.json](re-implement/results/desfam/dongting-a24.json), [dongting-a25.json](re-implement/results/desfam/dongting-a25.json). Code: [desfam_dongting_a24.py](../scripts/analysis/desfam_dongting_a24.py), [desfam_dongting_a25.py](../scripts/analysis/desfam_dongting_a25.py), [minmax.py](desfam/minmax.py).
+Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a24/dongting-a24-summary.json`, `/home/tndat/Data/compare-gpu/desfam/dongting-a24/dongting-a25-summary.json` (host). Code: [desfam_dongting_a24.py](../scripts/analysis/desfam_dongting_a24.py), [desfam_dongting_a25.py](../scripts/analysis/desfam_dongting_a25.py), [minmax.py](desfam/minmax.py).
 
 ### 4.16 Amendment 30–32: lỗi khởi đầu ngưỡng, lượt thử cuối và cấu hình được giữ (23/12)
 

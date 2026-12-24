@@ -5,7 +5,7 @@ The excesses of the calibration scores over their ``level`` quantile t are fitte
 z_q = t + sigma/gamma * ((q n / N_t)^(-gamma) - 1)   (gamma != 0),   t - sigma * log(q n / N_t)   (gamma = 0).
 """
 # Ngưỡng SPOT (lý thuyết giá trị cực trị, ngưỡng động U-SCAD trích): khớp Pareto tổng quát lên phần vượt ngưỡng ban đầu,
-# rồi cập nhật theo dòng điểm. Ngưỡng POT cố định không còn trong gói (chủ đồ án 18/12).
+# rồi cập nhật theo dòng điểm.
 from __future__ import annotations
 
 import math
@@ -16,9 +16,9 @@ import numpy as np
 class SPOT:
     """Streaming POT (Siffer et al. 2017, Algorithm 1). Calibrated once; `stream` runs one sequence from the calibrated
     state: a score above z is an alarm and is not added; a score above t is a new peak (refit, update z); otherwise only
-    the count n grows. Amendment 10 of baseline-comparison-v1 restarts every test recording from the calibrated state."""
+    the count n grows. Every test recording restarts from the calibrated state."""
 
-    def __init__(self, calibration, q=1e-4, level=0.98):
+    def __init__(self, calibration, q=1e-3, level=0.98):
         x = np.asarray([s for s in calibration if np.isfinite(s)], float)
         self.q, self.n = q, len(x)
         self.t = float(np.quantile(x, level)) if len(x) else math.inf
@@ -58,3 +58,17 @@ class SPOT:
                 peaks.append(s - self.t)
                 gamma, sigma = self._fit(np.asarray(peaks))
         return flags, zs
+
+    def first_alarm(self, scores, start=0):
+        """Index of the first alarm from `start` on, or None: stream() stopped there, since every new peak costs a refit."""
+        n, peaks, gamma, sigma = self.n, list(self.peaks), self.gamma, self.sigma
+        for i, s in enumerate(scores):
+            if s > self._z(n, len(peaks), gamma, sigma):
+                if i >= start:
+                    return i
+                continue
+            n += 1
+            if s > self.t:
+                peaks.append(s - self.t)
+                gamma, sigma = self._fit(np.asarray(peaks))
+        return None
