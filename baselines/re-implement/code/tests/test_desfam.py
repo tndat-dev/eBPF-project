@@ -89,6 +89,21 @@ def test_dongting_end_to_end(tmp_path, monkeypatch):
     assert r['start_floor']['detected'] <= r['start_t0']['detected']
 
 
+def test_dongting_sheet_and_csv_give_the_same_rows(tmp_path):
+    import openpyxl
+    from data.dongting import table
+    head, body = ['kcb_bug_name', 'kcb_seq_class', 'kcb_seq_id', 'kcb_seq_lables'], [['a.log', 'DTDS-train', 'N1', 'Normal'], ['b', 'DTDS-test', 'A1', 'Attach']]
+    book = openpyxl.Workbook(); book.active.title = 'kernel_convert_baseline'
+    for r in [head, *body]:
+        book.active.append(r)
+    book.save(tmp_path / 'Baseline.xlsx')
+    sheet = list(table(tmp_path))
+    (tmp_path / 'split').mkdir()
+    with open(tmp_path / 'split' / 'kernel_convert_baseline.csv', 'w', newline='') as f:
+        csv.writer(f).writerows([head, *body])
+    assert sheet == list(table(tmp_path)) and len(sheet) == 2
+
+
 def test_lidds_end_to_end(tmp_path, monkeypatch, capsys):
     tests, archive = {}, tmp_path / 'S.zip'
     with zipfile.ZipFile(archive, 'w') as z:

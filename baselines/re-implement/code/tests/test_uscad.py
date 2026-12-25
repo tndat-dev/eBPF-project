@@ -127,7 +127,14 @@ def test_run_evaluate_choose(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(recordings, 'test_recordings', lambda s: tests)
     monkeypatch.setattr(run_uscad, 'Settings', lambda **k: Settings(**{**SMALL, **k}))
     a = Namespace(archive=archive, scenario='CB-DS', out=tmp_path / 'out', device='cpu', threads=2)
-    run_uscad.run(a); capsys.readouterr()
+    run_uscad.run(a)
+    first = dict(np.load(a.out / 'CB-DS.scores.npz'))
+    with monkeypatch.context() as m:                                            # a second run opens the saved model
+        m.setattr(USCAD, 'fit', None)
+        run_uscad.run(a)
+    again = dict(np.load(a.out / 'CB-DS.scores.npz'))
+    assert first.keys() == again.keys() and all(np.array_equal(first[k], again[k]) for k in first)
+    capsys.readouterr()
     run_uscad.evaluate(a)
     r = json.loads(capsys.readouterr().out)['CB-DS']
     assert (r['attack_recordings'], r['normal_recordings']) == (8, 8) and r['auc'] > .9

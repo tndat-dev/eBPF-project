@@ -1,5 +1,6 @@
-"""DongTing (Zenodo record 6627050): Normal_data.zip, Abnormal_data.zip and split/kernel_convert_baseline.csv (the sheet of
-Baseline.xlsx saved as CSV). Both zips hold zips of '|'-separated syscall logs named sy_<kcb_bug_name>[.log]."""
+"""DongTing (Zenodo record 6627050), read as downloaded: Normal_data.zip, Abnormal_data.zip and Baseline.xlsx, whose only sheet
+names the label and the part of every sequence (split/kernel_convert_baseline.csv, the same sheet as CSV, is used instead when
+present). Both zips hold zips of '|'-separated syscall logs named sy_<kcb_bug_name>[.log]."""
 # Đọc DongTing: {nhóm DTDS: [(mã chuỗi, có phải tấn công, tên syscall)]}, mỗi chuỗi cắt còn 4.495 syscall đầu.
 import csv
 import io
@@ -26,11 +27,22 @@ def parse(blob):
     return [sys.intern(t.decode('ascii', 'replace').strip()) for t in head if t.strip()]
 
 
+def table(data):
+    path = data / 'split' / 'kernel_convert_baseline.csv'
+    if path.exists():
+        with open(path, newline='') as f:
+            yield from csv.DictReader(f)
+        return
+    import openpyxl
+    rows = openpyxl.load_workbook(data / 'Baseline.xlsx', read_only=True)['kernel_convert_baseline'].iter_rows(values_only=True)
+    head = next(rows)
+    yield from (dict(zip(head, r)) for r in rows)
+
+
 def load(data):
     by_name = {}
-    with open(data / 'split' / 'kernel_convert_baseline.csv', newline='') as f:
-        for r in csv.DictReader(f):
-            by_name.setdefault((r['kcb_seq_lables'], r['kcb_bug_name']), []).append(r)
+    for r in table(data):
+        by_name.setdefault((r['kcb_seq_lables'], r['kcb_bug_name']), []).append(r)
     found = []
     for label, zname in (('Normal', 'Normal_data.zip'), ('Attach', 'Abnormal_data.zip')):
         left = []

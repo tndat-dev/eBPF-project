@@ -6,7 +6,8 @@
     run_uscad.py choose   --out DIR [--threads 8]
 
 run: learn the training recordings, score the validation and test recordings, write <out>/<scenario>.json and
-<scenario>.scores.npz (rows [window end s, score, first event s]). LID-DS scenarios learn from at most 21,000 windows.
+<scenario>.scores.npz (rows [window end s, score, first event s]). The fitted model stays in <out>/<scenario>.model.pkl and
+is used again by a later run. LID-DS scenarios learn from at most 21,000 windows.
 evaluate: SPOT (level 0.98, q 1e-3) calibrated on the validation windows, restarted for every test recording. An attack
 recording is detected by an alarm after the exploit, a normal recording with any alarm is a false alarm.
 choose: how level and q were chosen, 4-fold cross-validation on the labels of the CB-DS test recordings. The paper gives
@@ -16,10 +17,12 @@ neither value nor this procedure.
 import argparse
 import json
 import multiprocessing as mp
+import os
 from pathlib import Path
 import re
 import time
 
+import cloudpickle
 import numpy as np
 
 from baselines.pot import SPOT
@@ -30,6 +33,23 @@ LIDDS_WINDOWS = 21000
 LEVELS, QS, FOLDS, SEED = (0.98, 0.99), (1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4), 4, 1212
 
 
+def save_model(det, path):
+    """The network is written from the CPU, so that a model learned on a GPU opens on any machine."""
+    part = path.with_suffix('.part')
+    det.net.to('cpu')
+    part.write_bytes(cloudpickle.dumps(det))
+    os.replace(part, path)
+    det.net.to(det.s.device)
+
+
+def load_model(path, device='cpu', threads=8):
+    """A fitted USCAD, ready to score. Open only files written by save_model: unpickling runs code."""
+    det = cloudpickle.loads(Path(path).read_bytes())
+    det.s.device, det.s.threads = device, threads
+    det.net.to(device)
+    return det
+
+
 def run(a):
     out = Path(a.out) / f'{a.scenario}.json'
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -37,9 +57,14 @@ def run(a):
     if a.scenario != 'CB-DS':
         size = dict(train_all=False, train_windows=LIDDS_WINDOWS)
     began = time.time()
-    det = USCAD(Settings(device=a.device, threads=a.threads, **size))
-    det.fit(lambda: recordings.read(a.archive, ('training',), lambda n: not recordings.for_stopping(n)),
-            recordings.read(a.archive, ('training',), recordings.for_stopping))
+    model = out.with_suffix('.model.pkl')
+    if model.exists():
+        det = load_model(model, a.device, a.threads)
+    else:
+        det = USCAD(Settings(device=a.device, threads=a.threads, **size))
+        det.fit(lambda: recordings.read(a.archive, ('training',), lambda n: not recordings.for_stopping(n)),
+                recordings.read(a.archive, ('training',), recordings.for_stopping))
+        save_model(det, model)
     print(dict(fit_s=round(time.time() - began), epochs=len(det.history), **det.stats), flush=True)
     rows = {f'validation/{i:05d}': det.score(r)[0] for i, r in enumerate(recordings.read(a.archive, ('validation',)))}
     rows.update({f'test/{r.name}': det.score(r)[0] for r in recordings.read_tests(a.archive, tests)})
