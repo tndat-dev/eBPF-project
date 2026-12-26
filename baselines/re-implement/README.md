@@ -8,11 +8,13 @@ Gói chứa code của U-SCAD và DeSFAM, mỗi phương pháp đúng một cấ
 |---|---|---|---|---|
 | U-SCAD | CB-DS, 9 kịch bản | F1 0,991 | F1 0,967; bắt 837/891, báo nhầm 0/1.410; AUC 0,989 | `results/uscad-cbds.json` |
 | DeSFAM | DongTing, tập test chính thức | F1 0,92; accuracy 0,96 | F1 0,926; accuracy 0,894; báo nhầm 140/678. Quy về 26,5 % tấn công như bài: F1 0,746; accuracy 0,831 | `results/desfam-dongting.json` |
+| DeSFAM | LID-DS 2021 development, 15 kịch bản | không có | F1 0,431; bắt 157/544, báo nhầm 28/3.403; AUC 0,731. Ngưỡng xuất phát từ sàn: F1 0,431; 157/544; 27/3.403 | `results/desfam-lidds2021.json` |
 | CHIDS | CB-DS, 9 kịch bản | F1 0,9943–0,9981 | F1 0,9996 | `results/chids-cbds.json` |
 
 - **U-SCAD chưa tái lập theo cách của bài.** Chấm theo bản ghi và chọn level, q của SPOT bằng nhãn tấn công là hai phần đồ án thêm; thầy hướng dẫn chấp nhận cách đọc này làm baseline.
 - **U-SCAD học lâu hơn cho kết quả tệ hơn.** Khi tăng giới hạn từ 20 lên 200 epoch (dừng ở epoch 87), F1 còn 0,755 và báo nhầm 53/1.410; AUC không giảm (0,995). Số epoch được chọn sau khi xem kết quả CB-DS.
-- **DeSFAM được dựng lại theo bài nhưng không tái lập được số công bố.** 675/1.529 chuỗi bắt được và 84/140 chuỗi báo nhầm chỉ có vì ngưỡng xuất phát ở T0 = 0,009, thấp hơn mức sàn 0,5; xuất phát từ sàn thì F1 còn 0,672.
+- **DeSFAM được dựng lại theo bài nhưng không tái lập được số công bố.** 675/1.529 chuỗi bắt được và 84/140 chuỗi báo nhầm chỉ có vì ngưỡng xuất phát ở T0 = 0,009, thấp hơn mức sàn 0,5; xuất phát từ sàn thì F1 còn 0,672. Trên LID-DS, xuất phát từ sàn chỉ bớt một báo nhầm.
+- **DeSFAM trên LID-DS bắt được ít:** ở bốn kịch bản có AUC 0,975–0,980, luật 2 % chỉ bắt 27/143 bản ghi. Ở CVE-2019-5418, mô hình cửa sổ 5 và 10 phân kỳ nên chỉ cửa sổ 15 còn tác dụng.
 
 ## Cấu hình
 

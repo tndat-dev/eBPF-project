@@ -1,0 +1,360 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 26",
+ "reading": "R1_share_rule",
+ "alpha": 0.25,
+ "k": 0.02,
+ "scenarios": 15,
+ "per_scenario": {
+  "Bruteforce_CWE-307": {
+   "detected": 1,
+   "attack_recordings": 42,
+   "false_alarm_recordings": 1,
+   "normal_recordings": 230,
+   "latency_p50": 1.3589859008789062e-05,
+   "latency_p95": 1.3589859008789062e-05,
+   "recall": 0.023809523809523808,
+   "false_alarm_rate": 0.004347826086956522,
+   "precision": 0.5,
+   "f1": 0.045454545454545456,
+   "accuracy": 0.8455882352941176,
+   "balanced_accuracy": 0.5097308488612836,
+   "auc_share": 0.69824016563147,
+   "t0": 0.011928401175654592,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 3444.011691570282,
+    "score": 246.1646294593811
+   }
+  },
+  "CVE-2012-2122": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 12,
+   "normal_recordings": 229,
+   "latency_p50": 0.0015714168548583984,
+   "latency_p95": 0.001968204975128174,
+   "recall": 1.0,
+   "false_alarm_rate": 0.05240174672489083,
+   "precision": 0.75,
+   "f1": 0.8571428571428571,
+   "accuracy": 0.9547169811320755,
+   "balanced_accuracy": 0.9737991266375546,
+   "auc_share": 1.0,
+   "t0": 0.30669181677119317,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 1305.874963760376,
+    "score": 131.13338041305542
+   }
+  },
+  "CVE-2014-0160": {
+   "detected": 7,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 9,
+   "normal_recordings": 227,
+   "latency_p50": 1.4066696166992188e-05,
+   "latency_p95": 0.6771176815032952,
+   "recall": 0.19444444444444445,
+   "false_alarm_rate": 0.039647577092511016,
+   "precision": 0.4375,
+   "f1": 0.2692307692307692,
+   "accuracy": 0.8555133079847909,
+   "balanced_accuracy": 0.5773984336759667,
+   "auc_share": 0.5951419481155164,
+   "t0": 0.4585375787749169,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 1001.0778048038483,
+    "score": 167.6834192276001
+   }
+  },
+  "CVE-2017-12635_6": {
+   "detected": 36,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 226,
+   "latency_p50": 0.385370135307312,
+   "latency_p95": 0.8336728811264038,
+   "recall": 1.0,
+   "false_alarm_rate": 0.0,
+   "precision": 1.0,
+   "f1": 1.0,
+   "accuracy": 1.0,
+   "balanced_accuracy": 1.0,
+   "auc_share": 1.0,
+   "t0": 0.04361832484155211,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 42866.78716301918,
+    "score": 4705.120280265808
+   }
+  },
+  "CVE-2017-7529": {
+   "detected": 35,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 219,
+   "latency_p50": 0.0017681121826171875,
+   "latency_p95": 0.005215835571289062,
+   "recall": 0.9722222222222222,
+   "false_alarm_rate": 0.0,
+   "precision": 1.0,
+   "f1": 0.9859154929577465,
+   "accuracy": 0.996078431372549,
+   "balanced_accuracy": 0.9861111111111112,
+   "auc_share": 1.0,
+   "t0": 0.26339181288883806,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 140.91931056976318,
+    "score": 61.44004821777344
+   }
+  },
+  "CVE-2018-3760": {
+   "detected": 0,
+   "attack_recordings": 37,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 221,
+   "latency_p50": null,
+   "latency_p95": null,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "precision": null,
+   "f1": 0.0,
+   "accuracy": 0.8565891472868217,
+   "balanced_accuracy": 0.5,
+   "auc_share": 0.5738045738045738,
+   "t0": 0.030570634031350293,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 17896.640080928802,
+    "score": 536.3731336593628
+   }
+  },
+  "CVE-2019-5418": {
+   "detected": 7,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 2,
+   "normal_recordings": 228,
+   "latency_p50": 9.036064147949219e-05,
+   "latency_p95": 0.000165414810180664,
+   "recall": 0.19444444444444445,
+   "false_alarm_rate": 0.008771929824561403,
+   "precision": 0.7777777777777778,
+   "f1": 0.3111111111111111,
+   "accuracy": 0.8825757575757576,
+   "balanced_accuracy": 0.5928362573099415,
+   "auc_share": 0.4692982456140351,
+   "t0": 0.0003453048532743476,
+   "diverged_lengths": [
+    5,
+    10
+   ],
+   "seconds": {
+    "fit": 29010.04341006279,
+    "score": 1211.496229171753
+   }
+  },
+  "CVE-2020-13942": {
+   "detected": 0,
+   "attack_recordings": 35,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 227,
+   "latency_p50": null,
+   "latency_p95": null,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "precision": null,
+   "f1": 0.0,
+   "accuracy": 0.8664122137404581,
+   "balanced_accuracy": 0.5,
+   "auc_share": 0.05248584015103839,
+   "t0": 0.006799367807954716,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 39902.153170108795,
+    "score": 2661.326179742813
+   }
+  },
+  "CVE-2020-23839": {
+   "detected": 10,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 228,
+   "latency_p50": 3.504753112792969e-05,
+   "latency_p95": 4.961490631103515e-05,
+   "recall": 0.2777777777777778,
+   "false_alarm_rate": 0.0,
+   "precision": 1.0,
+   "f1": 0.43478260869565216,
+   "accuracy": 0.9015151515151515,
+   "balanced_accuracy": 0.6388888888888888,
+   "auc_share": 0.9778265107212476,
+   "t0": 0.09254776207194987,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 4698.236620187759,
+    "score": 194.12032079696655
+   }
+  },
+  "CVE-2020-9484": {
+   "detected": 5,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 228,
+   "latency_p50": 0.026747465133666992,
+   "latency_p95": 0.03853616714477539,
+   "recall": 0.1388888888888889,
+   "false_alarm_rate": 0.0,
+   "precision": 1.0,
+   "f1": 0.24390243902439024,
+   "accuracy": 0.8825757575757576,
+   "balanced_accuracy": 0.5694444444444444,
+   "auc_share": 0.979775828460039,
+   "t0": 0.0007647265019699146,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 16732.437212228775,
+    "score": 1675.354154586792
+   }
+  },
+  "CWE-89-SQL-injection": {
+   "detected": 0,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 1,
+   "normal_recordings": 228,
+   "latency_p50": null,
+   "latency_p95": null,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0043859649122807015,
+   "precision": 0.0,
+   "f1": 0.0,
+   "accuracy": 0.8598484848484849,
+   "balanced_accuracy": 0.49780701754385964,
+   "auc_share": 0.526803118908382,
+   "t0": 0.16414986339559237,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 22284.285880327225,
+    "score": 709.3876512050629
+   }
+  },
+  "EPS_CWE-434": {
+   "detected": 5,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 228,
+   "latency_p50": 0.00023794174194335938,
+   "latency_p95": 0.0003166675567626953,
+   "recall": 0.1388888888888889,
+   "false_alarm_rate": 0.0,
+   "precision": 1.0,
+   "f1": 0.24390243902439024,
+   "accuracy": 0.8825757575757576,
+   "balanced_accuracy": 0.5694444444444444,
+   "auc_share": 0.9786793372319688,
+   "t0": 0.00362379317091704,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 144645.03473091125,
+    "score": 2881.771881580353
+   }
+  },
+  "Juice-Shop": {
+   "detected": 8,
+   "attack_recordings": 36,
+   "false_alarm_recordings": 1,
+   "normal_recordings": 228,
+   "latency_p50": 0.00039505958557128906,
+   "latency_p95": 0.000550234317779541,
+   "recall": 0.2222222222222222,
+   "false_alarm_rate": 0.0043859649122807015,
+   "precision": 0.8888888888888888,
+   "f1": 0.35555555555555557,
+   "accuracy": 0.8901515151515151,
+   "balanced_accuracy": 0.6089181286549709,
+   "auc_share": 0.809088693957115,
+   "t0": 0.007455593926681461,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 32734.96359181404,
+    "score": 1419.5623071193695
+   }
+  },
+  "PHP_CWE-434": {
+   "detected": 7,
+   "attack_recordings": 35,
+   "false_alarm_recordings": 2,
+   "normal_recordings": 228,
+   "latency_p50": 1.7404556274414062e-05,
+   "latency_p95": 2.1386146545410157e-05,
+   "recall": 0.2,
+   "false_alarm_rate": 0.008771929824561403,
+   "precision": 0.7777777777777778,
+   "f1": 0.3181818181818182,
+   "accuracy": 0.8859315589353612,
+   "balanced_accuracy": 0.5956140350877193,
+   "auc_share": 0.97531328320802,
+   "t0": 0.13797067406557867,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 28731.279178857803,
+    "score": 713.1844618320465
+   }
+  },
+  "ZipSlip": {
+   "detected": 0,
+   "attack_recordings": 35,
+   "false_alarm_recordings": 0,
+   "normal_recordings": 228,
+   "latency_p50": null,
+   "latency_p95": null,
+   "recall": 0.0,
+   "false_alarm_rate": 0.0,
+   "precision": null,
+   "f1": 0.0,
+   "accuracy": 0.8669201520912547,
+   "balanced_accuracy": 0.5,
+   "auc_share": 0.819423558897243,
+   "t0": 0.013406529181648046,
+   "diverged_lengths": [],
+   "seconds": {
+    "fit": 20619.065611839294,
+    "score": 529.0725312232971
+   }
+  }
+ },
+ "total": {
+  "detected": 157,
+  "attack_recordings": 544,
+  "false_alarm_recordings": 28,
+  "normal_recordings": 3403,
+  "latency_p50": 0.0016336441040039062,
+  "latency_p95": 0.7246898651123046,
+  "recall": 0.28860294117647056,
+  "false_alarm_rate": 0.008228034087569792,
+  "precision": 0.8486486486486486,
+  "f1": 0.43072702331961593,
+  "accuracy": 0.8948568533063086,
+  "balanced_accuracy": 0.6401874535444504,
+  "auc_share": 0.730588602617068
+ },
+ "diverged": [
+  "CVE-2019-5418"
+ ],
+ "total_without_diverged": {
+  "detected": 150,
+  "attack_recordings": 508,
+  "false_alarm_recordings": 26,
+  "normal_recordings": 3175,
+  "latency_p50": 0.0016497373580932617,
+  "latency_p95": 0.727488076686859,
+  "recall": 0.2952755905511811,
+  "false_alarm_rate": 0.008188976377952756,
+  "precision": 0.8522727272727273,
+  "f1": 0.43859649122807015,
+  "accuracy": 0.8957371707846864,
+  "balanced_accuracy": 0.6435433070866141,
+  "auc_share": 0.7501915803831608
+ }
+}

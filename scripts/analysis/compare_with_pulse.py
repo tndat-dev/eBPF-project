@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Pulse (t3) next to the LID-DS 2021 baselines of amendments 26, 27 and 29, each on the scenarios that baseline finished:
+"""Pulse (t3) next to the LID-DS 2021 baselines of amendments 32 (DeSFAM) and 34/35 (U-SCAD), each on the scenarios that baseline finished:
 recall, false-alarm rate, precision, F1, accuracy, balanced accuracy, AUC, latency (amendment 28) and McNemar.
 
-    compare_with_pulse.py --a26 DIR/a26/lidds2021 --t3 DIR/v2/lidds2021 --out F.json [--threads 4]
+    compare_with_pulse.py --a26 DIR/a26/lidds2021 [--a34 DIR/a34/lidds2021] --t3 DIR/v2/lidds2021 --out F.json [--threads 4]
 
 DeSFAM: share rule (R1); its EMA flags are rebuilt from the saved window scores and must give the shard's own flag counts.
+desfam_floor: the same rule with the threshold started at max(T0, 0.5), the floor of the paper (amendment 32).
 U-SCAD: SPOT at level 0.98, q 1e-3. Per-recording results are cached beside --out, so a later call only reads new shards.
 """
 # So Pulse với DeSFAM và U-SCAD trên LID-DS 2021, mỗi baseline trên các kịch bản nó đã chạy xong.
@@ -20,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2])); sys.path.insert(0,
 import compare_detectors as cd  # noqa: E402
 import desfam_lidds_a26 as a26  # noqa: E402
 
-ARMS = {'desfam': a26.ARM, 'uscad': 'uscad@fasttext_dim=100,train_windows=21000'}
+ARMS = {'desfam': a26.ARM, 'desfam_floor': a26.ARM, 'uscad': 'uscad@fasttext_dim=100,train_windows=21000'}
 SPOT_POINT = (0.98, 0.001)
 
 
@@ -44,6 +45,20 @@ def desfam_recording(w, r1, t0):
     return out
 
 
+def desfam_floor_recording(w, r1, t0):
+    """The recording under the share rule with the threshold started at the floor or above."""
+    A = np.where(w[:, 1] == 0, np.nan, w[:, 1])
+    fl, exploit = a26.ema_every(A, max(t0, a26.TMIN)), r1['exploit']
+    share = float(fl.mean()) if len(fl) else 0.0
+    after = w[fl & (w[:, 0] > exploit), 0] if exploit is not None else np.zeros(0)
+    hit = share >= a26.K and (exploit is None or len(after) > 0)
+    out = dict(alarm=bool(hit), score=share, first_flag=None, latency=None, early=False)
+    if hit and exploit is not None:
+        out['first_flag'] = float(after.min() - exploit)
+        out['latency'], out['early'] = usable_latency(fl, w[:, 0], exploit)
+    return out
+
+
 def uscad_recording(job):
     spot, w, exploit = job
     fl = np.asarray(spot.stream(w[:, 1])[0], bool) if len(w) else np.zeros(0, bool)
@@ -57,21 +72,27 @@ def score_of(r):
     return max(float(x), -1e30)
 
 
-def recordings(name, path, threads):
+def desfam_recordings(path):
+    """{arm: {recording: result}} of one shard, reading one recording at a time."""
+    d, out = json.loads(path.read_text()), {'desfam': {}, 'desfam_floor': {}}
+    with np.load(cd.scores_path(path)) as z:
+        for n, x in d['recordings'].items():
+            w = z[f'test/{n}']
+            for name, f in (('desfam', desfam_recording), ('desfam_floor', desfam_floor_recording)):
+                out[name][n] = dict(f(w, d['r1'][n], d['t0']), attack=x['exploit'] is not None)
+    return out
+
+
+def uscad_recordings(path, threads):
     from baselines.pot import SPOT
     d = json.loads(path.read_text())
     with np.load(cd.scores_path(path)) as z:
         tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
         val = np.concatenate([z[k][:, 1] for k in sorted(z.files) if k.startswith('validation/') and len(z[k])] or [np.zeros(0)])
-    recs = d['recordings']
-    if name == 'desfam':
-        out = {n: desfam_recording(tests[n], d['r1'][n], d['t0']) for n in recs}
-    else:
-        spot = SPOT(val, SPOT_POINT[1], SPOT_POINT[0])
-        with mp.get_context('fork').Pool(threads) as pool:
-            res = pool.map(uscad_recording, [(spot, tests[n], recs[n]['exploit']) for n in recs], chunksize=1)
-        out = {n: dict(x, score=score_of(recs[n])) for n, x in zip(recs, res)}
-    return {n: dict(x, attack=recs[n]['exploit'] is not None) for n, x in out.items()}
+    recs, spot = d['recordings'], SPOT(val, SPOT_POINT[1], SPOT_POINT[0])
+    with mp.get_context('fork').Pool(threads) as pool:
+        res = pool.map(uscad_recording, [(spot, tests[n], recs[n]['exploit']) for n in recs], chunksize=1)
+    return {n: dict(x, score=score_of(recs[n]), attack=recs[n]['exploit'] is not None) for n, x in zip(recs, res)}
 
 
 def pulse(path):
@@ -99,18 +120,27 @@ def metrics(rs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--a26', required=True); ap.add_argument('--t3', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--a26', required=True); ap.add_argument('--a34'); ap.add_argument('--t3', required=True); ap.add_argument('--out', required=True)
     ap.add_argument('--threads', type=int, default=4)
     a = ap.parse_args()
     out, cache = {}, Path(a.out).with_suffix('.cache')
     cache.mkdir(parents=True, exist_ok=True)
-    for name, arm in ARMS.items():
+    shards = {n: sorted((Path(root) / 'development' / ARMS[n]).glob('*.json')) if root else []
+              for n, root in (('desfam', a.a26), ('desfam_floor', a.a26), ('uscad', a.a34))}
+    kept = lambda name, path: cache / f'{name}-{path.stem}.json'
+    todo = [p for p in shards['desfam'] if not all(kept(n, p).exists() for n in ('desfam', 'desfam_floor'))]
+    todo.sort(key=lambda p: -cd.scores_path(p).stat().st_size)
+    with mp.get_context('fork').Pool(a.threads) as pool:
+        for path, res in zip(todo, pool.imap(desfam_recordings, todo)):
+            for name, x in res.items():
+                kept(name, path).write_text(json.dumps(x))
+    for path in shards['uscad']:
+        if not kept('uscad', path).exists():
+            kept('uscad', path).write_text(json.dumps(uscad_recordings(path, a.threads)))
+    for name in ARMS:
         base, ref, per = {}, {}, {}
-        for path in sorted((Path(a.a26) / 'development' / arm).glob('*.json')):
-            kept = cache / f'{name}-{path.stem}.json'
-            if not kept.exists():
-                kept.write_text(json.dumps(recordings(name, path, a.threads)))
-            x, y = json.loads(kept.read_text()), pulse(Path(a.t3) / 'development/t3' / path.name)
+        for path in shards[name]:
+            x, y = json.loads(kept(name, path).read_text()), pulse(Path(a.t3) / 'development/t3' / path.name)
             if x.keys() != y.keys():
                 raise SystemExit(f'{path.stem}: recordings differ')
             per[path.stem] = {name: metrics(list(x.values())), 'pulse': metrics(list(y.values()))}

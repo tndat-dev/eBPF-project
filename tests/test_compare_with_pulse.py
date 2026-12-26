@@ -25,3 +25,12 @@ def test_metrics():
     assert (m['detected'], m['false_alarms'], m['within_3s']) == (2, 1, 1)
     assert m['f1'] == pytest.approx(2 / 3) and m['accuracy'] == .6 and m['balanced_accuracy'] == pytest.approx((2 / 3 + .5) / 2)
     assert m['auc'] == pytest.approx(4.5 / 6)
+
+
+def test_floor_start_never_flags_below_the_floor():
+    w = np.array([[float(i), .3, 0.] for i in range(1, 11)]); w[7, 1] = .9
+    r1 = dict(exploit=5.5)
+    m = cp.desfam_floor_recording(w, r1, .01)                 # only the window at t = 8 is above 0.5
+    assert m == dict(alarm=True, score=.1, first_flag=2.5, latency=2.5, early=False)
+    assert not cp.desfam_floor_recording(w[:7], r1, .01)['alarm'] and not cp.desfam_floor_recording(w, dict(exploit=9.), .01)['alarm']
+    assert cp.desfam_floor_recording(w, dict(exploit=None), .01)['alarm']

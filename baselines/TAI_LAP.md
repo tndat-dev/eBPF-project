@@ -643,6 +643,31 @@ Bài U-SCAD không nêu số vòng học. [Amendment 33](../sentinel_pulse/proto
 - LID-DS mới chấm một kịch bản với bản học lâu (CVE-2017-7529): 36/36, 5/219 báo nhầm; bản 20 vòng 36/36, 3/219.
 - **Kết luận ([amendment 34](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-34.json)):** baseline là bản tối đa 20 vòng, gần số của bài nhất. Độ dài học được chọn sau khi thấy kết quả CB-DS. LID-DS chạy tiếp 12 kịch bản còn lại với bản này.
 
+### 4.18 DeSFAM trên LID-DS 2021 development, đủ 15 kịch bản (25/12)
+
+Cấu hình được giữ ở mục 4.16. Bảng từng kịch bản và cách đọc phụ: [validation-evidence/results-20261226/desfam-a32](../validation-evidence/results-20261226/desfam-a32/README.md).
+
+| | DeSFAM | DeSFAM, ngưỡng từ sàn | Pulse |
+|---|---|---|---|
+| Bắt được | 157/544 (28,9 %) | 157/544 | 529/544 (97,2 %) |
+| Báo nhầm | 28/3.403 (0,82 %) | 27/3.403 | 5/3.403 (0,15 %) |
+| Precision | 0,849 | 0,853 | 0,991 |
+| F1 | 0,431 | 0,431 | 0,981 |
+| Accuracy | 0,895 | 0,895 | 0,995 |
+| Độ chính xác cân bằng | 0,640 | 0,640 | 0,986 |
+| AUC bản ghi | 0,731 | 0,733 | 0,991 |
+
+McNemar so với Pulse: 372 bản ghi tấn công chỉ Pulse bắt, 0 chỉ DeSFAM (p_holm 4·10⁻¹¹²); báo nhầm 5 chỉ Pulse, 28 chỉ DeSFAM (p_holm 7·10⁻⁵).
+
+- **DeSFAM được dựng lại theo bài, không tái lập được số công bố.** Trên DongTing, 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có vì ngưỡng khởi đầu T0 = 0,009 thấp hơn sàn 0,5; bắt đầu từ sàn thì F1 còn 0,672.
+- **Trên LID-DS, chỗ khởi đầu của ngưỡng gần như không ảnh hưởng:** bắt đầu từ sàn chỉ bớt một báo nhầm, vì bản ghi dài hơn nhiều so với chuỗi của DongTing.
+- **Luật 2 % bỏ sót nhiều ở kịch bản mà điểm vẫn tách được:** CVE-2020-23839, CVE-2020-9484, EPS_CWE-434 và PHP_CWE-434 có AUC 0,975–0,980 nhưng chỉ bắt 27/143, vì tỉ lệ cửa sổ bị cờ của phần lớn bản ghi tấn công dưới 2 %. CVE-2020-13942 có AUC 0,052: bản ghi bình thường có tỉ lệ cờ cao hơn bản ghi tấn công.
+- **38/157 bản ghi bắt được đã đạt tỉ lệ 2 % từ trước lúc khai thác,** nên không chắc cảnh báo đó do tấn công.
+- **CVE-2019-5418: mô hình độ dài 5 và 10 phân kỳ,** chỉ độ dài 15 còn đóng góp cờ. Bỏ kịch bản này: 150/508, 26/3.175, F1 0,439.
+- **Phần development có lợi cho Pulse:** cấu hình Pulse được chọn trên chính phần này. DeSFAM không dùng nhãn LID-DS, nhưng cấu hình của nó được chọn bằng nhãn test DongTing.
+
+Số này thay cho số LID-DS của các bản DeSFAM trước (amendment 17, 21–22).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
@@ -714,7 +739,7 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | DeSFAM, hai cách đọc sát chữ trên DongTing (amendment 23) | Xong 22/12, **chưa tái lập**: ngưỡng chung F1 0,914, báo nhầm 45 %; bỏ qua theo mẫu PrefixSpan F1 0,852, báo nhầm 79 %. Chờ chủ đồ án quyết định có thay baseline bằng ngưỡng chung không |
-| DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. Chờ chủ đồ án chốt baseline rồi chạy lại LID-DS |
+| DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. **Được giữ làm baseline (amendment 32); LID-DS 2021 development đủ 15 kịch bản xong 25/12: 157/544, 28/3.403 báo nhầm, F1 0,431 (Pulse 529/544, 5/3.403, 0,981; mục 4.18)** |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
