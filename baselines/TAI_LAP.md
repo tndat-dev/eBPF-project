@@ -706,6 +706,48 @@ Bảng này dùng ngưỡng đầu của SPOT, chưa cho ngưỡng cập nhật 
 
 **Kết luận:** cấu hình đang dùng đúng những gì hai bài có nêu. Hai tham số bài không nêu (k của DeSFAM, q của U-SCAD) được chọn trên bộ dữ liệu có bản ghi ngắn và không hợp với bản ghi dài của LID-DS. Pulse hiệu chỉnh ngưỡng riêng từng kịch bản trên dữ liệu bình thường, hai baseline chưa có bước tương đương cho k và q; phải ghi điểm này khi so sánh.
 
+### 4.20 Cách đọc phụ: mức báo chỉnh theo từng kịch bản bằng dữ liệu bình thường (amendment 37, 27/12)
+
+Chủ đồ án duyệt 27/12. [Amendment 37](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-37.json) đăng ký trước khi có số. Mức báo của từng kịch bản lấy từ các bản ghi bình thường giữ lại, đúng luật và hằng số của Pulse (Gumbel cắt đuôi, trim 0,005, α' 0,0003). Bên cạnh là mức bằng giá trị lớn nhất của các bản ghi đó. **Số chính vẫn là 4.18; bảng này chỉ đặt cạnh.**
+
+**DeSFAM, 15 kịch bản** (thay k 2 %, giữ nguyên luật cửa sổ và EMA):
+
+| | Số chính (k 2 %) | Mức theo luật của Pulse | Mức bằng giá trị lớn nhất | Pulse |
+|---|---|---|---|---|
+| Bắt được | 157/544 | 163/544 (30,0 %) | 202/544 (37,1 %) | 529/544 |
+| Báo nhầm | 28/3.403 | 20/3.403 (0,59 %) | 64/3.403 (1,88 %) | 5/3.403 |
+| Precision | 0,849 | 0,891 | 0,759 | 0,991 |
+| F1 | 0,431 | 0,448 | 0,499 | 0,981 |
+| Độ chính xác cân bằng | 0,640 | 0,647 | 0,676 | 0,986 |
+| AUC (không đổi theo mức) | 0,731 | 0,731 | 0,731 | 0,991 |
+
+- **Chỉnh theo kịch bản cải thiện rất ít.** Kết luận so với Pulse không đổi: ở luật của Pulse, 366 bản ghi tấn công chỉ Pulse bắt, 0 chỉ DeSFAM (p_holm 3·10⁻¹¹⁰); báo nhầm 5 chỉ Pulse, 20 chỉ DeSFAM (p_holm 0,004).
+- Ngưỡng cửa sổ bắt đầu từ sàn: 167/544, 20/3.403 báo nhầm, F1 0,457.
+- Bỏ CVE-2019-5418 (hai độ dài phân kỳ): 156/508, 17/3.175, F1 0,458.
+- Mức tính ra khác nhau nhiều giữa các kịch bản (0,1 % đến 8,8 %). Ở PHP_CWE-434 mức lên 7,9 % vì dữ liệu giữ lại có bản ghi bình thường bị cờ tới 10,7 % cửa sổ, nên bắt được 0/35 dù AUC 0,975. Trần 270/544 của mục 4.19 cần nhãn tấn công, dữ liệu bình thường không cho được mức đó.
+
+| Kịch bản | k 2 %: bắt · báo nhầm | Mức theo luật của Pulse | Bắt · báo nhầm | Mức lớn nhất | Bắt · báo nhầm |
+|---|---|---|---|---|---|
+| Bruteforce_CWE-307 | 1/42 · 1 | 8,81 % | 1/42 · 0 | 11,54 % | 1/42 · 0 |
+| CVE-2012-2122 | 36/36 · 12 | 3,68 % | 36/36 · 0 | 2,45 % | 36/36 · 5 |
+| CVE-2014-0160 | 7/36 · 9 | 2,23 % | 7/36 · 8 | 1,98 % | 7/36 · 9 |
+| CVE-2017-12635_6 | 36/36 · 0 | 0,25 % | 36/36 · 0 | 0,14 % | 36/36 · 8 |
+| CVE-2017-7529 | 35/36 · 0 | 1,04 % | 36/36 · 2 | 1,64 % | 36/36 · 1 |
+| CVE-2018-3760 | 0/37 · 0 | 1,01 % | 0/37 · 0 | 1,22 % | 0/37 · 0 |
+| CVE-2019-5418 | 7/36 · 2 | 1,47 % | 7/36 · 3 | 6,25 % | 2/36 · 0 |
+| CVE-2020-13942 | 0/35 · 0 | 0,10 % | 0/35 · 1 | 0,07 % | 1/35 · 7 |
+| CVE-2020-23839 | 10/36 · 0 | 0,85 % | 21/36 · 1 | 0,58 % | 27/36 · 4 |
+| CVE-2020-9484 | 5/36 · 0 | 0,43 % | 11/36 · 2 | 0,44 % | 11/36 · 2 |
+| CWE-89-SQL-injection | 0/36 · 1 | 2,14 % | 0/36 · 1 | 3,75 % | 0/36 · 0 |
+| EPS_CWE-434 | 5/36 · 0 | 0,23 % | 5/36 · 0 | 0,10 % | 33/36 · 24 |
+| Juice-Shop | 8/36 · 1 | 8,06 % | 1/36 · 0 | 4,52 % | 6/36 · 0 |
+| PHP_CWE-434 | 7/35 · 2 | 7,92 % | 0/35 · 1 | 10,67 % | 0/35 · 0 |
+| ZipSlip | 0/35 · 0 | 0,22 % | 2/35 · 1 | 0,18 % | 6/35 · 4 |
+
+**Phải nêu khi dùng:** cách đọc này thêm vào sau khi đã thấy kết quả LID-DS development, là phần của đồ án, không có trong bài. Hằng số của luật được chọn cho Pulse trên chính phần này. DeSFAM vẫn là bản không tái lập được số công bố (4.16).
+
+**U-SCAD:** chạy khi đủ 15 kịch bản. Dữ liệu: [desfam-15scenarios.json](../validation-evidence/results-20261227/calibrated-a37/desfam-15scenarios.json).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code
