@@ -1,0 +1,36 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-37",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-36)",
+  "registered_at": "2026-12-27T01:06+07:00",
+  "owner_decision": "27/12: 'ok đăng ký và chạy cách đọc phụ đi', after amendment 36 showed that the 2 % share of DeSFAM (set on DongTing) and the SPOT risk of U-SCAD (set on CB-DS) do not carry over to the long recordings of LID-DS",
+  "what": "a secondary reading of the saved LID-DS 2021 development scores: the recording cut-off is set per scenario from held-out benign recordings, by the rule Pulse uses. The main numbers stay those of amendments 32 (DeSFAM) and 34/35 (U-SCAD); the secondary reading is always shown beside them, never instead of them",
+  "statistic": {
+    "desfam": "share of flagged windows of the recording; window rule, EMA and T0 unchanged. Also with the threshold started at max(T0, 0.5)",
+    "uscad": "largest window score of the recording. This replaces SPOT in this reading; it is not a POT threshold"
+  },
+  "cutoff": {
+    "gumbel": "the reading to quote: trimmed Gumbel fit of the held-out statistics, trim 0.005, alpha' 0.0003, exactly Pulse's rule and constants",
+    "max": "beside it: the largest held-out statistic, no constant"
+  },
+  "held_out": {
+    "desfam": "the benign validation recordings of part S (not used by the feedback loop; S also sets T0)",
+    "uscad": "all benign validation recordings of the scenario"
+  },
+  "decision": "reported when the statistic is above the cut-off; an attack recording counts when a flagged window (DeSFAM) or a window above the cut-off (U-SCAD) ends after the exploit",
+  "readings": "detections, false alarms, precision, recall, F1, accuracy, balanced accuracy, AUC, latency as amendment 28, McNemar against Pulse with Holm; pooled and per scenario. DeSFAM also without CVE-2019-5418 (two lengths diverged)",
+  "when": "DeSFAM now; U-SCAD when its 15 scenarios are scored",
+  "to_be_said": [
+    "the reading was added after the LID-DS development results were seen and because the main reading looked unfavourable to the baselines; it is not independent evidence",
+    "it is an addition of this project, neither paper describes it",
+    "trim and alpha' were chosen on this same development part for Pulse, not for the baselines",
+    "every DeSFAM number keeps the sentence of amendment 32"
+  ],
+  "seen_before": "all results of amendments 32 and 36; quick counts of ten U-SCAD scenarios at the SPOT point; for DeSFAM the gumbel and max cut-offs on the window score (R2 of amendment 26), not on the share. The gumbel and max counts of U-SCAD are stored in its shards since scoring and have not been read for this configuration",
+  "registered_before": "any number of this reading",
+  "code": {
+    "scripts/analysis/calibrated_reading.py": "eaba70dccaa1561a047e4c32676474b80f55dffb2d8f96fd4278ad7e0ed77270",
+    "scripts/analysis/compare_with_pulse.py": "2bf3e8f8391686f36f0cacf7d531156e5cfea2b9d48846dfe8e0d515592bbde8",
+    "scripts/analysis/desfam_lidds_a26.py": "cd05b3a049855116eef96775bc855dcb4feafd33ff37d988721cc8e4b29a837c"
+  },
+  "unchanged": "everything else of amendments 1-36"
+}
