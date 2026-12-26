@@ -668,6 +668,44 @@ McNemar so với Pulse: 372 bản ghi tấn công chỉ Pulse bắt, 0 chỉ DeS
 
 Số này thay cho số LID-DS của các bản DeSFAM trước (amendment 17, 21–22).
 
+### 4.19 Ngưỡng có phải lý do bắt được ít trên LID-DS không (amendment 36, 26/12)
+
+[Amendment 36](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-36.json) chỉ chẩn đoán trên điểm đã lưu, có dùng nhãn tấn công, không đổi cấu hình nào. Số đầy đủ: [threshold.json](../validation-evidence/results-20261226/threshold-a36/threshold.json).
+
+**DeSFAM: ngưỡng không quá thấp. Mức 2 % quá cao ở một số kịch bản, nhưng phần lớn phần bỏ sót là do điểm số.**
+- Bài cho ngưỡng cửa sổ (T0 = p99,5 lỗi VAE, sàn 0,5, β 0,9). Bài không nói bao nhiêu cửa sổ bị cờ thì tính cả bản ghi; k 2 % do đồ án đặt, chọn trên DongTing (chuỗi tối đa 4.495 syscall). Trên LID-DS, trung vị số cửa sổ mỗi bản ghi từ khoảng 1.000 đến 834.000, nên đoạn tấn công ngắn bị pha loãng.
+- Sàn 0,5 nằm gần p99,5 của điểm cửa sổ bình thường trên LID-DS (0,49–0,75 tuỳ kịch bản), đúng ý của bài. T0 thấp hơn sàn ở mọi kịch bản nên không còn tác dụng.
+
+| Quy tắc, 15 kịch bản | Bắt được | Báo nhầm | AUC |
+|---|---|---|---|
+| EMA phương trình 3 từ sàn, k 2 % | 157/544 | 27/3.403 | 0,729 |
+| EMA Algorithm 2 từ sàn, k 2 % | 165/544 | 54/3.403 | 0,727 |
+| Ngưỡng cố định 0,4, k 2 % | 178/544 | 131/3.403 | 0,707 |
+| Ngưỡng cố định 0,3, k 2 % | 234/544 | 292/3.403 | 0,723 |
+| EMA phương trình 3, 2 % trong một đoạn 4.490 cửa sổ bất kỳ | 223/544 | 197/3.403 | 0,700 |
+| EMA phương trình 3, k 0,24 % (độ chính xác cân bằng cao nhất, chọn bằng nhãn) | 308/544 | 638/3.403 | 0,729 |
+
+- Hạ ngưỡng thì bắt thêm nhưng báo nhầm tăng nhanh; AUC không tăng. Giữ 28 báo nhầm thì không quy tắc nào đã thử bắt quá 174/544.
+- **7 kịch bản có AUC từ 0,975** (CVE-2012-2122, CVE-2017-12635_6, CVE-2017-7529, CVE-2020-23839, CVE-2020-9484, EPS_CWE-434, PHP_CWE-434): hiện bắt 134/251; chọn k riêng từng kịch bản bằng nhãn, mỗi kịch bản tối đa 5 báo nhầm, được 226/251.
+- **8 kịch bản còn lại** (AUC 0,05–0,82): hiện 23/293; cũng cách chọn đó chỉ được 44/293. Ở đây lỗi nằm ở điểm số, không ở ngưỡng.
+- Hai con số chọn bằng nhãn là trần, không phải kết quả.
+
+**U-SCAD (7 kịch bản đã xong): ngưỡng quá thấp khi bản ghi dài.** Bài chỉ nói dùng POT để chọn ngưỡng động, không cho level hay q. q = 10⁻³ là xác suất vượt ngưỡng của *mỗi cửa sổ* và được chọn trên CB-DS. Bản ghi vài nghìn cửa sổ thì trung bình có vài lần vượt dù không có tấn công.
+
+| Kịch bản | Cửa sổ mỗi bản ghi bình thường (trung vị) | Bản ghi bình thường vượt ngưỡng đầu | Bản ghi tấn công vượt ngưỡng đầu | AUC |
+|---|---|---|---|---|
+| CVE-2017-7529 | 16 | 3/219 | 36/36 | 0,996 |
+| CVE-2014-0160 | 25 | 10/227 | 0/36 | 0,275 |
+| CVE-2012-2122 | 120 | 21/229 | 12/36 | 0,682 |
+| CVE-2017-12635_6 | 2.886 | 129/226 | 36/36 | 1,000 |
+| CVE-2019-5418 | 5.785 | 212/228 | 21/36 | 0,207 |
+| Juice-Shop | 6.189 | 202/228 | 27/36 | 0,471 |
+| CVE-2020-13942 | 11.276 | 162/227 | 34/35 | 0,917 |
+
+Bảng này dùng ngưỡng đầu của SPOT, chưa cho ngưỡng cập nhật dọc bản ghi, nên có thể lệch vài bản ghi so với số chính thức. Nâng ngưỡng sẽ cứu CVE-2017-12635_6 và phần lớn CVE-2020-13942. CVE-2014-0160, CVE-2019-5418 và Juice-Shop có AUC dưới 0,5, không ngưỡng nào cứu được.
+
+**Kết luận:** cấu hình đang dùng đúng những gì hai bài có nêu. Hai tham số bài không nêu (k của DeSFAM, q của U-SCAD) được chọn trên bộ dữ liệu có bản ghi ngắn và không hợp với bản ghi dài của LID-DS. Pulse hiệu chỉnh ngưỡng riêng từng kịch bản trên dữ liệu bình thường, hai baseline chưa có bước tương đương cho k và q; phải ghi điểm này khi so sánh.
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code

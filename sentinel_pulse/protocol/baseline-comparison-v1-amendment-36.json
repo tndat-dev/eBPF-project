@@ -1,0 +1,24 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-36",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-35)",
+  "registered_at": "2026-12-26T10:14+07:00",
+  "owner_request": "26/12: 'Bắt được ít có phải do ngưỡng quá thấp không? Đọc lại 2 bài báo và tiến trình đã làm để xem đặt ngưỡng ổn chưa'",
+  "purpose": "diagnosis only: does the threshold, and not the score, limit DeSFAM and U-SCAD on LID-DS 2021 development. Uses attack labels and saved scores; nothing is trained",
+  "desfam": {
+    "window_rules": "fixed thresholds 0.3, 0.4, 0.5, 0.6, 0.7; EMA of equation 3 and EMA of Algorithm 2 (unflagged windows only), both started at max(T0, 0.5)",
+    "recording_rules": "share of flagged windows over the recording (the baseline's), and the largest share in any 4,490 consecutive windows, about one DongTing sequence of 4,495 syscalls at stride 3 and three lengths",
+    "read": "AUC, detections at k 2 %, detections within 5, 28 and 34 false alarms, best balanced accuracy over all cut-offs; pooled and per scenario; quantiles of A"
+  },
+  "uscad": {
+    "scenarios": "those finished by now",
+    "read": "largest window score per recording against the calibrated SPOT threshold at 0.98 / 1e-3, and AUC, budgets and best balanced accuracy over all single thresholds"
+  },
+  "registered_after": "the LID-DS results of amendment 32 (all 15 scenarios) and of seven U-SCAD scenarios, reported 26/12",
+  "registered_before": "any number of this diagnosis",
+  "not_a_choice": "no configuration, threshold or k of either baseline changes from this. A change would need the owner's decision and its own amendment, and could not call its LID-DS development result independent",
+  "code": {
+    "scripts/analysis/threshold_check.py": "c86c13af7a2a6b7e70dbd4f4db68a76c31214b1fd45a38d62a4abbcbdfac882b",
+    "scripts/analysis/compare_with_pulse.py": "2bf3e8f8391686f36f0cacf7d531156e5cfea2b9d48846dfe8e0d515592bbde8"
+  },
+  "unchanged": "everything else of amendments 1-35"
+}

@@ -1,0 +1,4896 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 36",
+ "uscad": {
+  "CVE-2012-2122": {
+   "auc": 0.6818292091217856,
+   "at_budget": {
+    "5": 9,
+    "28": 13,
+    "34": 13
+   },
+   "best": {
+    "cut": 0.30308624070619156,
+    "detected": 35,
+    "false_alarms": 146,
+    "balanced_accuracy": 0.667333818534692
+   },
+   "attack": 36,
+   "normal": 229,
+   "spot_start": 0.3725208080382767,
+   "validation_max": 0.4069154213778186,
+   "above_start": [
+    12,
+    21
+   ],
+   "normal_quantiles": [
+    0.2470842073352079,
+    0.3148069619899778,
+    0.3840817160645617
+   ],
+   "attack_quantiles": [
+    0.3037264714372342,
+    0.3276128466115732,
+    0.5702361395523667
+   ]
+  },
+  "CVE-2014-0160": {
+   "auc": 0.2749632892804699,
+   "at_budget": {
+    "5": 0,
+    "28": 0,
+    "34": 0
+   },
+   "best": {
+    "cut": 0.10751002455380661,
+    "detected": 36,
+    "false_alarms": 202,
+    "balanced_accuracy": 0.5550660792951542
+   },
+   "attack": 36,
+   "normal": 227,
+   "spot_start": 0.375965050241454,
+   "validation_max": 0.4181323837465208,
+   "above_start": [
+    0,
+    10
+   ],
+   "normal_quantiles": [
+    0.09620298431653992,
+    0.21240687051610108,
+    0.3756131540606332
+   ],
+   "attack_quantiles": [
+    0.1133763994272888,
+    0.13160725008033802,
+    0.27953031997413597
+   ]
+  },
+  "CVE-2017-12635_6": {
+   "auc": 1.0,
+   "at_budget": {
+    "5": 36,
+    "28": 36,
+    "34": 36
+   },
+   "best": {
+    "cut": 0.9846773637296261,
+    "detected": 36,
+    "false_alarms": 0,
+    "balanced_accuracy": 1.0
+   },
+   "attack": 36,
+   "normal": 226,
+   "spot_start": 0.5616844078523994,
+   "validation_max": 0.6323494113105621,
+   "above_start": [
+    36,
+    129
+   ],
+   "normal_quantiles": [
+    0.5362867639904438,
+    0.5640399704290344,
+    0.608517854167721
+   ],
+   "attack_quantiles": [
+    1.2462668257776925,
+    1.2877834649754425,
+    1.3588044769603203
+   ]
+  },
+  "CVE-2017-7529": {
+   "auc": 0.995814307458143,
+   "at_budget": {
+    "5": 36,
+    "28": 36,
+    "34": 36
+   },
+   "best": {
+    "cut": 0.1361538052184819,
+    "detected": 36,
+    "false_alarms": 1,
+    "balanced_accuracy": 0.997716894977169
+   },
+   "attack": 36,
+   "normal": 219,
+   "spot_start": 0.12008953381030013,
+   "validation_max": 0.12552094201131755,
+   "above_start": [
+    36,
+    3
+   ],
+   "normal_quantiles": [
+    0.061340616014827175,
+    0.08225064560183039,
+    0.10517254991344308
+   ],
+   "attack_quantiles": [
+    0.14006802630138782,
+    0.14160116641972895,
+    0.14648118471261287
+   ]
+  },
+  "CVE-2019-5418": {
+   "auc": 0.20723684210526316,
+   "at_budget": {
+    "5": 0,
+    "28": 0,
+    "34": 0
+   },
+   "best": {
+    "cut": 0.6430886569584163,
+    "detected": 36,
+    "false_alarms": 224,
+    "balanced_accuracy": 0.5087719298245614
+   },
+   "attack": 36,
+   "normal": 228,
+   "spot_start": 0.6836439060721226,
+   "validation_max": 1.052699287626912,
+   "above_start": [
+    21,
+    212
+   ],
+   "normal_quantiles": [
+    0.6782291729011403,
+    0.7198834492425794,
+    0.8595755619114218
+   ],
+   "attack_quantiles": [
+    0.6586857921072528,
+    0.691965258089511,
+    0.7288493199680908
+   ]
+  },
+  "CVE-2020-13942": {
+   "auc": 0.9173064820641913,
+   "at_budget": {
+    "5": 0,
+    "28": 33,
+    "34": 34
+   },
+   "best": {
+    "cut": 1.7460680981902408,
+    "detected": 34,
+    "false_alarms": 29,
+    "balanced_accuracy": 0.921837633731907
+   },
+   "attack": 35,
+   "normal": 227,
+   "spot_start": 1.5635440728130636,
+   "validation_max": 2.1264891671689368,
+   "above_start": [
+    34,
+    162
+   ],
+   "normal_quantiles": [
+    1.5089208772682847,
+    1.6034120272380774,
+    1.8479132534917904
+   ],
+   "attack_quantiles": [
+    1.7583640130668428,
+    1.863592126048182,
+    1.8919033667897278
+   ]
+  },
+  "Juice-Shop": {
+   "auc": 0.47112573099415206,
+   "at_budget": {
+    "5": 2,
+    "28": 5,
+    "34": 6
+   },
+   "best": {
+    "cut": 0.6241905569521827,
+    "detected": 15,
+    "false_alarms": 54,
+    "balanced_accuracy": 0.5899122807017544
+   },
+   "attack": 36,
+   "normal": 228,
+   "spot_start": 0.5451898643362738,
+   "validation_max": 0.6934995505083258,
+   "above_start": [
+    27,
+    202
+   ],
+   "normal_quantiles": [
+    0.4765559044860116,
+    0.5991057576484442,
+    0.6685047710941617
+   ],
+   "attack_quantiles": [
+    0.38080333263191846,
+    0.5904560748623593,
+    0.6735014094783167
+   ]
+  }
+ },
+ "desfam": {
+  "pooled": {
+   "fixed-0.3": {
+    "recording": {
+     "auc": 0.7234187827349571,
+     "at_budget": {
+      "5": 150,
+      "28": 174,
+      "34": 174
+     },
+     "best": {
+      "cut": 0.021789427441792356,
+      "detected": 227,
+      "false_alarms": 234,
+      "balanced_accuracy": 0.674258277730722
+     },
+     "at_2_percent": [
+      234,
+      292
+     ]
+    },
+    "block": {
+     "auc": 0.6880331584587993,
+     "at_budget": {
+      "5": 78,
+      "28": 117,
+      "34": 119
+     },
+     "best": {
+      "cut": 0.06146993318485523,
+      "detected": 295,
+      "false_alarms": 685,
+      "balanced_accuracy": 0.6704932174897582
+     },
+     "at_2_percent": [
+      438,
+      2386
+     ]
+    }
+   },
+   "fixed-0.4": {
+    "recording": {
+     "auc": 0.7065629807609203,
+     "at_budget": {
+      "5": 112,
+      "28": 165,
+      "34": 166
+     },
+     "best": {
+      "cut": 0.006918573709419904,
+      "detected": 282,
+      "false_alarms": 554,
+      "balanced_accuracy": 0.6777924106757014
+     },
+     "at_2_percent": [
+      178,
+      131
+     ]
+    },
+    "block": {
+     "auc": 0.6687400606731085,
+     "at_budget": {
+      "5": 78,
+      "28": 133,
+      "34": 138
+     },
+     "best": {
+      "cut": 0.032516703786191536,
+      "detected": 288,
+      "false_alarms": 615,
+      "balanced_accuracy": 0.6743444365698086
+     },
+     "at_2_percent": [
+      331,
+      1188
+     ]
+    }
+   },
+   "fixed-0.5": {
+    "recording": {
+     "auc": 0.7270984944080483,
+     "at_budget": {
+      "5": 102,
+      "28": 155,
+      "34": 160
+     },
+     "best": {
+      "cut": 0.002531431946671167,
+      "detected": 309,
+      "false_alarms": 664,
+      "balanced_accuracy": 0.6864463773314203
+     },
+     "at_2_percent": [
+      165,
+      54
+     ]
+    },
+    "block": {
+     "auc": 0.6940429400528945,
+     "at_budget": {
+      "5": 84,
+      "28": 97,
+      "34": 108
+     },
+     "best": {
+      "cut": 0.0163265306122449,
+      "detected": 284,
+      "false_alarms": 502,
+      "balanced_accuracy": 0.6872709633368481
+     },
+     "at_2_percent": [
+      240,
+      303
+     ]
+    }
+   },
+   "fixed-0.6": {
+    "recording": {
+     "auc": 0.6517378696997459,
+     "at_budget": {
+      "5": 49,
+      "28": 82,
+      "34": 84
+     },
+     "best": {
+      "cut": 0.0008099758890898132,
+      "detected": 279,
+      "false_alarms": 896,
+      "balanced_accuracy": 0.624785278128295
+     },
+     "at_2_percent": [
+      61,
+      10
+     ]
+    },
+    "block": {
+     "auc": 0.6447103874608909,
+     "at_budget": {
+      "5": 48,
+      "28": 67,
+      "34": 73
+     },
+     "best": {
+      "cut": 0.013448275862068966,
+      "detected": 165,
+      "false_alarms": 84,
+      "balanced_accuracy": 0.6393123606333512
+     },
+     "at_2_percent": [
+      119,
+      47
+     ]
+    }
+   },
+   "fixed-0.7": {
+    "recording": {
+     "auc": 0.5946747895455566,
+     "at_budget": {
+      "5": 44,
+      "28": 70,
+      "34": 76
+     },
+     "best": {
+      "cut": 9.169905244312476e-05,
+      "detected": 274,
+      "false_alarms": 1128,
+      "balanced_accuracy": 0.5861021201016404
+     },
+     "at_2_percent": [
+      39,
+      1
+     ]
+    },
+    "block": {
+     "auc": 0.5647312168328983,
+     "at_budget": {
+      "5": 44,
+      "28": 59,
+      "34": 61
+     },
+     "best": {
+      "cut": 0.0016701461377870565,
+      "detected": 197,
+      "false_alarms": 803,
+      "balanced_accuracy": 0.5630820448220428
+     },
+     "at_2_percent": [
+      40,
+      1
+     ]
+    }
+   },
+   "ema-eq3": {
+    "recording": {
+     "auc": 0.729368334168813,
+     "at_budget": {
+      "5": 119,
+      "28": 159,
+      "34": 162
+     },
+     "best": {
+      "cut": 0.0023811946677521115,
+      "detected": 308,
+      "false_alarms": 638,
+      "balanced_accuracy": 0.689347418367876
+     },
+     "at_2_percent": [
+      157,
+      27
+     ]
+    },
+    "block": {
+     "auc": 0.6995930277782579,
+     "at_budget": {
+      "5": 82,
+      "28": 103,
+      "34": 116
+     },
+     "best": {
+      "cut": 0.015144766146993319,
+      "detected": 281,
+      "false_alarms": 410,
+      "balanced_accuracy": 0.6980310949681078
+     },
+     "at_2_percent": [
+      223,
+      197
+     ]
+    }
+   },
+   "ema-alg2": {
+    "recording": {
+     "auc": 0.7270984944080483,
+     "at_budget": {
+      "5": 102,
+      "28": 155,
+      "34": 160
+     },
+     "best": {
+      "cut": 0.002531431946671167,
+      "detected": 309,
+      "false_alarms": 664,
+      "balanced_accuracy": 0.6864463773314203
+     },
+     "at_2_percent": [
+      165,
+      54
+     ]
+    },
+    "block": {
+     "auc": 0.6940429400528945,
+     "at_budget": {
+      "5": 84,
+      "28": 97,
+      "34": 108
+     },
+     "best": {
+      "cut": 0.0163265306122449,
+      "detected": 284,
+      "false_alarms": 502,
+      "balanced_accuracy": 0.6872709633368481
+     },
+     "at_2_percent": [
+      240,
+      303
+     ]
+    }
+   }
+  },
+  "per_scenario": {
+   "Bruteforce_CWE-307": {
+    "windows_median": 7738.5,
+    "score_quantiles": {
+     "normal": [
+      0.015,
+      0.1072,
+      0.4021,
+      0.6238
+     ],
+     "before": [
+      0.0153,
+      0.1119,
+      0.429,
+      0.5956
+     ],
+     "after": [
+      0.0157,
+      0.0956,
+      0.2721,
+      0.5638
+     ]
+    },
+    "attack_after_median": 7958.5,
+    "flagged_after_median": 21.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.6428571428571429,
+       "at_budget": {
+        "5": 2,
+        "28": 5,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.009565378900445766,
+        "detected": 31,
+        "false_alarms": 98,
+        "balanced_accuracy": 0.6560041407867495
+       },
+       "at_2_percent": [
+        3,
+        20
+       ]
+      },
+      "block": {
+       "auc": 0.6527950310559006,
+       "at_budget": {
+        "5": 2,
+        "28": 5,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.011581291759465479,
+        "detected": 34,
+        "false_alarms": 119,
+        "balanced_accuracy": 0.6460662525879917
+       },
+       "at_2_percent": [
+        7,
+        42
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.6550724637681159,
+       "at_budget": {
+        "5": 1,
+        "28": 4,
+        "34": 9
+       },
+       "best": {
+        "cut": 0.003515046867291564,
+        "detected": 36,
+        "false_alarms": 129,
+        "balanced_accuracy": 0.6481366459627329
+       },
+       "at_2_percent": [
+        1,
+        5
+       ]
+      },
+      "block": {
+       "auc": 0.715631469979296,
+       "at_budget": {
+        "5": 1,
+        "28": 4,
+        "34": 5
+       },
+       "best": {
+        "cut": 0.007342143906020558,
+        "detected": 32,
+        "false_alarms": 60,
+        "balanced_accuracy": 0.7505175983436853
+       },
+       "at_2_percent": [
+        1,
+        5
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.7049689440993789,
+       "at_budget": {
+        "5": 1,
+        "28": 11,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.0016114477246358127,
+        "detected": 34,
+        "false_alarms": 91,
+        "balanced_accuracy": 0.7069358178053831
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.7767080745341615,
+       "at_budget": {
+        "5": 1,
+        "28": 27,
+        "34": 29
+       },
+       "best": {
+        "cut": 0.003671071953010279,
+        "detected": 33,
+        "false_alarms": 45,
+        "balanced_accuracy": 0.7950310559006211
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.6856107660455486,
+       "at_budget": {
+        "5": 2,
+        "28": 9,
+        "34": 9
+       },
+       "best": {
+        "cut": 0.0010914647456887142,
+        "detected": 29,
+        "false_alarms": 56,
+        "balanced_accuracy": 0.7234989648033127
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.7596790890269152,
+       "at_budget": {
+        "5": 2,
+        "28": 26,
+        "34": 28
+       },
+       "best": {
+        "cut": 0.0022026431718061676,
+        "detected": 30,
+        "false_alarms": 36,
+        "balanced_accuracy": 0.7788819875776398
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.6663043478260869,
+       "at_budget": {
+        "5": 3,
+        "28": 8,
+        "34": 8
+       },
+       "best": {
+        "cut": 0.00023393636930754835,
+        "detected": 31,
+        "false_alarms": 68,
+        "balanced_accuracy": 0.7212215320910973
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.707712215320911,
+       "at_budget": {
+        "5": 3,
+        "28": 13,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.0006681514476614699,
+        "detected": 30,
+        "false_alarms": 56,
+        "balanced_accuracy": 0.7354037267080746
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.7043478260869566,
+       "at_budget": {
+        "5": 1,
+        "28": 12,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.0017155333749220212,
+        "detected": 33,
+        "false_alarms": 82,
+        "balanced_accuracy": 0.7145962732919254
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.7790890269151138,
+       "at_budget": {
+        "5": 1,
+        "28": 27,
+        "34": 28
+       },
+       "best": {
+        "cut": 0.003671071953010279,
+        "detected": 33,
+        "false_alarms": 38,
+        "balanced_accuracy": 0.8102484472049689
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.7049689440993789,
+       "at_budget": {
+        "5": 1,
+        "28": 11,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.0016114477246358127,
+        "detected": 34,
+        "false_alarms": 91,
+        "balanced_accuracy": 0.7069358178053831
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.7767080745341615,
+       "at_budget": {
+        "5": 1,
+        "28": 27,
+        "34": 29
+       },
+       "best": {
+        "cut": 0.003671071953010279,
+        "detected": 33,
+        "false_alarms": 45,
+        "balanced_accuracy": 0.7950310559006211
+       },
+       "at_2_percent": [
+        1,
+        1
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2012-2122": {
+    "windows_median": 8256.0,
+    "score_quantiles": {
+     "normal": [
+      0.0043,
+      0.1843,
+      0.6238,
+      0.7178
+     ],
+     "before": [
+      0.026,
+      0.2416,
+      0.644,
+      0.7306
+     ],
+     "after": [
+      0.1471,
+      0.5808,
+      0.7155,
+      0.9689
+     ]
+    },
+    "attack_after_median": 33242.0,
+    "flagged_after_median": 16697.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.07270573683714007,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        93
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.13385300668151448,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        168
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.06828439953459607,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        62
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.12939866369710468,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        118
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.058533977631261724,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        28
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.11180400890868597,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        44
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.04210857328539533,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.07349665924276169,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.01827458970273808,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.03585746102449889,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.0381924717770254,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        11
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.08997772828507795,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        17
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.058533977631261724,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        28
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.11180400890868597,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        44
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2014-0160": {
+    "windows_median": 1487.0,
+    "score_quantiles": {
+     "normal": [
+      0.0224,
+      0.1422,
+      0.5232,
+      0.7372
+     ],
+     "before": [
+      0.0255,
+      0.1488,
+      0.4794,
+      0.6539
+     ],
+     "after": [
+      0.0209,
+      0.1912,
+      0.5113,
+      0.6927
+     ]
+    },
+    "attack_after_median": 242.0,
+    "flagged_after_median": 1.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.6916299559471366,
+       "at_budget": {
+        "5": 11,
+        "28": 12,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.0064,
+        "detected": 36,
+        "false_alarms": 153,
+        "balanced_accuracy": 0.6629955947136563
+       },
+       "at_2_percent": [
+        17,
+        74
+       ]
+      },
+      "block": {
+       "auc": 0.6913852178169358,
+       "at_budget": {
+        "5": 11,
+        "28": 12,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.0064,
+        "detected": 36,
+        "false_alarms": 153,
+        "balanced_accuracy": 0.6629955947136563
+       },
+       "at_2_percent": [
+        17,
+        74
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.5614904552129222,
+       "at_budget": {
+        "5": 11,
+        "28": 11,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.044897959183673466,
+        "detected": 11,
+        "false_alarms": 5,
+        "balanced_accuracy": 0.641764561918747
+       },
+       "at_2_percent": [
+        12,
+        34
+       ]
+      },
+      "block": {
+       "auc": 0.5613680861478219,
+       "at_budget": {
+        "5": 11,
+        "28": 11,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.044897959183673466,
+        "detected": 11,
+        "false_alarms": 5,
+        "balanced_accuracy": 0.641764561918747
+       },
+       "at_2_percent": [
+        12,
+        34
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.5600832109642683,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.602116984826236
+       },
+       "at_2_percent": [
+        7,
+        14
+       ]
+      },
+      "block": {
+       "auc": 0.5600832109642683,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.602116984826236
+       },
+       "at_2_percent": [
+        7,
+        14
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.4486049926578561,
+       "at_budget": {
+        "5": 8,
+        "28": 9,
+        "34": 9
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 9,
+        "false_alarms": 7,
+        "balanced_accuracy": 0.6095814977973568
+       },
+       "at_2_percent": [
+        6,
+        4
+       ]
+      },
+      "block": {
+       "auc": 0.4486049926578561,
+       "at_budget": {
+        "5": 8,
+        "28": 9,
+        "34": 9
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 9,
+        "false_alarms": 7,
+        "balanced_accuracy": 0.6095814977973568
+       },
+       "at_2_percent": [
+        6,
+        4
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.35279001468428783,
+       "at_budget": {
+        "5": 2,
+        "28": 2,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.015873015873015872,
+        "detected": 2,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5233724914341654
+       },
+       "at_2_percent": [
+        1,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.35279001468428783,
+       "at_budget": {
+        "5": 2,
+        "28": 2,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.015873015873015872,
+        "detected": 2,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5233724914341654
+       },
+       "at_2_percent": [
+        1,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.566813509544787,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 16,
+        "balanced_accuracy": 0.6175354870288791
+       },
+       "at_2_percent": [
+        7,
+        9
+       ]
+      },
+      "block": {
+       "auc": 0.566813509544787,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 16,
+        "balanced_accuracy": 0.6175354870288791
+       },
+       "at_2_percent": [
+        7,
+        9
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.5600832109642683,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.602116984826236
+       },
+       "at_2_percent": [
+        7,
+        14
+       ]
+      },
+      "block": {
+       "auc": 0.5600832109642683,
+       "at_budget": {
+        "5": 7,
+        "28": 11,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.015625,
+        "detected": 11,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.602116984826236
+       },
+       "at_2_percent": [
+        7,
+        14
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2017-12635_6": {
+    "windows_median": 834010.0,
+    "score_quantiles": {
+     "normal": [
+      0.2117,
+      0.3148,
+      0.471,
+      0.5974
+     ],
+     "before": [
+      0.2077,
+      0.3034,
+      0.4586,
+      0.5715
+     ],
+     "after": [
+      0.4375,
+      0.4793,
+      0.5082,
+      0.5082
+     ]
+    },
+    "attack_after_median": 4371689.5,
+    "flagged_after_median": 1313303.5,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.6720504055635095,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        53
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 1.0,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        226
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.664786513148424,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 1.0,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        224
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.22126833149680286,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.3489977728285078,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        108
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.992133726647001,
+       "at_budget": {
+        "5": 33,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.0003166192143200326,
+        "detected": 34,
+        "false_alarms": 6,
+        "balanced_accuracy": 0.9589478859390363
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9984021632251721,
+       "at_budget": {
+        "5": 35,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.016035634743875277,
+        "detected": 35,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.9861111111111112
+       },
+       "at_2_percent": [
+        28,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.5555555555555556,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 2
+       },
+       "best": {
+        "cut": 2.9473455607546533e-05,
+        "detected": 36,
+        "false_alarms": 143,
+        "balanced_accuracy": 0.6836283185840708
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.7648107177974435,
+       "at_budget": {
+        "5": 1,
+        "28": 4,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.0020044543429844097,
+        "detected": 31,
+        "false_alarms": 63,
+        "balanced_accuracy": 0.7911750245821043
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.22056098371725982,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.3380846325167038,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        73
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.22126833149680286,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.3489977728285078,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        108
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2017-7529": {
+    "windows_median": 1073.0,
+    "score_quantiles": {
+     "normal": [
+      0.0027,
+      0.2054,
+      0.5888,
+      0.7506
+     ],
+     "before": [
+      0.0014,
+      0.1913,
+      0.5334,
+      0.6613
+     ],
+     "after": [
+      0.0774,
+      0.2233,
+      0.5317,
+      0.5404
+     ]
+    },
+    "attack_after_median": 1791.0,
+    "flagged_after_median": 85.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.06086956521739131,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.06086956521739131,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.028688524590163935,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.028688524590163935,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        0
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.702181633688483,
+       "at_budget": {
+        "5": 0,
+        "28": 11,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.00031318509238960227,
+        "detected": 23,
+        "false_alarms": 41,
+        "balanced_accuracy": 0.7258371385083714
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.702181633688483,
+       "at_budget": {
+        "5": 0,
+        "28": 11,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.00031318509238960227,
+        "detected": 23,
+        "false_alarms": 41,
+        "balanced_accuracy": 0.7258371385083714
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.6867072552004059,
+       "at_budget": {
+        "5": 0,
+        "28": 16,
+        "34": 16
+       },
+       "best": {
+        "cut": 0.0002685284640171858,
+        "detected": 16,
+        "false_alarms": 11,
+        "balanced_accuracy": 0.6971080669710806
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.6867072552004059,
+       "at_budget": {
+        "5": 0,
+        "28": 16,
+        "34": 16
+       },
+       "best": {
+        "cut": 0.0002685284640171858,
+        "detected": 16,
+        "false_alarms": 11,
+        "balanced_accuracy": 0.6971080669710806
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.017418032786885244,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2018-3760": {
+    "windows_median": 104925.5,
+    "score_quantiles": {
+     "normal": [
+      0.023,
+      0.0968,
+      0.4067,
+      0.6981
+     ],
+     "before": [
+      0.0236,
+      0.1068,
+      0.3423,
+      0.6196
+     ],
+     "after": [
+      0.0235,
+      0.1036,
+      0.3964,
+      0.7143
+     ]
+    },
+    "attack_after_median": 16538.0,
+    "flagged_after_median": 33.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.8143573437691085,
+       "at_budget": {
+        "5": 17,
+        "28": 22,
+        "34": 24
+       },
+       "best": {
+        "cut": 0.006636378387149116,
+        "detected": 27,
+        "false_alarms": 44,
+        "balanced_accuracy": 0.7653173535526477
+       },
+       "at_2_percent": [
+        6,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.6427173780114956,
+       "at_budget": {
+        "5": 4,
+        "28": 18,
+        "34": 18
+       },
+       "best": {
+        "cut": 0.024721603563474387,
+        "detected": 18,
+        "false_alarms": 21,
+        "balanced_accuracy": 0.6957319310260486
+       },
+       "at_2_percent": [
+        21,
+        73
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.5817536994007583,
+       "at_budget": {
+        "5": 11,
+        "28": 17,
+        "34": 17
+       },
+       "best": {
+        "cut": 0.004271209606560578,
+        "detected": 14,
+        "false_alarms": 8,
+        "balanced_accuracy": 0.671089641677877
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.08701235171823407,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.004899777282850779,
+        "detected": 37,
+        "false_alarms": 219,
+        "balanced_accuracy": 0.504524886877828
+       },
+       "at_2_percent": [
+        0,
+        13
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.5598630304512657,
+       "at_budget": {
+        "5": 12,
+        "28": 15,
+        "34": 15
+       },
+       "best": {
+        "cut": 0.0025195968645016797,
+        "detected": 14,
+        "false_alarms": 9,
+        "balanced_accuracy": 0.668827198238963
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.05857894093188211,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.0022271714922048997,
+        "detected": 37,
+        "false_alarms": 219,
+        "balanced_accuracy": 0.504524886877828
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.5292894704659411,
+       "at_budget": {
+        "5": 10,
+        "28": 14,
+        "34": 14
+       },
+       "best": {
+        "cut": 0.0013351634639381083,
+        "detected": 13,
+        "false_alarms": 17,
+        "balanced_accuracy": 0.6372141372141372
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.07368227956463251,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.0013363028953229399,
+        "detected": 37,
+        "false_alarms": 219,
+        "balanced_accuracy": 0.504524886877828
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.43830255594961476,
+       "at_budget": {
+        "5": 6,
+        "28": 8,
+        "34": 8
+       },
+       "best": {
+        "cut": 0.0032339202299676607,
+        "detected": 6,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5810810810810811
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.163935428641311,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.010690423162583519,
+        "detected": 0,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.497737556561086
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.5723370429252782,
+       "at_budget": {
+        "5": 12,
+        "28": 15,
+        "34": 16
+       },
+       "best": {
+        "cut": 0.002398450908770849,
+        "detected": 14,
+        "false_alarms": 7,
+        "balanced_accuracy": 0.6733520851167911
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.05802861685214626,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.0017817371937639199,
+        "detected": 37,
+        "false_alarms": 219,
+        "balanced_accuracy": 0.504524886877828
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.5598630304512657,
+       "at_budget": {
+        "5": 12,
+        "28": 15,
+        "34": 15
+       },
+       "best": {
+        "cut": 0.0025195968645016797,
+        "detected": 14,
+        "false_alarms": 9,
+        "balanced_accuracy": 0.668827198238963
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.05857894093188211,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.0022271714922048997,
+        "detected": 37,
+        "false_alarms": 219,
+        "balanced_accuracy": 0.504524886877828
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2019-5418": {
+    "windows_median": 354480.0,
+    "score_quantiles": {
+     "normal": [
+      0.0086,
+      0.109,
+      0.3725,
+      0.5568
+     ],
+     "before": [
+      0.0078,
+      0.1229,
+      0.3896,
+      0.5617
+     ],
+     "after": [
+      0.0065,
+      0.09,
+      0.3391,
+      0.5722
+     ]
+    },
+    "attack_after_median": 88442.5,
+    "flagged_after_median": 16.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.3841374269005848,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.16181229773462782,
+        "detected": 7,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5972222222222222
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.3757309941520468,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.16181229773462782,
+        "detected": 7,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5972222222222222
+       },
+       "at_2_percent": [
+        24,
+        198
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.4192251461988304,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.1033210332103321,
+        "detected": 7,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5972222222222222
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.409661306042885,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.1033210332103321,
+        "detected": 7,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5972222222222222
+       },
+       "at_2_percent": [
+        7,
+        50
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.46174463937621835,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.05166051660516605,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.3727461013645224,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.05166051660516605,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        6
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.584307992202729,
+       "at_budget": {
+        "5": 7,
+        "28": 8,
+        "34": 9
+       },
+       "best": {
+        "cut": 0.023255813953488372,
+        "detected": 7,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5928362573099415
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.38340643274853803,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.023255813953488372,
+        "detected": 7,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5928362573099415
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.4996345029239766,
+       "at_budget": {
+        "5": 6,
+        "28": 8,
+        "34": 8
+       },
+       "best": {
+        "cut": 1.6670348035191105e-05,
+        "detected": 8,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.5891812865497077
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4329922027290448,
+       "at_budget": {
+        "5": 5,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.0035335689045936395,
+        "detected": 5,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.5694444444444444
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.46588693957115007,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.046511627906976744,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.377619395711501,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.046511627906976744,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        3
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.46174463937621835,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.05166051660516605,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.3727461013645224,
+       "at_budget": {
+        "5": 7,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.05166051660516605,
+        "detected": 7,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.5950292397660819
+       },
+       "at_2_percent": [
+        7,
+        6
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2020-13942": {
+    "windows_median": 759789.5,
+    "score_quantiles": {
+     "normal": [
+      0.0487,
+      0.084,
+      0.3345,
+      0.5364
+     ],
+     "before": [
+      0.049,
+      0.0866,
+      0.3336,
+      0.4741
+     ],
+     "after": [
+      0.0494,
+      0.0974,
+      0.3549,
+      0.5923
+     ]
+    },
+    "attack_after_median": 124270.0,
+    "flagged_after_median": 92.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.22731277533039648,
+       "at_budget": {
+        "5": 0,
+        "28": 1,
+        "34": 3
+       },
+       "best": {
+        "cut": 0.004207310265025021,
+        "detected": 35,
+        "false_alarms": 227,
+        "balanced_accuracy": 0.5
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.3857772183763373,
+       "at_budget": {
+        "5": 1,
+        "28": 4,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.0643652561247216,
+        "detected": 7,
+        "false_alarms": 38,
+        "balanced_accuracy": 0.5162995594713656
+       },
+       "at_2_percent": [
+        35,
+        227
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.14373820012586533,
+       "at_budget": {
+        "5": 2,
+        "28": 2,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.00249831080121963,
+        "detected": 2,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5241661422278162
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4155443675267464,
+       "at_budget": {
+        "5": 0,
+        "28": 2,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.016926503340757237,
+        "detected": 11,
+        "false_alarms": 59,
+        "balanced_accuracy": 0.5271869100062933
+       },
+       "at_2_percent": [
+        3,
+        39
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.06129641283826306,
+       "at_budget": {
+        "5": 1,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0007541002625479509,
+        "detected": 1,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5098804279421019
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.44556324732536184,
+       "at_budget": {
+        "5": 0,
+        "28": 3,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.008463251670378619,
+        "detected": 6,
+        "false_alarms": 33,
+        "balanced_accuracy": 0.5130270610446822
+       },
+       "at_2_percent": [
+        0,
+        3
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.10685966016362493,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 3.752197010091435e-05,
+        "detected": 35,
+        "false_alarms": 227,
+        "balanced_accuracy": 0.5
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.2922592825676526,
+       "at_budget": {
+        "5": 0,
+        "28": 4,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.004231625835189309,
+        "detected": 4,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.5064820641913154
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.23624921334172436,
+       "at_budget": {
+        "5": 0,
+        "28": 2,
+        "34": 3
+       },
+       "best": {
+        "cut": 1.4515684196774615e-05,
+        "detected": 2,
+        "false_alarms": 13,
+        "balanced_accuracy": 0.4999370673379484
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.2144115796098175,
+       "at_budget": {
+        "5": 0,
+        "28": 0,
+        "34": 0
+       },
+       "best": {
+        "cut": 0.0017817371937639199,
+        "detected": 0,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.4977973568281938
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.05147891755821271,
+       "at_budget": {
+        "5": 1,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0007162691456977193,
+        "detected": 1,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5098804279421019
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.44392699811202013,
+       "at_budget": {
+        "5": 0,
+        "28": 3,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.0071269487750556795,
+        "detected": 7,
+        "false_alarms": 35,
+        "balanced_accuracy": 0.5229074889867841
+       },
+       "at_2_percent": [
+        0,
+        2
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.06129641283826306,
+       "at_budget": {
+        "5": 1,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0007541002625479509,
+        "detected": 1,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.5098804279421019
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.44556324732536184,
+       "at_budget": {
+        "5": 0,
+        "28": 3,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.008463251670378619,
+        "detected": 6,
+        "false_alarms": 33,
+        "balanced_accuracy": 0.5130270610446822
+       },
+       "at_2_percent": [
+        0,
+        3
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2020-23839": {
+    "windows_median": 30961.0,
+    "score_quantiles": {
+     "normal": [
+      0.0036,
+      0.1966,
+      0.4564,
+      0.6599
+     ],
+     "before": [
+      0.0109,
+      0.2322,
+      0.5754,
+      0.7584
+     ],
+     "after": [
+      0.0032,
+      0.1823,
+      0.6014,
+      0.8756
+     ]
+    },
+    "attack_after_median": 5163.5,
+    "flagged_after_median": 80.5,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.9856237816764133,
+       "at_budget": {
+        "5": 30,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.02041547277936963,
+        "detected": 35,
+        "false_alarms": 16,
+        "balanced_accuracy": 0.9510233918128655
+       },
+       "at_2_percent": [
+        35,
+        18
+       ]
+      },
+      "block": {
+       "auc": 0.5864400584795322,
+       "at_budget": {
+        "5": 0,
+        "28": 8,
+        "34": 10
+       },
+       "best": {
+        "cut": 0.04788418708240535,
+        "detected": 35,
+        "false_alarms": 182,
+        "balanced_accuracy": 0.5869883040935673
+       },
+       "at_2_percent": [
+        36,
+        224
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.9856237816764133,
+       "at_budget": {
+        "5": 29,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.009497740988688455,
+        "detected": 35,
+        "false_alarms": 12,
+        "balanced_accuracy": 0.959795321637427
+       },
+       "at_2_percent": [
+        20,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.97953216374269,
+       "at_budget": {
+        "5": 29,
+        "28": 33,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.023608017817371936,
+        "detected": 33,
+        "false_alarms": 15,
+        "balanced_accuracy": 0.925438596491228
+       },
+       "at_2_percent": [
+        36,
+        53
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.9770955165692008,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.003707465718638903,
+        "detected": 34,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.9217836257309941
+       },
+       "at_2_percent": [
+        17,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.995004873294347,
+       "at_budget": {
+        "5": 33,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.01135857461024499,
+        "detected": 36,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.9780701754385965
+       },
+       "at_2_percent": [
+        25,
+        1
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.9554093567251462,
+       "at_budget": {
+        "5": 22,
+        "28": 31,
+        "34": 32
+       },
+       "best": {
+        "cut": 0.002003390352904916,
+        "detected": 31,
+        "false_alarms": 20,
+        "balanced_accuracy": 0.8866959064327485
+       },
+       "at_2_percent": [
+        6,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9722831384015594,
+       "at_budget": {
+        "5": 25,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.005345211581291759,
+        "detected": 35,
+        "false_alarms": 21,
+        "balanced_accuracy": 0.9400584795321638
+       },
+       "at_2_percent": [
+        10,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.7614522417153996,
+       "at_budget": {
+        "5": 20,
+        "28": 20,
+        "34": 21
+       },
+       "best": {
+        "cut": 0.003787878787878788,
+        "detected": 20,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.7777777777777778
+       },
+       "at_2_percent": [
+        2,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.764193469785575,
+       "at_budget": {
+        "5": 20,
+        "28": 20,
+        "34": 23
+       },
+       "best": {
+        "cut": 0.003787878787878788,
+        "detected": 20,
+        "false_alarms": 4,
+        "balanced_accuracy": 0.7690058479532164
+       },
+       "at_2_percent": [
+        2,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.9779483430799221,
+       "at_budget": {
+        "5": 27,
+        "28": 33,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.002698327037236913,
+        "detected": 36,
+        "false_alarms": 36,
+        "balanced_accuracy": 0.9210526315789473
+       },
+       "at_2_percent": [
+        10,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9923245614035088,
+       "at_budget": {
+        "5": 33,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.010244988864142539,
+        "detected": 35,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.9641812865497077
+       },
+       "at_2_percent": [
+        20,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.9770955165692008,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.003707465718638903,
+        "detected": 34,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.9217836257309941
+       },
+       "at_2_percent": [
+        17,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.995004873294347,
+       "at_budget": {
+        "5": 33,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.01135857461024499,
+        "detected": 36,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.9780701754385965
+       },
+       "at_2_percent": [
+        25,
+        1
+       ]
+      }
+     }
+    }
+   },
+   "CVE-2020-9484": {
+    "windows_median": 168653.0,
+    "score_quantiles": {
+     "normal": [
+      0.0112,
+      0.0999,
+      0.3408,
+      0.6055
+     ],
+     "before": [
+      0.0176,
+      0.125,
+      0.3789,
+      0.6589
+     ],
+     "after": [
+      0.0178,
+      0.1862,
+      0.524,
+      0.6597
+     ]
+    },
+    "attack_after_median": 48550.5,
+    "flagged_after_median": 243.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.9889132553606238,
+       "at_budget": {
+        "5": 31,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.0076906193757956196,
+        "detected": 36,
+        "false_alarms": 24,
+        "balanced_accuracy": 0.9473684210526316
+       },
+       "at_2_percent": [
+        20,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.11380846325167038,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        177
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.9902534113060428,
+       "at_budget": {
+        "5": 32,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.003173914689854833,
+        "detected": 36,
+        "false_alarms": 11,
+        "balanced_accuracy": 0.9758771929824561
+       },
+       "at_2_percent": [
+        7,
+        0
+       ]
+      },
+      "block": {
+       "auc": 1.0,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.054788418708240534,
+        "detected": 36,
+        "false_alarms": 0,
+        "balanced_accuracy": 1.0
+       },
+       "at_2_percent": [
+        36,
+        27
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.9814814814814815,
+       "at_budget": {
+        "5": 32,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.0012186180045646539,
+        "detected": 35,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.9641812865497077
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9998781676413255,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.015590200445434299,
+        "detected": 36,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.9978070175438597
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.9635721247563352,
+       "at_budget": {
+        "5": 29,
+        "28": 34,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.0006101575874632369,
+        "detected": 34,
+        "false_alarms": 23,
+        "balanced_accuracy": 0.9217836257309941
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9943957115009746,
+       "at_budget": {
+        "5": 35,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.014922048997772828,
+        "detected": 35,
+        "false_alarms": 0,
+        "balanced_accuracy": 0.9861111111111112
+       },
+       "at_2_percent": [
+        20,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.8717105263157895,
+       "at_budget": {
+        "5": 9,
+        "28": 21,
+        "34": 23
+       },
+       "best": {
+        "cut": 9.228497600590623e-05,
+        "detected": 33,
+        "false_alarms": 63,
+        "balanced_accuracy": 0.8201754385964911
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.7113791423001949,
+       "at_budget": {
+        "5": 2,
+        "28": 8,
+        "34": 11
+       },
+       "best": {
+        "cut": 0.0015590200445434299,
+        "detected": 29,
+        "false_alarms": 102,
+        "balanced_accuracy": 0.679093567251462
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.9802631578947368,
+       "at_budget": {
+        "5": 32,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.001067151359929499,
+        "detected": 35,
+        "false_alarms": 14,
+        "balanced_accuracy": 0.9554093567251463
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9998781676413255,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.014031180400890868,
+        "detected": 36,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.9978070175438597
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.9814814814814815,
+       "at_budget": {
+        "5": 32,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.0012186180045646539,
+        "detected": 35,
+        "false_alarms": 10,
+        "balanced_accuracy": 0.9641812865497077
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9998781676413255,
+       "at_budget": {
+        "5": 36,
+        "28": 36,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.015590200445434299,
+        "detected": 36,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.9978070175438597
+       },
+       "at_2_percent": [
+        35,
+        0
+       ]
+      }
+     }
+    }
+   },
+   "CWE-89-SQL-injection": {
+    "windows_median": 88098.0,
+    "score_quantiles": {
+     "normal": [
+      0.0129,
+      0.1178,
+      0.4366,
+      0.6588
+     ],
+     "before": [
+      0.0164,
+      0.1473,
+      0.4722,
+      0.658
+     ],
+     "after": [
+      0.0238,
+      0.1446,
+      0.39,
+      0.6329
+     ]
+    },
+    "attack_after_median": 78190.0,
+    "flagged_after_median": 89.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.7855750487329435,
+       "at_budget": {
+        "5": 1,
+        "28": 13,
+        "34": 14
+       },
+       "best": {
+        "cut": 0.008251806739270002,
+        "detected": 35,
+        "false_alarms": 98,
+        "balanced_accuracy": 0.7711988304093568
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.4602217348927875,
+       "at_budget": {
+        "5": 0,
+        "28": 1,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.0378619153674833,
+        "detected": 35,
+        "false_alarms": 169,
+        "balanced_accuracy": 0.6154970760233919
+       },
+       "at_2_percent": [
+        36,
+        209
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.6144005847953217,
+       "at_budget": {
+        "5": 0,
+        "28": 6,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.0033024607056837086,
+        "detected": 33,
+        "false_alarms": 138,
+        "balanced_accuracy": 0.6557017543859649
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.39467592592592593,
+       "at_budget": {
+        "5": 1,
+        "28": 2,
+        "34": 3
+       },
+       "best": {
+        "cut": 0.013585746102449888,
+        "detected": 36,
+        "false_alarms": 206,
+        "balanced_accuracy": 0.5482456140350878
+       },
+       "at_2_percent": [
+        21,
+        164
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.5436159844054581,
+       "at_budget": {
+        "5": 0,
+        "28": 4,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.0014436930486471952,
+        "detected": 28,
+        "false_alarms": 137,
+        "balanced_accuracy": 0.5884502923976608
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.5140716374269005,
+       "at_budget": {
+        "5": 1,
+        "28": 3,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.01046770601336303,
+        "detected": 22,
+        "false_alarms": 115,
+        "balanced_accuracy": 0.5533625730994152
+       },
+       "at_2_percent": [
+        1,
+        9
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.5243664717348928,
+       "at_budget": {
+        "5": 0,
+        "28": 4,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.0004514672686230248,
+        "detected": 26,
+        "false_alarms": 138,
+        "balanced_accuracy": 0.5584795321637428
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.5967348927875243,
+       "at_budget": {
+        "5": 2,
+        "28": 8,
+        "34": 8
+       },
+       "best": {
+        "cut": 0.005122494432071269,
+        "detected": 14,
+        "false_alarms": 46,
+        "balanced_accuracy": 0.5935672514619883
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.4555311890838207,
+       "at_budget": {
+        "5": 0,
+        "28": 5,
+        "34": 5
+       },
+       "best": {
+        "cut": 0.000318855763317922,
+        "detected": 3,
+        "false_alarms": 9,
+        "balanced_accuracy": 0.5219298245614035
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4633893762183236,
+       "at_budget": {
+        "5": 2,
+        "28": 4,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.0028953229398663697,
+        "detected": 2,
+        "false_alarms": 4,
+        "balanced_accuracy": 0.5190058479532164
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.5274122807017544,
+       "at_budget": {
+        "5": 0,
+        "28": 4,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.001299464488201359,
+        "detected": 28,
+        "false_alarms": 146,
+        "balanced_accuracy": 0.5687134502923976
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.48202972709551656,
+       "at_budget": {
+        "5": 1,
+        "28": 2,
+        "34": 3
+       },
+       "best": {
+        "cut": 0.0075723830734966595,
+        "detected": 28,
+        "false_alarms": 163,
+        "balanced_accuracy": 0.5314327485380117
+       },
+       "at_2_percent": [
+        1,
+        7
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.5436159844054581,
+       "at_budget": {
+        "5": 0,
+        "28": 4,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.0014436930486471952,
+        "detected": 28,
+        "false_alarms": 137,
+        "balanced_accuracy": 0.5884502923976608
+       },
+       "at_2_percent": [
+        0,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.5140716374269005,
+       "at_budget": {
+        "5": 1,
+        "28": 3,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.01046770601336303,
+        "detected": 22,
+        "false_alarms": 115,
+        "balanced_accuracy": 0.5533625730994152
+       },
+       "at_2_percent": [
+        1,
+        9
+       ]
+      }
+     }
+    }
+   },
+   "EPS_CWE-434": {
+    "windows_median": 276289.5,
+    "score_quantiles": {
+     "normal": [
+      0.0018,
+      0.0228,
+      0.3099,
+      0.4937
+     ],
+     "before": [
+      0.0018,
+      0.0253,
+      0.3233,
+      0.5118
+     ],
+     "after": [
+      0.0025,
+      0.0495,
+      0.4609,
+      0.6544
+     ]
+    },
+    "attack_after_median": 41831.5,
+    "flagged_after_median": 89.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.604775828460039,
+       "at_budget": {
+        "5": 7,
+        "28": 13,
+        "34": 14
+       },
+       "best": {
+        "cut": 0.011386696730552424,
+        "detected": 20,
+        "false_alarms": 59,
+        "balanced_accuracy": 0.6483918128654971
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9630238791423001,
+       "at_budget": {
+        "5": 33,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.04966592427616927,
+        "detected": 34,
+        "false_alarms": 8,
+        "balanced_accuracy": 0.9546783625730995
+       },
+       "at_2_percent": [
+        36,
+        227
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.8630604288499025,
+       "at_budget": {
+        "5": 13,
+        "28": 25,
+        "34": 25
+       },
+       "best": {
+        "cut": 0.0038520410749221987,
+        "detected": 31,
+        "false_alarms": 61,
+        "balanced_accuracy": 0.7967836257309941
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9895224171539961,
+       "at_budget": {
+        "5": 33,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.023830734966592427,
+        "detected": 33,
+        "false_alarms": 4,
+        "balanced_accuracy": 0.9495614035087718
+       },
+       "at_2_percent": [
+        35,
+        27
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.9764863547758285,
+       "at_budget": {
+        "5": 29,
+        "28": 34,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.00104058902178582,
+        "detected": 36,
+        "false_alarms": 32,
+        "balanced_accuracy": 0.9298245614035088
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9684454191033138,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.01002227171492205,
+        "detected": 34,
+        "false_alarms": 26,
+        "balanced_accuracy": 0.9152046783625731
+       },
+       "at_2_percent": [
+        6,
+        0
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.9649122807017544,
+       "at_budget": {
+        "5": 26,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.00020273900394327362,
+        "detected": 35,
+        "false_alarms": 22,
+        "balanced_accuracy": 0.9378654970760234
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.8696393762183235,
+       "at_budget": {
+        "5": 5,
+        "28": 22,
+        "34": 25
+       },
+       "best": {
+        "cut": 0.004008908685968819,
+        "detected": 31,
+        "false_alarms": 50,
+        "balanced_accuracy": 0.820906432748538
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.6661793372319688,
+       "at_budget": {
+        "5": 9,
+        "28": 16,
+        "34": 16
+       },
+       "best": {
+        "cut": 5.065599513702447e-05,
+        "detected": 22,
+        "false_alarms": 57,
+        "balanced_accuracy": 0.6805555555555556
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.3953460038986355,
+       "at_budget": {
+        "5": 0,
+        "28": 3,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.0018387986515476554,
+        "detected": 6,
+        "false_alarms": 38,
+        "balanced_accuracy": 0.5
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.9780701754385965,
+       "at_budget": {
+        "5": 30,
+        "28": 35,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.000992189532400433,
+        "detected": 36,
+        "false_alarms": 29,
+        "balanced_accuracy": 0.9364035087719298
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9770346003898636,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.00913140311804009,
+        "detected": 34,
+        "false_alarms": 19,
+        "balanced_accuracy": 0.9305555555555556
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.9764863547758285,
+       "at_budget": {
+        "5": 29,
+        "28": 34,
+        "34": 36
+       },
+       "best": {
+        "cut": 0.00104058902178582,
+        "detected": 36,
+        "false_alarms": 32,
+        "balanced_accuracy": 0.9298245614035088
+       },
+       "at_2_percent": [
+        5,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.9684454191033138,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.01002227171492205,
+        "detected": 34,
+        "false_alarms": 26,
+        "balanced_accuracy": 0.9152046783625731
+       },
+       "at_2_percent": [
+        6,
+        0
+       ]
+      }
+     }
+    }
+   },
+   "Juice-Shop": {
+    "windows_median": 407000.0,
+    "score_quantiles": {
+     "normal": [
+      0.0303,
+      0.3035,
+      0.6054,
+      0.6993
+     ],
+     "before": [
+      0.0445,
+      0.3614,
+      0.618,
+      0.711
+     ],
+     "after": [
+      0.0372,
+      0.3332,
+      0.6034,
+      0.7029
+     ]
+    },
+    "attack_after_median": 148339.0,
+    "flagged_after_median": 421.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.8200536062378168,
+       "at_budget": {
+        "5": 11,
+        "28": 14,
+        "34": 19
+       },
+       "best": {
+        "cut": 0.010162378389627205,
+        "detected": 32,
+        "false_alarms": 75,
+        "balanced_accuracy": 0.7799707602339181
+       },
+       "at_2_percent": [
+        13,
+        27
+       ]
+      },
+      "block": {
+       "auc": 0.8240131578947368,
+       "at_budget": {
+        "5": 7,
+        "28": 22,
+        "34": 24
+       },
+       "best": {
+        "cut": 0.10423162583518931,
+        "detected": 27,
+        "false_alarms": 45,
+        "balanced_accuracy": 0.7763157894736842
+       },
+       "at_2_percent": [
+        36,
+        228
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.8207846003898636,
+       "at_budget": {
+        "5": 10,
+        "28": 13,
+        "34": 18
+       },
+       "best": {
+        "cut": 0.006853776149815061,
+        "detected": 29,
+        "false_alarms": 62,
+        "balanced_accuracy": 0.7668128654970761
+       },
+       "at_2_percent": [
+        11,
+        25
+       ]
+      },
+      "block": {
+       "auc": 0.7816764132553606,
+       "at_budget": {
+        "5": 7,
+        "28": 22,
+        "34": 24
+       },
+       "best": {
+        "cut": 0.08797327394209355,
+        "detected": 26,
+        "false_alarms": 36,
+        "balanced_accuracy": 0.7821637426900585
+       },
+       "at_2_percent": [
+        36,
+        227
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.8148148148148148,
+       "at_budget": {
+        "5": 9,
+        "28": 15,
+        "34": 17
+       },
+       "best": {
+        "cut": 0.002732919837479239,
+        "detected": 34,
+        "false_alarms": 92,
+        "balanced_accuracy": 0.77046783625731
+       },
+       "at_2_percent": [
+        9,
+        6
+       ]
+      },
+      "block": {
+       "auc": 0.767056530214425,
+       "at_budget": {
+        "5": 6,
+        "28": 15,
+        "34": 22
+       },
+       "best": {
+        "cut": 0.04081632653061224,
+        "detected": 23,
+        "false_alarms": 35,
+        "balanced_accuracy": 0.7426900584795322
+       },
+       "at_2_percent": [
+        30,
+        114
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.7247807017543859,
+       "at_budget": {
+        "5": 9,
+        "28": 14,
+        "34": 14
+       },
+       "best": {
+        "cut": 0.0011027624053534628,
+        "detected": 25,
+        "false_alarms": 71,
+        "balanced_accuracy": 0.6915204678362573
+       },
+       "at_2_percent": [
+        1,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.577485380116959,
+       "at_budget": {
+        "5": 3,
+        "28": 5,
+        "34": 6
+       },
+       "best": {
+        "cut": 0.01135857461024499,
+        "detected": 20,
+        "false_alarms": 62,
+        "balanced_accuracy": 0.6418128654970761
+       },
+       "at_2_percent": [
+        7,
+        37
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.6711744639376218,
+       "at_budget": {
+        "5": 10,
+        "28": 13,
+        "34": 13
+       },
+       "best": {
+        "cut": 7.994015908091657e-05,
+        "detected": 29,
+        "false_alarms": 117,
+        "balanced_accuracy": 0.6461988304093567
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.6014863547758285,
+       "at_budget": {
+        "5": 10,
+        "28": 14,
+        "34": 14
+       },
+       "best": {
+        "cut": 0.004008908685968819,
+        "detected": 12,
+        "false_alarms": 9,
+        "balanced_accuracy": 0.6469298245614035
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.809088693957115,
+       "at_budget": {
+        "5": 9,
+        "28": 14,
+        "34": 17
+       },
+       "best": {
+        "cut": 0.0029409186535764376,
+        "detected": 28,
+        "false_alarms": 57,
+        "balanced_accuracy": 0.7638888888888888
+       },
+       "at_2_percent": [
+        8,
+        1
+       ]
+      },
+      "block": {
+       "auc": 0.7470760233918129,
+       "at_budget": {
+        "5": 4,
+        "28": 16,
+        "34": 23
+       },
+       "best": {
+        "cut": 0.029621380846325165,
+        "detected": 25,
+        "false_alarms": 44,
+        "balanced_accuracy": 0.7507309941520468
+       },
+       "at_2_percent": [
+        28,
+        82
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.8148148148148148,
+       "at_budget": {
+        "5": 9,
+        "28": 15,
+        "34": 17
+       },
+       "best": {
+        "cut": 0.002732919837479239,
+        "detected": 34,
+        "false_alarms": 92,
+        "balanced_accuracy": 0.77046783625731
+       },
+       "at_2_percent": [
+        9,
+        6
+       ]
+      },
+      "block": {
+       "auc": 0.767056530214425,
+       "at_budget": {
+        "5": 6,
+        "28": 15,
+        "34": 22
+       },
+       "best": {
+        "cut": 0.04081632653061224,
+        "detected": 23,
+        "false_alarms": 35,
+        "balanced_accuracy": 0.7426900584795322
+       },
+       "at_2_percent": [
+        30,
+        114
+       ]
+      }
+     }
+    }
+   },
+   "PHP_CWE-434": {
+    "windows_median": 85806.0,
+    "score_quantiles": {
+     "normal": [
+      0.0152,
+      0.1133,
+      0.4054,
+      0.6279
+     ],
+     "before": [
+      0.0182,
+      0.1335,
+      0.4238,
+      0.6013
+     ],
+     "after": [
+      0.0248,
+      0.168,
+      0.5155,
+      0.6699
+     ]
+    },
+    "attack_after_median": 18270.0,
+    "flagged_after_median": 100.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.9911027568922306,
+       "at_budget": {
+        "5": 35,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.013815556417739242,
+        "detected": 35,
+        "false_alarms": 5,
+        "balanced_accuracy": 0.9890350877192983
+       },
+       "at_2_percent": [
+        20,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9785714285714285,
+       "at_budget": {
+        "5": 27,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.07884187082405346,
+        "detected": 35,
+        "false_alarms": 15,
+        "balanced_accuracy": 0.9671052631578947
+       },
+       "at_2_percent": [
+        35,
+        228
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.9899749373433584,
+       "at_budget": {
+        "5": 35,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.006552186627382863,
+        "detected": 35,
+        "false_alarms": 5,
+        "balanced_accuracy": 0.9890350877192983
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9952380952380953,
+       "at_budget": {
+        "5": 35,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.0467706013363029,
+        "detected": 35,
+        "false_alarms": 2,
+        "balanced_accuracy": 0.9956140350877193
+       },
+       "at_2_percent": [
+        35,
+        193
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.9744360902255639,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.002344764764427051,
+        "detected": 34,
+        "false_alarms": 27,
+        "balanced_accuracy": 0.9265037593984963
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9878446115288221,
+       "at_budget": {
+        "5": 34,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.01648106904231626,
+        "detected": 35,
+        "false_alarms": 6,
+        "balanced_accuracy": 0.9868421052631579
+       },
+       "at_2_percent": [
+        21,
+        3
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.8897243107769424,
+       "at_budget": {
+        "5": 9,
+        "28": 24,
+        "34": 26
+       },
+       "best": {
+        "cut": 0.0007285375196822636,
+        "detected": 31,
+        "false_alarms": 53,
+        "balanced_accuracy": 0.8266290726817043
+       },
+       "at_2_percent": [
+        4,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9551378446115288,
+       "at_budget": {
+        "5": 11,
+        "28": 33,
+        "34": 33
+       },
+       "best": {
+        "cut": 0.004008908685968819,
+        "detected": 35,
+        "false_alarms": 35,
+        "balanced_accuracy": 0.9232456140350878
+       },
+       "at_2_percent": [
+        4,
+        2
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.9254385964912281,
+       "at_budget": {
+        "5": 15,
+        "28": 28,
+        "34": 29
+       },
+       "best": {
+        "cut": 9.379763160980185e-05,
+        "detected": 28,
+        "false_alarms": 16,
+        "balanced_accuracy": 0.8649122807017544
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.8790100250626567,
+       "at_budget": {
+        "5": 3,
+        "28": 18,
+        "34": 25
+       },
+       "best": {
+        "cut": 0.0006681514476614699,
+        "detected": 31,
+        "false_alarms": 51,
+        "balanced_accuracy": 0.831015037593985
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.975187969924812,
+       "at_budget": {
+        "5": 29,
+        "28": 34,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.0020777907257975856,
+        "detected": 35,
+        "false_alarms": 32,
+        "balanced_accuracy": 0.9298245614035088
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9881578947368421,
+       "at_budget": {
+        "5": 35,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.015590200445434299,
+        "detected": 35,
+        "false_alarms": 5,
+        "balanced_accuracy": 0.9890350877192983
+       },
+       "at_2_percent": [
+        12,
+        3
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.9744360902255639,
+       "at_budget": {
+        "5": 28,
+        "28": 34,
+        "34": 34
+       },
+       "best": {
+        "cut": 0.002344764764427051,
+        "detected": 34,
+        "false_alarms": 27,
+        "balanced_accuracy": 0.9265037593984963
+       },
+       "at_2_percent": [
+        7,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.9878446115288221,
+       "at_budget": {
+        "5": 34,
+        "28": 35,
+        "34": 35
+       },
+       "best": {
+        "cut": 0.01648106904231626,
+        "detected": 35,
+        "false_alarms": 6,
+        "balanced_accuracy": 0.9868421052631579
+       },
+       "at_2_percent": [
+        21,
+        3
+       ]
+      }
+     }
+    }
+   },
+   "ZipSlip": {
+    "windows_median": 86552.0,
+    "score_quantiles": {
+     "normal": [
+      0.0236,
+      0.0661,
+      0.2334,
+      0.5115
+     ],
+     "before": [
+      0.0236,
+      0.0681,
+      0.2469,
+      0.5039
+     ],
+     "after": [
+      0.0242,
+      0.0726,
+      0.2611,
+      0.6602
+     ]
+    },
+    "attack_after_median": 21540.0,
+    "flagged_after_median": 32.0,
+    "rules": {
+     "fixed-0.3": {
+      "recording": {
+       "auc": 0.606265664160401,
+       "at_budget": {
+        "5": 3,
+        "28": 11,
+        "34": 12
+       },
+       "best": {
+        "cut": 0.004517438076643314,
+        "detected": 14,
+        "false_alarms": 42,
+        "balanced_accuracy": 0.6078947368421053
+       },
+       "at_2_percent": [
+        0,
+        2
+       ]
+      },
+      "block": {
+       "auc": 0.39285714285714285,
+       "at_budget": {
+        "5": 3,
+        "28": 7,
+        "34": 7
+       },
+       "best": {
+        "cut": 0.03407572383073497,
+        "detected": 7,
+        "false_alarms": 27,
+        "balanced_accuracy": 0.5407894736842105
+       },
+       "at_2_percent": [
+        11,
+        85
+       ]
+      }
+     },
+     "fixed-0.4": {
+      "recording": {
+       "auc": 0.7538847117794486,
+       "at_budget": {
+        "5": 3,
+        "28": 17,
+        "34": 19
+       },
+       "best": {
+        "cut": 0.001603592046183451,
+        "detected": 24,
+        "false_alarms": 62,
+        "balanced_accuracy": 0.7068922305764411
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4010651629072682,
+       "at_budget": {
+        "5": 0,
+        "28": 2,
+        "34": 4
+       },
+       "best": {
+        "cut": 0.0020860495436766623,
+        "detected": 35,
+        "false_alarms": 214,
+        "balanced_accuracy": 0.5307017543859649
+       },
+       "at_2_percent": [
+        1,
+        14
+       ]
+      }
+     },
+     "fixed-0.5": {
+      "recording": {
+       "auc": 0.812781954887218,
+       "at_budget": {
+        "5": 5,
+        "28": 21,
+        "34": 24
+       },
+       "best": {
+        "cut": 0.0009027469299439724,
+        "detected": 27,
+        "false_alarms": 48,
+        "balanced_accuracy": 0.7804511278195488
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4220551378446115,
+       "at_budget": {
+        "5": 1,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0017817371937639199,
+        "detected": 35,
+        "false_alarms": 191,
+        "balanced_accuracy": 0.581140350877193
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.6": {
+      "recording": {
+       "auc": 0.6453634085213033,
+       "at_budget": {
+        "5": 6,
+        "28": 13,
+        "34": 13
+       },
+       "best": {
+        "cut": 0.000598030237903904,
+        "detected": 21,
+        "false_alarms": 66,
+        "balanced_accuracy": 0.6552631578947369
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.44473684210526315,
+       "at_budget": {
+        "5": 0,
+        "28": 1,
+        "34": 2
+       },
+       "best": {
+        "cut": 0.0013363028953229399,
+        "detected": 32,
+        "false_alarms": 194,
+        "balanced_accuracy": 0.531704260651629
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "fixed-0.7": {
+      "recording": {
+       "auc": 0.4077694235588972,
+       "at_budget": {
+        "5": 0,
+        "28": 8,
+        "34": 8
+       },
+       "best": {
+        "cut": 0.00036787777801822077,
+        "detected": 8,
+        "false_alarms": 18,
+        "balanced_accuracy": 0.574812030075188
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.28922305764411027,
+       "at_budget": {
+        "5": 0,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.004231625835189309,
+        "detected": 0,
+        "false_alarms": 1,
+        "balanced_accuracy": 0.49780701754385964
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-eq3": {
+      "recording": {
+       "auc": 0.818295739348371,
+       "at_budget": {
+        "5": 7,
+        "28": 22,
+        "34": 25
+       },
+       "best": {
+        "cut": 0.0008884176135956554,
+        "detected": 27,
+        "false_alarms": 46,
+        "balanced_accuracy": 0.7848370927318296
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4293233082706767,
+       "at_budget": {
+        "5": 0,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0017817371937639199,
+        "detected": 35,
+        "false_alarms": 191,
+        "balanced_accuracy": 0.581140350877193
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     },
+     "ema-alg2": {
+      "recording": {
+       "auc": 0.812781954887218,
+       "at_budget": {
+        "5": 5,
+        "28": 21,
+        "34": 24
+       },
+       "best": {
+        "cut": 0.0009027469299439724,
+        "detected": 27,
+        "false_alarms": 48,
+        "balanced_accuracy": 0.7804511278195488
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      },
+      "block": {
+       "auc": 0.4220551378446115,
+       "at_budget": {
+        "5": 1,
+        "28": 1,
+        "34": 1
+       },
+       "best": {
+        "cut": 0.0017817371937639199,
+        "detected": 35,
+        "false_alarms": 191,
+        "balanced_accuracy": 0.581140350877193
+       },
+       "at_2_percent": [
+        0,
+        0
+       ]
+      }
+     }
+    }
+   }
+  }
+ }
+}
