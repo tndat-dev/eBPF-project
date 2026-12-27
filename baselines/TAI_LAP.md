@@ -746,7 +746,65 @@ Chủ đồ án duyệt 27/12. [Amendment 37](../sentinel_pulse/protocol/baselin
 
 **Phải nêu khi dùng:** cách đọc này thêm vào sau khi đã thấy kết quả LID-DS development, là phần của đồ án, không có trong bài. Hằng số của luật được chọn cho Pulse trên chính phần này. DeSFAM vẫn là bản không tái lập được số công bố (4.16).
 
-**U-SCAD:** chạy khi đủ 15 kịch bản. Dữ liệu: [desfam-15scenarios.json](../validation-evidence/results-20261227/calibrated-a37/desfam-15scenarios.json).
+**U-SCAD:** mục 4.21. Dữ liệu: [desfam-15scenarios.json](../validation-evidence/results-20261227/calibrated-a37/desfam-15scenarios.json).
+
+### 4.21 U-SCAD trên LID-DS 2021 development, đủ 15 kịch bản, và so ba phương pháp (27/12)
+
+Cấu hình được chấp nhận (amendment 34/35): fastText 100, tối đa 21.000 cửa sổ học mỗi kịch bản, tối đa 20 vòng, SPOT level 0,98, q 10⁻³, chấm theo bản ghi. Không kịch bản nào thiếu hay lỗi. CVE-2012-2122 học trên GPU, 14 kịch bản còn lại trên CPU lab.
+
+| 15 kịch bản | U-SCAD | DeSFAM | Pulse |
+|---|---|---|---|
+| Bắt được | 352/544 (64,7 %) | 157/544 (28,9 %) | 529/544 (97,2 %) |
+| Báo nhầm | 1.531/3.403 (45,0 %) | 28/3.403 (0,82 %) | 5/3.403 (0,15 %) |
+| Precision | 0,187 | 0,849 | 0,991 |
+| F1 | 0,290 | 0,431 | 0,981 |
+| Accuracy | 0,563 | 0,895 | 0,995 |
+| Độ chính xác cân bằng | 0,599 | 0,640 | 0,986 |
+| AUC trung bình các kịch bản | 0,672 | 0,764 | 0,996 |
+
+AUC ở đây là trung bình từng kịch bản, vì thang điểm U-SCAD của mỗi kịch bản khác nhau (gộp chung: U-SCAD 0,565, DeSFAM 0,731, Pulse 0,991).
+
+McNemar so với Pulse: 186 bản ghi tấn công chỉ Pulse bắt, 9 chỉ U-SCAD (đều ở Juice-Shop, nơi U-SCAD báo nhầm 202/228); báo nhầm 2 chỉ Pulse, 1.528 chỉ U-SCAD (p_holm dưới 10⁻⁴³ ở cả hai).
+
+- **8 kịch bản U-SCAD tách được tấn công** (AUC 0,917–1,000): bắt 288/294, nhưng báo nhầm 841/1.807. Vấn đề ở đây là ngưỡng (4.19).
+- **7 kịch bản không tách được** (AUC 0,111–0,682): bắt 64/250, báo nhầm 690/1.596. Đổi ngưỡng không giúp.
+- U-SCAD không có số công bố trên LID-DS 2021, nên không đối chiếu được với bài.
+
+**Cách đọc phụ (amendment 37)**, mức báo theo từng kịch bản lấy từ dữ liệu bình thường, thay cho SPOT; không phải ngưỡng POT:
+
+| U-SCAD, 15 kịch bản | Số chính (SPOT) | Mức theo luật của Pulse | Mức bằng giá trị lớn nhất |
+|---|---|---|---|
+| Bắt được | 352/544 | 39/544 | 195/544 |
+| Báo nhầm | 1.531/3.403 | 0/3.403 | 39/3.403 |
+| Precision | 0,187 | 1,000 | 0,833 |
+| F1 | 0,290 | 0,134 | 0,501 |
+| Độ chính xác cân bằng | 0,599 | 0,536 | 0,673 |
+
+- Luật của Pulse quá chặt với điểm của U-SCAD: hết báo nhầm nhưng chỉ còn bắt 39/544. Hằng số α' 0,0003 được chọn cho Pulse, không hợp với phân phối điểm của U-SCAD.
+- Mức bằng giá trị lớn nhất cho kết quả cân đối nhất của U-SCAD: F1 0,501, xấp xỉ DeSFAM ở cùng cách đọc (0,499).
+- **Dưới cả ba cách đọc, cả hai baseline đều kém Pulse xa.** Các điều phải nêu ở 4.20 áp dụng cho cả bảng này.
+
+**Từng kịch bản** (mỗi ô: bắt · báo nhầm; "luật" là luật của Pulse, "lớn nhất" là giá trị lớn nhất):
+
+| Kịch bản | U-SCAD số chính | AUC | U-SCAD luật | U-SCAD lớn nhất | DeSFAM số chính | AUC | Pulse | AUC |
+|---|---|---|---|---|---|---|---|---|
+| Bruteforce_CWE-307 | 37/42 · 17/230 | 0,979 | 0 · 0 | 23 · 2 | 1 · 1 | 0,698 | 42 · 0 | 1,000 |
+| CVE-2012-2122 | 11/36 · 21/229 | 0,682 | 3 · 0 | 9 · 2 | 36 · 12 | 1,000 | 36 · 0 | 1,000 |
+| CVE-2014-0160 | 0/36 · 10/227 | 0,275 | 0 · 0 | 0 · 2 | 7 · 9 | 0,595 | 36 · 0 | 1,000 |
+| CVE-2017-12635_6 | 36/36 · 130/226 | 1,000 | 36 · 0 | 36 · 3 | 36 · 0 | 1,000 | 36 · 0 | 1,000 |
+| CVE-2017-7529 | 36/36 · 3/219 | 0,996 | 0 · 0 | 36 · 1 | 35 · 0 | 1,000 | 36 · 0 | 1,000 |
+| CVE-2018-3760 | 37/37 · 126/221 | 0,992 | 0 · 0 | 35 · 7 | 0 · 0 | 0,574 | 37 · 0 | 1,000 |
+| CVE-2019-5418 | 21/36 · 213/228 | 0,207 | 0 · 0 | 0 · 0 | 7 · 2 | 0,469 | 36 · 0 | 1,000 |
+| CVE-2020-13942 | 34/35 · 162/227 | 0,917 | 0 · 0 | 0 · 0 | 0 · 0 | 0,052 | 34 · 0 | 0,998 |
+| CVE-2020-23839 | 1/36 · 63/228 | 0,299 | 0 · 0 | 1 · 4 | 10 · 0 | 0,978 | 36 · 1 | 0,996 |
+| CVE-2020-9484 | 36/36 · 121/228 | 1,000 | 0 · 0 | 36 · 4 | 5 · 0 | 0,980 | 36 · 1 | 1,000 |
+| CWE-89-SQL-injection | 36/36 · 133/228 | 0,962 | 0 · 0 | 0 · 3 | 0 · 1 | 0,527 | 36 · 0 | 1,000 |
+| EPS_CWE-434 | 36/36 · 149/228 | 0,977 | 0 · 0 | 18 · 4 | 5 · 0 | 0,979 | 36 · 1 | 1,000 |
+| Juice-Shop | 27/36 · 202/228 | 0,471 | 0 · 0 | 1 · 1 | 8 · 1 | 0,809 | 23 · 1 | 0,942 |
+| PHP_CWE-434 | 3/35 · 127/228 | 0,111 | 0 · 0 | 0 · 1 | 7 · 2 | 0,975 | 35 · 0 | 1,000 |
+| ZipSlip | 1/35 · 54/228 | 0,219 | 0 · 0 | 0 · 5 | 0 · 0 | 0,819 | 34 · 1 | 1,000 |
+
+**Phải nêu khi dùng:** U-SCAD chưa tái lập theo cách của bài; chấm theo bản ghi, level và q chọn bằng nhãn trên CB-DS là phần đồ án thêm. Phần development có lợi cho Pulse vì cấu hình Pulse được chọn trên đó. Dữ liệu: [uscad-a34](../validation-evidence/results-20261227/uscad-a34/vs-pulse-15scenarios.json), [calibrated-a37](../validation-evidence/results-20261227/calibrated-a37/uscad-15scenarios.json).
 
 ## 5. CHIDS
 
@@ -822,4 +880,5 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. **Được giữ làm baseline (amendment 32); LID-DS 2021 development đủ 15 kịch bản xong 25/12: 157/544, 28/3.403 báo nhầm, F1 0,431 (Pulse 529/544, 5/3.403, 0,981; mục 4.18)** |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
+| **Kết quả LID-DS 2021 development của hai baseline, 15 kịch bản (dùng số này)** | Xong 27/12: U-SCAD 352/544, 1.531/3.403 báo nhầm, F1 0,290; DeSFAM 157/544, 28/3.403, 0,431; Pulse 529/544, 5/3.403, 0,981 (mục 4.18, 4.21; cách đọc phụ 4.20, 4.21) |
+| DeSFAM và U-SCAD bản 3 trên LID-DS (các lượt trước) | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
