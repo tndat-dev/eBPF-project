@@ -1,0 +1,30 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-38",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-37)",
+  "registered_at": "2026-12-27T23:49+07:00",
+  "owner_decision": "27/12: 'ok chạy CHIDS trên LID-DS đi'",
+  "what": "CHIDS (El Khairi et al., CCSW 2022) with the authors' code, commit 84f5b865da49405717f63a436562c10a29675baa unchanged, on the 15 development scenarios of LID-DS 2021, on the test recordings already used for Pulse, U-SCAD and DeSFAM",
+  "training": "one model per scenario, on all benign training recordings of that scenario. The paper's 4-fold split (25 % of the normal traces to learn) belongs to CB-DS and is not used here",
+  "streaming": "the repository keeps every training trace in memory; the driver goes recording by recording through the repository's own functions and joins the seen syscalls, seen arguments and the largest sequence size. A .sc line is read as the matching 'sysdig -r' line, with the repository's line filter and argument split",
+  "streaming_check": "on training recordings only: vectors, seen sets and largest sequence identical (array_equal) to the repository's process_scap + Trace + AnomalyVector on Bruteforce_CWE-307 (4 recordings), PHP_CWE-434 (4), EPS_CWE-434 (2) and CVE-2020-9484 (1)",
+  "kept_from_the_authors": "1 s sequences, 3 features, autoencoder and 120 epochs, theta 1.4 (index 6), arguments of open/stat/clone/execve only (openat and lstat are not monitored), lines with container|json|expecting|falcosecurity-libs dropped",
+  "threshold": "main: largest training reconstruction error x 1.4, as the paper",
+  "decision": "an attack recording counts when a sequence above the threshold ends after the exploit; a normal recording with any sequence above it is a false alarm; as the other baselines. Beside it the paper's own rule for attack recordings: any sequence of the trace, before or after the exploit",
+  "secondary": "amendment 37 applied to CHIDS: per-scenario cut-off from the benign validation recordings' largest error, trimmed Gumbel (trim 0.005, alpha' 0.0003) and maximum; shown beside the main numbers, never instead",
+  "seeds": "the repository sets none. Seed 1212 is the result; seeds 1, 2, 3 and 4 only show the spread and are never chosen from",
+  "readings": "detections, false alarms, precision, recall, F1, accuracy, balanced accuracy, AUC pooled and mean of scenarios, latency, McNemar against Pulse with Holm; pooled and per scenario",
+  "no_gate": "the paper has no LID-DS 2021 number, so there is nothing to reproduce here; the reproduction gate was passed on CB-DS (amendment 14)",
+  "to_be_said": [
+    "Pulse's configuration was chosen on this development part, CHIDS's on CB-DS",
+    "CHIDS needs file arguments, which neither U-SCAD nor DeSFAM use",
+    "the secondary reading has the caveats of amendment 37"
+  ],
+  "seen_before": "all LID-DS development results of Pulse, U-SCAD and DeSFAM; CHIDS on CB-DS. No CHIDS vector of a test recording and no CHIDS score on LID-DS",
+  "registered_before": "any CHIDS training or score on LID-DS",
+  "code": {
+    "scripts/analysis/chids_lidds.py": "df11c5100430d47b906e2d30750c9cbea3c2fc718cd1ac8d4d0550b8ee8f2721",
+    "scripts/analysis/compare_with_pulse.py": "2bf3e8f8391686f36f0cacf7d531156e5cfea2b9d48846dfe8e0d515592bbde8",
+    "scripts/analysis/compare_detectors.py": "a97e22d15ecf735051594634e533e6df7fdf50882145eac6dd5f04a7020d7868"
+  },
+  "unchanged": "everything else of amendments 1-37"
+}
