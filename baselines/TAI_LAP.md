@@ -806,6 +806,71 @@ McNemar so với Pulse: 186 bản ghi tấn công chỉ Pulse bắt, 9 chỉ U-S
 
 **Phải nêu khi dùng:** U-SCAD chưa tái lập theo cách của bài; chấm theo bản ghi, level và q chọn bằng nhãn trên CB-DS là phần đồ án thêm. Phần development có lợi cho Pulse vì cấu hình Pulse được chọn trên đó. Dữ liệu: [uscad-a34](../validation-evidence/results-20261227/uscad-a34/vs-pulse-15scenarios.json), [calibrated-a37](../validation-evidence/results-20261227/calibrated-a37/uscad-15scenarios.json).
 
+### 4.22 Đối chiếu lại U-SCAD và DeSFAM với bài (amendment 39, 28/12)
+
+Chủ đồ án yêu cầu xem kỹ hai bản tái lập có lệch nhiều so với bài không. Đọc lại nguyên văn hai bài (cả hình) và toàn bộ code của gói `re-implement`, rồi đo trên điểm và mô hình đã lưu. [Amendment 39](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-39.json) đăng ký trước khi đo; đây là chẩn đoán, không đổi cấu hình hay số chính nào.
+
+**Kết luận**
+
+| | U-SCAD | DeSFAM |
+|---|---|---|
+| Khung xử lý | Đúng bài: lọc 16-gram và template, Syscall2vec, Transformer 3 lớp, 8 đầu, 512, ngưỡng POT | Đúng bài: cửa sổ 5/10/15, VAE 32–8–32, Isolation Forest, EMA |
+| Mức lệch | **Vừa.** Hai chỗ nhúng tham số khác bài mà trước đây chưa ghi (mục 1) | **Lớn.** Phần VAE gần như không góp vào điểm (mục 3), α và luật 2 % không phải của bài |
+| Số của bài | Khớp được nếu bài chấm kiểu TranAD (mục 2); chưa chứng minh được | Không tái lập được |
+
+**1. U-SCAD: hai chỗ lệch mới thấy, đều ở Syscall2vec**
+
+- **Độ lớn vector fastText.** Bài trích thư viện fastText của Facebook. Hàm vector câu của thư viện đó chia mỗi vector từ cho độ dài của nó trước khi lấy trung bình; hình 5 của bài cũng ghi các giá trị 0,04 và 0,06. Bản cài lại dùng gensim và lấy trung bình vector thô. Đo trên bốn mô hình LID-DS, chỉ bản ghi validation bình thường:
+
+| Kịch bản | Giá trị điển hình mỗi chiều của vector template | Phần lỗi tái tạo đến từ fastText | Phần lỗi đến từ loại syscall |
+|---|---|---|---|
+| CVE-2018-3760 | 1,06 | 97,5 % | 1,2 % |
+| CVE-2020-23839 | 1,45 | 95,0 % | 3,3 % |
+| EPS_CWE-434 | 0,78 | 97,5 % | 1,1 % |
+| ZipSlip | 0,50 | 95,5 % | 2,5 % |
+
+  Điểm của U-SCAD vì vậy gần như chỉ đo chuỗi tham số. Syscall lạ, giá trị số lạ gần như không làm điểm tăng.
+- **Một vector chung thay cho từng trường.** Hình 5 ghi `evt.path:[(0,04,..),(0,06,..)]`, tức mỗi trường cấu trúc có cặp vector template và biến riêng; bài còn tính lỗi theo từng tham số. Bản cài lại ghép mọi trường của sự kiện thành một chuỗi rồi lấy một cặp vector.
+- Phụ: khi thay vector nén của encoder bằng một vector trung bình cố định, lỗi trên dữ liệu bình thường chỉ tăng 1,2–1,8 lần, trong khi phương sai của dữ liệu lớn hơn lỗi 5–35 lần. Mạng chủ yếu đoán sự kiện kế tiếp từ các sự kiện trước, ít dùng cả cửa sổ. Bài không nêu cách nén nên chưa kết luận được đây là lệch.
+
+Hai chỗ đầu có thể làm U-SCAD trên LID-DS yếu hơn bản của bài, nhất là ở 7 kịch bản có AUC tối đa 0,682. Chưa đo được mức ảnh hưởng, vì phải học lại. **Khi trích số U-SCAD trên LID-DS phải nêu điều này.**
+
+**2. U-SCAD: bài nhiều khả năng chấm theo kiểu TranAD**
+
+- Đoạn cửa sổ cục bộ K, cách đệm và POT ở mục 3.4.2–3.4.3 gần trùng lời văn của TranAD (Tuli và c.s., VLDB 2022). Bài lại trích DGHL, một mô hình không có encoder.
+- Code công khai của TranAD tính cả đoạn tấn công là bắt được khi có một điểm trong đoạn vượt ngưỡng (point adjustment, `adjust_predicts` trong `src/pot.py`).
+- Hình 9 của bài: trong vùng tấn công, ít nhất 14–29 % bề ngang nằm dưới đường ngưỡng vẽ trên hình, nhiều chỗ thấp ngang mức bình thường. Bảng 7 ghi recall 0,998 cho chính kịch bản đó. Đếm thẳng từng cửa sổ khó ra con số này.
+
+Chấm lại điểm CB-DS đã lưu theo cửa sổ (F1 trung bình 9 kịch bản, bài 0,991):
+
+| Ngưỡng | Đếm thẳng từng cửa sổ | Kiểu TranAD |
+|---|---|---|
+| POT tĩnh, level 0,98, q 10⁻³ | 0,089 | 0,554 |
+| POT tĩnh, level 0,98, q 10⁻⁴ và 10⁻⁵ | 0 | 0 |
+| POT tĩnh, level 0,99, q 10⁻³ | 0,131 | 0,934 |
+| POT tĩnh, level 0,99, q 10⁻⁴ / 10⁻⁵ | 0,113 / 0,113 | 0,769 / 0,762 |
+| SPOT đang dùng, level 0,98, q 10⁻³ | đang tính | đang tính |
+| Chọn bằng nhãn (trần) | 0,890 | **0,995** |
+| Đối chứng: điểm ngẫu nhiên, ngưỡng chọn bằng nhãn | 0,299 | 0,910–0,920 |
+
+- Đếm thẳng thì không ngưỡng nào tới 0,991. Kiểu TranAD với ngưỡng chọn bằng nhãn thì tới. Code TranAD cũng đặt level riêng cho từng bộ dữ liệu.
+- Đây là **bằng chứng tương thích, không phải bằng chứng tác giả đã làm vậy**. Cách chấm này còn rất dễ: điểm ngẫu nhiên đã được 0,91–0,92.
+- Trên CB-DS, mỗi bản ghi tấn công là một đoạn, nên kiểu TranAD gần với cách đọc theo bản ghi mà thầy chấp nhận (F1 0,967).
+
+**3. DeSFAM: VAE gần như bị tắt**
+
+Thang min–max lấy lỗi VAE lớn nhất khi học làm mốc 1. Mốc này là giá trị ngoại lai (tới 4.868 ở Bruteforce_CWE-307, 77.076 ở CVE-2019-5418), nên lỗi VAE của các cửa sổ khác bị ép về gần 0:
+
+- Trên DongTing, 99,5 % cửa sổ validation bình thường được VAE cộng tối đa 0,002 vào điểm, trong khi sàn ngưỡng là 0,5. Bỏ hẳn VAE, F1 vẫn 0,924 so với 0,926 (4.16).
+- Trên LID-DS, mức cộng tối đa đó dưới 0,01 ở 8/15 kịch bản, lớn nhất 0,115 (CVE-2014-0160).
+- **Baseline DeSFAM thực chất gần như chỉ là Isolation Forest.** Bài đặt trọng số VAE 0,7. Điều này cũng giải thích vì sao phải dùng α 0,25: cửa sổ nào có lỗi VAE gần 0 thì với α 0,7 chỉ đạt điểm tối đa khoảng 0,3, không vượt được sàn 0,5.
+
+Các chỗ lệch khác đã ghi từ trước: ngưỡng xuất phát 0,009 thấp hơn sàn; luật 2 % cửa sổ chọn bằng nhãn; bỏ qua cửa sổ đã gặp ít nhất 5 lần thay cho mẫu PrefixSpan; tập test 70,7 % tấn công so với khoảng 26,5 %; DongTing không có thời gian. Các thang điểm khác đã thử ở amendment 19, 30 và 31. Độ chính xác cân bằng cao nhất vẫn là 0,865 của cấu hình đang giữ, so với 0,94 của bài, nên sửa riêng thang điểm không đủ để tái lập.
+
+**4. Những chỗ đã kiểm và khớp:** kích thước mạng, che loại syscall, luật 16-gram và phân vị 60, mã hoá số (dấu, trị tuyệt đối), phương trình 2 và 3 của DeSFAM, β 0,9, T_min 0,5, phân vị 99,5, bước 3. Tỉ lệ sự kiện còn lại sau lọc của U-SCAD cũng cùng cỡ với bài: 19 % trên bản ghi bình thường của CB-DS, 1–33 % trên LID-DS; bài trung bình 13 %, từng dịch vụ 7–49 %.
+
+Dữ liệu: [fidelity-a39](../validation-evidence/results-20261228/fidelity-a39/). Code: [fidelity_check.py](../scripts/analysis/fidelity_check.py).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code

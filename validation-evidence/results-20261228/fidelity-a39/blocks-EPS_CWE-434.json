@@ -1,0 +1,45 @@
+{
+ "model": "/var/tmp/compare/a34-models/uscad@fasttext_dim=100,train_windows=21000/EPS_CWE-434.pkl",
+ "windows": 216,
+ "mse": 0.07065647095441818,
+ "variance": 0.39824584126472473,
+ "blocks": {
+  "syscall type": {
+   "dims": 51,
+   "share_of_error": 0.01117613073438406,
+   "error_over_variance": 0.2739998400211334
+  },
+  "direction": {
+   "dims": 2,
+   "share_of_error": 0.004314926918596029,
+   "error_over_variance": 0.18353675305843353
+  },
+  "fd type": {
+   "dims": 7,
+   "share_of_error": 0.005018993746489286,
+   "error_over_variance": 0.2523353397846222
+  },
+  "mode": {
+   "dims": 31,
+   "share_of_error": 0.0021750032901763916,
+   "error_over_variance": 0.22388054430484772
+  },
+  "numbers": {
+   "dims": 10,
+   "share_of_error": 0.0026537454687058926,
+   "error_over_variance": 0.24598492681980133
+  },
+  "template vector": {
+   "dims": 100,
+   "share_of_error": 0.5408656001091003,
+   "error_over_variance": 0.18911485373973846
+  },
+  "variable vector": {
+   "dims": 100,
+   "share_of_error": 0.43379560112953186,
+   "error_over_variance": 0.1623672991991043
+  }
+ },
+ "mse_vector_of_another_window": 0.11559563130140305,
+ "mse_mean_vector": 0.09207451343536377
+}

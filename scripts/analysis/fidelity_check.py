@@ -12,6 +12,7 @@ every window of an attack segment as detected once one of them is (adjust_predic
 # Chẩn đoán độ lệch của hai baseline so với bài: chấm kiểu TranAD, phần mạng U-SCAD thực sự tái tạo, trọng số thật của VAE.
 import argparse
 import json
+import multiprocessing as mp
 from pathlib import Path
 import re
 import sys
@@ -93,17 +94,16 @@ def run_adjust(a):
     rules['validation maximum'] = float(val.max())
     for name, t in rules.items():
         out[name] = dict(threshold=t, **{k: mean_scores(groups, lambda s, t=t: s > t, adj) for k, adj in (('plain', False), ('adjusted', True))})
-    spot, memo = SPOT(val, 1e-3, .98), {}
-
-    def stream(s):
-        if id(s) not in memo:
-            memo[id(s)] = spot.stream(s)[0]
-        return memo[id(s)]
-    out['accepted SPOT level 0.98 q 0.001'] = {k: mean_scores(groups, stream, adj) for k, adj in (('plain', False), ('adjusted', True))}
     out['label-chosen cut-off'] = dict(plain=ceiling(groups, False), adjusted=ceiling(groups, True))
     rng = np.random.default_rng(1212)
     noise = [{k: [(rng.random(len(s)), seg) for s, seg in v] for k, v in groups.items()} for _ in range(5)]
     out['control: random scores, label-chosen cut-off'] = {k: [ceiling(g, adj)['f1'] for g in noise] for k, adj in (('plain', False), ('adjusted', True))}
+    Path(a.out).write_text(json.dumps(out, indent=1, default=float))         # the streaming threshold below takes minutes
+    spot, recs = SPOT(val, 1e-3, .98), sorted((s for v in groups.values() for s, _ in v), key=len, reverse=True)
+    with mp.Pool() as pool:                                                 # every new peak costs a refit
+        memo = {id(s): f for s, (f, _) in zip(recs, pool.map(spot.stream, recs, chunksize=1))}
+    stream = lambda s: memo[id(s)]
+    out['accepted SPOT level 0.98 q 0.001'] = {k: mean_scores(groups, stream, adj) for k, adj in (('plain', False), ('adjusted', True))}
     return out
 
 
@@ -116,6 +116,7 @@ def run_blocks(a):
     det = cloudpickle.loads(Path(a.model).read_bytes())                     # our own checkpoint
     from data import recordings
     torch.set_num_threads(8)
+    det = det[0] if isinstance(det, tuple) else det                          # saved as (model, notes)
     det.net.to('cpu').eval()
     rng, mats, W = np.random.default_rng(1212), [], det.s.window
     for i, r in enumerate(recordings.read(a.archive, ('validation',))):

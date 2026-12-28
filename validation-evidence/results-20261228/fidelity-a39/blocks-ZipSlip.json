@@ -1,0 +1,45 @@
+{
+ "model": "/var/tmp/compare/a34-models/uscad@fasttext_dim=100,train_windows=21000/ZipSlip.pkl",
+ "windows": 216,
+ "mse": 0.03272296488285065,
+ "variance": 0.16314531862735748,
+ "blocks": {
+  "syscall type": {
+   "dims": 62,
+   "share_of_error": 0.025056105107069016,
+   "error_over_variance": 0.28017285466194153
+  },
+  "direction": {
+   "dims": 2,
+   "share_of_error": 0.011672548949718475,
+   "error_over_variance": 0.22306613624095917
+  },
+  "fd type": {
+   "dims": 8,
+   "share_of_error": 0.004570924211293459,
+   "error_over_variance": 0.168050155043602
+  },
+  "mode": {
+   "dims": 10,
+   "share_of_error": 0.0005326346145011485,
+   "error_over_variance": 0.2038244605064392
+  },
+  "numbers": {
+   "dims": 10,
+   "share_of_error": 0.0022797505371272564,
+   "error_over_variance": 0.2170788049697876
+  },
+  "template vector": {
+   "dims": 100,
+   "share_of_error": 0.6574689149856567,
+   "error_over_variance": 0.25003185868263245
+  },
+  "variable vector": {
+   "dims": 100,
+   "share_of_error": 0.29841935634613037,
+   "error_over_variance": 0.13726501166820526
+  }
+ },
+ "mse_vector_of_another_window": 0.09580675512552261,
+ "mse_mean_vector": 0.06022610887885094
+}
