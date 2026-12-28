@@ -849,11 +849,11 @@ Chấm lại điểm CB-DS đã lưu theo cửa sổ (F1 trung bình 9 kịch b�
 | POT tĩnh, level 0,98, q 10⁻⁴ và 10⁻⁵ | 0 | 0 |
 | POT tĩnh, level 0,99, q 10⁻³ | 0,131 | 0,934 |
 | POT tĩnh, level 0,99, q 10⁻⁴ / 10⁻⁵ | 0,113 / 0,113 | 0,769 / 0,762 |
-| SPOT đang dùng, level 0,98, q 10⁻³ | đang tính | đang tính |
+| SPOT đang dùng, level 0,98, q 10⁻³ (chọn bằng nhãn theo bản ghi) | 0,151 | **0,969** |
 | Chọn bằng nhãn (trần) | 0,890 | **0,995** |
 | Đối chứng: điểm ngẫu nhiên, ngưỡng chọn bằng nhãn | 0,299 | 0,910–0,920 |
 
-- Đếm thẳng thì không ngưỡng nào tới 0,991. Kiểu TranAD với ngưỡng chọn bằng nhãn thì tới. Code TranAD cũng đặt level riêng cho từng bộ dữ liệu.
+- Đếm thẳng thì không ngưỡng nào tới 0,991. Kiểu TranAD thì tới: 0,995 với ngưỡng chọn bằng nhãn, 0,969 với SPOT đang dùng (precision 1,000, recall 0,942), trong khoảng ± 0,03 của bài. Không POT tĩnh nào trong sáu mức đã thử vào khoảng này. Code TranAD cũng đặt level riêng cho từng bộ dữ liệu.
 - Đây là **bằng chứng tương thích, không phải bằng chứng tác giả đã làm vậy**. Cách chấm này còn rất dễ: điểm ngẫu nhiên đã được 0,91–0,92.
 - Trên CB-DS, mỗi bản ghi tấn công là một đoạn, nên kiểu TranAD gần với cách đọc theo bản ghi mà thầy chấp nhận (F1 0,967).
 
@@ -869,7 +869,7 @@ Các chỗ lệch khác đã ghi từ trước: ngưỡng xuất phát 0,009 th�
 
 **4. Những chỗ đã kiểm và khớp:** kích thước mạng, che loại syscall, luật 16-gram và phân vị 60, mã hoá số (dấu, trị tuyệt đối), phương trình 2 và 3 của DeSFAM, β 0,9, T_min 0,5, phân vị 99,5, bước 3. Tỉ lệ sự kiện còn lại sau lọc của U-SCAD cũng cùng cỡ với bài: 19 % trên bản ghi bình thường của CB-DS, 1–33 % trên LID-DS; bài trung bình 13 %, từng dịch vụ 7–49 %.
 
-Dữ liệu: [fidelity-a39](../validation-evidence/results-20261228/fidelity-a39/). Code: [fidelity_check.py](../scripts/analysis/fidelity_check.py).
+Dữ liệu: [fidelity-a39](../validation-evidence/results-20261228/fidelity-a39/). Code: [fidelity_check.py](../scripts/analysis/fidelity_check.py). Sau khi đăng ký, script chỉ đổi cách nạp file mô hình, chạy song song và ghi kết quả sớm; cách tính giữ nguyên.
 
 ## 5. CHIDS
 
