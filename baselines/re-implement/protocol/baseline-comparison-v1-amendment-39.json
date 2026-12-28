@@ -1,0 +1,25 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-39",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-38)",
+  "registered_at": "2026-12-28T20:37+07:00",
+  "owner_decision": "28/12: 'Thử xem lại phần tái lập Uscad và desfam. Nghiên cứu thật kĩ xem có làm lệch nhiều so với bài báo không.'",
+  "what": "a diagnosis of how far the two accepted baselines are from their papers. No configuration, threshold or main number changes",
+  "found_by_reading": [
+    "U-SCAD sections 3.4.2 and 3.4.3 follow the wording of TranAD (Tuli et al., VLDB 2022, arXiv 2201.07284, section 3.2 and 4): local window of length K, replication padding with the vector of time t, POT 'automatically and dynamically'. U-SCAD cites DGHL instead, whose model has no encoder",
+    "TranAD's public code thresholds with a static POT (its mean over the stream, dynamic=False) and counts every point of an attack segment as detected once one is (adjust_predicts)",
+    "Figure 9 of U-SCAD: inside the labelled segments at least 14 to 29 % of the plotted columns stay below the drawn line, while Table 7 gives recall 0.998 for that scenario",
+    "DeSFAM on our min-max scale: the training maximum of the VAE error is an outlier, T0 is near 0"
+  ],
+  "readings": {
+    "adjust": "saved CB-DS window scores of the accepted U-SCAD run (stride 128, fastText 100, 20 epochs), label by time (window ends after the exploit). Window-level P, R, F1, mean of the 9 scenarios, each with every normal test recording; plain and with TranAD's adjustment inside each attack recording. Cut-offs: static POT level 0.98 and 0.99 x q 1e-3, 1e-4, 1e-5 (all six reported), validation maximum, the accepted SPOT, and a label-chosen ceiling. Control: uniform random scores with a label-chosen cut-off, 5 draws",
+    "blocks": "four saved U-SCAD models of LID-DS development (CVE-2018-3760, ZipSlip, EPS_CWE-434, CVE-2020-23839), benign validation recordings only (20 recordings, 12 windows each): share of the squared error per feature block; error when the encoder's vector is taken from another window, or replaced by the mean vector",
+    "vae": "alpha x T0 of the 15 DeSFAM shards of amendment 32: what the VAE adds at most to 99.5 % of the benign validation windows"
+  },
+  "reading_rule": "if the adjusted F1 is within 0.03 of 0.991 while the plain one is not, the published number is compatible with TranAD's scoring; this does not prove that the authors used it. If the random control also reaches 0.96 or more, the adjusted number carries no evidence of reproduction",
+  "seen_before": "every CB-DS and LID-DS result of the baselines, among them the plain label-chosen window ceiling 0.890 and T0 of several DeSFAM shards",
+  "registered_before": "any adjusted score, any block error and the table of the 15 VAE bounds",
+  "code": {
+    "scripts/analysis/fidelity_check.py": "f019ab1c70dbb3f454cd2aed9beedd1961e79e44e767f0532217a13856f3af79"
+  },
+  "unchanged": "everything else of amendments 1-38"
+}
