@@ -128,7 +128,9 @@ def run_blocks(a):
     x = torch.tensor(np.stack(mats).astype(np.float32))
     ft = det.s.fasttext_dim
     sizes = [('syscall type', det.types.size), ('direction', 2), ('fd type', det.fdtypes.size), ('mode', det.modes.size),
-             ('numbers', 10), ('template vector', ft), ('variable vector', ft)]
+             ('numbers', 10)]
+    fields = len(det.fields) if getattr(det.s, 'per_field', False) else 1                  # amendment 40: one pair of vectors per field
+    sizes += [(f'{k} vector' + (f' {i}' if fields > 1 else ''), ft) for i in range(fields) for k in ('template', 'variable')]
     assert sum(n for _, n in sizes) == x.shape[2]
     n, net = x.shape[1], det.net
 

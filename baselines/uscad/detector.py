@@ -64,6 +64,8 @@ class Settings:
     train_all: bool = False      # True: every epoch, one window per `stride` block of every training recording at a random
                                  # offset (the paper trains on all sequences); False: the fixed reservoir of `train_windows`
     batch_score: int = 32        # windows per model call when scoring
+    unit_vectors: bool = False   # True: word vectors divided by their norm before the mean, as the fastText library does (amendment 40)
+    per_field: bool = False      # True: a template and a variable vector per structural field (Figure 5), not one pair for the joined text
 
 
 class Vocab:
@@ -112,8 +114,18 @@ class USCAD:
             sign = np.where(ok, (x < 0).astype(np.float32), 0)
             mag = np.where(ok, np.minimum(np.abs(np.nan_to_num(x)) / self.scale, 1.0), 0)
             parts.append(np.column_stack([sign, mag]).astype(np.float32))
-            parts.append(np.stack([self.templates.vector(rec.text[i]) for i in idx]) if n else np.zeros((0, 2 * self.s.fasttext_dim), np.float32))
+            if self.s.per_field:
+                parts.append(np.stack([self.fields_vector(rec.fields[i]) for i in idx]) if n else np.zeros((0, 2 * self.s.fasttext_dim * len(self.fields)), np.float32))
+            else:
+                parts.append(np.stack([self.templates.vector(rec.text[i]) for i in idx]) if n else np.zeros((0, 2 * self.s.fasttext_dim), np.float32))
         return np.concatenate(parts, 1)
+
+    def fields_vector(self, values):
+        """Template and variable vector of every structural field, one pair after the other."""
+        hit = self.fields_memo.get(values)
+        if hit is None:
+            hit = self.fields_memo[values] = np.concatenate([t.vector(v) for t, v in zip(self.fields, values, strict=True)])
+        return hit
 
     # ------------------------------------------------------------------------------------------------ fit
     def fit(self, training, stopping=()):
@@ -134,7 +146,7 @@ class USCAD:
         types, fdt, modes, texts, text_recs, text_events, seq = Counter(), Counter(), Counter(), {}, Counter(), Counter(), Counter()
         absmax = np.zeros(NUMERIC)
         reservoir, seen = [], 0
-        type_index = {}
+        type_index, values = {}, []                               # values: distinct texts of each structural field, first-seen order
         for r in training():
             types.update(r.syscall); fdt.update(r.fd_type); modes.update(r.mode)
             here = Counter(r.text)
@@ -142,6 +154,12 @@ class USCAD:
             for t in here:
                 texts.setdefault(t, len(texts))
                 text_recs[t] += 1
+            if self.s.per_field:
+                for f in dict.fromkeys(r.fields):
+                    values = values or [{} for _ in f]
+                    for d, v in zip(values, f, strict=True):
+                        if v:
+                            d.setdefault(v)
             absmax = np.fmax(absmax, np.fmax.reduce(np.abs(r.numeric), axis=0)) if len(r) else absmax
             ids = np.fromiter((type_index.setdefault(x, len(type_index) + 1) for x in r.syscall), np.int64, len(r))
             u, c = np.unique(gram_keys(ids, self.s.sequence), return_counts=True)
@@ -159,8 +177,9 @@ class USCAD:
         self.type_index = type_index
         self.types, self.fdtypes, self.modes = Vocab(types), Vocab(fdt, 30), Vocab(modes, 30)
         self.scale = np.where(np.isfinite(absmax) & (absmax > 0), absmax, 1.0)
-        self.templates = Templates(dim=self.s.fasttext_dim, seed=self.s.seed)
-        self.templates.learn(sorted(texts, key=texts.get))
+        self.templates = Templates(dim=self.s.fasttext_dim, seed=self.s.seed, unit=self.s.unit_vectors)
+        self.templates.learn(sorted(texts, key=texts.get))          # also the templates of the single-event rules
+        self.fields, self.fields_memo = [self.templates.of_field(d) for d in values], {}
         self.text_counts = {t: (text_recs[t], text_events[t]) for t in texts}
         x = np.zeros((0, self.s.window, 0), np.float32)
         for i, w in enumerate(reservoir):                         # one array, no second copy of the training windows
@@ -224,7 +243,7 @@ class USCAD:
         from baselines.events import Recording
         c = lambda v: v[a:b].copy() if isinstance(v, np.ndarray) else v[a:b]
         return Recording(r.name, c(r.ts), c(r.tid), c(r.syscall), c(r.direction), c(r.fd_type), c(r.mode),
-                         c(r.numeric), c(r.text))
+                         c(r.numeric), c(r.text), None if r.fields is None else c(r.fields))
 
     def window_matrix(self, r):
         """Features of a window, front-padded to the window length by repeating the first event (replication padding)."""

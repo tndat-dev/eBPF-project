@@ -1,0 +1,47 @@
+{
+ "schema": "sentinel-pulse-baseline-comparison-v1-amendment-40",
+ "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-39)",
+ "registered_at": "2026-12-28T22:02+07:00",
+ "owner_decision": "28/12: 'ok sửa hai chỗ lệch của U-SCAD rồi chạy ngắn đi'",
+ "what": "a short run of U-SCAD with the two deviations of TAI_LAP 4.22 corrected. The accepted baseline does not change by this run",
+ "changes": {
+  "unit_vectors": "every fastText word vector is divided by its norm before the mean, zero vectors are not counted (getSentenceVector of the fastText library). Before: mean of the raw vectors",
+  "per_field": "one template vector and one variable vector per structural field, as Figure 5 lists them. Fields: LID-DS proc.name and the argument; CB-DS proc.sname, proc.pname, proc.name, proc.exe, the argument, proc.args (first 120 characters). Each field has its own Drain3 templates; an empty field gives zeros. Before: all fields joined into one text with one pair",
+  "not_changed": "fastText itself (trained on the joined texts, 100 dimensions), the templates behind the single-event rules, the network, the loss (mean over all input values), windows, epochs, seed. The syscall name is no longer among the vectors, because it is already the one-hot type",
+  "off_by_default": "with both settings off the input of the network is identical to the accepted code's (checked on 40 windows of CVE-2014-0160)"
+ },
+ "runs": {
+  "both changes": [
+   "CB-DS (all recordings, train_all)",
+   "LID-DS 2021 development CVE-2014-0160",
+   "CVE-2017-7529",
+   "PHP_CWE-434"
+  ],
+  "each change alone": [
+   "CVE-2014-0160",
+   "CVE-2017-7529"
+  ],
+  "why_these": "CB-DS is the paper's own dataset; CVE-2014-0160 (AUC 0.275) and CVE-2017-7529 (0.996) have the fewest windows; PHP_CWE-434 has the lowest AUC of the accepted run (0.111). Chosen after seeing the accepted results, so the three do not stand for the 15",
+  "other_settings": "as accepted: 20 epochs at most, patience 3, stride 128, teacher decoding; LID-DS at most 21,000 reservoir windows",
+  "device": "lab CPU. The accepted CB-DS model was trained on the laptop GPU, which draws other random numbers (amendment 29)"
+ },
+ "readings": {
+  "main": "recording AUC, because the scale of the score changes; and the accepted threshold rule unchanged (SPOT level 0.98, q 1e-3, per recording): detections, false alarms, F1 (CB-DS: mean of the 9 scenarios)",
+  "beside": "share of the reconstruction error per feature block, and the CB-DS window F1 with and without point adjustment, both with fidelity_check.py as in amendment 39"
+ },
+ "rule": "noticeable = with both changes CB-DS F1 moves by 0.02 or more, or CB-DS AUC by 0.01 or more, or the AUC of any of the three LID-DS scenarios by 0.10 or more, in either direction. If noticeable: propose the full 15 scenarios to the owner, and the supervisor is told, because the accepted configuration would change. If not: keep the accepted baseline and report the size of the effect. A worse result is reported like a better one",
+ "one_seed": "one training per case; a small difference cannot be told from the random numbers of training",
+ "seen_before": "every accepted U-SCAD, CHIDS, DeSFAM and Pulse result on these recordings",
+ "registered_before": "any score of a model with either change (a one-epoch timing of the training on 300 windows was done, without test recordings)",
+ "where": "units uscad-a40 on .234 (CB-DS), .235 (PHP_CWE-434) and .236 (the two small scenarios), MemoryMax 27G; output /mnt/sentinel-pulse-archive/compare-1210/a40/",
+ "code": {
+  "baselines/events.py": "02fec9de9324903ca3e8e1e78e513b542f9552ba461b3886acf85b63e6cc45e9",
+  "baselines/uscad/detector.py": "f1743765eefc82d3661bfda3e9335c6b475e6103d18483daa8595c2871bf5f7b",
+  "baselines/uscad/templates.py": "6ea743574f27fdb626b05d525d64867e36a63b36ebfb823ffe8d2789b70b9553",
+  "scripts/analysis/compare_detectors.py": "a97e22d15ecf735051594634e533e6df7fdf50882145eac6dd5f04a7020d7868",
+  "scripts/analysis/uscad_a40.py": "af295222f79f346e8c734257c977121402e0472bdcb592595eeceb565337a978",
+  "scripts/analysis/fidelity_check.py": "fcdd2c66a76547388ebaf3ebd209ad80dcd559bbdf6a81f1f1af1b33208f3d42",
+  "scripts/compare_a40_lab.sh": "7d07b2bd6ae843a9fe9ada8e228a1c19db49687161074ce964b3772f4a60f620"
+ },
+ "unchanged": "everything else of amendments 1-39"
+}

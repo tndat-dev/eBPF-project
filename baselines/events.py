@@ -39,6 +39,7 @@ class Recording:
     mode: list              # str per event ('' when none)
     numeric: np.ndarray     # float64 (n, 5): deltatime ns, fd.num, rawres, size, buflen (nan when absent)
     text: list              # str per event: 'proc.name syscall argument' (the structural parameters)
+    fields: list = None     # tuple per event: the structural parameters of `text` one by one, without the syscall
 
     def __len__(self):
         return len(self.ts)
@@ -57,7 +58,7 @@ def number(value):
 
 
 def parse(name: str, lines) -> Recording:
-    ts, tid, sc, dr, fdt, mode, num, text = [], [], [], [], [], [], [], []
+    ts, tid, sc, dr, fdt, mode, num, text, fields, same = [], [], [], [], [], [], [], [], [], {}
     last = None
     for line in lines:
         p = line.split(' ', 7)
@@ -102,7 +103,10 @@ def parse(name: str, lines) -> Recording:
         if '_pname' in args:                            # CB-DS with process fields: proc.sname pname name exe syscall arg args
             sname, pname, exe, pargs = (unquote(args.get(k, '')) for k in PROC)
             text.append(' '.join(x for x in (sname, pname, p[3], exe, p[5], target, pargs[:PARGS_MAX]) if x))
+            f = (sname, pname, p[3], exe, target, pargs[:PARGS_MAX])
         else:
             text.append(f'{p[3]} {p[5]} {target}'.rstrip())
+            f = (p[3], target)
+        fields.append(same.setdefault(f, f))            # one object per distinct tuple
     return Recording(name, np.asarray(ts, np.int64), np.asarray(tid, np.int64), sc, np.asarray(dr, np.int8), fdt, mode,
-                     np.asarray(num, np.float64).reshape(-1, 5), text)
+                     np.asarray(num, np.float64).reshape(-1, 5), text, fields)

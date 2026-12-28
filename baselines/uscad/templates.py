@@ -22,7 +22,9 @@ def words(text: str) -> str:
 
 
 class Templates:
-    def __init__(self, sim=0.5, depth=4, dim=50, seed=0):
+    unit = False                        # models saved before amendment 40 have no such attribute
+
+    def __init__(self, sim=0.5, depth=4, dim=50, seed=0, unit=False):
         from drain3 import TemplateMiner
         from drain3.masking import MaskingInstruction
         from drain3.template_miner_config import TemplateMinerConfig
@@ -30,20 +32,31 @@ class Templates:
         cfg.drain_sim_th, cfg.drain_depth, cfg.profiling_enabled = sim, depth, False
         cfg.masking_instructions = [MaskingInstruction(p, m) for p, m in MASKS]
         self.miner = TemplateMiner(config=cfg)
-        self.dim, self.seed = dim, seed
+        self.dim, self.seed, self.unit = dim, seed, unit
         self.memo = {}                  # text -> (cluster id or 0, structural vector)
 
     def learn(self, texts):
         """Mine the templates of the distinct training texts (first-seen order), then fit fastText on their words."""
+        corpus = self.mine(texts)
+        from gensim.models import FastText
+        self.ft = FastText(sentences=corpus, vector_size=self.dim, window=3, min_count=1, epochs=5, sg=0,
+                           seed=self.seed, workers=1)
+
+    def mine(self, texts):
         corpus = []
         for t in texts:
             w = words(t)
             self.miner.add_log_message(w)
             corpus.append(w.split())
-        from gensim.models import FastText
-        self.ft = FastText(sentences=corpus, vector_size=self.dim, window=3, min_count=1, epochs=5, sg=0,
-                           seed=self.seed, workers=1)
         self.clusters = {c.cluster_id: c for c in self.miner.drain.clusters}
+        return corpus
+
+    def of_field(self, values):
+        """Templates of one structural field alone (Figure 5), with the word vectors of this object."""
+        t = Templates(dim=self.dim, seed=self.seed, unit=self.unit)
+        t.mine(values)
+        t.ft = self.ft
+        return t
 
     def cluster_of(self, text: str) -> int:
         return self.lookup(text)[0]
@@ -69,4 +82,10 @@ class Templates:
     def mean(self, tokens):
         if not tokens:
             return np.zeros(self.dim, np.float32)
-        return np.mean([self.ft.wv[t] for t in tokens], axis=0)
+        v = np.asarray([self.ft.wv[t] for t in tokens])
+        if self.unit:                   # as fastText's getSentenceVector: each word vector divided by its norm, zero vectors skipped
+            norm = np.linalg.norm(v, axis=1, keepdims=True)
+            v = (v / np.where(norm > 0, norm, 1))[norm[:, 0] > 0]
+            if not len(v):
+                return np.zeros(self.dim, np.float32)
+        return np.mean(v, axis=0)
