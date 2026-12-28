@@ -11,10 +11,12 @@ Gói chứa code của U-SCAD và DeSFAM, mỗi phương pháp đúng một cấ
 | DeSFAM | DongTing, tập test chính thức | F1 0,92; accuracy 0,96 | F1 0,926; accuracy 0,894; báo nhầm 140/678. Quy về 26,5 % tấn công như bài: F1 0,746; accuracy 0,831 | `results/desfam-dongting.json` |
 | DeSFAM | LID-DS 2021 development, 15 kịch bản | không có | F1 0,431; bắt 157/544, báo nhầm 28/3.403; AUC 0,731. Ngưỡng xuất phát từ sàn: F1 0,431; 157/544; 27/3.403 | `results/desfam-lidds2021.json` |
 | CHIDS | CB-DS, 9 kịch bản | F1 0,9943–0,9981 | F1 0,9996 | `results/chids-cbds.json` |
+| CHIDS | LID-DS 2021 development, 15 kịch bản | không có | F1 0,668; bắt 485/544, báo nhầm 424/3.403; AUC trung bình các kịch bản 0,855 | `results/chids-lidds2021.json` |
 
 - **U-SCAD chưa tái lập theo cách của bài.** Chấm theo bản ghi và chọn level, q của SPOT bằng nhãn tấn công là hai phần đồ án thêm; thầy hướng dẫn chấp nhận cách đọc này làm baseline.
 - **U-SCAD học lâu hơn cho kết quả tệ hơn.** Khi tăng giới hạn từ 20 lên 200 epoch (dừng ở epoch 87), F1 còn 0,755 và báo nhầm 53/1.410; AUC không giảm (0,995). Số epoch được chọn sau khi xem kết quả CB-DS.
 - **U-SCAD trên LID-DS báo nhầm nhiều.** q 10⁻³ là xác suất vượt ngưỡng của mỗi cửa sổ, chọn trên CB-DS có bản ghi ngắn; bản ghi LID-DS dài tới hàng nghìn cửa sổ nên thường có ít nhất một lần vượt. Ở 8 kịch bản, điểm số vẫn tách được tấn công (AUC từ 0,917); 7 kịch bản còn lại thì không (AUC tối đa 0,682).
+- **CHIDS trên LID-DS báo nhầm tập trung ở hai kịch bản** (CVE-2020-13942 226/227, EPS_CWE-434 152/228). CHIDS nhớ nguyên đường dẫn file đã thấy khi học, còn hai ứng dụng này tạo tên file ngẫu nhiên.
 - **DeSFAM được dựng lại theo bài nhưng không tái lập được số công bố.** 675/1.529 chuỗi bắt được và 84/140 chuỗi báo nhầm chỉ có vì ngưỡng xuất phát ở T0 = 0,009, thấp hơn mức sàn 0,5; xuất phát từ sàn thì F1 còn 0,672. Trên LID-DS, xuất phát từ sàn chỉ bớt một báo nhầm.
 - **DeSFAM trên LID-DS bắt được ít:** ở bốn kịch bản có AUC 0,975–0,980, luật 2 % chỉ bắt 27/143 bản ghi. Ở CVE-2019-5418, mô hình cửa sổ 5 và 10 phân kỳ nên chỉ cửa sổ 15 còn tác dụng.
 

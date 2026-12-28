@@ -759,7 +759,7 @@ Cấu hình được chấp nhận (amendment 34/35): fastText 100, tối đa 21
 | Precision | 0,187 | 0,849 | 0,991 |
 | F1 | 0,290 | 0,431 | 0,981 |
 | Accuracy | 0,563 | 0,895 | 0,995 |
-| Độ chính xác cân bằng | 0,599 | 0,640 | 0,986 |
+| Độ chính xác cân bằng | 0,599 | 0,640 | 0,985 |
 | AUC trung bình các kịch bản | 0,672 | 0,764 | 0,996 |
 
 AUC ở đây là trung bình từng kịch bản, vì thang điểm U-SCAD của mỗi kịch bản khác nhau (gộp chung: U-SCAD 0,565, DeSFAM 0,731, Pulse 0,991).
@@ -863,6 +863,65 @@ Lượt ngắn (CVE-2016-9962, CVE-2019-5736) xong lúc 06:18, đạt, nên ch�
 
 So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản ghi): CHIDS ngang ở mức trace. CHIDS chỉ báo cả trace, không chỉ ra tiến trình hay thời điểm, và mỗi chuỗi 1 giây cần đọc lại scap bằng sysdig.
 
+### 5.4 CHIDS trên LID-DS 2021 development, đủ 15 kịch bản (28/12)
+
+Code của tác giả, không sửa ([amendment 38](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-38.json), đăng ký trước khi học và chấm). Mỗi kịch bản học một mô hình trên toàn bộ bản ghi học bình thường của nó. Ngưỡng là lỗi tái tạo lớn nhất khi học nhân 1,4, như bài. Luật tính bắt và báo nhầm giống các baseline khác. Bài không có số trên LID-DS 2021, nên đây là phép so sánh, không phải phép tái lập.
+
+Code gốc giữ mọi bản ghi học trong RAM, LID-DS không cho phép. [chids_lidds.py](../scripts/analysis/chids_lidds.py) đi từng bản ghi qua chính các hàm của tác giả. Vector trùng khít với code gốc trên các bản ghi học và validation đã đối chiếu, gồm cả chuỗi có syscall hoặc đối số chưa thấy (bản ghi validation được đối chiếu ngày 28/12, sau khi chấm).
+
+| 15 kịch bản | CHIDS | U-SCAD | DeSFAM | Pulse |
+|---|---|---|---|---|
+| Bắt được | 485/544 (89,2 %) | 352/544 (64,7 %) | 157/544 (28,9 %) | 529/544 (97,2 %) |
+| Báo nhầm | 424/3.403 (12,5 %) | 1.531/3.403 (45,0 %) | 28/3.403 (0,82 %) | 5/3.403 (0,15 %) |
+| Precision | 0,534 | 0,187 | 0,849 | 0,991 |
+| F1 | 0,668 | 0,290 | 0,431 | 0,981 |
+| Accuracy | 0,878 | 0,563 | 0,895 | 0,995 |
+| Độ chính xác cân bằng | 0,883 | 0,599 | 0,640 | 0,985 |
+| AUC trung bình các kịch bản | 0,855 | 0,672 | 0,764 | 0,996 |
+
+McNemar so với Pulse: 46 bản ghi tấn công chỉ Pulse bắt, 2 chỉ CHIDS; báo nhầm 4 chỉ Pulse, 423 chỉ CHIDS (p_holm dưới 10⁻¹¹ ở cả hai). Độ trễ từ lúc khai thác đến cảnh báo, trung vị: CHIDS 0,84 s, Pulse 0,39 s, tính trên các bản ghi mỗi bên bắt được, chưa gồm thời gian xử lý. Tính cả bản ghi theo luật của bài (chuỗi nào vượt ngưỡng cũng tính, kể cả trước lúc khai thác) vẫn là 485/544. Bốn seed khác cũng bắt 485, báo nhầm 423–435, F1 0,663–0,668.
+
+**CHIDS là baseline mạnh nhất trong ba baseline về F1, nhưng vẫn kém Pulse ở cả bắt lẫn báo nhầm.**
+
+- **378/424 báo nhầm nằm ở hai kịch bản:** CVE-2020-13942 (226/227) và EPS_CWE-434 (152/228). CHIDS nhớ nguyên đường dẫn file đã thấy khi học. Elasticsearch ở kịch bản đầu đặt tên thư mục chỉ mục ngẫu nhiên, Ghostscript ở kịch bản sau tạo file tạm tên ngẫu nhiên, nên bản ghi bình thường vẫn có đường dẫn mới: 87 % số chuỗi 1 giây ở kịch bản đầu, 17 % ở kịch bản sau.
+- 35/35 ở CVE-2020-13942 vì vậy không cho thấy khả năng phát hiện: AUC 0,052. Bỏ kịch bản này: 450/509, 198/3.176 báo nhầm, F1 0,778 (tính sau khi xem kết quả).
+- **CVE-2014-0160 (Heartbleed): bắt 0/36.** Tấn công không tạo syscall lạ, gần như không có đối số lạ và không làm đồ thị lớn hơn, nên cả ba đặc trưng của CHIDS đều không đổi.
+- Juice-Shop 23/36, bằng Pulse; CVE-2017-7529 29/36.
+
+**Cách đọc phụ (luật của amendment 37)**, mức báo theo từng kịch bản lấy từ bản ghi validation bình thường:
+
+| CHIDS, 15 kịch bản | Số chính (× 1,4) | Mức theo luật của Pulse | Mức bằng giá trị lớn nhất |
+|---|---|---|---|
+| Bắt được | 485/544 | 451/544 | 449/544 |
+| Báo nhầm | 424/3.403 | 21/3.403 | 40/3.403 |
+| Precision | 0,534 | 0,956 | 0,918 |
+| F1 | 0,668 | 0,888 | 0,869 |
+| Độ chính xác cân bằng | 0,883 | 0,911 | 0,907 |
+
+Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên chỉ còn 1 báo nhầm; đổi lại CVE-2020-13942 còn bắt 0/35. Dù vậy vẫn dưới Pulse (0,981).
+
+**Từng kịch bản** (mỗi ô: bắt · báo nhầm):
+
+| Kịch bản | CHIDS số chính | AUC | Mức theo luật của Pulse | Mức lớn nhất |
+|---|---|---|---|---|
+| Bruteforce_CWE-307 | 40/42 · 38/230 | 0,970 | 37 · 2 | 38 · 3 |
+| CVE-2012-2122 | 36/36 · 0/229 | 1,000 | 36 · 0 | 36 · 0 |
+| CVE-2014-0160 | 0/36 · 4/227 | 0,135 | 0 · 5 | 0 · 10 |
+| CVE-2017-12635_6 | 36/36 · 0/226 | 1,000 | 36 · 0 | 36 · 2 |
+| CVE-2017-7529 | 29/36 · 0/219 | 0,916 | 33 · 5 | 30 · 0 |
+| CVE-2018-3760 | 37/37 · 1/221 | 1,000 | 37 · 1 | 37 · 2 |
+| CVE-2019-5418 | 36/36 · 2/228 | 0,998 | 36 · 2 | 36 · 2 |
+| CVE-2020-13942 | 35/35 · 226/227 | 0,052 | 0 · 0 | 0 · 0 |
+| CVE-2020-23839 | 36/36 · 1/228 | 0,996 | 36 · 1 | 36 · 11 |
+| CVE-2020-9484 | 36/36 · 0/228 | 1,000 | 36 · 2 | 36 · 2 |
+| CWE-89-SQL-injection | 36/36 · 0/228 | 1,000 | 36 · 0 | 36 · 4 |
+| EPS_CWE-434 | 36/36 · 152/228 | 1,000 | 36 · 1 | 36 · 0 |
+| Juice-Shop | 23/36 · 0/228 | 0,759 | 23 · 0 | 23 · 0 |
+| PHP_CWE-434 | 35/35 · 0/228 | 1,000 | 35 · 0 | 35 · 1 |
+| ZipSlip | 34/35 · 0/228 | 0,999 | 34 · 2 | 34 · 3 |
+
+**Phải nêu khi dùng:** cấu hình Pulse được chọn trên chính phần development này, cấu hình CHIDS lấy từ bài (CB-DS). CHIDS dùng đối số file, còn U-SCAD và DeSFAM thì không. Cách đọc phụ được đồ án thêm sau khi xem kết quả của hai baseline kia, hằng số chọn cho Pulse. Dữ liệu: [chids-a38](../validation-evidence/results-20261228/chids-a38/chids-15scenarios.json).
+
 ## 6. Trạng thái
 
 | Việc | Trạng thái |
@@ -874,6 +933,7 @@ So với t3 trên CB-DS (891 bắt, 3 báo nhầm trên 1.410 normal theo bản 
 | Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing), 24–25 (cấu hình DeSFAM có EMA sát bài nhất) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
+| CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | DeSFAM, hai cách đọc sát chữ trên DongTing (amendment 23) | Xong 22/12, **chưa tái lập**: ngưỡng chung F1 0,914, báo nhầm 45 %; bỏ qua theo mẫu PrefixSpan F1 0,852, báo nhầm 79 %. Chờ chủ đồ án quyết định có thay baseline bằng ngưỡng chung không |

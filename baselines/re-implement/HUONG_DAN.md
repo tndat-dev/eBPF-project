@@ -438,3 +438,5 @@ Học lại từ đầu có thể lệch nhẹ giữa các máy và giữa GPU v
 Gói không chứa code CHIDS, vì dùng nguyên code của tác giả: [github.com/Asbatel/ContainerHIDS](https://github.com/Asbatel/ContainerHIDS), commit `84f5b86`. CHIDS cần môi trường riêng: Python 3.9 và đúng các phiên bản trong `requirements.txt` của repo đó (TensorFlow 2.9.1), cùng `sysdig` trên PATH. Nó đọc thẳng file `.scap` của bản phát hành CB-DS, không dùng bản đã đổi ở mục 2.1. Lệnh học và chấm có trong README của repo.
 
 Cách đánh giá theo bài: kiểm định chéo 4 phần trên 1.700 bản ghi bình thường, mỗi lượt học trên một phần (25 %), rồi chấm ba phần còn lại cùng 99 bản ghi tấn công của mỗi kịch bản; γ = 1,4. Kết quả: [results/chids-cbds.json](results/chids-cbds.json).
+
+Trên LID-DS 2021, code của tác giả không chạy thẳng được, vì nó giữ mọi bản ghi học trong RAM. Kết quả ở đây dùng chính các hàm của tác giả cho từng bản ghi, rồi gộp tập syscall và đối số đã thấy và lấy kích thước chuỗi lớn nhất. Mỗi kịch bản học một mô hình trên toàn bộ bản ghi học; γ = 1,4. Driver này không nằm trong gói. Kết quả: [results/chids-lidds2021.json](results/chids-lidds2021.json).
