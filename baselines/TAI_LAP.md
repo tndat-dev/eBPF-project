@@ -654,7 +654,7 @@ Cấu hình được giữ ở mục 4.16. Bảng từng kịch bản và cách 
 | Precision | 0,849 | 0,853 | 0,991 |
 | F1 | 0,431 | 0,431 | 0,981 |
 | Accuracy | 0,895 | 0,895 | 0,995 |
-| Độ chính xác cân bằng | 0,640 | 0,640 | 0,986 |
+| Độ chính xác cân bằng | 0,640 | 0,640 | 0,985 |
 | AUC bản ghi | 0,731 | 0,733 | 0,991 |
 
 McNemar so với Pulse: 372 bản ghi tấn công chỉ Pulse bắt, 0 chỉ DeSFAM (p_holm 4·10⁻¹¹²); báo nhầm 5 chỉ Pulse, 28 chỉ DeSFAM (p_holm 7·10⁻⁵).
@@ -718,7 +718,7 @@ Chủ đồ án duyệt 27/12. [Amendment 37](../sentinel_pulse/protocol/baselin
 | Báo nhầm | 28/3.403 | 20/3.403 (0,59 %) | 64/3.403 (1,88 %) | 5/3.403 |
 | Precision | 0,849 | 0,891 | 0,759 | 0,991 |
 | F1 | 0,431 | 0,448 | 0,499 | 0,981 |
-| Độ chính xác cân bằng | 0,640 | 0,647 | 0,676 | 0,986 |
+| Độ chính xác cân bằng | 0,640 | 0,647 | 0,676 | 0,985 |
 | AUC (không đổi theo mức) | 0,731 | 0,731 | 0,731 | 0,991 |
 
 - **Chỉnh theo kịch bản cải thiện rất ít.** Kết luận so với Pulse không đổi: ở luật của Pulse, 366 bản ghi tấn công chỉ Pulse bắt, 0 chỉ DeSFAM (p_holm 3·10⁻¹¹⁰); báo nhầm 5 chỉ Pulse, 20 chỉ DeSFAM (p_holm 0,004).
