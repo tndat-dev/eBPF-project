@@ -914,6 +914,22 @@ Với bản cũ, không POT tĩnh nào vào khoảng ± 0,03 của bài khi ch�
 
 Dữ liệu: [uscad-a40](../validation-evidence/results-20261230/uscad-a40/). Code: [uscad_a40.py](../scripts/analysis/uscad_a40.py), [compare_a40_lab.sh](../scripts/compare_a40_lab.sh).
 
+### 4.24 U-SCAD đã sửa: chọn lại ngưỡng, chạy đủ LID-DS (amendment 41)
+
+[Amendment 41](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-41.json) chọn lại ngưỡng SPOT trên CB-DS đúng quy trình đã cho ra bộ 0,98 / 10⁻³ (amendment 12: chọn bằng nhãn, 4 fold, theo bản ghi), trên điểm đã lưu của 4.23.
+
+| Ngưỡng trên bản đã sửa | Phát hiện | Báo nhầm | F1 |
+|---|---|---|---|
+| cũ, level 0,98, q 10⁻³ | 891/891 | 37/1.410 | 0,843 |
+| **chọn lại, level 0,99, q 10⁻⁴** | 891/891 | 6/1.410 | **0,971** |
+
+- Trung bình 4 fold giữ ra 0,971 (0,980; 0,980; 0,962; 0,960), trong khoảng 0,991 ± 0,03 của cổng amendment 12. Cả 4 fold chọn cùng một điểm.
+- Level 0,98 với q 10⁻⁴ (mặc định dùng từ amendment 5) cho cùng F1; luật đã đăng ký chọn level lớn hơn.
+- q 10⁻⁴ nằm ở mép lưới. F1 tăng đều khi q giảm nên q nhỏ hơn có thể còn tốt hơn; không mở rộng lưới, theo đăng ký.
+- Ngưỡng được ghi trước khi có điểm của 12 kịch bản LID-DS mới. Các kịch bản này đang chạy, kết quả sẽ ghi vào đây. Baseline được chấp nhận chưa đổi.
+
+Dữ liệu: [cbds-threshold.json](../validation-evidence/results-20261230/uscad-a41/cbds-threshold.json).
+
 ## 5. CHIDS
 
 ### 5.1 Bài và code

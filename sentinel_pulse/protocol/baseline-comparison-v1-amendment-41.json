@@ -48,5 +48,16 @@
     "scripts/analysis/compare_with_pulse.py": "524448e691260a49dafc3fae2266225048c72c5c3ef15acf0788f5bfb33da342",
     "scripts/compare_a41_lab.sh": "0149d0e2a586ff6f070f496a96cc45a32ea6581fbf2dfa429dd96d7bc699617d"
   },
-  "unchanged": "everything else of amendments 1-40"
+  "unchanged": "everything else of amendments 1-40",
+  "chosen_point": {
+    "written_at": "2026-12-30T02:11+07:00",
+    "level": 0.99,
+    "q": 0.0001,
+    "cb_ds": "891/891 detected, 6/1,410 false alarms, F1 (mean of 9 scenarios) 0.971, recording AUC 1.000; held-out mean over the 4 folds 0.971 (0.980, 0.980, 0.962, 0.960), every fold chose this point",
+    "tie": "0.98 / 1e-4 gives the same F1; the registered tie rule takes the larger level",
+    "edge": "q 1e-4 is the smallest value of the grid. F1 grows steadily as q falls, so a smaller q might be better; the grid is not extended, as registered",
+    "checked": "uscad_cbds_a33.py, which computes the recordings with other code, gives the same numbers at this point",
+    "lid_ds_scores_at_this_time": "none of the 12 scenarios scored (no output folder yet)",
+    "evidence": "validation-evidence/results-20261230/uscad-a41/cbds-threshold.json"
+  }
 }
