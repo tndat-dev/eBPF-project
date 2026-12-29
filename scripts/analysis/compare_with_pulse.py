@@ -2,11 +2,12 @@
 """Pulse (t3) next to the LID-DS 2021 baselines of amendments 32 (DeSFAM) and 34/35 (U-SCAD), each on the scenarios that baseline finished:
 recall, false-alarm rate, precision, F1, accuracy, balanced accuracy, AUC, latency (amendment 28) and McNemar.
 
-    compare_with_pulse.py --a26 DIR/a26/lidds2021 [--a34 DIR/a34/lidds2021] --t3 DIR/v2/lidds2021 --out F.json [--threads 4]
+    compare_with_pulse.py [--a26 DIR/a26/lidds2021] [--a34 DIR/a34/lidds2021] --t3 DIR/v2/lidds2021 --out F.json [--threads 4]
 
 DeSFAM: share rule (R1); its EMA flags are rebuilt from the saved window scores and must give the shard's own flag counts.
 desfam_floor: the same rule with the threshold started at max(T0, 0.5), the floor of the paper (amendment 32).
-U-SCAD: SPOT at level 0.98, q 1e-3. Per-recording results are cached beside --out, so a later call only reads new shards.
+U-SCAD: SPOT at level 0.98, q 1e-3, the accepted arm; --uscad-arm and --spot-point take another arm and point (amendment 41), each
+with its own --out. Per-recording results are cached beside --out, so a later call only reads new shards.
 """
 # So Pulse với DeSFAM và U-SCAD trên LID-DS 2021, mỗi baseline trên các kịch bản nó đã chạy xong.
 import argparse
@@ -83,13 +84,13 @@ def desfam_recordings(path):
     return out
 
 
-def uscad_recordings(path, threads):
+def uscad_recordings(path, threads, point=SPOT_POINT):
     from baselines.pot import SPOT
     d = json.loads(path.read_text())
     with np.load(cd.scores_path(path)) as z:
         tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
         val = np.concatenate([z[k][:, 1] for k in sorted(z.files) if k.startswith('validation/') and len(z[k])] or [np.zeros(0)])
-    recs, spot = d['recordings'], SPOT(val, SPOT_POINT[1], SPOT_POINT[0])
+    recs, spot = d['recordings'], SPOT(val, point[1], point[0])
     with mp.get_context('fork').Pool(threads) as pool:
         res = pool.map(uscad_recording, [(spot, tests[n], recs[n]['exploit']) for n in recs], chunksize=1)
     return {n: dict(x, score=score_of(recs[n]), attack=recs[n]['exploit'] is not None) for n, x in zip(recs, res)}
@@ -120,12 +121,18 @@ def metrics(rs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--a26', required=True); ap.add_argument('--a34'); ap.add_argument('--t3', required=True); ap.add_argument('--out', required=True)
-    ap.add_argument('--threads', type=int, default=4)
+    ap.add_argument('--a26'); ap.add_argument('--a34'); ap.add_argument('--t3', required=True); ap.add_argument('--out', required=True)
+    ap.add_argument('--threads', type=int, default=4); ap.add_argument('--uscad-arm', default=ARMS['uscad'])
+    ap.add_argument('--spot-point', type=lambda v: tuple(float(x) for x in v.split(',')), default=SPOT_POINT, help='LEVEL,Q')
     a = ap.parse_args()
+    arms = dict(ARMS, uscad=a.uscad_arm)
     out, cache = {}, Path(a.out).with_suffix('.cache')
     cache.mkdir(parents=True, exist_ok=True)
-    shards = {n: sorted((Path(root) / 'development' / ARMS[n]).glob('*.json')) if root else []
+    made, want = cache / 'uscad-made-with.json', [a.uscad_arm, *a.spot_point]
+    if made.exists() and json.loads(made.read_text()) != want:
+        raise SystemExit(f'{cache} holds another U-SCAD arm or SPOT point: use another --out')
+    made.write_text(json.dumps(want))
+    shards = {n: sorted((Path(root) / 'development' / arms[n]).glob('*.json')) if root else []
               for n, root in (('desfam', a.a26), ('desfam_floor', a.a26), ('uscad', a.a34))}
     kept = lambda name, path: cache / f'{name}-{path.stem}.json'
     todo = [p for p in shards['desfam'] if not all(kept(n, p).exists() for n in ('desfam', 'desfam_floor'))]
@@ -136,7 +143,7 @@ def main():
                 kept(name, path).write_text(json.dumps(x))
     for path in shards['uscad']:
         if not kept('uscad', path).exists():
-            kept('uscad', path).write_text(json.dumps(uscad_recordings(path, a.threads)))
+            kept('uscad', path).write_text(json.dumps(uscad_recordings(path, a.threads, a.spot_point)))
     for name in ARMS:
         base, ref, per = {}, {}, {}
         for path in shards[name]:

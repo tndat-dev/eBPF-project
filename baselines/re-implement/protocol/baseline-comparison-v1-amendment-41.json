@@ -1,0 +1,52 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-41",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-40)",
+  "registered_at": "2026-12-30T02:04+07:00",
+  "owner_decision": "30/12: 'ok' to the question whether to register amendment 41, choose the threshold again on CB-DS and run the remaining 12 LID-DS scenarios with the corrected U-SCAD",
+  "what": "U-SCAD with both corrections of amendment 40 (unit_vectors, per_field) on all 15 LID-DS 2021 development scenarios, with the SPOT point chosen again on CB-DS by the procedure that gave the accepted point",
+  "threshold": {
+    "why": "level 0.98, q 1e-3 was chosen with labels on the scores of the model before the corrections; on the corrected model it raises 37/1,410 false alarms on CB-DS although the recording AUC is 1.000",
+    "procedure": "amendment 12 unchanged, run by the same code (compare_detectors.py pool --cv) on the saved CB-DS scores of amendment 40, no new training: SPOT, level in {0.98, 0.99} x q in {1e-1, 3e-2, 1e-2, 3e-3, 1e-3, 3e-4, 1e-4}, reading U1_recording, the same 4 folds (seed 1212), ties to the larger level, then the smaller q. The point chosen on all 4 folds goes to LID-DS; the held-out mean, the point of every fold and the whole grid are reported",
+    "not_used": "the static POT grid that the same command computes; the grid is not extended if the choice lies on its edge, this is then said",
+    "fixed_before": "the point is written down and committed before any score of the 12 new scenarios is read. It is chosen on CB-DS only and is not adjusted on LID-DS"
+  },
+  "lid_ds": {
+    "configuration": "arm uscad@fasttext_dim=100,per_field=1,train_windows=21000,unit_vectors=1: as accepted (at most 21,000 reservoir windows, stride 128, teacher, at most 20 epochs, patience 3, seed 0) with the two corrections",
+    "reused": "CVE-2014-0160, CVE-2017-7529 and PHP_CWE-434 of amendment 40, trained and scored with the same code",
+    "run": [
+      "CVE-2020-13942",
+      "CVE-2017-12635_6",
+      "EPS_CWE-434",
+      "CVE-2019-5418",
+      "Juice-Shop",
+      "CVE-2020-9484",
+      "CVE-2018-3760",
+      "ZipSlip",
+      "CWE-89-SQL-injection",
+      "CVE-2020-23839",
+      "CVE-2012-2122",
+      "Bruteforce_CWE-307"
+    ],
+    "failure": "a scenario that cannot finish after two tries is named, not replaced; pooled numbers are then given over the finished ones"
+  },
+  "readings": {
+    "main": "SPOT at the new point, per recording (an attack recording counts when a window after the exploit is flagged): detections, false alarms, precision, recall, F1, accuracy, balanced accuracy over the 15 scenarios; mean recording AUC over scenarios; latency (amendment 28); McNemar against Pulse, detections and false alarms apart, Holm",
+    "beside": "the same at the old point 0.98 / 1e-3, and both next to the accepted run per scenario"
+  },
+  "use": "the corrected version is proposed as the U-SCAD baseline because it is nearer to the paper (fastText sentence vectors, Figure 5), whether its LID-DS numbers are better or worse than the accepted ones. The accepted baseline stays until the supervisor agrees. Both results are reported",
+  "to_disclose": "the corrections were found after the CB-DS and LID-DS results of the accepted run were known, and the point is chosen with labels on CB-DS",
+  "already_seen": "amendment 40: the CB-DS and three LID-DS results at 0.98 / 1e-3, their AUC, and the CB-DS window F1; every accepted U-SCAD, CHIDS, DeSFAM and Pulse result on these recordings",
+  "registered_before": "any SPOT point other than 0.98 / 1e-3 per recording on the corrected model, and any training of the 12 scenarios",
+  "one_seed": "one training per scenario, lab CPU",
+  "checked": "compare_with_pulse.py with its new options gives the known numbers on CVE-2014-0160 and CVE-2017-7529 for the accepted arm (0/36, 10/227; 36/36, 3/219) and the corrected one (0/36, 14/227; 36/36, 2/219)",
+  "where": "unit uscad-a41 on .234, .235, .236, one scenario at a time per machine from one queue, MemoryMax 28G; .234 has a temporary swap file /swap-a41 because CVE-2020-13942 reached 26 GB in amendment 34. The threshold choice runs on .237 (unit uscad-a41-cv, MemoryMax 6G). Output /mnt/sentinel-pulse-archive/compare-1210/a41/",
+  "code": {
+    "baselines/events.py": "02fec9de9324903ca3e8e1e78e513b542f9552ba461b3886acf85b63e6cc45e9",
+    "baselines/uscad/detector.py": "f1743765eefc82d3661bfda3e9335c6b475e6103d18483daa8595c2871bf5f7b",
+    "baselines/uscad/templates.py": "6ea743574f27fdb626b05d525d64867e36a63b36ebfb823ffe8d2789b70b9553",
+    "scripts/analysis/compare_detectors.py": "a97e22d15ecf735051594634e533e6df7fdf50882145eac6dd5f04a7020d7868",
+    "scripts/analysis/compare_with_pulse.py": "524448e691260a49dafc3fae2266225048c72c5c3ef15acf0788f5bfb33da342",
+    "scripts/compare_a41_lab.sh": "0149d0e2a586ff6f070f496a96cc45a32ea6581fbf2dfa429dd96d7bc699617d"
+  },
+  "unchanged": "everything else of amendments 1-40"
+}
