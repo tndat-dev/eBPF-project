@@ -1,0 +1,265 @@
+{
+ "limits": {
+  "cbds_f1": 0.02,
+  "cbds_auc": 0.01,
+  "lidds_auc": 0.1
+ },
+ "both_changes": [
+  "CVE-2014-0160",
+  "CVE-2017-7529",
+  "PHP_CWE-434"
+ ],
+ "noticeable": [
+  "PHP_CWE-434"
+ ],
+ "scenarios": {
+  "CVE-2014-0160": {
+   "accepted": {
+    "detected": 0,
+    "attack": 36,
+    "false_alarms": 10,
+    "normal": 227,
+    "recall": 0.0,
+    "false_alarm_rate": 0.04405286343612335,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.8250950570342205,
+    "balanced_accuracy": 0.4779735682819383,
+    "auc": 0.2749632892804699,
+    "latency_p50": null,
+    "latency_p95": null,
+    "within_3s": 0,
+    "epochs": 20,
+    "stop_loss": 0.014769875444471836,
+    "unfiltered": 0.18630819985011002,
+    "seconds": {
+     "fit": 12335.40929198265,
+     "score": 141.68761777877808
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_windows=21000": {
+    "detected": 0,
+    "attack": 36,
+    "false_alarms": 9,
+    "normal": 227,
+    "recall": 0.0,
+    "false_alarm_rate": 0.039647577092511016,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.8288973384030418,
+    "balanced_accuracy": 0.4801762114537445,
+    "auc": 0.23959862946647087,
+    "latency_p50": null,
+    "latency_p95": null,
+    "within_3s": 0,
+    "epochs": 20,
+    "stop_loss": 0.010692852549254894,
+    "unfiltered": 0.16797920818563225,
+    "seconds": {
+     "fit": 11544.072184801102,
+     "score": 121.44313669204712
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_windows=21000,unit_vectors=1": {
+    "detected": 0,
+    "attack": 36,
+    "false_alarms": 14,
+    "normal": 227,
+    "recall": 0.0,
+    "false_alarm_rate": 0.06167400881057269,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.8098859315589354,
+    "balanced_accuracy": 0.46916299559471364,
+    "auc": 0.27838962310327947,
+    "latency_p50": null,
+    "latency_p95": null,
+    "within_3s": 0,
+    "epochs": 20,
+    "stop_loss": 0.0005570554058067501,
+    "unfiltered": 0.16823585262584614,
+    "seconds": {
+     "fit": 12707.282759428024,
+     "score": 151.93223476409912
+    }
+   },
+   "change": {
+    "lidds_auc": 0.0034263338228095463,
+    "noticeable": false
+   },
+   "uscad@fasttext_dim=100,train_windows=21000,unit_vectors=1": {
+    "detected": 0,
+    "attack": 36,
+    "false_alarms": 17,
+    "normal": 227,
+    "recall": 0.0,
+    "false_alarm_rate": 0.07488986784140969,
+    "precision": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.7984790874524715,
+    "balanced_accuracy": 0.46255506607929514,
+    "auc": 0.29233969652471853,
+    "latency_p50": null,
+    "latency_p95": null,
+    "within_3s": 0,
+    "epochs": 20,
+    "stop_loss": 0.000902594649232924,
+    "unfiltered": 0.1538312315800381,
+    "seconds": {
+     "fit": 11690.514774799347,
+     "score": 148.5061318874359
+    }
+   }
+  },
+  "CVE-2017-7529": {
+   "accepted": {
+    "detected": 36,
+    "attack": 36,
+    "false_alarms": 3,
+    "normal": 219,
+    "recall": 1.0,
+    "false_alarm_rate": 0.0136986301369863,
+    "precision": 0.9230769230769231,
+    "f1": 0.96,
+    "accuracy": 0.9882352941176471,
+    "balanced_accuracy": 0.9931506849315068,
+    "auc": 0.995814307458143,
+    "latency_p50": 0.014650940895080566,
+    "latency_p95": 0.03219574689865112,
+    "within_3s": 36,
+    "epochs": 20,
+    "stop_loss": 0.0032816792372614145,
+    "unfiltered": 0.3281598260396847,
+    "seconds": {
+     "fit": 8027.612710237503,
+     "score": 138.432550907135
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_windows=21000": {
+    "detected": 36,
+    "attack": 36,
+    "false_alarms": 6,
+    "normal": 219,
+    "recall": 1.0,
+    "false_alarm_rate": 0.0273972602739726,
+    "precision": 0.8571428571428571,
+    "f1": 0.9230769230769231,
+    "accuracy": 0.9764705882352941,
+    "balanced_accuracy": 0.9863013698630136,
+    "auc": 0.995687468290208,
+    "latency_p50": 0.017274141311645508,
+    "latency_p95": 0.04392951726913452,
+    "within_3s": 36,
+    "epochs": 20,
+    "stop_loss": 0.003160659223794937,
+    "unfiltered": 0.24737220792095038,
+    "seconds": {
+     "fit": 7679.4702343940735,
+     "score": 102.64518976211548
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_windows=21000,unit_vectors=1": {
+    "detected": 36,
+    "attack": 36,
+    "false_alarms": 2,
+    "normal": 219,
+    "recall": 1.0,
+    "false_alarm_rate": 0.0091324200913242,
+    "precision": 0.9473684210526315,
+    "f1": 0.972972972972973,
+    "accuracy": 0.9921568627450981,
+    "balanced_accuracy": 0.995433789954338,
+    "auc": 0.9945459157787925,
+    "latency_p50": 0.011371135711669922,
+    "latency_p95": 0.03219574689865112,
+    "within_3s": 36,
+    "epochs": 20,
+    "stop_loss": 0.0004422327037900686,
+    "unfiltered": 0.26652063380394286,
+    "seconds": {
+     "fit": 7796.514510631561,
+     "score": 131.29417514801025
+    }
+   },
+   "change": {
+    "lidds_auc": -0.0012683916793505556,
+    "noticeable": false
+   },
+   "uscad@fasttext_dim=100,train_windows=21000,unit_vectors=1": {
+    "detected": 36,
+    "attack": 36,
+    "false_alarms": 3,
+    "normal": 219,
+    "recall": 1.0,
+    "false_alarm_rate": 0.0136986301369863,
+    "precision": 0.9230769230769231,
+    "f1": 0.96,
+    "accuracy": 0.9882352941176471,
+    "balanced_accuracy": 0.9931506849315068,
+    "auc": 0.995687468290208,
+    "latency_p50": 0.009932756423950195,
+    "latency_p95": 0.01737290620803833,
+    "within_3s": 36,
+    "epochs": 20,
+    "stop_loss": 0.0005801448714919388,
+    "unfiltered": 0.23034872008058455,
+    "seconds": {
+     "fit": 7223.1711757183075,
+     "score": 90.80350160598755
+    }
+   }
+  },
+  "PHP_CWE-434": {
+   "accepted": {
+    "detected": 3,
+    "attack": 35,
+    "false_alarms": 127,
+    "normal": 228,
+    "recall": 0.08571428571428572,
+    "false_alarm_rate": 0.5570175438596491,
+    "precision": 0.023076923076923078,
+    "f1": 0.03636363636363636,
+    "accuracy": 0.39543726235741444,
+    "balanced_accuracy": 0.2643483709273183,
+    "auc": 0.11065162907268171,
+    "latency_p50": 0.4017765522003174,
+    "latency_p95": 7.654037356376647,
+    "within_3s": 2,
+    "epochs": 20,
+    "stop_loss": 0.06116071715950966,
+    "unfiltered": 0.08780088584625866,
+    "seconds": {
+     "fit": 63032.5230653286,
+     "score": 6470.779234647751
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_windows=21000,unit_vectors=1": {
+    "detected": 35,
+    "attack": 35,
+    "false_alarms": 114,
+    "normal": 228,
+    "recall": 1.0,
+    "false_alarm_rate": 0.5,
+    "precision": 0.2348993288590604,
+    "f1": 0.3804347826086957,
+    "accuracy": 0.5665399239543726,
+    "balanced_accuracy": 0.75,
+    "auc": 1.0,
+    "latency_p50": 0.3657402992248535,
+    "latency_p95": 0.4761520147323608,
+    "within_3s": 35,
+    "epochs": 20,
+    "stop_loss": 0.0008951090858317912,
+    "unfiltered": 0.026787666749479216,
+    "seconds": {
+     "fit": 55844.71823883057,
+     "score": 5709.16295838356
+    }
+   },
+   "change": {
+    "lidds_auc": 0.8893483709273183,
+    "noticeable": true
+   }
+  }
+ }
+}

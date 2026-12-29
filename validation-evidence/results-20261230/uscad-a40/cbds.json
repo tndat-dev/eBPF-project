@@ -1,0 +1,138 @@
+{
+ "limits": {
+  "cbds_f1": 0.02,
+  "cbds_auc": 0.01,
+  "lidds_auc": 0.1
+ },
+ "both_changes": [
+  "CB-DS"
+ ],
+ "noticeable": [
+  "CB-DS"
+ ],
+ "scenarios": {
+  "CB-DS": {
+   "accepted": {
+    "detected": 837,
+    "attack": 891,
+    "false_alarms": 0,
+    "normal": 1410,
+    "alarmed_before_exploit": 0,
+    "precision": 1.0,
+    "recall": 0.9393939393939394,
+    "f1_scenario_mean": 0.9671236211743709,
+    "f1_folds": 0.9665226476089612,
+    "auc_recording": 0.9892255892255892,
+    "initial_threshold": 0.921529123398765,
+    "normal_max": 0.8906447957112249,
+    "attack_top_quantiles": [
+     0.8288770119257942,
+     0.869459876233348,
+     0.8829636440435014,
+     0.9290330305238971
+    ],
+    "per_scenario": {
+     "CVE-2016-9962": [
+      99,
+      99
+     ],
+     "CVE-2019-5736": [
+      77,
+      99
+     ],
+     "CVE-2022-0492": [
+      91,
+      99
+     ],
+     "M-MKNOD": [
+      99,
+      99
+     ],
+     "M-NET": [
+      98,
+      99
+     ],
+     "M-SYS_ADMIN": [
+      85,
+      99
+     ],
+     "M-SYS_MOD": [
+      90,
+      99
+     ],
+     "M_SOCKET": [
+      99,
+      99
+     ],
+     "M_UHELPER": [
+      99,
+      99
+     ]
+    }
+   },
+   "uscad@fasttext_dim=100,per_field=1,train_all=1,unit_vectors=1": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 37,
+    "normal": 1410,
+    "alarmed_before_exploit": 0,
+    "precision": 0.9601293103448276,
+    "recall": 1.0,
+    "f1_scenario_mean": 0.8425531914893617,
+    "f1_folds": 0.8429325606319216,
+    "auc_recording": 1.0,
+    "initial_threshold": 0.036359696170075534,
+    "normal_max": 0.04517281070456319,
+    "attack_top_quantiles": [
+     0.07868621380065521,
+     0.13836256794232474,
+     0.2518269086135243,
+     0.2736858237118707
+    ],
+    "per_scenario": {
+     "CVE-2016-9962": [
+      99,
+      99
+     ],
+     "CVE-2019-5736": [
+      99,
+      99
+     ],
+     "CVE-2022-0492": [
+      99,
+      99
+     ],
+     "M-MKNOD": [
+      99,
+      99
+     ],
+     "M-NET": [
+      99,
+      99
+     ],
+     "M-SYS_ADMIN": [
+      99,
+      99
+     ],
+     "M-SYS_MOD": [
+      99,
+      99
+     ],
+     "M_SOCKET": [
+      99,
+      99
+     ],
+     "M_UHELPER": [
+      99,
+      99
+     ]
+    }
+   },
+   "change": {
+    "cbds_f1": -0.1245704296850092,
+    "cbds_auc": 0.01077441077441077,
+    "noticeable": true
+   }
+  }
+ }
+}

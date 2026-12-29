@@ -833,7 +833,7 @@ Chủ đồ án yêu cầu xem kỹ hai bản tái lập có lệch nhiều so v
 - **Một vector chung thay cho từng trường.** Hình 5 ghi `evt.path:[(0,04,..),(0,06,..)]`, tức mỗi trường cấu trúc có cặp vector template và biến riêng; bài còn tính lỗi theo từng tham số. Bản cài lại ghép mọi trường của sự kiện thành một chuỗi rồi lấy một cặp vector.
 - Phụ: khi thay vector nén của encoder bằng một vector trung bình cố định, lỗi trên dữ liệu bình thường chỉ tăng 1,2–1,8 lần, trong khi phương sai của dữ liệu lớn hơn lỗi 5–35 lần. Mạng chủ yếu đoán sự kiện kế tiếp từ các sự kiện trước, ít dùng cả cửa sổ. Bài không nêu cách nén nên chưa kết luận được đây là lệch.
 
-Hai chỗ đầu có thể làm U-SCAD trên LID-DS yếu hơn bản của bài, nhất là ở 7 kịch bản có AUC tối đa 0,682. Chưa đo được mức ảnh hưởng, vì phải học lại. **Khi trích số U-SCAD trên LID-DS phải nêu điều này.**
+Hai chỗ đầu có thể làm U-SCAD trên LID-DS yếu hơn bản của bài, nhất là ở 7 kịch bản có AUC tối đa 0,682. Mức ảnh hưởng đo trên bốn trường hợp ở 4.23: rất lớn ở PHP_CWE-434 và CB-DS, không đáng kể ở hai kịch bản kia. **Khi trích số U-SCAD trên LID-DS phải nêu điều này.**
 
 **2. U-SCAD: bài nhiều khả năng chấm theo kiểu TranAD**
 
@@ -870,6 +870,49 @@ Các chỗ lệch khác đã ghi từ trước: ngưỡng xuất phát 0,009 th�
 **4. Những chỗ đã kiểm và khớp:** kích thước mạng, che loại syscall, luật 16-gram và phân vị 60, mã hoá số (dấu, trị tuyệt đối), phương trình 2 và 3 của DeSFAM, β 0,9, T_min 0,5, phân vị 99,5, bước 3. Tỉ lệ sự kiện còn lại sau lọc của U-SCAD cũng cùng cỡ với bài: 19 % trên bản ghi bình thường của CB-DS, 1–33 % trên LID-DS; bài trung bình 13 %, từng dịch vụ 7–49 %.
 
 Dữ liệu: [fidelity-a39](../validation-evidence/results-20261228/fidelity-a39/). Code: [fidelity_check.py](../scripts/analysis/fidelity_check.py). Sau khi đăng ký, script chỉ đổi cách nạp file mô hình, chạy song song và ghi kết quả sớm; cách tính giữ nguyên.
+
+### 4.23 U-SCAD sau khi sửa hai chỗ lệch, lượt ngắn (amendment 40, 30/12)
+
+Hai sửa đổi: vector từ chia cho độ dài trước khi lấy trung bình (`unit_vectors`), và mỗi trường cấu trúc có cặp vector template và biến riêng (`per_field`; LID-DS 2 trường, CB-DS 6 trường). Mọi thứ khác giữ như bản được chấp nhận, kể cả ngưỡng SPOT level 0,98, q 10⁻³, chấm theo bản ghi. **Baseline được chấp nhận chưa đổi.** Mỗi trường hợp chỉ học một lần, trên CPU lab.
+
+| Dữ liệu | Bản | Phát hiện | Báo nhầm | F1 | AUC |
+|---|---|---|---|---|---|
+| CB-DS | được chấp nhận | 837/891 | 0/1.410 | 0,967 | 0,989 |
+| | sửa cả hai | 891/891 | 37/1.410 | 0,843 | **1,000** |
+| PHP_CWE-434 | được chấp nhận | 3/35 | 127/228 | 0,036 | 0,111 |
+| | sửa cả hai | 35/35 | 114/228 | 0,380 | **1,000** |
+| CVE-2014-0160 | được chấp nhận | 0/36 | 10/227 | 0 | 0,275 |
+| | sửa cả hai | 0/36 | 14/227 | 0 | 0,278 |
+| | chỉ `unit_vectors` | 0/36 | 17/227 | 0 | 0,292 |
+| | chỉ `per_field` | 0/36 | 9/227 | 0 | 0,240 |
+| CVE-2017-7529 | được chấp nhận | 36/36 | 3/219 | 0,960 | 0,996 |
+| | sửa cả hai | 36/36 | 2/219 | 0,973 | 0,995 |
+| | chỉ `unit_vectors` | 36/36 | 3/219 | 0,960 | 0,996 |
+| | chỉ `per_field` | 36/36 | 6/219 | 0,923 | 0,996 |
+
+F1 của CB-DS là trung bình 9 kịch bản; F1 của LID-DS tính trên bản ghi của từng kịch bản.
+
+- **Khác biệt đáng kể theo mức đã đăng ký** ở CB-DS (F1 −0,125, AUC +0,011) và PHP_CWE-434 (AUC +0,889). Hai kịch bản LID-DS còn lại không đổi.
+- **Điểm số tốt lên, ngưỡng cũ không còn hợp.** Trên CB-DS, bản ghi tấn công thấp nhất đạt 0,079 còn bản ghi bình thường cao nhất 0,045. Trên PHP_CWE-434 là 0,077 so với 0,069, khoảng cách hẹp. Bộ 0,98 / 10⁻³ được chọn bằng nhãn trên điểm của mô hình cũ, và báo nhầm nhiều trên mô hình mới. Chưa chọn lại ngưỡng, vì đó là một cách đọc chưa đăng ký.
+- **CVE-2014-0160 vẫn không bắt được**, nên hai chỗ lệch không phải nguyên nhân ở đó.
+- **Chưa biết sửa đổi nào có tác dụng** ở CB-DS và PHP_CWE-434, vì hai nơi này chỉ chạy bản sửa cả hai.
+- Lỗi tái tạo giờ trải đều hơn. Phần của vector fastText giảm từ 95–98 % (bốn mô hình ở 4.22) xuống 16–33 %, phần của loại syscall tăng từ 1–3 % lên 23–49 % (ba mô hình LID-DS ở đây). Thay vector nén bằng vector trung bình chỉ làm lỗi tăng 1,01–1,11 lần, nên mạng vẫn hầu như không dùng cả cửa sổ.
+
+**Chấm CB-DS theo cửa sổ** (cách tính của 4.22, bài 0,991):
+
+| Ngưỡng | Đếm thẳng | Kiểu TranAD |
+|---|---|---|
+| POT tĩnh, level 0,98, q 10⁻³ / 10⁻⁴ / 10⁻⁵ | 0,782 / 0,749 / 0,742 | 0,999 / 1,000 / 1,000 |
+| POT tĩnh, level 0,99, q 10⁻³ / 10⁻⁴ / 10⁻⁵ | 0,782 / 0,749 / 0,742 | 0,999 / 1,000 / 1,000 |
+| SPOT level 0,98, q 10⁻³ | 0,777 | 0,999 |
+| Chọn bằng nhãn (trần) | 0,842 | 1,000 |
+| Đối chứng: điểm ngẫu nhiên | 0,299 | 0,912–0,917 |
+
+Với bản cũ, không POT tĩnh nào vào khoảng ± 0,03 của bài khi chấm kiểu TranAD. Với bản sửa, cả sáu mức đều vào, tức không cần chọn ngưỡng bằng nhãn. Đếm thẳng từng cửa sổ vẫn không tới số của bài. Kết quả này vẫn chỉ là tương thích với cách chấm TranAD, chưa chứng minh tác giả đã chấm như vậy.
+
+**Hệ quả.** Số U-SCAD trên LID-DS ở 4.18 và 4.21 có thể thấp hơn thực lực của phương pháp ở một số kịch bản. Theo luật đã đăng ký: đề xuất chạy đủ 15 kịch bản và báo thầy. Bốn trường hợp trên được chọn sau khi biết kết quả cũ, không đại diện cho 15 kịch bản. Nếu thay baseline, lý do phải là sát bài hơn, và phải ghi là đổi sau khi đã thấy kết quả CB-DS.
+
+Dữ liệu: [uscad-a40](../validation-evidence/results-20261230/uscad-a40/). Code: [uscad_a40.py](../scripts/analysis/uscad_a40.py), [compare_a40_lab.sh](../scripts/compare_a40_lab.sh).
 
 ## 5. CHIDS
 
@@ -997,6 +1040,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
 | Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing), 24–25 (cấu hình DeSFAM có EMA sát bài nhất) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
+| U-SCAD sửa hai chỗ lệch, lượt ngắn (amendment 40) | Xong 30/12: AUC CB-DS 0,989 → 1,000, PHP_CWE-434 0,111 → 1,000, hai kịch bản kia không đổi; ngưỡng cũ báo nhầm 37/1.410 trên CB-DS (mục 4.23). Baseline chưa đổi, chờ chủ đồ án và thầy |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |

@@ -1,0 +1,55 @@
+{
+ "model": "/var/tmp/compare/a40-models/uscad@fasttext_dim=100,per_field=1,train_windows=21000,unit_vectors=1/PHP_CWE-434.pkl",
+ "windows": 240,
+ "mse": 0.0007628323510289192,
+ "variance": 0.005697110667824745,
+ "blocks": {
+  "syscall type": {
+   "dims": 63,
+   "share_of_error": 0.3528992831707001,
+   "error_over_variance": 0.1401035338640213
+  },
+  "direction": {
+   "dims": 2,
+   "share_of_error": 0.21737748384475708,
+   "error_over_variance": 0.16316941380500793
+  },
+  "fd type": {
+   "dims": 10,
+   "share_of_error": 0.14106254279613495,
+   "error_over_variance": 0.10361623018980026
+  },
+  "mode": {
+   "dims": 7,
+   "share_of_error": 0.012363282032310963,
+   "error_over_variance": 0.10383806377649307
+  },
+  "numbers": {
+   "dims": 10,
+   "share_of_error": 0.04297301173210144,
+   "error_over_variance": 0.18905529379844666
+  },
+  "template vector 0": {
+   "dims": 100,
+   "share_of_error": 0.09802302718162537,
+   "error_over_variance": 0.15173828601837158
+  },
+  "variable vector 0": {
+   "dims": 100,
+   "share_of_error": 0.00014265975914895535,
+   "error_over_variance": 3289628803072.0
+  },
+  "template vector 1": {
+   "dims": 100,
+   "share_of_error": 0.07980213314294815,
+   "error_over_variance": 0.09835594147443771
+  },
+  "variable vector 1": {
+   "dims": 100,
+   "share_of_error": 0.05535661056637764,
+   "error_over_variance": 0.12242182344198227
+  }
+ },
+ "mse_vector_of_another_window": 0.0008964500739239156,
+ "mse_mean_vector": 0.0008504937286488712
+}
