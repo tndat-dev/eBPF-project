@@ -55,3 +55,20 @@ def test_old_models_keep_the_old_reading():
     t = Templates(dim=8); t.learn(TEXTS)
     del t.__dict__['unit']                                                       # a model saved before amendment 40
     assert np.allclose(t.mean(['open']), t.ft.wv['open'])
+
+
+def test_nearest_template_only_changes_unmatched_texts():
+    t = Templates(dim=8, unit=True); t.learn(['/etc/passwd', '/etc/shadow', '/etc/group', '/var/log/app.log', 'pid 17 done'])
+    zero = {x: t.vector(x) for x in ('/etc/hosts', '/etc/ld.so.cache', 'wget', 'pid 23 failed')}
+    old = {x: t.cluster_of(x) for x in zero}
+    t.nearest, t.memo = True, {}
+    for x, v in zero.items():
+        w = t.vector(x)
+        assert t.cluster_of(x) == old[x]                                          # rules still see "no template"
+        if old[x]:
+            assert np.array_equal(v, w)
+        else:
+            assert not v[:8].any() and w[:8].any()                                 # a template vector instead of zeros
+    tpl, var = t.closest('pid 23 failed')
+    assert tpl.split()[0] == 'pid' and sorted(var) == ['23', 'failed']
+    assert t.closest('/etc/ld.so.cache')[1] != []

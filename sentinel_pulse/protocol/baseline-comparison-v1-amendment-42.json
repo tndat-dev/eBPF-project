@@ -1,0 +1,25 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-42",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-41)",
+  "registered_at": "2026-12-30T11:21+07:00",
+  "owner_request": "30/12: 'Rà soát kĩ lại các bài báo lần nữa'",
+  "found": "section 3.4.2: 'find the template that best matches the system call and its corresponding variable list. When the template and parameters do not match entirely, the differing parts are added as new variables'. The code uses Drain3's match, which accepts perfect matches only; a parameter value without one gets a zero template vector and all its words as variables",
+  "seen_before_registering": "the share of events with an unmatched field in 12 recordings of each kind (no scores): CVE-2014-0160 none; PHP_CWE-434 none in training, normal and before the exploit, but 5.2 % (process name: wget, sh, id) and 2.6 % (argument) after the exploit. So the zero vector appears only in attacks there and may help U-SCAD in a way the paper does not describe",
+  "what": "a diagnosis on saved models of amendment 40 (both corrections), no training: training texts all match, so only the scoring changes",
+  "nearest_template": "the template with the longest common word subsequence with the text (the alignment of section 3.3.2, without the Jaro term); ties: the template of more training texts, then the older one. Its vector is the template vector; the words of the text outside the common part and the values under the masks are the variables. The single-event filtering rules still treat such a text as unmatched",
+  "cases": [
+    "PHP_CWE-434",
+    "CVE-2014-0160",
+    "CVE-2017-7529"
+  ],
+  "check": "the saved scores of one changed recording must come out again with the option off; a recording without an unmatched parameter keeps its saved scores",
+  "readings": "recording AUC; SPOT 0.99 / 1e-4 (amendment 41) and 0.98 / 1e-3 per recording; lowest attack and highest normal score",
+  "rule": "noticeable = AUC moves by 0.10 or more, or the detections at 0.99 / 1e-4 by a tenth of the attack recordings or more, in any case. If noticeable: propose to the owner to score all 15 LID-DS scenarios and CB-DS again from the saved models with the nearest template and to choose the SPOT point again, before the main result of amendment 41 is reported. If not: the size of the effect is reported and amendment 41 goes on unchanged",
+  "amendment_41_run": "not touched; its models are saved, so a later scoring needs no training",
+  "code": {
+    "baselines/uscad/templates.py": "14425c0e2ac72c536493ccd40a4c2d2949a5709b5dc125ed0fcab9f05de66f7a",
+    "scripts/analysis/uscad_a42.py": "cc5e74e20696da3d135ea39afe0c8509f0f17ef9d0461d229904966b729e9bc8"
+  },
+  "where": "unit uscad-a42 on .237, MemoryMax 8G; output /mnt/sentinel-pulse-archive/compare-1210/a42/",
+  "unchanged": "everything else of amendments 1-41; off by default"
+}

@@ -21,8 +21,26 @@ def words(text: str) -> str:
     return ' '.join(SPLIT.sub(r' \1 ', text).split())
 
 
+def common(a, b):
+    """Positions in b of a longest common subsequence of the word lists a and b."""
+    n = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i in range(len(a) - 1, -1, -1):
+        for j in range(len(b) - 1, -1, -1):
+            n[i][j] = n[i + 1][j + 1] + 1 if a[i] == b[j] else max(n[i + 1][j], n[i][j + 1])
+    out, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] == b[j]:
+            out.append(j); i += 1; j += 1
+        elif n[i + 1][j] >= n[i][j + 1]:
+            i += 1
+        else:
+            j += 1
+    return out
+
+
 class Templates:
     unit = False                        # models saved before amendment 40 have no such attribute
+    nearest = False                     # True (amendment 42): a text that no template matches takes the nearest template, its differing words are variables
 
     def __init__(self, sim=0.5, depth=4, dim=50, seed=0, unit=False):
         from drain3 import TemplateMiner
@@ -70,7 +88,7 @@ class Templates:
             w = words(text)
             c = self.miner.match(w)
             if c is None:
-                cid, template, variables = 0, None, w.split()
+                cid, template, variables = 0, *(self.closest(text) if self.nearest else (None, w.split()))
             else:
                 cid, template = c.cluster_id, c.get_template()
                 params = self.miner.get_parameter_list(template, w) or []
@@ -78,6 +96,17 @@ class Templates:
             tv = self.mean([x for x in (template.split() if template else []) if not x.startswith('<')])
             hit = self.memo[text] = (cid, np.concatenate([tv, self.mean(variables)]).astype(np.float32))
         return hit
+
+    def closest(self, text):
+        """(template with the longest common word subsequence with the text, words of the text outside it): "find the template that
+        best matches ... the differing parts are added as new variables" (section 3.4.2). Ties: the template of more training texts."""
+        q = self.miner.masker.mask(words(text)).split()
+        best = max(self.clusters.values(), key=lambda c: (len(common(c.get_template().split(), q)), c.size, -c.cluster_id), default=None)
+        if best is None:
+            return None, words(text).split()
+        inside = set(common(best.get_template().split(), q))
+        masked = self.miner.get_parameter_list(' '.join(q), words(text)) or []      # what the masks stand for
+        return best.get_template(), [x for j, x in enumerate(q) if j not in inside and not x.startswith('<')] + [x for p in masked for x in str(p).split()]
 
     def mean(self, tokens):
         if not tokens:
