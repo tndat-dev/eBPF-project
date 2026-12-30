@@ -1020,7 +1020,7 @@ Mục 4.23 và 4.24 đọc bản đã sửa ở ngưỡng chọn bằng nhãn. S
 3. Chạy cổng tái lập: học lại từ đầu hai lần với seed mới, thêm một lần với 50 chiều fastText (bảng 6 của bài). Tiêu chí chính chấm theo cách giải mã đang dùng; cách đúng chữ của bài báo cạnh, trên cả mô hình đã có của 4.23. Đạt khi F1 theo bản ghi nằm trong khoảng ± 0,03 của bài ở cả hai seed. Trượt thì coi kết quả hiện có là một lần chạy không lặp lại được, và giữ baseline cũ. Biên khá hẹp: khi bắt đủ mọi bản ghi tấn công, F1 đạt mốc 0,961 chỉ khi báo nhầm không quá 8/1.410; lần học hiện có báo nhầm 6.
 4. Nếu đạt, trình thầy thay baseline bằng bản đã sửa, kèm số LID-DS của 4.24.
 
-Bước 2 và 3 đăng ký ở [amendment 44](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-44.json). Bước 3 là lượt chạy dài, chờ chủ đồ án đồng ý. Các chỗ lệch nhỏ hơn không đưa vào chiến lược, nhưng phải nêu khi viết: mỗi 128 sự kiện mới lấy một cửa sổ, thay vì mỗi sự kiện một cửa sổ, vì chi phí tính toán; và không có bước lọc sơ bộ ở bộ thu ([uscad/CHOICES.md](uscad/CHOICES.md)).
+Bước 2 và 3 đăng ký ở [amendment 44](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-44.json). Bước 3 chạy từ 30/12 trên .237, sau khi chủ đồ án đồng ý; chưa có kết quả. Các chỗ lệch nhỏ hơn không đưa vào chiến lược, nhưng phải nêu khi viết: mỗi 128 sự kiện mới lấy một cửa sổ, thay vì mỗi sự kiện một cửa sổ, vì chi phí tính toán; và không có bước lọc sơ bộ ở bộ thu ([uscad/CHOICES.md](uscad/CHOICES.md)).
 
 Dù cổng đạt, câu viết ra vẫn phải là: "đạt F1 công bố trên CB-DS khi chấm theo bản ghi; bài không nêu cách đếm, và đếm từng cửa sổ thì không đạt". Kết quả trên KAS-DS không kiểm được vì tác giả không công bố bản ghi.
 
@@ -1162,7 +1162,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843, dưới mốc 0,91, không tái lập được từ bài, dừng thử** (mục 4.26) |
-| U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại và chấm đủ CB-DS chờ chủ đồ án đồng ý (mục 4.26) |
+| U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại (seed 1, seed 2, fastText 50) đang chạy trên .237 từ 30/12, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
