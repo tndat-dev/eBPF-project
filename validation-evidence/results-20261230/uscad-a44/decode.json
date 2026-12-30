@@ -1,0 +1,54 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 44 part A",
+ "recordings": {
+  "CVE-2016-9962": 10,
+  "CVE-2019-5736": 10,
+  "CVE-2022-0492": 10,
+  "M-MKNOD": 10,
+  "M-NET": 10,
+  "M-SYS_ADMIN": 10,
+  "M-SYS_MOD": 10,
+  "M_SOCKET": 10,
+  "M_UHELPER": 10,
+  "normal": 90
+ },
+ "scored_again_true_events": 12,
+ "windows": 37918,
+ "cpu_worker_seconds": {
+  "teacher": 157.56873154640198,
+  "free": 15844.379699468613
+ },
+ "teacher": {
+  "threshold": 0.04082242027682959,
+  "detected": 90,
+  "attack": 90,
+  "false_alarms": 0,
+  "normal": 90,
+  "auc": 1.0,
+  "attack_scores": {
+   "min": 0.13069815149855726,
+   "median": 0.2738034426874446
+  },
+  "normal_scores": {
+   "median": 0.029702068853954846,
+   "max": 0.040523499092068184
+  }
+ },
+ "free": {
+  "threshold": 0.08452831410643125,
+  "detected": 90,
+  "attack": 90,
+  "false_alarms": 0,
+  "normal": 90,
+  "auc": 1.0,
+  "attack_scores": {
+   "min": 0.08669028484740934,
+   "median": 0.09681223941899986
+  },
+  "normal_scores": {
+   "median": 0.049378626386741536,
+   "max": 0.08432511223809835
+  }
+ },
+ "seconds": 1156
+}
