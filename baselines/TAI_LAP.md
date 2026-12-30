@@ -35,7 +35,7 @@ Chạy U-SCAD trên GPU vì vậy **không phải điều bài làm**. Mục đ�
 
 ### 3.1 Bài mô tả gì
 
-Ye và c.s., *U-SCAD*, Future Internet 17(5):218, 2025. Bài không công bố code. Repo dữ liệu KAS-DS chỉ có mã dựng môi trường.
+Ye và c.s., *U-SCAD*, Future Internet 17(5):218, 2025. Bài không công bố code. Repo dữ liệu KAS-DS chỉ có mã dựng môi trường. Từ 30/12 biết thêm hai nguồn công khai của cùng nhóm tác giả: dữ liệu ghi lại chín kịch bản LID-DS 2021 và bài mô tả thuật toán template (mục 4.26).
 
 Quy trình của bài:
 1. **Thu syscall** bằng Sysdig/Falco. Mỗi sự kiện vào và ra là một sự kiện riêng, kèm đủ tham số.
@@ -56,7 +56,7 @@ Quy trình của bài:
 | File | Vai trò |
 |---|---|
 | [events.py](events.py) | Đọc bản ghi định dạng dòng LID-DS 2021 thành mảng numpy: thời điểm, thread, loại syscall, chiều, loại fd, mode, 5 trường số, chuỗi cấu trúc. CB-DS đã đổi sang cùng định dạng, bản `--proc` có thêm trường process |
-| [uscad/templates.py](uscad/templates.py) | Rút template bằng Drain3 (thay thuật toán chưa công bố của bài), học fastText trên các chuỗi cấu trúc, trả vector template và vector biến |
+| [uscad/templates.py](uscad/templates.py) | Rút template bằng Drain3 (thay thuật toán của bài, vốn không có code), học fastText trên các chuỗi cấu trúc, trả vector template và vector biến |
 | [uscad/detector.py](uscad/detector.py) | Toàn bộ U-SCAD. Các phần chính liệt kê ở bảng dưới |
 | [pot.py](pot.py) | Ngưỡng POT: khớp phân phối Pareto tổng quát lên phần điểm vượt phân vị 98 %, ngoại suy tới xác suất 10⁻⁴ |
 | [../scripts/analysis/compare_detectors.py](../scripts/analysis/compare_detectors.py) | Chạy một phương pháp trên một kịch bản (`run`), chạy Pulse (`t3`), gộp và chấm (`pool`): đếm bản ghi bắt được và báo nhầm, AUC, F1 cửa sổ theo hai nhãn, McNemar |
@@ -77,7 +77,7 @@ Các phần chính của `detector.py`:
 ### 3.3 Chỗ bài không nêu hoặc mâu thuẫn
 
 Bảng đầy đủ ở [uscad/CHOICES.md](uscad/CHOICES.md). Các chỗ ảnh hưởng nhiều nhất:
-- **Thuật toán template** nằm ở bài khác của nhóm và không công bố. Bản cài lại dùng Drain3 với đúng cấu hình bài dùng khi so với Drain (độ sâu 4, ngưỡng 0,5).
+- **Thuật toán template** nằm ở một bài khác của nhóm (tiếng Trung, truy cập mở): có mô tả, không có code và không cho các ngưỡng. Bản cài lại dùng Drain3 với đúng cấu hình bài dùng khi so với Drain (độ sâu 4, ngưỡng 0,5). Mục 4.26 nói vì sao vẫn giữ Drain3.
 - **Tham số huấn luyện** (tốc độ học, epoch, batch, tỉ lệ che) và **tham số POT** không có trong bài. Bản cài lại dùng Adam 1e-4, batch 16, tối đa 20 epoch, che 15 %, POT 0,98 / 10⁻⁴ (mặc định của SPOT).
 - **Chiều fastText:** mục 3.4.2 ghi 100, bảng 6 ghi 50.
 - **Cách chia và nhãn cửa sổ trên CB-DS** không có trong bài. Bản cài lại báo hai nhãn:
@@ -837,7 +837,7 @@ Hai chỗ đầu có thể làm U-SCAD trên LID-DS yếu hơn bản của bài,
 
 **2. U-SCAD: bài nhiều khả năng chấm theo kiểu TranAD**
 
-- Đoạn cửa sổ cục bộ K, cách đệm và POT ở mục 3.4.2–3.4.3 gần trùng lời văn của TranAD (Tuli và c.s., VLDB 2022). Bài lại trích DGHL, một mô hình không có encoder.
+- Đoạn cửa sổ cục bộ K, cách đệm và POT ở mục 3.4.2–3.4.3 gần trùng lời văn của TranAD (Tuli và c.s., VLDB 2022). Bài lại trích DGHL, một mô hình không có encoder theo bài báo của nó. Đính chính 30/12: repo của DGHL có thêm một bản thử có encoder, cũng dùng cửa sổ 256, và cũng chấm theo đoạn (mục 4.26).
 - Code công khai của TranAD tính cả đoạn tấn công là bắt được khi có một điểm trong đoạn vượt ngưỡng (point adjustment, `adjust_predicts` trong `src/pot.py`).
 - Hình 9 của bài: trong vùng tấn công, ít nhất 14–29 % bề ngang nằm dưới đường ngưỡng vẽ trên hình, nhiều chỗ thấp ngang mức bình thường. Bảng 7 ghi recall 0,998 cho chính kịch bản đó. Đếm thẳng từng cửa sổ khó ra con số này.
 
@@ -929,6 +929,108 @@ Dữ liệu: [uscad-a40](../validation-evidence/results-20261230/uscad-a40/). Co
 - Ngưỡng được ghi trước khi có điểm của 12 kịch bản LID-DS mới. Các kịch bản này đang chạy, kết quả sẽ ghi vào đây. Baseline được chấp nhận chưa đổi.
 
 Dữ liệu: [cbds-threshold.json](../validation-evidence/results-20261230/uscad-a41/cbds-threshold.json).
+
+### 4.25 U-SCAD: template gần nhất thay cho vector 0 (amendment 42, 30/12)
+
+Bài (mục 3.4.2) lấy template khớp nhất với tham số rồi coi phần khác là biến. Bản cài lại chỉ nhận template khớp hoàn toàn; tham số không khớp template nào thì vector template bằng 0. [Amendment 42](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-42.json) chấm lại mô hình đã lưu của ba kịch bản ở 4.23 theo cách của bài, không học lại.
+
+| Kịch bản | Bản ghi có tham số không khớp | AUC | Phát hiện | Báo nhầm |
+|---|---|---|---|---|
+| CVE-2014-0160 | 0/323 | không đổi | không đổi | không đổi |
+| CVE-2017-7529 | 0/307 | không đổi | không đổi | không đổi |
+| PHP_CWE-434 | 35/35 tấn công, 1/228 bình thường | 1,000 → 1,000 | 35/35 → 35/35 | 20 → 21/228 |
+
+Phát hiện và báo nhầm tính ở ngưỡng của 4.24 (level 0,99, q 10⁻⁴).
+
+- **Không đáng kể theo mức đã đăng ký**, nên amendment 41 chạy tiếp như cũ.
+- AUC 1,000 trên PHP_CWE-434 không phải do vector 0: điểm tấn công thấp nhất còn tăng từ 0,077 lên 0,093, điểm bình thường cao nhất từ 0,069 lên 0,077.
+- CB-DS chưa đo theo cách này.
+
+Dữ liệu: [uscad-a42](../validation-evidence/results-20261230/uscad-a42/). Code: [uscad_a42.py](../scripts/analysis/uscad_a42.py).
+
+### 4.26 Rà soát U-SCAD và DeSFAM lần nữa, và chiến lược tái lập (30/12)
+
+Lần này đọc thêm hai nguồn công khai của nhóm tác giả U-SCAD mà trước đây đồ án chưa biết, và thử hai chỗ bài DeSFAM để ngỏ trong cách dựng đặc trưng, chưa lần nào được đổi. [Amendment 43](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-43.json) đăng ký hai phép thử trước khi chấm.
+
+**1. Nguồn mới**
+
+- **Dữ liệu của tác giả U-SCAD:** repo [wsl-fd/dataset_RADSCCBUSCRG](https://github.com/wsl-fd/dataset_RADSCCBUSCRG), bản phát hành `recap.tar.gz`. Chín kịch bản LID-DS 2021 do tác giả ghi lại bằng Sysdig, có đúng các cột tham số ở bảng 1 của bài. Chỉ có lưu lượng bình thường, nên không chấm được phát hiện; dùng được để kiểm bước rút template.
+- **Bài mô tả thuật toán template:** tài liệu [23] của U-SCAD, Netinfo Security 2023, 23(12): 91–102, [doi 10.3969/j.issn.1671-1122.2023.12.009](http://netinfo-security.org/CN/10.3969/j.issn.1671-1122.2023.12.009), tiếng Trung, truy cập mở. Có mô tả thuật toán, không có code, không cho các ngưỡng. Khi phân tích, bản ghi không khớp được gán template gần nhất, đúng cách đã thử ở 4.25.
+- **KAS-DS:** repo [wsl-fd/KAS-DS](https://github.com/wsl-fd/KAS-DS) vẫn không có bản ghi nào, dù bài viết là đã công bố. Bảng 7 và bảng 9 của bài vì vậy không kiểm được. Code ghi dữ liệu cho biết nhãn là khoảng thời gian (bắt đầu, kết thúc), và bộ lọc lúc ghi bỏ `futex` và `stat`.
+- **DGHL:** repo [cchallu/dghl](https://github.com/cchallu/dghl) có một bản thử có encoder, dùng cửa sổ 256, và chấm F1 sau khi tính cả đoạn (`segment_adjust=True`). Vậy cả hai công trình mà U-SCAD dựa vào, TranAD về lời văn và DGHL về trích dẫn, đều chấm theo đoạn.
+
+**2. Hai điều cần nhớ khi đọc số của U-SCAD**
+
+- **CB-DS chỉ có nhãn cho cả bản ghi**, không có thời điểm tấn công hay nhãn từng sự kiện. Đếm thẳng từng cửa sổ phải coi mọi cửa sổ của bản ghi tấn công là tấn công, kể cả lúc chưa có gì xảy ra. Vì vậy ngay cả ngưỡng chọn bằng nhãn cũng chỉ được 0,842 (4.23).
+- **Bảng 3 của bài không dùng làm mốc được.** Mười hai giá trị loss trong bảng trùng khít với bốn dòng đầu bảng 3 của [23], trong khi dữ liệu và số template khác nhau. Công thức loss chứa số template, nên các giá trị đó không thể là số đo trên KAS-DS.
+
+**3. Thuật toán template của tác giả: không kiểm được (amendment 43, phần A)**
+
+Muốn dựng lại thuật toán của [23] thì phải có số để đối chiếu. Mốc dễ nhất là cột Drain trong bảng 3 của [23]: thuật toán và cấu hình đã biết, dữ liệu công khai, chỉ thiếu cách ghép dòng đầu vào. Đã thử 48 cách ghép. Tiêu chí: số template lệch không quá 20 % ở ít nhất 6 trên 8 file.
+
+| | 12635_6 | 3760 | 5418 | 9484 | 13942 | 23839 | EPS | PHP |
+|---|---|---|---|---|---|---|---|---|
+| Số template Drain, bài [23] | 12 | 57 | 38 | 17 | 93 | 27 | 77 | 55 |
+| Cách ghép gần nhất | 26 | 40 | 38 | 31 | 51 | 35 | 52 | 49 |
+
+- **Không cách nào đạt**, tốt nhất 2/8 file. Cả số của Drain còn không ra được thì không có cách nào biết bản dựng lại thuật toán của tác giả có đúng không. Theo luật đã đăng ký: giữ Drain3, không tìm thêm.
+- Ảnh hưởng có giới hạn: đổi cách xử lý tham số không khớp gần như không đổi kết quả (4.25).
+- File `CVE-2017-7529_Normal.csv` chứa container của hai kịch bản khác, không có nginx, nên để riêng.
+
+**4. DeSFAM: bảng nhóm syscall và thang đặc trưng (amendment 43, phần B)**
+
+Bài chỉ nêu ba ví dụ về nhóm syscall và không nói có chuẩn hoá đặc trưng hay không. Mọi lần trước đều dùng mười nhóm và đặc trưng đã chuẩn hoá. Lần này thử ba bảng nhóm, chi tiết nhất là mỗi tên syscall một nhóm, với hai thang đặc trưng. Mốc đi tiếp: trần độ chính xác cân bằng từ 0,91 trở lên (bài 0,94). Bảng ghi trung bình hai lần chia ngẫu nhiên:
+
+| Bảng nhóm, thang đặc trưng | Số đặc trưng | Trần: ngưỡng chọn bằng nhãn test | Đúng chữ của bài, k tốt nhất | Trần khi học bằng chuỗi tấn công có nhãn |
+|---|---|---|---|---|
+| 10 nhóm, chuẩn hoá (như trước) | 14 | 0,842 | 0,711 | 0,992 |
+| 10 nhóm, đếm thô | 14 | 0,841 | 0,674 | 0,993 |
+| 28 nhóm, chuẩn hoá | 32 | 0,818 | 0,716 | 0,998 |
+| 28 nhóm, đếm thô | 32 | 0,814 | 0,670 | 0,998 |
+| Từng tên syscall, chuẩn hoá | 333 | 0,843 | 0,696 | 0,996 |
+| Từng tên syscall, đếm thô | 333 | 0,827 | 0,516 | 0,996 |
+
+- **Không tổ hợp nào tới 0,91.** Theo luật đã đăng ký: DeSFAM không tái lập được từ bài, dừng thử. Đây là hai chỗ cuối cùng bài để ngỏ trong cách dựng đặc trưng.
+- Các tham số học bài không nêu (tốc độ học, số vòng học, số cây) chưa được dò riêng. Chúng khó đổi được kết luận: với mười nhóm, trần cao nhất đạt được khi bỏ hẳn VAE (α = 0), và hai cách không dùng mô hình này cũng dừng ở mức tương tự (trigram 0,828; tỉ lệ cửa sổ chưa từng gặp 0,824; amendment 31).
+- **Đặc trưng có đủ thông tin, nhưng chỉ khai thác được khi học bằng nhãn tấn công.** Rừng ngẫu nhiên học trên cùng đặc trưng, có nhãn, đạt trên 0,99. Bài viết rằng VAE chỉ học dữ liệu bình thường, nhưng cũng nhắc tới tập huấn luyện "cân bằng" và việc biến đổi chuỗi tấn công. Nếu nhãn tấn công có tham gia lúc học thì mức 0,94 là trong tầm với. Bài không cho biết, và đồ án không kết luận điều này.
+- Cột cuối cao không phải vì dữ liệu trùng. 57–60 % chuỗi tấn công của tập test giống hệt một chuỗi đã học, nhưng chấm riêng các chuỗi không trùng vẫn được 0,995–0,997 với ngưỡng cố định 0,5 (kiểm thêm ngoài đăng ký, trên tần suất từng tên syscall).
+- Các cột trần dùng nhãn test nên chỉ là giới hạn trên, không phải kết quả của DeSFAM.
+- Kiểm tra chéo: trên 48 cách tính chung với amendment 31, trần lệch trung bình 0,0025. Trần 0,842 cao hơn 0,808 của lần đó vì có thêm một cách gộp cửa sổ (phân vị 80).
+
+**5. U-SCAD đã sửa: vào khoảng số công bố trên CB-DS mà không cần nhãn**
+
+Mục 4.23 và 4.24 đọc bản đã sửa ở ngưỡng chọn bằng nhãn. Sát bài hơn là để U-SCAD tự đặt ngưỡng: POT với tham số mặc định của thư viện SPOT (level 0,98, q 10⁻⁴), khớp một lần trên dữ liệu bình thường. Đọc lại điểm đã lưu của amendment 40:
+
+| Đơn vị chấm | F1, bản đã sửa | Bài | Đối chứng: điểm ngẫu nhiên, ngưỡng chọn bằng nhãn |
+|---|---|---|---|
+| Bản ghi (891/891 phát hiện, 6/1.410 báo nhầm) | **0,971** | 0,991 | 0,220 |
+| Cửa sổ, kiểu TranAD | 1,000 | 0,991 | 0,917 |
+| Cửa sổ, đếm thẳng | 0,749 | 0,991 | 0,299 |
+
+- Ở cùng ngưỡng này, bản được chấp nhận không bắt được bản ghi nào.
+- Theo bản ghi và theo kiểu TranAD, kết quả nằm trong khoảng ± 0,03 của bài. Đếm thẳng từng cửa sổ, tức cổng chính của amendment 5–6, vẫn không đạt. Bài không nói đã chấm theo đơn vị nào.
+- Hạn chế: mới có một lần học. Hai chỗ sửa, 100 chiều fastText và đơn vị bản ghi đều được chốt sau khi đã thấy kết quả CB-DS. CB-DS cũng dễ: chỉ cần danh sách syscall đã thấy là bắt đủ 891/891, không báo nhầm (4.8).
+
+**6. Chiến lược tái lập**
+
+*U-SCAD: còn khả năng tái lập trên CB-DS.*
+
+1. Cố định bản đã sửa: hai chỗ sửa của 4.23, giữ Drain3, ngưỡng do U-SCAD tự đặt. Không chỉnh thêm gì theo kết quả.
+2. Thử giải mã đúng chữ của bài (decoder nhận đầu ra của chính nó) trên một mẫu bản ghi CB-DS. Đây là chỗ lệch đáng kể nhất còn lại so với lời văn của phương pháp, mới thử với bản cũ và thất bại. Phép thử đang chạy, kết quả ghi vào đây.
+3. Chạy cổng tái lập: học lại từ đầu hai lần với seed mới, thêm một lần với 50 chiều fastText (bảng 6 của bài). Đạt khi F1 theo bản ghi nằm trong khoảng ± 0,03 của bài ở cả hai seed. Trượt thì coi kết quả hiện có là một lần chạy không lặp lại được, và giữ baseline cũ. Biên khá hẹp: khi bắt đủ mọi bản ghi tấn công, F1 đạt mốc 0,961 chỉ khi báo nhầm không quá 8/1.410; lần học hiện có báo nhầm 6.
+4. Nếu đạt, trình thầy thay baseline bằng bản đã sửa, kèm số LID-DS của 4.24.
+
+Bước 2 và 3 đăng ký ở [amendment 44](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-44.json). Bước 3 là lượt chạy dài, chờ chủ đồ án đồng ý. Các chỗ lệch nhỏ hơn không đưa vào chiến lược, nhưng phải nêu khi viết: mỗi 128 sự kiện mới lấy một cửa sổ, thay vì mỗi sự kiện một cửa sổ, vì chi phí tính toán; và không có bước lọc sơ bộ ở bộ thu ([uscad/CHOICES.md](uscad/CHOICES.md)).
+
+Dù cổng đạt, câu viết ra vẫn phải là: "đạt F1 công bố trên CB-DS khi chấm theo bản ghi; bài không nêu cách đếm, và đếm từng cửa sổ thì không đạt". Kết quả trên KAS-DS không kiểm được vì tác giả không công bố bản ghi.
+
+*DeSFAM: không tái lập được từ bài, dừng thử.*
+
+- Giữ cấu hình đã chốt (4.16) làm baseline, luôn kèm câu "dựng lại theo bài, không tái lập được số công bố".
+- Chỉ mở lại nếu tác giả công bố code hoặc cách chia dữ liệu.
+- Khi so sánh với Pulse, baseline đáng tin nhất là CHIDS vì chạy bằng code của tác giả (mục 5).
+
+Dữ liệu: [baselines-a43](../validation-evidence/results-20261230/baselines-a43/), [uscad-a44](../validation-evidence/results-20261230/uscad-a44/). Code: [uscad_a43_drain.py](../scripts/analysis/uscad_a43_drain.py), [desfam_dongting_a43.py](../scripts/analysis/desfam_dongting_a43.py), [desfam_a43_nodup.py](../scripts/analysis/desfam_a43_nodup.py), [uscad_a44_decode.py](../scripts/analysis/uscad_a44_decode.py), [uscad_a44_gate.py](../scripts/analysis/uscad_a44_gate.py).
 
 ## 5. CHIDS
 
@@ -1057,6 +1159,10 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | Amendment 8 (DeSFAM, U-SCAD bản 3), 9 (ngưỡng DeSFAM), 10 (cách đọc phụ), 11 (bỏ free ở ft100), 12 (tham số bài không nêu), 13 (chạy ngắn trước), 14 (CHIDS), 15 (DeSFAM tự dựng), 16 (U-SCAD bản 3 trên LID-DS, chạy ngắn), 17 (DeSFAM trên LID-DS, chạy ngắn), 18 (bỏ CVE-2020-13942 khỏi U-SCAD bản 2), 19 (kiểm lại vì sao khác bài), 20 (đính chính McNemar), 21–22 (DeSFAM trên đủ 15 kịch bản LID-DS), 23 (hai cách đọc sát chữ của DeSFAM trên DongTing), 24–25 (cấu hình DeSFAM có EMA sát bài nhất) | Đã đăng ký |
 | U-SCAD bản 3, kiểm tra tái lập CB-DS | fastText 50: chạy đủ và lượt ngắn đều chưa đạt (CV tốt nhất 0,924); fastText 100: lượt ngắn đạt cổng theo bản ghi (CV: 0,985 / 1,000); **chạy đủ (14/12): đạt một cách đọc, SPOT theo bản ghi bước 128, 0,967 (837/891, 0 báo nhầm)**; cổng chính và các cách đọc theo cửa sổ chưa đạt |
 | U-SCAD sửa hai chỗ lệch, lượt ngắn (amendment 40) | Xong 30/12: AUC CB-DS 0,989 → 1,000, PHP_CWE-434 0,111 → 1,000, hai kịch bản kia không đổi; ngưỡng cũ báo nhầm 37/1.410 trên CB-DS (mục 4.23). Baseline chưa đổi, chờ chủ đồ án và thầy |
+| U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
+| U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
+| Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843, dưới mốc 0,91, không tái lập được từ bài, dừng thử** (mục 4.26) |
+| U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Đã đăng ký. Phép thử giải mã đúng chữ của bài chạy trước; phần học lại chờ chủ đồ án đồng ý (mục 4.26) |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |

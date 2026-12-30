@@ -1,0 +1,47 @@
+{
+ "note": "beside amendment 43 part B, not registered; a bound with attack labels, not a DeSFAM result",
+ "splits": [
+  {
+   "split": 0,
+   "attack_test_identical_to_training": 0.5668016194331984,
+   "benign_test_identical_to_training": 0.5751824817518247,
+   "all": {
+    "benign": 685,
+    "attack": 247,
+    "recall": 0.9959514170040485,
+    "fpr": 0.00291970802919708,
+    "balanced_accuracy": 0.9965158544874256,
+    "auc": 0.9999704482992995
+   },
+   "no_identical_twin": {
+    "benign": 291,
+    "attack": 107,
+    "recall": 1.0,
+    "fpr": 0.006872852233676976,
+    "balanced_accuracy": 0.9965635738831615,
+    "auc": 0.9999678838680669
+   }
+  },
+  {
+   "split": 1,
+   "attack_test_identical_to_training": 0.5951417004048583,
+   "benign_test_identical_to_training": 0.5605839416058394,
+   "all": {
+    "benign": 685,
+    "attack": 247,
+    "recall": 0.9959514170040485,
+    "fpr": 0.00583941605839416,
+    "balanced_accuracy": 0.9950560004728272,
+    "auc": 0.9999290759183191
+   },
+   "no_identical_twin": {
+    "benign": 301,
+    "attack": 100,
+    "recall": 1.0,
+    "fpr": 0.009966777408637873,
+    "balanced_accuracy": 0.9950166112956811,
+    "auc": 0.9999667774086378
+   }
+  }
+ ]
+}

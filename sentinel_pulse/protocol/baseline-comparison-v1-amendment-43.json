@@ -33,5 +33,62 @@
   },
   "where": "unit compare-a43 on .237, MemoryMax 23G, OOMPolicy=continue; output /mnt/sentinel-pulse-archive/compare-1210/a43/",
   "unchanged": "everything else of amendments 1-42; the accepted baselines stay as they are; amendment 41 goes on",
-  "code_note": "30/12 19:09: the first run of part A was stopped after three minutes, before any output, because lines of one word were compared with every cluster. They now go straight to their own cluster or a new one. Checked: same clusters as the registered version (6ab0583469ed...) on 300 random trials and on 28 readings of 20,000 real lines, same as the drain3 library on 150 trials"
+  "code_note": "30/12 19:09: the first run of part A was stopped after three minutes, before any output, because lines of one word were compared with every cluster. They now go straight to their own cluster or a new one. Checked: same clusters as the registered version (6ab0583469ed...) on 300 random trials and on 28 readings of 20,000 real lines, same as the drain3 library on 150 trials",
+  "outcome": {
+    "at": "2026-12-30T19:37+07:00",
+    "output": "validation-evidence/results-20261230/baselines-a43/ (copy of /mnt/sentinel-pulse-archive/compare-1210/a43/)",
+    "part_a": {
+      "at": "2026-12-30T19:10+07:00",
+      "result": "not identified: 0 of 48 readings; at best 2 of 8 files within 20 % (rule: 6)",
+      "best_reading": "all columns | separators | all containers | logparser: 26, 40, 38, 31, 51, 35, 52, 49 against 12, 57, 38, 17, 93, 27, 77, 55",
+      "decision": "Drain3 stays, no further search; the authors' miner is not rebuilt because it could not be checked"
+    },
+    "part_b": {
+      "at": "2026-12-30T19:30+07:00",
+      "balanced_accuracy_mean_of_random_splits_0_and_1": {
+        "G10 z": {
+          "ceiling": 0.842,
+          "reading": "R|15|0.0|p80",
+          "supervised_bound": 0.992,
+          "paper_rule_word_for_word_best_k": 0.711
+        },
+        "G10 count": {
+          "ceiling": 0.841,
+          "reading": "R|15|0.0|p80",
+          "supervised_bound": 0.993,
+          "paper_rule_word_for_word_best_k": 0.674
+        },
+        "G28 z": {
+          "ceiling": 0.818,
+          "reading": "R|15|1.0|p80",
+          "supervised_bound": 0.998,
+          "paper_rule_word_for_word_best_k": 0.716
+        },
+        "G28 count": {
+          "ceiling": 0.814,
+          "reading": "M|15|0.5|p80",
+          "supervised_bound": 0.998,
+          "paper_rule_word_for_word_best_k": 0.67
+        },
+        "NAME z": {
+          "ceiling": 0.843,
+          "reading": "R|15|0.7|every window",
+          "supervised_bound": 0.996,
+          "paper_rule_word_for_word_best_k": 0.696
+        },
+        "NAME count": {
+          "ceiling": 0.827,
+          "reading": "R|15|0.0|p80",
+          "supervised_bound": 0.996,
+          "paper_rule_word_for_word_best_k": 0.516
+        }
+      },
+      "highest_ceiling": 0.843,
+      "decision": "no combination reaches 0.91: by the registered rule DeSFAM is recorded as not reproducible from the paper, no further attempt; the configuration of amendment 32 stays the baseline",
+      "check": "on the 48 ways of combining windows shared with amendment 31 the ceilings of splits 0 and 1 differ by 0.0025 on average (largest 0.006); the higher ceiling comes from one more way (80th percentile)",
+      "beside": "not registered: 57-60 % of the test attacks are identical to a labelled training sequence, but the supervised bound does not rest on them (0.995-0.997 at the fixed cut-off 0.5 on sequences without an identical twin; scripts/analysis/desfam_a43_nodup.py)",
+      "limit": "training parameters that the paper does not give (learning rate, epochs, number of trees) were not searched",
+      "official_split_window_15": "still running at this time; for information only, the rule rests on the random splits"
+    }
+  }
 }

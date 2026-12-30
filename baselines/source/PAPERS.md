@@ -110,7 +110,7 @@ Ba đóng góp tự nêu:
   - Căn chỉnh với đầu vào bằng LCS mức từ. Wildcard `<*>` khớp số token bất kỳ và không tính vào độ dài LCS.
   - Độ tương tự giữa các phần khác nhau dùng Jaro (công thức 3); độ tương tự tổng ở công thức 4. Chọn template con giống nhất.
   - Phần khác được gán thành biến liệt kê `<E>`, khoảng `<R>` hoặc tự do `<*>` (hình 4, ví dụ URL dịch vụ trong cụm).
-  - Thuật toán chi tiết nằm ở bài trước của nhóm [23] (Wu, Liu, Yan, Wu, Netinfo Security 23:91–102, 2023).
+  - Thuật toán chi tiết nằm ở bài trước của nhóm [23] (Wu, Liu, Yan, Wu, Netinfo Security 23:91–102, 2023; [truy cập mở](http://netinfo-security.org/CN/10.3969/j.issn.1671-1122.2023.12.009)). Bài đó có mô tả thuật toán, không có code, không cho các ngưỡng; xem [TAI_LAP.md](../TAI_LAP.md) mục 4.26.
 - **Luật chuỗi:**
   - Mỗi loại syscall ánh xạ vào 0–255; dùng thuật toán Rabin–Karp.
   - Độ dài cố định 16, dựa theo Song và c.s. và theo phân tích độ dài chuỗi bất thường thật.

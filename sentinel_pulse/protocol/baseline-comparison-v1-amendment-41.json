@@ -59,5 +59,6 @@
     "checked": "uscad_cbds_a33.py, which computes the recordings with other code, gives the same numbers at this point",
     "lid_ds_scores_at_this_time": "none of the 12 scenarios scored (no output folder yet)",
     "evidence": "validation-evidence/results-20261230/uscad-a41/cbds-threshold.json"
-  }
+  },
+  "where_note": "30/12 19:41+07: 10.1.16.237 joins the same queue once compare-a43 and compare-a44-decode are finished there (unit uscad-a41, MemoryMax 28G); same files, same hashes; only the order in which scenarios finish changes"
 }

@@ -1,0 +1,114 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 44",
+ "paper_f1": 0.991,
+ "within": 0.03,
+ "rule": "POT level 0.98, q 0.0001, fitted on validation, no labels",
+ "runs": {
+  "a40 seed 0": {
+   "settings": {
+    "fasttext_dim": 100,
+    "seed": 0,
+    "epochs": 20,
+    "unit_vectors": 1,
+    "per_field": 1
+   },
+   "epochs_run": 20,
+   "validation_windows": 5015,
+   "threshold": 0.04082242027682959,
+   "recording": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 6,
+    "normal": 1410,
+    "precision": 0.9428571428571428,
+    "recall": 1.0,
+    "f1": 0.9705882352941175,
+    "scenarios": {
+     "CVE-2016-9962": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "CVE-2019-5736": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "CVE-2022-0492": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-MKNOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-NET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-SYS_ADMIN": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-SYS_MOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M_SOCKET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M_UHELPER": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     }
+    }
+   },
+   "segment": {
+    "precision": 0.9995198590652,
+    "recall": 1.0,
+    "f1": 0.9997598573855146
+   },
+   "window": {
+    "precision": 0.9989828551499242,
+    "recall": 0.6274137605349609,
+    "f1": 0.7490141951367552
+   },
+   "passes": true,
+   "highest_normal": 0.04517281070456319,
+   "lowest_attack": 0.07868621380065521,
+   "auc": 1.0,
+   "control_random_scores_label_chosen": {
+    "recording": 0.22013862616774713,
+    "segment": 0.9168276934344735,
+    "window": 0.2985956200602129
+   },
+   "control_number_of_windows_label_chosen": 0.45263510839756954
+  }
+ }
+}

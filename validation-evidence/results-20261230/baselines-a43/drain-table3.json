@@ -1,0 +1,1001 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 43 part A",
+ "published": {
+  "CVE-2017-7529": {
+   "templates": 11,
+   "loss": 5.59
+  },
+  "CVE-2017-12635_6": {
+   "templates": 12,
+   "loss": 9.11
+  },
+  "CVE-2018-3760": {
+   "templates": 57,
+   "loss": 66.37
+  },
+  "CVE-2019-5418": {
+   "templates": 38,
+   "loss": 28.41
+  },
+  "CVE-2020-9484": {
+   "templates": 17,
+   "loss": 6.78
+  },
+  "CVE-2020-13942": {
+   "templates": 93,
+   "loss": 12.28
+  },
+  "CVE-2020-23839": {
+   "templates": 27,
+   "loss": 64.32
+  },
+  "EPS_CWE-434": {
+   "templates": 77,
+   "loss": 45.1
+  },
+  "PHP_CWE-434": {
+   "templates": 55,
+   "loss": 36.41
+  }
+ },
+ "left_out": "CVE-2017-7529",
+ "rule": "identified = 6 of the 8 files within 20 % (or 2 templates) of the published number of Drain templates",
+ "readings": [
+  {
+   "reading": "all columns | separators | all | logparser",
+   "close": 2,
+   "median": 0.393,
+   "templates": {
+    "CVE-2017-12635_6": 26,
+    "CVE-2018-3760": 40,
+    "CVE-2019-5418": 38,
+    "CVE-2020-9484": 31,
+    "CVE-2020-13942": 51,
+    "CVE-2020-23839": 35,
+    "EPS_CWE-434": 52,
+    "PHP_CWE-434": 49
+   }
+  },
+  {
+   "reading": "type+arg, all events | space | all | logparser",
+   "close": 2,
+   "median": 0.447,
+   "templates": {
+    "CVE-2017-12635_6": 42,
+    "CVE-2018-3760": 58,
+    "CVE-2019-5418": 50,
+    "CVE-2020-9484": 45,
+    "CVE-2020-13942": 64,
+    "CVE-2020-23839": 66,
+    "EPS_CWE-434": 71,
+    "PHP_CWE-434": 86
+   }
+  },
+  {
+   "reading": "type+arg, all events | space | all | drain3",
+   "close": 2,
+   "median": 0.447,
+   "templates": {
+    "CVE-2017-12635_6": 42,
+    "CVE-2018-3760": 58,
+    "CVE-2019-5418": 50,
+    "CVE-2020-9484": 45,
+    "CVE-2020-13942": 64,
+    "CVE-2020-23839": 66,
+    "EPS_CWE-434": 71,
+    "PHP_CWE-434": 86
+   }
+  },
+  {
+   "reading": "type+arg, all events | space | scenario | logparser",
+   "close": 2,
+   "median": 0.447,
+   "templates": {
+    "CVE-2017-12635_6": 42,
+    "CVE-2018-3760": 58,
+    "CVE-2019-5418": 50,
+    "CVE-2020-9484": 45,
+    "CVE-2020-13942": 64,
+    "CVE-2020-23839": 66,
+    "EPS_CWE-434": 71,
+    "PHP_CWE-434": 86
+   }
+  },
+  {
+   "reading": "type+arg, all events | space | scenario | drain3",
+   "close": 2,
+   "median": 0.447,
+   "templates": {
+    "CVE-2017-12635_6": 42,
+    "CVE-2018-3760": 58,
+    "CVE-2019-5418": 50,
+    "CVE-2020-9484": 45,
+    "CVE-2020-13942": 64,
+    "CVE-2020-23839": 66,
+    "EPS_CWE-434": 71,
+    "PHP_CWE-434": 86
+   }
+  },
+  {
+   "reading": "all columns | space | all | logparser",
+   "close": 2,
+   "median": 0.46,
+   "templates": {
+    "CVE-2017-12635_6": 25,
+    "CVE-2018-3760": 28,
+    "CVE-2019-5418": 24,
+    "CVE-2020-9484": 22,
+    "CVE-2020-13942": 49,
+    "CVE-2020-23839": 30,
+    "EPS_CWE-434": 105,
+    "PHP_CWE-434": 46
+   }
+  },
+  {
+   "reading": "type+arg, all events | separators | all | logparser",
+   "close": 2,
+   "median": 0.492,
+   "templates": {
+    "CVE-2017-12635_6": 44,
+    "CVE-2018-3760": 59,
+    "CVE-2019-5418": 51,
+    "CVE-2020-9484": 46,
+    "CVE-2020-13942": 66,
+    "CVE-2020-23839": 68,
+    "EPS_CWE-434": 72,
+    "PHP_CWE-434": 90
+   }
+  },
+  {
+   "reading": "type+arg, all events | separators | all | drain3",
+   "close": 2,
+   "median": 0.492,
+   "templates": {
+    "CVE-2017-12635_6": 44,
+    "CVE-2018-3760": 59,
+    "CVE-2019-5418": 51,
+    "CVE-2020-9484": 46,
+    "CVE-2020-13942": 66,
+    "CVE-2020-23839": 68,
+    "EPS_CWE-434": 72,
+    "PHP_CWE-434": 90
+   }
+  },
+  {
+   "reading": "type+arg, all events | separators | scenario | logparser",
+   "close": 2,
+   "median": 0.492,
+   "templates": {
+    "CVE-2017-12635_6": 44,
+    "CVE-2018-3760": 59,
+    "CVE-2019-5418": 51,
+    "CVE-2020-9484": 46,
+    "CVE-2020-13942": 66,
+    "CVE-2020-23839": 68,
+    "EPS_CWE-434": 72,
+    "PHP_CWE-434": 90
+   }
+  },
+  {
+   "reading": "type+arg, all events | separators | scenario | drain3",
+   "close": 2,
+   "median": 0.492,
+   "templates": {
+    "CVE-2017-12635_6": 44,
+    "CVE-2018-3760": 59,
+    "CVE-2019-5418": 51,
+    "CVE-2020-9484": 46,
+    "CVE-2020-13942": 66,
+    "CVE-2020-23839": 68,
+    "EPS_CWE-434": 72,
+    "PHP_CWE-434": 90
+   }
+  },
+  {
+   "reading": "process+type+arg | space | all | logparser",
+   "close": 2,
+   "median": 0.693,
+   "templates": {
+    "CVE-2017-12635_6": 22,
+    "CVE-2018-3760": 23,
+    "CVE-2019-5418": 19,
+    "CVE-2020-9484": 18,
+    "CVE-2020-13942": 30,
+    "CVE-2020-23839": 24,
+    "EPS_CWE-434": 29,
+    "PHP_CWE-434": 31
+   }
+  },
+  {
+   "reading": "process+type+arg | space | all | drain3",
+   "close": 2,
+   "median": 0.693,
+   "templates": {
+    "CVE-2017-12635_6": 22,
+    "CVE-2018-3760": 23,
+    "CVE-2019-5418": 19,
+    "CVE-2020-9484": 18,
+    "CVE-2020-13942": 30,
+    "CVE-2020-23839": 24,
+    "EPS_CWE-434": 28,
+    "PHP_CWE-434": 30
+   }
+  },
+  {
+   "reading": "all columns | separators | scenario | logparser",
+   "close": 2,
+   "median": 0.872,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 19,
+    "CVE-2019-5418": 22,
+    "CVE-2020-9484": 15,
+    "CVE-2020-13942": 29,
+    "CVE-2020-23839": 13,
+    "EPS_CWE-434": 32,
+    "PHP_CWE-434": 23
+   }
+  },
+  {
+   "reading": "all columns | separators | scenario | drain3",
+   "close": 2,
+   "median": 0.977,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 17,
+    "CVE-2019-5418": 18,
+    "CVE-2020-9484": 15,
+    "CVE-2020-13942": 29,
+    "CVE-2020-23839": 13,
+    "EPS_CWE-434": 29,
+    "PHP_CWE-434": 17
+   }
+  },
+  {
+   "reading": "all columns | separators | all | drain3",
+   "close": 1,
+   "median": 0.452,
+   "templates": {
+    "CVE-2017-12635_6": 26,
+    "CVE-2018-3760": 38,
+    "CVE-2019-5418": 34,
+    "CVE-2020-9484": 31,
+    "CVE-2020-13942": 51,
+    "CVE-2020-23839": 35,
+    "EPS_CWE-434": 49,
+    "PHP_CWE-434": 43
+   }
+  },
+  {
+   "reading": "all columns | space | all | drain3",
+   "close": 1,
+   "median": 0.547,
+   "templates": {
+    "CVE-2017-12635_6": 24,
+    "CVE-2018-3760": 26,
+    "CVE-2019-5418": 22,
+    "CVE-2020-9484": 21,
+    "CVE-2020-13942": 48,
+    "CVE-2020-23839": 29,
+    "EPS_CWE-434": 100,
+    "PHP_CWE-434": 39
+   }
+  },
+  {
+   "reading": "process+type+arg | separators | all | logparser",
+   "close": 1,
+   "median": 0.651,
+   "templates": {
+    "CVE-2017-12635_6": 23,
+    "CVE-2018-3760": 27,
+    "CVE-2019-5418": 23,
+    "CVE-2020-9484": 23,
+    "CVE-2020-13942": 33,
+    "CVE-2020-23839": 28,
+    "EPS_CWE-434": 30,
+    "PHP_CWE-434": 35
+   }
+  },
+  {
+   "reading": "process+type+arg | separators | all | drain3",
+   "close": 1,
+   "median": 0.651,
+   "templates": {
+    "CVE-2017-12635_6": 23,
+    "CVE-2018-3760": 27,
+    "CVE-2019-5418": 23,
+    "CVE-2020-9484": 23,
+    "CVE-2020-13942": 33,
+    "CVE-2020-23839": 28,
+    "EPS_CWE-434": 29,
+    "PHP_CWE-434": 35
+   }
+  },
+  {
+   "reading": "type+arg | separators | all | logparser",
+   "close": 1,
+   "median": 1.153,
+   "templates": {
+    "CVE-2017-12635_6": 12,
+    "CVE-2018-3760": 12,
+    "CVE-2019-5418": 12,
+    "CVE-2020-9484": 11,
+    "CVE-2020-13942": 15,
+    "CVE-2020-23839": 16,
+    "EPS_CWE-434": 14,
+    "PHP_CWE-434": 21
+   }
+  },
+  {
+   "reading": "type+arg | separators | all | drain3",
+   "close": 1,
+   "median": 1.153,
+   "templates": {
+    "CVE-2017-12635_6": 12,
+    "CVE-2018-3760": 12,
+    "CVE-2019-5418": 12,
+    "CVE-2020-9484": 11,
+    "CVE-2020-13942": 15,
+    "CVE-2020-23839": 16,
+    "EPS_CWE-434": 14,
+    "PHP_CWE-434": 21
+   }
+  },
+  {
+   "reading": "type+arg | separators | scenario | logparser",
+   "close": 1,
+   "median": 1.153,
+   "templates": {
+    "CVE-2017-12635_6": 12,
+    "CVE-2018-3760": 12,
+    "CVE-2019-5418": 12,
+    "CVE-2020-9484": 11,
+    "CVE-2020-13942": 15,
+    "CVE-2020-23839": 16,
+    "EPS_CWE-434": 14,
+    "PHP_CWE-434": 21
+   }
+  },
+  {
+   "reading": "type+arg | separators | scenario | drain3",
+   "close": 1,
+   "median": 1.153,
+   "templates": {
+    "CVE-2017-12635_6": 12,
+    "CVE-2018-3760": 12,
+    "CVE-2019-5418": 12,
+    "CVE-2020-9484": 11,
+    "CVE-2020-13942": 15,
+    "CVE-2020-23839": 16,
+    "EPS_CWE-434": 14,
+    "PHP_CWE-434": 21
+   }
+  },
+  {
+   "reading": "all columns | space | scenario | logparser",
+   "close": 1,
+   "median": 1.216,
+   "templates": {
+    "CVE-2017-12635_6": 9,
+    "CVE-2018-3760": 7,
+    "CVE-2019-5418": 8,
+    "CVE-2020-9484": 6,
+    "CVE-2020-13942": 27,
+    "CVE-2020-23839": 8,
+    "EPS_CWE-434": 85,
+    "PHP_CWE-434": 20
+   }
+  },
+  {
+   "reading": "all columns | space | scenario | drain3",
+   "close": 1,
+   "median": 1.237,
+   "templates": {
+    "CVE-2017-12635_6": 9,
+    "CVE-2018-3760": 6,
+    "CVE-2019-5418": 7,
+    "CVE-2020-9484": 6,
+    "CVE-2020-13942": 27,
+    "CVE-2020-23839": 8,
+    "EPS_CWE-434": 81,
+    "PHP_CWE-434": 14
+   }
+  },
+  {
+   "reading": "type+arg | space | all | logparser",
+   "close": 1,
+   "median": 1.24,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 11,
+    "CVE-2019-5418": 11,
+    "CVE-2020-9484": 10,
+    "CVE-2020-13942": 13,
+    "CVE-2020-23839": 14,
+    "EPS_CWE-434": 13,
+    "PHP_CWE-434": 17
+   }
+  },
+  {
+   "reading": "type+arg | space | all | drain3",
+   "close": 1,
+   "median": 1.24,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 11,
+    "CVE-2019-5418": 11,
+    "CVE-2020-9484": 10,
+    "CVE-2020-13942": 13,
+    "CVE-2020-23839": 14,
+    "EPS_CWE-434": 13,
+    "PHP_CWE-434": 17
+   }
+  },
+  {
+   "reading": "type+arg | space | scenario | logparser",
+   "close": 1,
+   "median": 1.24,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 11,
+    "CVE-2019-5418": 11,
+    "CVE-2020-9484": 10,
+    "CVE-2020-13942": 13,
+    "CVE-2020-23839": 14,
+    "EPS_CWE-434": 13,
+    "PHP_CWE-434": 17
+   }
+  },
+  {
+   "reading": "type+arg | space | scenario | drain3",
+   "close": 1,
+   "median": 1.24,
+   "templates": {
+    "CVE-2017-12635_6": 10,
+    "CVE-2018-3760": 11,
+    "CVE-2019-5418": 11,
+    "CVE-2020-9484": 10,
+    "CVE-2020-13942": 13,
+    "CVE-2020-23839": 14,
+    "EPS_CWE-434": 13,
+    "PHP_CWE-434": 17
+   }
+  },
+  {
+   "reading": "process+type+arg | separators | scenario | logparser",
+   "close": 0,
+   "median": 1.705,
+   "templates": {
+    "CVE-2017-12635_6": 7,
+    "CVE-2018-3760": 6,
+    "CVE-2019-5418": 7,
+    "CVE-2020-9484": 7,
+    "CVE-2020-13942": 12,
+    "CVE-2020-23839": 6,
+    "EPS_CWE-434": 11,
+    "PHP_CWE-434": 10
+   }
+  },
+  {
+   "reading": "process+type+arg | separators | scenario | drain3",
+   "close": 0,
+   "median": 1.705,
+   "templates": {
+    "CVE-2017-12635_6": 7,
+    "CVE-2018-3760": 6,
+    "CVE-2019-5418": 7,
+    "CVE-2020-9484": 7,
+    "CVE-2020-13942": 12,
+    "CVE-2020-23839": 6,
+    "EPS_CWE-434": 10,
+    "PHP_CWE-434": 10
+   }
+  },
+  {
+   "reading": "process+type+arg | space | scenario | logparser",
+   "close": 0,
+   "median": 2.335,
+   "templates": {
+    "CVE-2017-12635_6": 6,
+    "CVE-2018-3760": 2,
+    "CVE-2019-5418": 3,
+    "CVE-2020-9484": 2,
+    "CVE-2020-13942": 9,
+    "CVE-2020-23839": 2,
+    "EPS_CWE-434": 10,
+    "PHP_CWE-434": 6
+   }
+  },
+  {
+   "reading": "process+type+arg | space | scenario | drain3",
+   "close": 0,
+   "median": 2.398,
+   "templates": {
+    "CVE-2017-12635_6": 6,
+    "CVE-2018-3760": 2,
+    "CVE-2019-5418": 3,
+    "CVE-2020-9484": 2,
+    "CVE-2020-13942": 9,
+    "CVE-2020-23839": 2,
+    "EPS_CWE-434": 9,
+    "PHP_CWE-434": 5
+   }
+  },
+  {
+   "reading": "arg | separators | all | drain3",
+   "close": 0,
+   "median": 3.114,
+   "templates": {
+    "CVE-2017-12635_6": 123,
+    "CVE-2018-3760": 1140,
+    "CVE-2019-5418": 855,
+    "CVE-2020-9484": 1412,
+    "CVE-2020-13942": 2123,
+    "CVE-2020-23839": 128,
+    "EPS_CWE-434": 17798,
+    "PHP_CWE-434": 312
+   }
+  },
+  {
+   "reading": "arg | separators | scenario | drain3",
+   "close": 0,
+   "median": 3.114,
+   "templates": {
+    "CVE-2017-12635_6": 123,
+    "CVE-2018-3760": 1140,
+    "CVE-2019-5418": 855,
+    "CVE-2020-9484": 1412,
+    "CVE-2020-13942": 2123,
+    "CVE-2020-23839": 128,
+    "EPS_CWE-434": 17798,
+    "PHP_CWE-434": 312
+   }
+  },
+  {
+   "reading": "process and arg apart | separators | scenario | drain3",
+   "close": 0,
+   "median": 3.118,
+   "templates": {
+    "CVE-2017-12635_6": 128,
+    "CVE-2018-3760": 1143,
+    "CVE-2019-5418": 859,
+    "CVE-2020-9484": 1415,
+    "CVE-2020-13942": 2129,
+    "CVE-2020-23839": 130,
+    "EPS_CWE-434": 17803,
+    "PHP_CWE-434": 316
+   }
+  },
+  {
+   "reading": "process and arg apart | separators | all | drain3",
+   "close": 0,
+   "median": 3.137,
+   "templates": {
+    "CVE-2017-12635_6": 144,
+    "CVE-2018-3760": 1164,
+    "CVE-2019-5418": 875,
+    "CVE-2020-9484": 1431,
+    "CVE-2020-13942": 2150,
+    "CVE-2020-23839": 152,
+    "EPS_CWE-434": 17822,
+    "PHP_CWE-434": 341
+   }
+  },
+  {
+   "reading": "arg | space | all | drain3",
+   "close": 0,
+   "median": 3.277,
+   "templates": {
+    "CVE-2017-12635_6": 283,
+    "CVE-2018-3760": 1290,
+    "CVE-2019-5418": 1007,
+    "CVE-2020-9484": 2041,
+    "CVE-2020-13942": 2172,
+    "CVE-2020-23839": 348,
+    "EPS_CWE-434": 17857,
+    "PHP_CWE-434": 1643
+   }
+  },
+  {
+   "reading": "arg | space | scenario | drain3",
+   "close": 0,
+   "median": 3.277,
+   "templates": {
+    "CVE-2017-12635_6": 283,
+    "CVE-2018-3760": 1290,
+    "CVE-2019-5418": 1007,
+    "CVE-2020-9484": 2041,
+    "CVE-2020-13942": 2172,
+    "CVE-2020-23839": 348,
+    "EPS_CWE-434": 17857,
+    "PHP_CWE-434": 1643
+   }
+  },
+  {
+   "reading": "process and arg apart | space | scenario | drain3",
+   "close": 0,
+   "median": 3.279,
+   "templates": {
+    "CVE-2017-12635_6": 288,
+    "CVE-2018-3760": 1291,
+    "CVE-2019-5418": 1009,
+    "CVE-2020-9484": 2042,
+    "CVE-2020-13942": 2178,
+    "CVE-2020-23839": 349,
+    "EPS_CWE-434": 17862,
+    "PHP_CWE-434": 1646
+   }
+  },
+  {
+   "reading": "process and arg apart | space | all | drain3",
+   "close": 0,
+   "median": 3.295,
+   "templates": {
+    "CVE-2017-12635_6": 304,
+    "CVE-2018-3760": 1312,
+    "CVE-2019-5418": 1025,
+    "CVE-2020-9484": 2058,
+    "CVE-2020-13942": 2199,
+    "CVE-2020-23839": 371,
+    "EPS_CWE-434": 17881,
+    "PHP_CWE-434": 1671
+   }
+  },
+  {
+   "reading": "arg | separators | all | logparser",
+   "close": 0,
+   "median": 3.461,
+   "templates": {
+    "CVE-2017-12635_6": 331,
+    "CVE-2018-3760": 1785,
+    "CVE-2019-5418": 1210,
+    "CVE-2020-9484": 1788,
+    "CVE-2020-13942": 3697,
+    "CVE-2020-23839": 256,
+    "EPS_CWE-434": 18327,
+    "PHP_CWE-434": 830
+   }
+  },
+  {
+   "reading": "arg | separators | scenario | logparser",
+   "close": 0,
+   "median": 3.461,
+   "templates": {
+    "CVE-2017-12635_6": 331,
+    "CVE-2018-3760": 1785,
+    "CVE-2019-5418": 1210,
+    "CVE-2020-9484": 1788,
+    "CVE-2020-13942": 3697,
+    "CVE-2020-23839": 256,
+    "EPS_CWE-434": 18327,
+    "PHP_CWE-434": 830
+   }
+  },
+  {
+   "reading": "process and arg apart | separators | scenario | logparser",
+   "close": 0,
+   "median": 3.464,
+   "templates": {
+    "CVE-2017-12635_6": 336,
+    "CVE-2018-3760": 1788,
+    "CVE-2019-5418": 1214,
+    "CVE-2020-9484": 1791,
+    "CVE-2020-13942": 3703,
+    "CVE-2020-23839": 258,
+    "EPS_CWE-434": 18332,
+    "PHP_CWE-434": 834
+   }
+  },
+  {
+   "reading": "process and arg apart | separators | all | logparser",
+   "close": 0,
+   "median": 3.477,
+   "templates": {
+    "CVE-2017-12635_6": 352,
+    "CVE-2018-3760": 1809,
+    "CVE-2019-5418": 1230,
+    "CVE-2020-9484": 1807,
+    "CVE-2020-13942": 3724,
+    "CVE-2020-23839": 280,
+    "EPS_CWE-434": 18351,
+    "PHP_CWE-434": 859
+   }
+  },
+  {
+   "reading": "arg | space | all | logparser",
+   "close": 0,
+   "median": 3.696,
+   "templates": {
+    "CVE-2017-12635_6": 491,
+    "CVE-2018-3760": 1935,
+    "CVE-2019-5418": 1362,
+    "CVE-2020-9484": 2417,
+    "CVE-2020-13942": 3746,
+    "CVE-2020-23839": 476,
+    "EPS_CWE-434": 18386,
+    "PHP_CWE-434": 2161
+   }
+  },
+  {
+   "reading": "arg | space | scenario | logparser",
+   "close": 0,
+   "median": 3.696,
+   "templates": {
+    "CVE-2017-12635_6": 491,
+    "CVE-2018-3760": 1935,
+    "CVE-2019-5418": 1362,
+    "CVE-2020-9484": 2417,
+    "CVE-2020-13942": 3746,
+    "CVE-2020-23839": 476,
+    "EPS_CWE-434": 18386,
+    "PHP_CWE-434": 2161
+   }
+  },
+  {
+   "reading": "process and arg apart | space | scenario | logparser",
+   "close": 0,
+   "median": 3.697,
+   "templates": {
+    "CVE-2017-12635_6": 496,
+    "CVE-2018-3760": 1936,
+    "CVE-2019-5418": 1364,
+    "CVE-2020-9484": 2418,
+    "CVE-2020-13942": 3752,
+    "CVE-2020-23839": 477,
+    "EPS_CWE-434": 18391,
+    "PHP_CWE-434": 2165
+   }
+  },
+  {
+   "reading": "process and arg apart | space | all | logparser",
+   "close": 0,
+   "median": 3.703,
+   "templates": {
+    "CVE-2017-12635_6": 512,
+    "CVE-2018-3760": 1957,
+    "CVE-2019-5418": 1380,
+    "CVE-2020-9484": 2434,
+    "CVE-2020-13942": 3773,
+    "CVE-2020-23839": 499,
+    "EPS_CWE-434": 18410,
+    "PHP_CWE-434": 2190
+   }
+  }
+ ],
+ "identified": [],
+ "losses_of_best": {
+  "masked/constant, ln": {
+   "median": 0.563,
+   "loss": {
+    "CVE-2017-12635_6": 6.97,
+    "CVE-2018-3760": 15.47,
+    "CVE-2019-5418": 16.18,
+    "CVE-2020-9484": 9.7,
+    "CVE-2020-13942": 16.05,
+    "CVE-2020-23839": 11.42,
+    "EPS_CWE-434": 22.88,
+    "PHP_CWE-434": 21.22
+   }
+  },
+  "masked/constant, log2": {
+   "median": 0.572,
+   "loss": {
+    "CVE-2017-12635_6": 11.28,
+    "CVE-2018-3760": 20.66,
+    "CVE-2019-5418": 21.27,
+    "CVE-2020-9484": 14.36,
+    "CVE-2020-13942": 21.77,
+    "CVE-2020-23839": 16.33,
+    "EPS_CWE-434": 28.64,
+    "PHP_CWE-434": 26.85
+   }
+  },
+  "raw/constant, ln": {
+   "median": 0.84,
+   "loss": {
+    "CVE-2017-12635_6": 19.38,
+    "CVE-2018-3760": 28.64,
+    "CVE-2019-5418": 31.39,
+    "CVE-2020-9484": 48.87,
+    "CVE-2020-13942": 171.74,
+    "CVE-2020-23839": 16.06,
+    "EPS_CWE-434": 38.42,
+    "PHP_CWE-434": 48.08
+   }
+  },
+  "raw/constant, log2": {
+   "median": 0.956,
+   "loss": {
+    "CVE-2017-12635_6": 23.69,
+    "CVE-2018-3760": 33.84,
+    "CVE-2019-5418": 36.48,
+    "CVE-2020-9484": 53.53,
+    "CVE-2020-13942": 177.46,
+    "CVE-2020-23839": 20.97,
+    "EPS_CWE-434": 44.18,
+    "PHP_CWE-434": 53.71
+   }
+  },
+  "masked/constant, log10": {
+   "median": 0.96,
+   "loss": {
+    "CVE-2017-12635_6": 2.77,
+    "CVE-2018-3760": 10.41,
+    "CVE-2019-5418": 11.23,
+    "CVE-2020-9484": 5.16,
+    "CVE-2020-13942": 10.49,
+    "CVE-2020-23839": 6.64,
+    "EPS_CWE-434": 17.28,
+    "PHP_CWE-434": 15.74
+   }
+  },
+  "raw/constant, log10": {
+   "median": 1.035,
+   "loss": {
+    "CVE-2017-12635_6": 15.18,
+    "CVE-2018-3760": 23.59,
+    "CVE-2019-5418": 26.44,
+    "CVE-2020-9484": 44.33,
+    "CVE-2020-13942": 166.18,
+    "CVE-2020-23839": 11.27,
+    "EPS_CWE-434": 32.81,
+    "PHP_CWE-434": 42.6
+   }
+  },
+  "raw/all, log2": {
+   "median": 1.183,
+   "loss": {
+    "CVE-2017-12635_6": 14.33,
+    "CVE-2018-3760": 14.34,
+    "CVE-2019-5418": 14.17,
+    "CVE-2020-9484": 22.13,
+    "CVE-2020-13942": 61.71,
+    "CVE-2020-23839": 12.96,
+    "EPS_CWE-434": 15.98,
+    "PHP_CWE-434": 17.52
+   }
+  },
+  "raw/all, ln": {
+   "median": 1.484,
+   "loss": {
+    "CVE-2017-12635_6": 10.02,
+    "CVE-2018-3760": 9.15,
+    "CVE-2019-5418": 9.08,
+    "CVE-2020-9484": 17.47,
+    "CVE-2020-13942": 55.99,
+    "CVE-2020-23839": 8.05,
+    "EPS_CWE-434": 10.23,
+    "PHP_CWE-434": 11.9
+   }
+  },
+  "raw/all, log10": {
+   "median": 1.928,
+   "loss": {
+    "CVE-2017-12635_6": 5.82,
+    "CVE-2018-3760": 4.09,
+    "CVE-2019-5418": 4.13,
+    "CVE-2020-9484": 12.93,
+    "CVE-2020-13942": 50.43,
+    "CVE-2020-23839": 3.26,
+    "EPS_CWE-434": 4.62,
+    "PHP_CWE-434": 6.42
+   }
+  }
+ },
+ "files": {
+  "CVE-2017-12635_6": {
+   "events": 272297,
+   "unreadable": 372,
+   "containers": 48,
+   "scenario_containers": 2,
+   "seconds": 12
+  },
+  "CVE-2017-7529": {
+   "events": 293279,
+   "unreadable": 13977,
+   "containers": 55,
+   "scenario_containers": 3,
+   "seconds": 12
+  },
+  "CVE-2018-3760": {
+   "events": 271756,
+   "unreadable": 6006,
+   "containers": 59,
+   "scenario_containers": 2,
+   "seconds": 13
+  },
+  "CVE-2019-5418": {
+   "events": 275066,
+   "unreadable": 130,
+   "containers": 50,
+   "scenario_containers": 2,
+   "seconds": 11
+  },
+  "CVE-2020-13942": {
+   "events": 307911,
+   "unreadable": 1874,
+   "containers": 52,
+   "scenario_containers": 2,
+   "seconds": 37
+  },
+  "CVE-2020-23839": {
+   "events": 146117,
+   "unreadable": 13641,
+   "containers": 44,
+   "scenario_containers": 2,
+   "seconds": 5
+  },
+  "CVE-2020-9484": {
+   "events": 294984,
+   "unreadable": 673,
+   "containers": 33,
+   "scenario_containers": 2,
+   "seconds": 21
+  },
+  "EPS_CWE-434": {
+   "events": 283120,
+   "unreadable": 3895,
+   "containers": 52,
+   "scenario_containers": 2,
+   "seconds": 52
+  },
+  "PHP_CWE-434": {
+   "events": 261778,
+   "unreadable": 9226,
+   "containers": 64,
+   "scenario_containers": 2,
+   "seconds": 12
+  }
+ },
+ "mixed_file": {
+  "arg | space | all | logparser": 792,
+  "arg | space | all | drain3": 499,
+  "arg | separators | all | logparser": 480,
+  "arg | separators | all | drain3": 187,
+  "type+arg | space | all | logparser": 18,
+  "type+arg | space | all | drain3": 18,
+  "type+arg | separators | all | logparser": 22,
+  "type+arg | separators | all | drain3": 22,
+  "type+arg, all events | space | all | logparser": 78,
+  "type+arg, all events | space | all | drain3": 78,
+  "type+arg, all events | separators | all | logparser": 82,
+  "type+arg, all events | separators | all | drain3": 82,
+  "process+type+arg | space | all | logparser": 30,
+  "process+type+arg | space | all | drain3": 30,
+  "process+type+arg | separators | all | logparser": 34,
+  "process+type+arg | separators | all | drain3": 34,
+  "process and arg apart | space | all | logparser": 820,
+  "process and arg apart | space | all | drain3": 527,
+  "process and arg apart | separators | all | logparser": 508,
+  "process and arg apart | separators | all | drain3": 215,
+  "all columns | space | all | logparser": 39,
+  "all columns | space | all | drain3": 38,
+  "all columns | separators | all | logparser": 45,
+  "all columns | separators | all | drain3": 45,
+  "arg | space | scenario | logparser": 792,
+  "arg | space | scenario | drain3": 499,
+  "arg | separators | scenario | logparser": 480,
+  "arg | separators | scenario | drain3": 187,
+  "type+arg | space | scenario | logparser": 18,
+  "type+arg | space | scenario | drain3": 18,
+  "type+arg | separators | scenario | logparser": 22,
+  "type+arg | separators | scenario | drain3": 22,
+  "type+arg, all events | space | scenario | logparser": 78,
+  "type+arg, all events | space | scenario | drain3": 78,
+  "type+arg, all events | separators | scenario | logparser": 82,
+  "type+arg, all events | separators | scenario | drain3": 82,
+  "process+type+arg | space | scenario | logparser": 8,
+  "process+type+arg | space | scenario | drain3": 8,
+  "process+type+arg | separators | scenario | logparser": 13,
+  "process+type+arg | separators | scenario | drain3": 13,
+  "process and arg apart | space | scenario | logparser": 798,
+  "process and arg apart | space | scenario | drain3": 505,
+  "process and arg apart | separators | scenario | logparser": 487,
+  "process and arg apart | separators | scenario | drain3": 194,
+  "all columns | space | scenario | logparser": 17,
+  "all columns | space | scenario | drain3": 17,
+  "all columns | separators | scenario | logparser": 23,
+  "all columns | separators | scenario | drain3": 23
+ },
+ "seconds": 52
+}

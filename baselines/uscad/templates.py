@@ -1,12 +1,12 @@
 """Parameter templates of U-SCAD (section 3.3) and their fastText embedding (section 3.4.2).
 
-The paper's own template miner ([23]: BM25 candidates, LCS alignment, Jaro similarity, hierarchical clustering) is not
-published; Drain3 (Drain, He et al. 2017, which the paper compares against in Table 3, with its settings: depth 4,
-threshold 0.5) mines the templates instead.
+The paper's own template miner ([23]: BM25 candidates, LCS alignment, Jaro similarity, hierarchical clustering) is described
+without code or thresholds; Drain3 (Drain, He et al. 2017, which the paper compares against in Table 3, with its settings:
+depth 4, threshold 0.5) mines the templates instead.
 Input of the miner: 'proc.name syscall argument' with separators split into tokens, so a path or socket tuple is a word
 sequence as in the paper's tokenisation step. Variables are the tokens of the input under a wildcard or mask.
 """
-# Template tham số (thay thuật toán chưa công bố của U-SCAD bằng Drain3) và embedding fastText cho template và biến.
+# Template tham số (Drain3 thay cho thuật toán của U-SCAD, vốn không có code) và embedding fastText cho template và biến.
 from __future__ import annotations
 
 import re
