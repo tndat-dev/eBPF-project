@@ -1,0 +1,36 @@
+{
+  "schema": "sentinel-pulse-baseline-comparison-v1-amendment-43",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-42)",
+  "registered_at": "2026-12-30T19:05+07:00",
+  "owner_request": "30/12: 'Rà soát kĩ lại các bài báo uscad, desfam lần nữa và tìm chiến lược tái lập. Check.'",
+  "found": {
+    "authors_public_data": "github.com/wsl-fd/dataset_RADSCCBUSCRG (release recap.tar.gz, sha256 44b6fb2d43a079ff9a5f47bf40eaf859bc76b354f8c949dd57457aae2f1d3a7c): nine LID-DS 2021 scenarios recaptured by the U-SCAD authors, normal traffic only, with the parameter columns of U-SCAD's Table 1. Not known to this project before 30/12",
+    "reference_23": "Wu Shenglin et al., Netinfo Security 2023, 23(12): 91-102, open access, doi 10.3969/j.issn.1671-1122.2023.12.009: describes the template miner that U-SCAD reuses and gives, in its Table 3, number of templates and loss of that miner, Drain and SwissLog on these nine recordings. The statement in CHOICES.md that the miner is not published is wrong",
+    "table_3_of_uscad": "its twelve loss values equal the losses of the first four rows of Table 3 of [23], although data and numbers of templates differ; the loss contains (log of the number of templates)^1.5, so the column cannot have been measured on the data it is given for. It is therefore not used as a target",
+    "scoring_lineage": "the public code of both works U-SCAD leans on adjusts predictions by segment before precision, recall and F1: TranAD (src/pot.py) and DGHL (src/utils/utils.py, best_f1_linspace with segment_adjust=True). DGHL's repository also holds a variant with an encoder and a window of 256",
+    "cbds_labels": "CB-DS has no exploit time and no event labels: a recording is the smallest unit with a label",
+    "desfam": "the paper gives neither the table of syscall categories (three examples only) nor any scaling of the features, and its threshold floor 0.5 is an absolute number. Ten groups and standardised features were used in every amendment so far and never varied"
+  },
+  "part_a": {
+    "question": "which input line gives the Drain column of Table 3 of [23]? Algorithm and settings are known (depth 4, threshold 0.5, regular expressions for URLs and file paths, online); the line is not described",
+    "readings": "48: line (argument; type and argument; the same for all events; process, type and argument; process and argument mined apart; all columns except times, container id and buffer) x words (split on spaces; on the separators of section 2.1) x containers (all in the file; the scenario's, at least 10 % of the events) x Drain variant (logparser: a masked text is a wildcard; drain3: a masked text is a word)",
+    "files": "eight; CVE-2017-7529_Normal.csv holds the containers of two other scenarios and no nginx, so it is reported apart",
+    "rule": "identified = the number of templates within 20 % (or 2) of the published one in at least 6 of the 8 files. The loss (three readings of what is counted, three log bases) is reported for the best reading as a second check",
+    "then": "identified: the authors' miner is built from section 2.2 of [23] and section 3.3.2 of U-SCAD and held against their own column, under a further amendment. Not identified: the input line cannot be recovered from the publications, Drain3 stays, no further search"
+  },
+  "part_b": {
+    "question": "can another table of categories, or features without scaling, bring DeSFAM to the paper's 0.94 balanced accuracy on DongTing?",
+    "combinations": "tables G10 (as before), G28 (28 groups + 3 time features + pattern match = 32 inputs), NAME (every syscall name its own category; any other table is a sum of its columns) x features z (standardised, as before) or count (numbers of syscalls, no scaling). No feedback loop; everything else as amendment 31",
+    "data": "random splits 0 and 1 of amendment 31 (cut at 315 syscalls, 26.5 % attacks in the test part) with windows 5, 10, 15; the official split with window 15",
+    "readings": "ceiling: best balanced accuracy of any threshold with the test labels, over raw sum / min-max / p99.5 scale, windows 15 or 5+10+15, alpha 0-1, unit window or sequence (seven ways to combine windows); supervised bound: random forest on mean, largest and smallest value of the same window features, trained with labelled attack sequences; the paper's own rule word for word (alpha 0.7, raw sum, T0 = p99.5 of the VAE errors on benign validation, floor 0.5, EMA) for every share k",
+    "rule": "a combination goes on when its ceiling, averaged over the two random splits for one fixed reading, is at least 0.91. It is then registered again and must reach the paper's F1 within 0.03 with a threshold chosen without test labels. If none reaches 0.91, no choice the paper leaves open in its features can reproduce its numbers, and DeSFAM is recorded as not reproducible for good",
+    "bounds_not_results": "ceiling and supervised bound use test or attack labels; they are never quoted as DeSFAM results"
+  },
+  "seen_before_registering": "part A: Table 3 itself, and one run of the code on the first 3,000 lines of each file (no reading identified). Part B: runs of the code on 60 to 250 sequences per class (ceilings 0.60-0.90, supervised bound 0.92-1.00), which only showed that it works",
+  "code": {
+    "scripts/analysis/uscad_a43_drain.py": "6ab0583469ed4fe5207d4625802b82700a3910ba2a65a1b0a6151f3323035ef3",
+    "scripts/analysis/desfam_dongting_a43.py": "17608eda9bf904ec351919a6d1a4f0165b762785f04d4fabd59784a9a93763fd"
+  },
+  "where": "unit compare-a43 on .237, MemoryMax 23G, OOMPolicy=continue; output /mnt/sentinel-pulse-archive/compare-1210/a43/",
+  "unchanged": "everything else of amendments 1-42; the accepted baselines stay as they are; amendment 41 goes on"
+}

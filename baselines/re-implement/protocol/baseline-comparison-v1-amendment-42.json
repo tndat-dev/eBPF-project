@@ -21,5 +21,24 @@
     "scripts/analysis/uscad_a42.py": "cc5e74e20696da3d135ea39afe0c8509f0f17ef9d0461d229904966b729e9bc8"
   },
   "where": "unit uscad-a42 on .237, MemoryMax 8G; output /mnt/sentinel-pulse-archive/compare-1210/a42/",
-  "unchanged": "everything else of amendments 1-41; off by default"
+  "unchanged": "everything else of amendments 1-41; off by default",
+  "outcome": {
+    "at": "2026-12-30T11:52+07:00",
+    "output": "validation-evidence/results-20261230/uscad-a42/ (copy of /mnt/sentinel-pulse-archive/compare-1210/a42/)",
+    "check": "the saved scores of one changed recording came out again with the option off (difference 0.0)",
+    "recordings_with_an_unmatched_parameter": {
+      "CVE-2014-0160": "0 of 323",
+      "CVE-2017-7529": "0 of 307",
+      "PHP_CWE-434": "35 of 35 attacks, 1 of 228 normal, 0 of 59 validation"
+    },
+    "PHP_CWE-434": {
+      "auc": "1.000 with either",
+      "0.99/1e-4": "35/35 with either; false alarms 20 -> 21 of 228; F1 0.778 -> 0.769",
+      "0.98/1e-3": "35/35 and 114/228 with either",
+      "lowest_attack_score": "0.077 -> 0.093",
+      "highest_normal_score": "0.069 -> 0.077"
+    },
+    "decision": "not noticeable by the registered rule: amendment 41 goes on unchanged. The AUC of 1.000 on PHP_CWE-434 does not come from the zero vector",
+    "limit": "CB-DS was not scored with the nearest template"
+  }
 }

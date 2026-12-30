@@ -1,0 +1,57 @@
+{
+ "scenario": "PHP_CWE-434",
+ "recordings": 322,
+ "scored_again": {
+  "validation": 0,
+  "normal": 1,
+  "attack": 35
+ },
+ "zero_template": {
+  "new": {
+   "detected": 35,
+   "attack": 35,
+   "false_alarms": 20,
+   "normal": 228,
+   "f1": 0.7777777777777778,
+   "auc": 1.0
+  },
+  "old": {
+   "detected": 35,
+   "attack": 35,
+   "false_alarms": 114,
+   "normal": 228,
+   "f1": 0.3804347826086957,
+   "auc": 1.0
+  },
+  "scores": {
+   "attack_min": 0.07720384036552602,
+   "attack_median": 0.0783577464431181,
+   "normal_max": 0.06909803884656335,
+   "normal_median": 0.06151239248549018
+  }
+ },
+ "nearest_template": {
+  "new": {
+   "detected": 35,
+   "attack": 35,
+   "false_alarms": 21,
+   "normal": 228,
+   "f1": 0.7692307692307693,
+   "auc": 1.0
+  },
+  "old": {
+   "detected": 35,
+   "attack": 35,
+   "false_alarms": 114,
+   "normal": 228,
+   "f1": 0.3804347826086957,
+   "auc": 1.0
+  },
+  "scores": {
+   "attack_min": 0.09301753598325506,
+   "attack_median": 0.09398707278447584,
+   "normal_max": 0.07684939089598013,
+   "normal_median": 0.06151239248549018
+  }
+ }
+}
