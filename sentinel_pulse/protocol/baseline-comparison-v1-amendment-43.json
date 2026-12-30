@@ -28,9 +28,10 @@
   },
   "seen_before_registering": "part A: Table 3 itself, and one run of the code on the first 3,000 lines of each file (no reading identified). Part B: runs of the code on 60 to 250 sequences per class (ceilings 0.60-0.90, supervised bound 0.92-1.00), which only showed that it works",
   "code": {
-    "scripts/analysis/uscad_a43_drain.py": "6ab0583469ed4fe5207d4625802b82700a3910ba2a65a1b0a6151f3323035ef3",
+    "scripts/analysis/uscad_a43_drain.py": "8685d1080cf818004073581e66d0126f81887244f9d0f7a77c4f5d5c82c31944",
     "scripts/analysis/desfam_dongting_a43.py": "17608eda9bf904ec351919a6d1a4f0165b762785f04d4fabd59784a9a93763fd"
   },
   "where": "unit compare-a43 on .237, MemoryMax 23G, OOMPolicy=continue; output /mnt/sentinel-pulse-archive/compare-1210/a43/",
-  "unchanged": "everything else of amendments 1-42; the accepted baselines stay as they are; amendment 41 goes on"
+  "unchanged": "everything else of amendments 1-42; the accepted baselines stay as they are; amendment 41 goes on",
+  "code_note": "30/12 19:09: the first run of part A was stopped after three minutes, before any output, because lines of one word were compared with every cluster. They now go straight to their own cluster or a new one. Checked: same clusters as the registered version (6ab0583469ed...) on 300 random trials and on 28 readings of 20,000 real lines, same as the drain3 library on 150 trials"
 }

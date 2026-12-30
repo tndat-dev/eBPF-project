@@ -41,7 +41,7 @@ class Drain:
     """Drain (He et al., ICWS 2017) as in the logparser implementation: fixed depth tree, similarity = equal constant words / length."""
 
     def __init__(self, depth=4, sim=.5, children=100):
-        self.words, self.sim, self.children, self.root, self.clusters = depth - 3, sim, children, {}, []     # layers: root, length, words, leaf
+        self.words, self.sim, self.children, self.root, self.clusters, self.single = depth - 3, sim, children, {}, [], {}     # layers: root, length, words, leaf
 
     @staticmethod
     def near(template, words):
@@ -55,8 +55,8 @@ class Drain:
             leaf = leaf.get(w) if w in leaf else leaf.get(WILD)
             if leaf is None:
                 break
-        found = None
-        if leaf is not None:
+        found = self.single.get(words[0]) if len(words) == 1 and words[0] != WILD else None
+        if leaf is not None and len(words) > 1:  # a line of one word is similar (1) to its own cluster only, else 0: no scan
             best = max(leaf.get('', ()), key=lambda c: self.near(c['template'], words), default=None)
             if best is not None and self.near(best['template'], words)[0] >= self.sim:
                 found = best
@@ -70,6 +70,8 @@ class Drain:
                     node.setdefault(w, {})
                 node = node[w]
             node.setdefault('', []).append(found)
+            if len(words) == 1:
+                self.single[words[0]] = found
         else:
             found['template'] = [a if a == b else WILD for a, b in zip(found['template'], words)]
         found['lines'].append(key)
