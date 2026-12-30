@@ -2,12 +2,13 @@
 """Amendment 44 of baseline-comparison-v1, part A: U-SCAD scored with the decoder fed its own outputs, as section 3.4.3 words it.
 
     uscad_a44_decode.py --model CB-DS.pkl --shard CB-DS.json --archive CB-DS.zip --out FILE [--attack 10] [--normal 90]
-                        [--validation 0] [--check 12] [--parallel 7] [--threads 2]
+                        [--validation 0] [--check 12] [--parallel 7] [--threads 2] [--shard-out DIR/CB-DS.json]
 
 "The Decoder combines the compressed vector with the previously generated target sequence. This process iterates": the accepted and
 the corrected version score with the true previous events instead. One saved model, no training. A fixed random sample of the test
 recordings and every validation recording are scored with the decoder's own outputs; the other way's scores are the saved ones, and
---check recordings are scored that way again first, to show that model and saved scores belong together.
+--check recordings are scored that way again first, to show that model and saved scores belong together. With --attack 99
+--normal 1410 this is all of CB-DS; --shard-out then keeps the score of every window, in the layout uscad_a44_gate.py reads.
 """
 # Chẩn đoán: chấm U-SCAD với decoder dùng chính đầu ra của nó, đúng chữ của bài, trên một mẫu bản ghi CB-DS.
 import argparse
@@ -37,13 +38,22 @@ def score(job):
     return key, way, det.score(parse(n, recordings.recording(blob)[1]))[0], time.time() - began
 
 
+def save_shard(path, doc, scores, decode):
+    """The scores of one way of decoding as a shard for uscad_a44_gate.py: same recordings and settings, other scores."""
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    names = {k[5:] for k in scores if k.startswith('test/')}
+    np.savez_compressed(cd.scores_path(path), **{k: np.asarray(v, np.float64) for k, v in scores.items()})
+    path.write_text(json.dumps(dict(schema='uscad-a44-decode-shard', scenario=doc['scenario'], arm=doc['arm'], part=doc['part'], settings={**doc['settings'], 'decode': decode},
+                                    history=doc.get('history'), recordings={n: dict(split=r['split'], exploit=r['exploit']) for n, r in doc['recordings'].items() if n in names})))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ('model', 'shard', 'archive', 'out'):
         ap.add_argument(f'--{k}', required=True)
     ap.add_argument('--attack', type=int, default=10); ap.add_argument('--normal', type=int, default=90)
     ap.add_argument('--validation', type=int, default=0, help='0: all'); ap.add_argument('--check', type=int, default=12)
-    ap.add_argument('--parallel', type=int, default=7); ap.add_argument('--threads', type=int, default=2)
+    ap.add_argument('--parallel', type=int, default=7); ap.add_argument('--threads', type=int, default=2); ap.add_argument('--shard-out')
     a = ap.parse_args()
     began, d = time.time(), json.loads(Path(a.shard).read_text())
     with np.load(cd.scores_path(Path(a.shard)), allow_pickle=False) as z:
@@ -77,7 +87,9 @@ def main():
                 assert np.allclose(s, saved[key], rtol=1e-3, atol=1e-5), f'{key}: the saved scores do not come out again'
             if j % 25 == 24:
                 print(j + 1, 'of', len(order) + len(again), round(time.time() - began), 's', flush=True)
-    res = dict(protocol='baseline-comparison-v1 amendment 44 part A', recordings={g: sum(n in keep for n in v) for g, v in groups.items()}, scored_again_true_events=len(again),
+    if a.shard_out:
+        save_shard(a.shard_out, d, out, 'free')
+    res = dict(protocol='baseline-comparison-v1 amendment 44', recordings={g: sum(n in keep for n in v) for g, v in groups.items()}, scored_again_true_events=len(again),
                windows=int(sum(len(v) for v in out.values())), cpu_worker_seconds=seconds)
     for way, w in dict(teacher={k: saved[k] for k in order}, free=out).items():
         t = float(_d['det'].own_threshold([w[k] for k in sorted(w) if k.startswith('validation/')]))
