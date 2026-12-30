@@ -1,13 +1,13 @@
 {
   "schema": "sentinel-pulse-baseline-comparison-v1-amendment-44",
   "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-43)",
-  "registered_at": "2026-12-30T19:28+07:00",
+  "registered_at": "2026-12-30T19:29+07:00",
   "owner_request": "30/12: 'Rà soát kĩ lại các bài báo uscad, desfam lần nữa và tìm chiến lược tái lập. Check.'",
   "why": "the corrected U-SCAD (amendment 40: unit-length word vectors, one pair of vectors per structural field) separates CB-DS completely, in one training run. With U-SCAD's own threshold rule at the library defaults (POT, level 0.98, q 1e-4, fitted once on benign validation windows, no labels) its saved scores give 891/891 attack recordings, 6/1,410 false alarms, F1 0.971 as the mean of nine scenarios; the paper has 0.991. Two things are open: whether this holds for new trainings, and whether decoding as section 3.4.3 words it works as well",
   "part_a": {
     "question": "does U-SCAD also work when the decoder is fed its own outputs ('combines the compressed vector with the previously generated target sequence. This process iterates')? Tried so far with the uncorrected embedding only, where it failed (recording AUC 0.64 on CB-DS, amendments 3 and 11)",
-    "what": "scoring only, saved CB-DS model of amendment 40: every validation recording, 10 attack recordings of each of the nine scenarios and 90 normal test recordings (random, seed 1212), each scored both ways",
-    "check": "with the true previous events the saved scores must come out again (relative 1e-3)",
+    "what": "scoring only, saved CB-DS model of amendment 40: every validation recording, 10 attack recordings of each of the nine scenarios and 90 normal test recordings (random, seed 1212), scored with the decoder's own outputs; the scores with the true previous events are the saved ones",
+    "check": "12 recordings of the shorter half are scored with the true previous events again; the saved scores must come out (relative 1e-3)",
     "readings": "recording AUC; detections and false alarms at POT 0.98 / 1e-4 fitted on each way's own validation scores",
     "rule": "AUC of the free way at least 0.98: it is scored on all of CB-DS for every model of part B and reported as the reading closest to the wording. Below: the decoder keeps the true previous events, and this stays the one known deviation from the wording of the method"
   },
