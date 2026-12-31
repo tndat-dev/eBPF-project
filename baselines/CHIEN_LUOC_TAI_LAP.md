@@ -1,0 +1,213 @@
+# Chiến lược tái lập baseline và việc còn phải làm
+
+Cập nhật: 31/12/2026, 11:10. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
+
+## 1. Tóm tắt
+
+| Phương pháp | Tái lập được số của bài chưa | Còn phải làm |
+|---|---|---|
+| **U-SCAD** | Bản được thầy chấp nhận: chưa. Bản đã sửa cho sát bài hơn: vào khoảng số của bài khi chấm theo bản ghi, nhưng mới học một lần | Học lại ba lần trên CB-DS, chạy nốt LID-DS, rồi trình thầy |
+| **DeSFAM** | Không tái lập được từ bài | Không thử thêm; giữ cấu hình đã chốt làm baseline |
+| **CHIDS** | Đạt, chạy bằng code của tác giả | Không còn gì, trừ khi chấm phần official của LID-DS |
+
+Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch bản) để so với Pulse. Việc còn lại chủ yếu là quyết định có thay U-SCAD bằng bản đã sửa không.
+
+## 2. Các cấu hình còn phải chạy
+
+### 2.1 Đang chạy hoặc đã xếp hàng
+
+| # | Cấu hình | Dữ liệu | Máy | Trạng thái lúc 11:08 ngày 31/12 | Ước xong |
+|---|---|---|---|---|---|
+| 1 | U-SCAD đã sửa, fastText 100, **seed 1** | CB-DS | .237 | Học vòng 18, tối đa 20 | 15:00 ngày 31/12 |
+| 2 | U-SCAD đã sửa, fastText 100, **seed 2** | CB-DS | .237 | Chờ #1 | trưa 1/1 |
+| 3 | U-SCAD đã sửa, **fastText 50**, seed 0 | CB-DS | .237 | Chờ #2 | sáng 2/1 |
+| 4 | DeSFAM, cách chia chính thức của DongTing, ba bảng nhóm × hai thang đặc trưng | DongTing | .237 | Tạm dừng, tự chạy tiếp sau #3; chỉ để tham khảo | sáng 2/1 |
+| 5 | U-SCAD đã sửa, **giải mã đúng chữ của bài**, cho mô hình cũ và ba mô hình #1–#3 | CB-DS, đủ 2.301 bản ghi test | .237 | Chờ #4; không học lại, chỉ chấm | tối 2/1 |
+| 6 | U-SCAD đã sửa, fastText 100, seed 0 | LID-DS 2021 development, 12 kịch bản | .234, .235, .236 | Xong 1, đang chạy 3, còn chờ 8 | sáng 3/1 |
+
+Chi tiết #6:
+- **Xong:** EPS_CWE-434. Ba kịch bản khác đã có từ lượt ngắn: CVE-2014-0160, CVE-2017-7529, PHP_CWE-434.
+- **Đang chạy:** CVE-2020-13942 (.234, đang chấm), CVE-2019-5418 (.235, đang học), CVE-2017-12635_6 (.236, đang chấm lại).
+- **Chờ, theo thứ tự:** Juice-Shop, CVE-2020-9484, CVE-2018-3760, ZipSlip, CWE-89-SQL-injection, CVE-2020-23839, CVE-2012-2122, Bruteforce_CWE-307.
+
+Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi lần học khoảng 16–17 giờ và chấm khoảng 2 giờ; giải mã đúng chữ khoảng 3 giờ mỗi mô hình.
+
+### 2.2 Chỉ tính trên điểm đã lưu, không học lại
+
+Đã đăng ký ở [amendment 45](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-45.json), làm ngay khi điểm có đủ.
+
+| # | Cách đọc | Áp dụng cho | Để làm gì |
+|---|---|---|---|
+| 7 | SPOT mặc định, level 0,98, q 10⁻⁴, **không dùng nhãn** | #1, #2, #3, #5 | Bài viết ngưỡng được chọn "động"; đây là cách sẽ trình bày, thay cho POT cố định |
+| 8 | Cùng ngưỡng đó trên LID-DS | #6 | Một cấu hình không nhãn dùng chung cho cả hai bộ dữ liệu |
+| 9 | Mức báo chỉnh theo từng kịch bản bằng dữ liệu bình thường | #6 | Các baseline khác đều đã có cách đọc phụ này |
+
+### 2.3 Chỉ chạy khi có quyết định
+
+| # | Cấu hình | Điều kiện | Ghi chú |
+|---|---|---|---|
+| 10 | Ba baseline trên LID-DS 2021 **official** (1.271 bản ghi tấn công, 7.938 bình thường) | Thầy chọn chấm baseline nào | Mô hình đã lưu, chỉ chấm, mỗi cấu hình một lần, phải đăng ký trước. Riêng U-SCAD khoảng 160 giờ máy, tức gần 2 ngày nếu dùng cả bốn máy (ước tính theo số bản ghi) |
+| 11 | POT/SPOT làm quy tắc ngưỡng cho **Pulse** | Bạn đã duyệt 18/12, để sau | Chạy offline trên điểm đã có, đăng ký trước, không đổi hệ thống cuối |
+| 12 | Chạy U-SCAD và DeSFAM song song với Pulse **trên cụm thật** | Cụm bật lại, worker đủ RAM | Có trong protocol gốc, chưa lên lịch. Lượt live cũ không đủ dữ liệu vì không lưu tham số và thứ tự syscall |
+
+## 3. U-SCAD
+
+### 3.1 Ba cấu hình cần phân biệt
+
+| | Bài báo | Bản được chấp nhận (baseline hiện tại) | Bản đã sửa (đang kiểm) |
+|---|---|---|---|
+| Vector fastText | thư viện fastText, có chuẩn hoá độ dài từng từ | không chuẩn hoá | **có chuẩn hoá** |
+| Trường tham số | mỗi trường một cặp vector | ghép mọi trường thành một cặp | **mỗi trường một cặp** |
+| Số chiều fastText | 100 (mục 3.4.2) hoặc 50 (bảng 6) | 100 | 100; có thêm một lần chạy 50 |
+| Rút template | thuật toán riêng, không có code | Drain3 | Drain3 |
+| Mô hình | Transformer 3 lớp, 8 đầu, 512 chiều, cửa sổ 256 | như bài | như bài |
+| Bước cửa sổ | mỗi sự kiện một cửa sổ | 128 sự kiện | 128 sự kiện |
+| Đầu vào của decoder khi chấm | đầu ra của chính nó | sự kiện thật liền trước | sự kiện thật liền trước; **chấm thêm cách của bài** |
+| Huấn luyện | không nêu | Adam 10⁻⁴, batch 16, che 15 % loại syscall, tối đa 20 vòng, dừng sớm sau 3 vòng | như bản được chấp nhận |
+| Dữ liệu học | không nêu | CB-DS: mọi cửa sổ; LID-DS: tối đa 21.000 cửa sổ mỗi kịch bản | như bản được chấp nhận |
+| Ngưỡng | POT, chọn "động", không nêu tham số | SPOT 0,98 / 10⁻³, **chọn bằng nhãn** | mặc định 0,98 / 10⁻⁴, **không dùng nhãn** |
+| Đơn vị chấm | không nêu | bản ghi | bản ghi; báo thêm hai cách theo cửa sổ |
+
+### 3.2 Kết quả hiện có trên CB-DS (bài: F1 0,991)
+
+| | Bắt được | Báo nhầm | F1 theo bản ghi | AUC |
+|---|---|---|---|---|
+| Bản được chấp nhận | 837/891 | 0/1.410 | 0,967 | 0,989 |
+| Bản đã sửa, một lần học, không dùng nhãn | 891/891 | 6/1.410 | 0,971 | 1,000 |
+
+- **POT khớp một lần và SPOT động cho cùng kết quả** ở tham số mặc định trên bản đã sửa.
+- **Theo cửa sổ thì tuỳ cách đếm:** 1,000 nếu tính cả bản ghi tấn công là một đoạn, 0,749 nếu đếm thẳng từng cửa sổ. Bài không nói đã đếm cách nào.
+- **CB-DS dễ:** chỉ cần danh sách syscall đã thấy cũng bắt đủ 891/891, không báo nhầm. Đạt trên CB-DS không có nghĩa là mạnh trên dữ liệu khác.
+
+### 3.3 Các bước
+
+| Bước | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | Cố định bản đã sửa, không chỉnh thêm gì theo kết quả | Xong |
+| 2 | Thử giải mã đúng chữ của bài trên mẫu 180 bản ghi | Xong: AUC 1,000, 90/90, báo nhầm 0/90, nhưng biên chỉ 3 % |
+| 3 | **Cổng tái lập:** học lại từ đầu với hai seed mới | Đang chạy (#1, #2) |
+| 4 | Xem kết quả phụ thuộc bao nhiêu vào số chiều fastText | Chờ (#3) |
+| 5 | Chấm đủ CB-DS theo cách giải mã đúng chữ của bài | Chờ (#5) |
+| 6 | Chạy đủ 15 kịch bản LID-DS với bản đã sửa | Đang chạy (#6) |
+| 7 | Tính các cách đọc #7–#9 | Khi có điểm |
+| 8 | Trình thầy | Sau bước 7 |
+
+**Tiêu chí của cổng (bước 3):** F1 theo bản ghi từ **0,961** trở lên ở **cả hai** seed mới, ngưỡng mặc định, không dùng nhãn. Khi bắt đủ mọi bản ghi tấn công, mức này cho phép tối đa 8/1.410 báo nhầm; lần học đầu có 6, nên biên hẹp.
+
+### 3.4 Có kết quả thì làm gì
+
+| Tình huống | Việc làm |
+|---|---|
+| **Cả hai seed đạt** | Đề xuất thầy thay baseline bằng bản đã sửa. Lý do là sát bài hơn, không phải vì số đẹp hơn. Nêu rõ bản này được sửa sau khi đã thấy kết quả CB-DS |
+| **Một hoặc cả hai seed trượt** | Báo là một lần chạy không lặp lại được. Giữ baseline hiện tại. Không chỉnh cấu hình để chạy lại cho đạt |
+| Seed đạt nhưng fastText 50 kém hẳn | Vẫn tính là đạt, nhưng phải nêu kết quả phụ thuộc vào số chiều mà bài ghi hai giá trị khác nhau |
+| POT và SPOT nằm hai bên mốc 0,961 | Báo cả hai; cổng tính theo POT như đã đăng ký |
+| Giải mã đúng chữ kém hơn | Tiêu chí của cổng không đổi; ghi là chỗ lệch còn lại so với bài |
+| Giải mã đúng chữ cũng đạt | Nêu là cách sát bài nhất, đặt cạnh số chính |
+| LID-DS bản đã sửa tốt hơn hoặc kém hơn | Báo cả hai bản. Không dùng kết quả LID-DS để quyết định thay baseline |
+
+Nếu thầy đồng ý thay, phải cập nhật: gói [re-implement/](re-implement/README.md) (code, kết quả, `HUONG_DAN.md`), bảng so với Pulse trong [TAI_LAP.md](TAI_LAP.md), rồi slide và báo cáo kỳ sau.
+
+### 3.5 Chỗ còn khác bài sau khi sửa
+
+| Chỗ khác | Xử lý |
+|---|---|
+| Drain3 thay thuật toán template của tác giả | Giữ. Đã thử tái tạo số của bài mô tả thuật toán đó, 48 cách đều không khớp, nên không có mốc để kiểm một bản tự dựng |
+| Tham số không khớp template nào nhận vector 0, bài lấy template gần nhất | Đã thử trên ba kịch bản LID-DS, không đáng kể; giữ nguyên |
+| Một cửa sổ mỗi 128 sự kiện, bài là mỗi sự kiện | Nêu là hạn chế; làm như bài tốn gấp 128 lần |
+| Không có bước lọc sơ bộ ở bộ thu | Nêu là hạn chế; bài chỉ cho một ví dụ |
+| LID-DS chỉ học tối đa 21.000 cửa sổ mỗi kịch bản | Nêu là hạn chế về tính toán |
+| KAS-DS, bảng 7 và 9 của bài | Không kiểm được vì tác giả chưa công bố bản ghi |
+
+## 4. DeSFAM
+
+**Kết luận: không tái lập được từ bài, dừng thử.** Lần cuối thử ba bảng nhóm syscall với hai thang đặc trưng. Độ chính xác cân bằng cao nhất là 0,843 dù ngưỡng được chọn bằng nhãn test; mốc để đi tiếp là 0,91, bài báo 0,94.
+
+Cấu hình giữ làm baseline:
+
+| | Bài | Cấu hình giữ |
+|---|---|---|
+| Cửa sổ | 15 syscall, bước 3; thuật toán 2 nêu 5, 10, 15 | 5, 10, 15 syscall, bước 3, chung một ngưỡng |
+| Mô hình | VAE 32–8–32 và Isolation Forest 2 % | như bài; Adam 10⁻³, batch 256, tối đa 50 vòng, 100 cây |
+| Trọng số VAE (α) | 0,7 | **0,25** |
+| Thang hai điểm | không nêu | min–max |
+| Ngưỡng đầu T0 | phân vị 99,5 | phân vị 99,5 của điểm VAE |
+| Cập nhật ngưỡng | EMA, β 0,9, sàn 0,5 | như bài, theo phương trình 3 |
+| Kết luận cho một chuỗi | không nêu | ít nhất 2 % cửa sổ bị cờ, chọn bằng nhãn |
+| Vòng phản hồi | có nêu, không mô tả | tối đa 3 lượt |
+
+| Dữ liệu | Kết quả |
+|---|---|
+| DongTing | F1 0,926 (bài 0,92); độ chính xác cân bằng 0,865 (bài 0,94) |
+| LID-DS 2021 development | 157/544, 28/3.403 báo nhầm, F1 0,431 |
+
+- **Còn chạy:** chỉ mục #4 ở trên, để tham khảo. Kết quả không đổi kết luận.
+- **Chỉ mở lại khi:** tác giả công bố code hoặc cách chia dữ liệu.
+
+## 5. CHIDS
+
+Dùng nguyên code tác giả ([Asbatel/ContainerHIDS](https://github.com/Asbatel/ContainerHIDS), commit 84f5b86), không sửa.
+
+| Dữ liệu | Kết quả |
+|---|---|
+| CB-DS | F1 0,9996 ở cả 9 kịch bản (bài 0,9943–0,9981): **đạt** |
+| LID-DS 2021 development | 485/544, 424/3.403 báo nhầm, F1 0,668 |
+
+Đây là baseline đáng tin nhất vì chạy bằng code gốc, nên cần có mặt nếu chấm phần official.
+
+## 6. So với Pulse hiện nay
+
+LID-DS 2021 development, 15 kịch bản, các cấu hình đang được chấp nhận:
+
+| | Bắt được | Báo nhầm | F1 | AUC trung bình |
+|---|---|---|---|---|
+| Pulse | 529/544 | 5/3.403 | 0,981 | 0,996 |
+| CHIDS | 485/544 | 424/3.403 | 0,668 | 0,855 |
+| DeSFAM | 157/544 | 28/3.403 | 0,431 | 0,764 |
+| U-SCAD (bản được chấp nhận) | 352/544 | 1.531/3.403 | 0,290 | 0,672 |
+
+Cấu hình Pulse được chọn trên chính phần development này, nên phép so nghiêng về Pulse. Phần official (#10) cho thêm một phép so trên dữ liệu chưa dùng để chỉnh baseline nào.
+
+## 7. Việc chờ quyết định
+
+| Ai | Việc | Khi nào |
+|---|---|---|
+| Thầy | Thay U-SCAD bằng bản đã sửa hay không | Sau khi có #1, #2 và #6, khoảng 3/1 |
+| Thầy | Chấm baseline nào trên LID-DS official. Đề xuất: CHIDS, U-SCAD bản được chọn, và DeSFAM kèm câu "không tái lập được" | Cùng lúc |
+| Thầy | Cách gọi DeSFAM trong đồ án khi không tái lập được | Cùng lúc |
+| Chủ đồ án | Khi nào chạy POT/SPOT cho Pulse (#11) và bật lại cụm (#12) | Sau khi chốt baseline |
+
+## 8. Không làm nữa
+
+| Việc | Lý do |
+|---|---|
+| DeSFAM với α 0,7 | Đã thử: báo nhầm 42 % chuỗi bình thường, hoặc F1 chỉ 0,685 khi sửa ngưỡng khởi đầu |
+| Thêm biến thể DeSFAM | Trần đã đo đều dưới mốc |
+| U-SCAD học lâu hơn | Học 87 vòng: báo nhầm 53/1.410, F1 0,755, trong khi bản 20 vòng được 0,967. AUC không giảm |
+| Tự dựng thuật toán template của tác giả U-SCAD | Không có mốc để kiểm |
+| Trình bày U-SCAD với POT cố định | Chủ đồ án đã bỏ; dùng SPOT |
+| FedMon | Đã bỏ khỏi phép so ngày 11/12 |
+| STIDE, mô hình học sâu khác, Falco | Tạm dừng từ 3/12, chờ chủ đồ án mở lại |
+| Liên hệ lại tác giả | Không trả lời, mail trường không còn dùng được |
+
+## 9. Câu phải đi kèm khi trích số
+
+- **U-SCAD, bản được chấp nhận:** "Chọn ngưỡng bằng nhãn và chấm theo bản ghi là hai phần đồ án thêm."
+- **U-SCAD, bản đã sửa, nếu đạt cổng:** "Đạt F1 công bố trên CB-DS khi chấm theo bản ghi, không dùng nhãn, ở các lần học mới. Bài không nêu cách đếm, và đếm từng cửa sổ thì không đạt."
+- **DeSFAM:** "Dựng lại theo bài, không tái lập được số công bố." Kèm hai điều: 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có vì ngưỡng xuất phát 0,009 thấp hơn sàn 0,5 (xuất phát từ sàn thì F1 còn 0,672); và phương pháp thực chất gần như chỉ là Isolation Forest.
+- **Mọi so sánh trên LID-DS development:** "Cấu hình Pulse được chọn trên phần này."
+
+## 10. Vận hành
+
+| Việc | Lệnh hoặc nơi xem |
+|---|---|
+| Tiến độ học lại (#1–#3) | `ssh 10.1.16.237 'tail -2 /mnt/sentinel-pulse-archive/compare-1210/a44/logs/*.log'` |
+| Hàng đợi trên .237 | `ssh 10.1.16.237 'systemctl status compare-a44 compare-a43 compare-a44-own'` |
+| Tiến độ LID-DS (#6) | `ssh 10.1.16.234 'cd /mnt/sentinel-pulse-archive/compare-1210/a41/logs && tail -n 1 *.log'` |
+| Kết quả cổng | NFS `/mnt/sentinel-pulse-archive/compare-1210/a44/gate-true-events.json` (cách giải mã đang dùng), `gate-own-outputs.json` cùng thư mục (đúng chữ của bài) |
+| Mô hình | CB-DS: `/var/tmp/compare/a44-models` trên .237; LID-DS: NFS `/mnt/sentinel-pulse-archive/compare-1210/a41/models` |
+| Script | Học: [compare_a44_lab.sh](../scripts/compare_a44_lab.sh), [compare_a41_lab.sh](../scripts/compare_a41_lab.sh). Chấm: [compare_a44_own_outputs.sh](../scripts/compare_a44_own_outputs.sh), [uscad_a44_gate.py](../scripts/analysis/uscad_a44_gate.py), [uscad_cbds_a33.py](../scripts/analysis/uscad_cbds_a33.py), [compare_with_pulse.py](../scripts/analysis/compare_with_pulse.py), [calibrated_reading.py](../scripts/analysis/calibrated_reading.py) |
+
+**Rủi ro chính là RAM của máy ảo.** Lúc 03:16 ngày 31/12, job trên .236 bị dừng vì cả máy hết RAM, dù job chỉ dùng 10,9 trên 31 GB; nhiều khả năng ESXi đã thu lại phần còn lại. Mô hình đã học không mất, chỉ phải chấm lại từ đầu. Cả bốn máy nay đều có swap tạm. Học bị cắt thì đi tiếp từ vòng cuối; mỗi kịch bản LID-DS được thử hai lần, trượt cả hai thì nêu tên kịch bản đó.
+
+**Dọn khi xong:** swap tạm (`/swap-a41` trên .234, `/swap-compare` trên .235, .236 và .237), `/etc/needrestart/conf.d/50-compare-jobs.conf` trên cả bốn máy, NFS `a44/data` và `a41/diag`, `/var/tmp/compare/cbds-proc` trên .237.

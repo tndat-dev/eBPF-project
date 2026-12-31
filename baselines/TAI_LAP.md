@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 15/12/2026. Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 31/12/2026. **Việc còn phải làm và chiến lược: [CHIEN_LUOC_TAI_LAP.md](CHIEN_LUOC_TAI_LAP.md).** Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -1163,6 +1163,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843, dưới mốc 0,91, không tái lập được từ bài, dừng thử** (mục 4.26) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại (seed 1, seed 2, fastText 50) đang chạy trên .237 từ 30/12, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
+| U-SCAD đã sửa, đọc thêm bằng SPOT mặc định không dùng nhãn, trên CB-DS và LID-DS (amendment 45) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971, bằng cổng dùng POT khớp một lần |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
