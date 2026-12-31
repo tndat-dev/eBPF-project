@@ -1,0 +1,38 @@
+{
+  "schema": "baseline-comparison-v1-amendment-50",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2026-12-31T12:37+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any training of the variants below on DongTing (code run on synthetic data only). Seen: amendment 48 complete, amendment 49 at cut 315, 13 of 24 fits of amendment 47",
+  "text_of_the_paper": "IV.D.4a: the VAE 'learns to reconstruct benign syscall windows by minimizing Mean Squared Reconstruction Error (MSRE)'. No KL term is mentioned",
+  "deviation_found": "every amendment since 8 trained the VAE with the summed squared error plus a KL term of weight 1. On 14 to 333 standardised inputs this can empty the latent space; the network then answers with the mean, and its error measures the distance from the mean instead of novelty. Weight and training length were never varied",
+  "variants": {
+    "vae": {
+      "kl1": "as before",
+      "kl001": "KL weight 0.01",
+      "mse": "squared error only, as the paper writes",
+      "mse_long": "the same, up to 200 epochs, patience 20",
+      "mse_slow": "the same, learning rate 1e-4, up to 200 epochs, patience 20"
+    },
+    "forest": {
+      "as_before": "100 trees of 256 windows",
+      "larger": "300 trees of 4,096 windows"
+    },
+    "tables": "G10, G28 standardised and raw counts; one category per name standardised",
+    "unchanged": "sizes 32-8-32, SELU, dropout 0.2, L2 1e-4, batch 256, contamination 2 %, windows of 15 with stride 3"
+  },
+  "test_sets": "division 0 of amendment 49 at cut 315: 20,000 benign windows held out; attack windows plain; with one syscall replaced by clone or setuid; or only those of attack sequences that hold clone or setuid (arm C of amendment 48), each drawn to 26.476 %",
+  "known_good_windows": "none; those of the training part; those of the whole benign subset (a leak, beside only)",
+  "rule": {
+    "goes_on": "recall at least 0.8635 with a measured FPR of at most 3 %, threshold from benign validation windows, without the leaking database",
+    "reproduced": "formula and threshold of the paper (raw sum, alpha 0.7, T0, floor, EMA): F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96, without the leaking database",
+    "beside": "F1 for every alpha next to Figure 6; error of the network next to the error of answering the mean",
+    "confirmation": "what fits is fixed and must hold on divisions 2 to 5"
+  },
+  "where": "10.1.16.237, unit desfam-a50, nice 19, 3 processes of one thread, MemoryMax 6G, after desfam-a49; output /mnt/sentinel-pulse-archive/compare-1210/a50/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a50.py": "97ff209747116b4d592b9b2986b9d8f5af6ac733a7de5dcfff6b9aec975b8828"
+  },
+  "checks": "with KL weight 1 the scores equal those of the version used so far, bit for bit (synthetic data)",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}
