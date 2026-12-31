@@ -1,0 +1,28 @@
+{
+  "schema": "baseline-comparison-v1-amendment-49",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2026-12-31T12:15+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'; 12:12 'check desfam'",
+  "registered_before": "any count or score with a database made from the whole benign subset",
+  "seen_before": "9 of 24 fits of amendment 47 (best recall 0.45 at the paper FPR, all with the bypass at one occurrence) and 23 of 30 readings of amendment 48 (best recall 0.46 among arms whose measured FPR is at most 3 %; no arm goes on). In them 90-91 % of the attack windows never occur among the benign training windows, close to the recall of the paper (0.8935), while 17.5 % of the benign test windows do not occur there either",
+  "text_of_the_paper": "IV.D.2: PrefixSpan is run 'on the benign subset of the DongTing dataset', the benign pattern database is used to 'match incoming syscall windows against known-good patterns for early benign classification' and to 'bypass deep anomaly scoring for matched sequences'. Every earlier amendment mined the training part only; the words say the whole benign subset",
+  "hypothesis": "the database holds the benign test windows, so nearly all of them are benign without scoring, and most attack windows are left to the score",
+  "design": {
+    "data": "DongTing cut at 315 syscalls, and whole sequences (all benign, 3,000 attack sequences); windows of 15, stride 3; division 0; models trained on 80 % of the benign windows (at most 160,000), tested on 20,000 benign windows and attacks drawn to 26.476 %",
+    "database": "windows that occur at least k times in all benign sequences, k 1, 2, 3, 5, 10 (the paper gives no support)",
+    "score_and_threshold": "raw sum as written (and min-max), six alphas; T0 = 99.5th percentile of the VAE errors on benign validation windows, floor 0.5, beta 0.9; equation 3 and Algorithm 2; two points the paper leaves open, both ways kept: T0 before or after the bypass, a bypassed window updates T with score 0 or not at all",
+    "tables": "G10, G28, NAME x standardised or raw counts"
+  },
+  "rule": {
+    "reproduced": "for the formula of the paper (raw sum, alpha 0.7): F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96",
+    "beside": "the database alone, flagging every window that is not in it, shows what the models add; F1 for every alpha next to Figure 6 (0.87, 0.89, 0.91, 0.93, 0.91, 0.86)",
+    "confirmation": "240 readings use the formula of the paper, so one that fits is fixed and must hold on divisions 2 to 5 before it is called a reproduction"
+  },
+  "caveat": "the benign test windows are in the database: a leak that favours the method. If the numbers appear only this way, the document must say so, and on LID-DS the database may hold training recordings only",
+  "where": "10.1.16.237, unit desfam-a49, nice 19, 2 processes of one thread, MemoryMax 6G, after desfam-a48; output /mnt/sentinel-pulse-archive/compare-1210/a49/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a49.py": "aaf4d98f003b23e8539d65c21eaf046b82630b07435a33dae9064ae1289b4e80"
+  },
+  "checks": "the threshold equals the one of amendment 24 when bypassed windows are skipped; a database of all benign windows gives FPR 0 at k 1 (synthetic data)",
+  "unchanged": "amendments 47 and 48 run to their end; U-SCAD, CHIDS; no LID-DS run"
+}
