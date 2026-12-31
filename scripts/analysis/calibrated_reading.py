@@ -2,7 +2,7 @@
 """Secondary reading of the LID-DS 2021 baselines: the recording rule calibrated per scenario on benign held-out recordings,
 as Pulse's threshold is (amendment 37 of baseline-comparison-v1). No label is used and no model is fitted.
 
-    calibrated_reading.py --a26 DIR/a26/lidds2021 [--a34 DIR/a34/lidds2021] --t3 DIR/v2/lidds2021 --out F.json [--threads 4]
+    calibrated_reading.py --a26 DIR/a26/lidds2021 [--a34 DIR/a34/lidds2021] --t3 DIR/v2/lidds2021 --out F.json [--threads 4] [--uscad-arm ARM]
 
 One statistic per recording: DeSFAM the share of flagged windows (window rule unchanged), U-SCAD the largest window score.
 Cut-off per scenario from the held-out recordings: 'gumbel' (Pulse's rule: trimmed Gumbel, trim 0.005, alpha' 0.0003) and
@@ -79,7 +79,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--a26', required=True); ap.add_argument('--a34'); ap.add_argument('--t3', required=True)
     ap.add_argument('--out', required=True); ap.add_argument('--threads', type=int, default=4)
+    ap.add_argument('--uscad-arm', default=cp.ARMS['uscad'])
     a = ap.parse_args()
+    cp.ARMS['uscad'] = a.uscad_arm
     find = lambda root, name: sorted((Path(root) / 'development' / cp.ARMS[name]).glob('*.json'), key=lambda p: -cd.scores_path(p).stat().st_size)
     with mp.get_context('fork').Pool(a.threads) as pool:
         done = pool.map(desfam, find(a.a26, 'desfam'), chunksize=1) + (pool.map(uscad, find(a.a34, 'uscad'), chunksize=1) if a.a34 else [])

@@ -60,5 +60,6 @@
     "lid_ds_scores_at_this_time": "none of the 12 scenarios scored (no output folder yet)",
     "evidence": "validation-evidence/results-20261230/uscad-a41/cbds-threshold.json"
   },
-  "where_note": "30/12 20:18+07: 10.1.16.237 was entered in the queue at 19:41 but left it before taking a scenario (it trains amendment 44 instead). The run stays on .234, .235 and .236 as registered"
+  "where_note": "30/12 20:18+07: 10.1.16.237 was entered in the queue at 19:41 but left it before taking a scenario (it trains amendment 44 instead). The run stays on .234, .235 and .236 as registered",
+  "execution_note": "31/12 03:16+07 the kernel of 10.1.16.236 ended the scoring of CVE-2017-12635_6 for lack of memory on the whole machine (the job held 10.9 of 31 GB, all processes together about 11.5 GB; the rest had most likely been taken back by the ESXi host). The second try scores from the saved model, so no training was lost. 31/12 11:04 temporary swap files /swap-compare were added on .235 (16 GB) and .236 (10 GB), as .234 already had one"
 }

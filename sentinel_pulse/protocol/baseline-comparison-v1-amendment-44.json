@@ -85,5 +85,6 @@
     },
     "added_before_scoring": "the saved model of amendment 40 (seed 0) is scored on all of CB-DS with its own outputs too, same threshold rule and units as part B; about 3.2 h with 14 processes"
   },
-  "code_note": "30/12, before any score of part B: uscad_a44_decode.py (7f7510298a5c in part A) only gained --shard-out, which keeps the score of every window; scoring is unchanged. Check: the saved scores of amendment 40 written through it give the same gate result as the original. compare_a44_own_outputs.sh runs the scoring with own outputs after the trainings"
+  "code_note": "30/12, before any score of part B: uscad_a44_decode.py (7f7510298a5c in part A) only gained --shard-out, which keeps the score of every window; scoring is unchanged. Check: the saved scores of amendment 40 written through it give the same gate result as the original. compare_a44_own_outputs.sh runs the scoring with own outputs after the trainings",
+  "execution_note": "31/12 11:04+07: temporary swap file /swap-compare (16 GB) added on 10.1.16.237 while seed 1 trained, after the memory shortage on .236 (amendment 41); nothing else changed"
 }

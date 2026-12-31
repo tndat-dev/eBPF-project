@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Amendment 33 of baseline-comparison-v1, CB-DS: SPOT at level 0.98, q 1e-3 per recording for the 20-epoch and the long U-SCAD fit.
 
-    uscad_cbds_a33.py --shard NAME=DIR ... --out FILE [--threads 14]
+    uscad_cbds_a33.py --shard NAME=DIR ... --out FILE [--threads 14] [--level 0.98] [--q 0.001]
 
-DIR holds CB-DS.json and CB-DS.scores.npz. The point is fixed. f1_folds is amendment 12's held-out mean at that point.
+DIR holds CB-DS.json and CB-DS.scores.npz. The point is fixed (amendment 45 reads it at q 1e-4). f1_folds is amendment 12's held-out mean at that point.
 """
 # So bản U-SCAD học 20 vòng và bản học lâu trên CB-DS, cùng một ngưỡng SPOT đã chốt.
 import argparse
@@ -41,12 +41,12 @@ def first_alarm(job):
     return early, False
 
 
-def one(folder, threads):
+def one(folder, threads, level=LEVEL, q=Q):
     d = json.loads((folder / 'CB-DS.json').read_text())
     with np.load(folder / 'CB-DS.scores.npz') as z:
         val = np.concatenate([z[k][:, 1] for k in sorted(z.files) if k.startswith('validation/')])
         tests = {k[5:]: z[k] for k in z.files if k.startswith('test/')}
-    spot, names = SPOT(val, Q, LEVEL), sorted(d['recordings'])
+    spot, names = SPOT(val, q, level), sorted(d['recordings'])
     start, top, group = {}, {}, {}
     for n in names:
         w, ex = tests.get(n, np.zeros((0, 3))), d['recordings'][n]['exploit']
@@ -76,9 +76,10 @@ def one(folder, threads):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--shard', action='append', required=True); ap.add_argument('--out', required=True); ap.add_argument('--threads', type=int, default=14)
+    ap.add_argument('--level', type=float, default=LEVEL); ap.add_argument('--q', type=float, default=Q)
     a = ap.parse_args()
-    out = {k: one(Path(v), a.threads) for k, v in (s.split('=', 1) for s in a.shard)}
-    Path(a.out).write_text(json.dumps(dict(level=LEVEL, q=Q, models=out), indent=1))
+    out = {k: one(Path(v), a.threads, a.level, a.q) for k, v in (s.split('=', 1) for s in a.shard)}
+    Path(a.out).write_text(json.dumps(dict(level=a.level, q=a.q, models=out), indent=1))
     print(json.dumps(out, indent=1))
 
 

@@ -1,0 +1,25 @@
+{
+  "schema": "baseline-comparison-v1-amendment-45",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-44)",
+  "registered_at": "2026-12-31T11:08+07:00",
+  "owner_request": "31/12: 'Hãy viết toàn bộ chiến lược tái lập, các cấu hình còn phải làm vào 1 file markdown'. Writing it showed two gaps, closed here with readings of saved scores; no new training",
+  "why": [
+    "The gate of amendment 44 uses POT fitted once. The paper says POT selects the threshold 'dynamically', and the owner asked on 18/12 not to present a fixed POT threshold. The dynamic form, SPOT, with the same default parameters needs no labels either",
+    "Amendment 41 reads LID-DS at a point chosen with labels on CB-DS, while the gate uses no labels. One label-free point on both datasets makes one configuration out of the two"
+  ],
+  "readings": {
+    "cb_ds": "SPOT, level 0.98, q 1e-4 (defaults of the SPOT library), started on the validation windows and restarted at every recording, per recording: detections, false alarms, F1 as mean of the nine scenarios, for seed 1, seed 2, the 50-dimensional run and the saved model of amendment 40, and for both ways of decoding. Beside the gate; the gate and its pass mark (POT, 0.961 in both new seeds) do not change. If the two readings fall on different sides of 0.961, both are reported and the gate decides",
+    "lid_ds": "the corrected version of amendment 41 on the 15 LID-DS 2021 development scenarios at the same point (compare_with_pulse.py --spot-point 0.98,0.0001). Beside the main reading of amendment 41 (0.99, 1e-4)",
+    "lid_ds_calibrated": "the secondary reading of amendment 37 (level per scenario from benign held-out recordings, Pulse's rule and the largest value) for the corrected version too, as every other baseline has it"
+  },
+  "use": "when results are shown to others, the SPOT reading is the one presented (no fixed POT); the gate is described in the reports",
+  "already_seen": "CB-DS, saved model of amendment 40: 891/891, 6/1,410, F1 0.971 at this point (grid of amendment 41, computed again today). LID-DS, corrected version: CVE-2014-0160, CVE-2017-7529 and PHP_CWE-434 at 0.98 / 1e-3 and 0.99 / 1e-4. The shard of EPS_CWE-434 has existed since 31/12 02:51+07 but its scores have not been looked at",
+  "registered_before": "any score of seed 1, seed 2 or the 50-dimensional run (seed 1 is in epoch 18 of at most 20), any score with own outputs on all of CB-DS, and any look at the 12 new LID-DS scenarios",
+  "code": {
+    "scripts/analysis/uscad_cbds_a33.py": "bc5aee0bcd7a7ffa2f28db1a6b1be84bc189dfe5e1ffce42d5c820903a2dedc9",
+    "scripts/analysis/calibrated_reading.py": "c509e176c2bd829bf0d2bb918323d62242fc342958bee1822b927da81d6135ce",
+    "scripts/analysis/compare_with_pulse.py": "524448e691260a49dafc3fae2266225048c72c5c3ef15acf0788f5bfb33da342"
+  },
+  "code_note": "uscad_cbds_a33.py gained --level and --q, calibrated_reading.py --uscad-arm; the defaults are the old values. Check: the saved model of amendment 40 gives 891/891, 6/1,410, F1 0.971 as in the grid of amendment 41",
+  "unchanged": "everything else of amendments 1-44; the accepted U-SCAD baseline stays until the supervisor agrees"
+}
