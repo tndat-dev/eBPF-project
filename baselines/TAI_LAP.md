@@ -49,7 +49,7 @@ Quy trình của bài:
    - 5 trường số chuẩn hoá;
    - vector fastText của template và trung bình vector các biến.
 4. **Mô hình:** encoder–decoder Transformer theo DGHL. Mỗi sự kiện t có một cửa sổ I_t gồm 256 vector kết thúc ở t. Mô hình tái tạo O, điểm L = ‖O − I‖. Khi huấn luyện, loại syscall bị che ngẫu nhiên.
-5. **Ngưỡng:** POT (lý thuyết giá trị cực trị).
+5. **Ngưỡng:** POT (lý thuyết giá trị cực trị), **chọn động** lúc phát hiện: "dynamically select the threshold … dynamic thresholding" (mục 3.4.3), trích bài SPOT của Siffer và c.s.
 
 ### 3.2 Code
 
@@ -58,7 +58,7 @@ Quy trình của bài:
 | [events.py](events.py) | Đọc bản ghi định dạng dòng LID-DS 2021 thành mảng numpy: thời điểm, thread, loại syscall, chiều, loại fd, mode, 5 trường số, chuỗi cấu trúc. CB-DS đã đổi sang cùng định dạng, bản `--proc` có thêm trường process |
 | [uscad/templates.py](uscad/templates.py) | Rút template bằng Drain3 (thay thuật toán của bài, vốn không có code), học fastText trên các chuỗi cấu trúc, trả vector template và vector biến |
 | [uscad/detector.py](uscad/detector.py) | Toàn bộ U-SCAD. Các phần chính liệt kê ở bảng dưới |
-| [pot.py](pot.py) | Ngưỡng POT: khớp phân phối Pareto tổng quát lên phần điểm vượt phân vị 98 %, ngoại suy tới xác suất 10⁻⁴ |
+| [pot.py](pot.py) | Ngưỡng động SPOT: khớp phân phối Pareto tổng quát lên phần điểm vượt phân vị 98 % của dữ liệu bình thường, rồi cập nhật theo từng cửa sổ của bản ghi đang chấm |
 | [../scripts/analysis/compare_detectors.py](../scripts/analysis/compare_detectors.py) | Chạy một phương pháp trên một kịch bản (`run`), chạy Pulse (`t3`), gộp và chấm (`pool`): đếm bản ghi bắt được và báo nhầm, AUC, F1 cửa sổ theo hai nhãn, McNemar |
 | [../scripts/compare_run.sh](../scripts/compare_run.sh), [../scripts/compare_worker.sh](../scripts/compare_worker.sh) | Chạy hàng đợi job trên máy lab trong unit systemd có giới hạn bộ nhớ |
 
@@ -72,18 +72,23 @@ Các phần chính của `detector.py`:
 - `decide_rules`: nhận luật theo phân vị 60;
 - `unfiltered`: lọc khi phát hiện;
 - `score`: điểm cửa sổ;
-- `own_threshold`: POT.
+- `own_threshold`: POT khớp một lần; đây là cách đọc nhầm ban đầu (mục 3.3), không dùng để kết luận nữa.
 
 ### 3.3 Chỗ bài không nêu hoặc mâu thuẫn
 
 Bảng đầy đủ ở [uscad/CHOICES.md](uscad/CHOICES.md). Các chỗ ảnh hưởng nhiều nhất:
 - **Thuật toán template** nằm ở một bài khác của nhóm (tiếng Trung, truy cập mở): có mô tả, không có code và không cho các ngưỡng. Bản cài lại dùng Drain3 với đúng cấu hình bài dùng khi so với Drain (độ sâu 4, ngưỡng 0,5). Mục 4.26 nói vì sao vẫn giữ Drain3.
-- **Tham số huấn luyện** (tốc độ học, epoch, batch, tỉ lệ che) và **tham số POT** không có trong bài. Bản cài lại dùng Adam 1e-4, batch 16, tối đa 20 epoch, che 15 %, POT 0,98 / 10⁻⁴ (mặc định của SPOT).
+- **Tham số huấn luyện** (tốc độ học, epoch, batch, tỉ lệ che) và **tham số POT** không có trong bài. Bản cài lại dùng Adam 1e-4, batch 16, tối đa 20 epoch, che 15 %, SPOT 0,98 / 10⁻⁴ (mặc định của thư viện).
 - **Chiều fastText:** mục 3.4.2 ghi 100, bảng 6 ghi 50.
 - **Cách chia và nhãn cửa sổ trên CB-DS** không có trong bài. Bản cài lại báo hai nhãn:
   - nhãn thời gian: cửa sổ sau thời điểm exploit;
   - nhãn process: cửa sổ chứa sự kiện của process không có trong dữ liệu normal huấn luyện.
 - **CB-DS công khai có 9 kịch bản**, bài báo cáo 10 (thêm CVE-2022-0847). Trung bình 9 dòng còn lại của bảng 8 vẫn là 0,991.
+
+**Đính chính về ngưỡng (31/12).** Bài dùng ngưỡng **động**. Đồ án từng khớp POT một lần rồi giữ cố định, và từng coi đường ngang ở hình 9 và 10 là ngưỡng cố định. Đó là đọc nhầm: đường này nằm đúng giữa trục (0,025 trên thang 0–0,05), cùng độ cao ở cả hai mô hình, và không được chú thích ở đâu.
+- Những dòng ghi "POT cố định (đồ án đọc nhầm)" bên dưới được giữ làm nhật ký. Chúng không phải luật của bài và không nói lên U-SCAD tái lập được hay không.
+- Kết quả của U-SCAD chỉ lấy từ các dòng SPOT.
+- Cổng tái lập hiện dùng SPOT ([amendment 46](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-46.json)).
 
 ### 3.4 Bản 2 (CPU): chỗ phải cắt giảm và kết quả
 
@@ -99,30 +104,30 @@ Kết quả kiểm tra tái lập trên CB-DS (amendment 6, có trường proces
 
 | Bản | Ngưỡng | F1, nhãn thời gian | F1, nhãn process | Mục tiêu |
 |---|---|---|---|---|
-| teacher | POT | 0 | 0 | 0,991 ± 0,03 |
+| teacher | POT cố định (đồ án đọc nhầm) | 0 | 0 | 0,991 ± 0,03 |
 | teacher | max | 0,473 | 0,659 | |
 | free | mọi ngưỡng | 0 | 0 | |
 
-Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gian). POT đặt ngưỡng 19,8, gấp khoảng 20 lần điểm normal cao nhất (0,98), nên không bắt được cửa sổ nào.
+Chưa đạt. Precision gần 1 nhưng recall thấp (0,32 với nhãn thời gian). POT cố định đặt ngưỡng 19,8, gấp khoảng 20 lần điểm normal cao nhất (0,98), nên không bắt được cửa sổ nào.
 
 **Bản 2 trên LID-DS 2021 development, giải mã teacher và free (xong 16/12, amendment 18: 14 kịch bản, bỏ CVE-2020-13942 vì hết RAM):**
 
 | | Bắt được (509 bản ghi tấn công) | Báo nhầm (3.176 bản ghi normal) | AUC bản ghi |
 |---|---|---|---|
-| U-SCAD teacher, ngưỡng POT của bài (own) | 195 | 394 | 0,542 |
+| U-SCAD teacher, POT cố định (đồ án đọc nhầm) | 195 | 394 | 0,542 |
 | U-SCAD teacher, ngưỡng max | 144 | 45 | |
 | U-SCAD teacher, ngưỡng Gumbel | 0 | 0 | |
-| U-SCAD free, ngưỡng POT của bài (own) | 152 | 329 | 0,497 |
+| U-SCAD free, POT cố định (đồ án đọc nhầm) | 152 | 329 | 0,497 |
 | U-SCAD free, ngưỡng max | 147 | 53 | |
 | U-SCAD free, ngưỡng Gumbel | 38 | 2 | |
 | t3 (Pulse), Gumbel | 495 | 5 | 0,992 |
 
-- Teacher (POT) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529, CVE-2020-9484, EPS_CWE-434 (36/36) và CVE-2018-3760 (32/37); chín kịch bản còn lại từ 0 đến 7 bản ghi.
+- Teacher (POT cố định) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529, CVE-2020-9484, EPS_CWE-434 (36/36) và CVE-2018-3760 (32/37); chín kịch bản còn lại từ 0 đến 7 bản ghi.
 - t3 sót 13 bản ghi ở Juice-Shop và 1 ở ZipSlip.
 - Theo F1 cửa sổ (nhãn thời gian, gộp mọi cửa sổ) U-SCAD cao hơn: 0,926 so với 0,369. Số này đếm mọi cửa sổ sau khi khai thác là tấn công, nên kịch bản có nhiều cửa sổ nhất chi phối; phải báo kèm khi trích bảng trên.
 - U-SCAD bản 2 chưa đạt kiểm tra tái lập, nên bảng này chỉ là so với bản cài lại.
-- Free (POT) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529 (36/36), EPS_CWE-434 (35/36) và CVE-2020-23839 (30/36); CWE-89-SQL-injection 9/36, chín kịch bản còn lại từ 0 đến 3. F1 cửa sổ 0,924. Free không tốt hơn teacher: AUC bản ghi 0,497, ngang đoán ngẫu nhiên.
-- McNemar với t3 (amendment 20, tách hai loại), ngưỡng POT: teacher có 301 bản ghi tấn công chỉ t3 bắt và 1 chỉ U-SCAD bắt; free 344 và 1; p_holm < 10⁻⁸⁷ ở cả hai. Báo nhầm chỉ một bên: teacher 3 của t3, 392 của U-SCAD; free 4 và 328.
+- Free (POT cố định) bắt gần hết ở CVE-2017-12635_6, CVE-2017-7529 (36/36), EPS_CWE-434 (35/36) và CVE-2020-23839 (30/36); CWE-89-SQL-injection 9/36, chín kịch bản còn lại từ 0 đến 3. F1 cửa sổ 0,924. Free không tốt hơn teacher: AUC bản ghi 0,497, ngang đoán ngẫu nhiên.
+- McNemar với t3 (amendment 20, tách hai loại), POT cố định: teacher có 301 bản ghi tấn công chỉ t3 bắt và 1 chỉ U-SCAD bắt; free 344 và 1; p_holm < 10⁻⁸⁷ ở cả hai. Báo nhầm chỉ một bên: teacher 3 của t3, 392 của U-SCAD; free 4 và 328.
 - Kết quả trên host: `/home/tndat/Data/var/tmp/compare/pool-a18/development-summary.json` (teacher) và `/home/tndat/Data/var/tmp/compare/pool-a18-free/development-summary.json` (free); bản gốc ở `/var/tmp/compare/` trên .234.
 
 ### 3.5 Bản 3 (GPU): kế hoạch
@@ -135,7 +140,7 @@ Mục tiêu là gỡ các chỗ cắt giảm và thử những cách hiểu hợ
 
 Đã đăng ký trong [amendment 8](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-8.json) (11/12 16:37), gồm:
 - 8 cấu hình kiểm tra tái lập trên CB-DS: fastText 50 và 100 (hai con số mâu thuẫn của bài), mỗi chiều chấm với giải mã teacher và free, mỗi cách giải mã chấm với bước cửa sổ 128 và 32;
-- đạt khi F1 cửa sổ trung bình với ngưỡng POT cách 0,991 không quá 0,03, theo nhãn thời gian hoặc nhãn process;
+- đạt khi F1 cửa sổ trung bình với POT cố định (đọc nhầm, xem 3.3) cách 0,991 không quá 0,03, theo nhãn thời gian hoặc nhãn process;
 - luật chọn cấu hình để chạy LID-DS được ghi sẵn trong amendment.
 
 Code đã thêm vào [uscad/detector.py](uscad/detector.py):
@@ -267,9 +272,9 @@ Bài U-SCAD viết P/R/F1 "cho mỗi cửa sổ đầu vào" (mục 5.4) và cho
 - U-SCAD chấm theo cửa sổ (như cổng hiện tại), đặt cạnh số theo bản ghi của HIDS;
 - U-SCAD chấm cùng đơn vị với HIDS, tức theo bản ghi.
 
-Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCAD bản 2 ở ngưỡng max bắt 891/891 bản ghi tấn công với 1/1.410 báo nhầm, F1 mỗi kịch bản khoảng 0,99. Nhưng ở ngưỡng POT của chính U-SCAD thì vẫn 0/891, nên cách đọc này không đổi kết luận "chưa đạt" ở POT.
+Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCAD bản 2 ở ngưỡng max bắt 891/891 bản ghi tấn công với 1/1.410 báo nhầm, F1 mỗi kịch bản khoảng 0,99. Ở POT cố định thì vẫn 0/891, nhưng đó là cách đọc nhầm của đồ án (mục 3.3).
 
-**2. POT "động".** Mục 3.4.3 viết POT được dùng "ở pha test để chọn ngưỡng động" và trích SPOT (Siffer và c.s.). SPOT gốc khởi tạo bằng điểm huấn luyện rồi cập nhật theo dòng điểm test. Bản cài lại khớp POT một lần trên điểm validation rồi giữ cố định. Lựa chọn này đã ghi trong CHOICES.md, lý do: ngưỡng cập nhật theo test sẽ thích nghi theo cả tấn công. Lần đọc lại cho thấy đây là nguyên nhân chính khiến POT trượt: bản 2 có POT 19,8 trong khi điểm normal cao nhất 0,98. Ngưỡng ngoại suy với q = 10⁻⁴ từ ít cửa sổ validation thì quá cao. Chưa thử SPOT theo dòng test.
+**2. POT "động".** Mục 3.4.3 viết POT được dùng "ở pha test để chọn ngưỡng động" và trích SPOT (Siffer và c.s.). SPOT gốc khởi tạo bằng điểm huấn luyện rồi cập nhật theo dòng điểm test. Bản cài lại khi đó khớp POT một lần trên điểm validation rồi giữ cố định, tức là **làm khác bài**. Đây là nguyên nhân chính khiến các dòng POT trượt: bản 2 có POT 19,8 trong khi điểm normal cao nhất 0,98. Ngưỡng ngoại suy với q = 10⁻⁴ từ ít cửa sổ validation thì quá cao. Chưa thử SPOT theo dòng test.
 
 **3. DeSFAM: tập test của bài không phải tập test chính thức của DongTing.** Bài nêu precision 94 %, recall 90 % (tóm tắt), F1 0,92 và accuracy 96 % (bảng 11). Với precision 0,94 và recall 0,90, accuracy 0,96 chỉ xảy ra khi khoảng 25 % chuỗi test là tấn công: accuracy = 1 − 0,157·p nên p ≈ 0,25. Tập DTDS-test chính thức có 70,7 % là tấn công, và ở tỉ lệ đó cùng precision và recall chỉ cho accuracy khoảng 0,89. Điều này khớp với câu "sampling techniques were applied" (giảm số chuỗi tấn công). Vì vậy số của bài và số trên tập chính thức không so trực tiếp được. Tỉ lệ báo nhầm thì so được: bài khoảng 2 % chuỗi benign, bản cài lại 53 % (EMA) hoặc 11 % (ngưỡng cố định). Nguyên nhân là chuỗi benign dài (tới 1.494 cửa sổ sau khi cắt), nên chỉ cần một cửa sổ vượt ngưỡng p99,5 là cả chuỗi bị gắn cờ. Bài không nói gộp cửa sổ thành chuỗi thế nào; Algorithm 2 chỉ gắn cờ từng cửa sổ.
 
@@ -285,7 +290,7 @@ Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCA
 
 **U-SCAD, chấm theo bản ghi như CHIDS** (F1 trung bình 9 kịch bản; báo nhầm trên 1.410 bản ghi normal):
 
-| Bản | POT | Ngưỡng max |
+| Bản | POT cố định (đồ án đọc nhầm) | Ngưỡng max |
 |---|---|---|
 | Bản 2, teacher (CPU) | 0 (bắt 0/891) | **0,995** (bắt 891/891, báo nhầm 1) |
 | Bản 2, free | 0 | 0 (báo nhầm 8) |
@@ -293,7 +298,7 @@ Cổng hiện tại chỉ dùng cách đọc thứ nhất. Theo bản ghi, U-SCA
 | Bản 3, ft50 free, bước 128 | 0 | 0,003 (báo nhầm 93) |
 | t3 (Pulse), để đối chiếu | 0,985 ở ngưỡng riêng (báo nhầm 3) | 1,000 |
 
-Ở ngưỡng POT của U-SCAD vẫn **chưa đạt**. Bản 2 ở ngưỡng max cho số theo bản ghi ngang bài (0,995 so với 0,991). Nhưng ngưỡng max là điểm lớn nhất của validation chứ không phải luật của U-SCAD, nên không tính đạt. Điều này cho thấy mô hình bản 2 phân biệt được bản ghi; chỗ hỏng là ngưỡng POT. Kết quả: `/home/tndat/Data/compare-gpu/a10-recording/all-summary.json` (host).
+Ở POT cố định thì **chưa đạt**. Bản 2 ở ngưỡng max cho số theo bản ghi ngang bài (0,995 so với 0,991). Nhưng ngưỡng max là điểm lớn nhất của validation chứ không phải luật của U-SCAD, nên không tính đạt. Điều này cho thấy mô hình bản 2 phân biệt được bản ghi; chỗ hỏng là ngưỡng cố định do đồ án tự đặt. Kết quả: `/home/tndat/Data/compare-gpu/a10-recording/all-summary.json` (host).
 
 **U-SCAD, SPOT theo dòng test:** sẽ có cho các cấu hình fastText 100 của gate. Từ commit 71f5e14, mỗi shard ghi kèm file `.scores.npz` chứa điểm từng cửa sổ.
 
@@ -347,7 +352,7 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 
 **U-SCAD bản 3, lượt chạy ngắn (amendment 13, 198 bản ghi tấn công / 300 normal):**
 
-| fastText | Bước cửa sổ | AUC bản ghi | POT của U-SCAD (own) | F1 cao nhất theo CV (amendment 12) | Ngưỡng max validation (không phải luật của bài) |
+| fastText | Bước cửa sổ | AUC bản ghi | POT cố định (đồ án đọc nhầm) | F1 cao nhất theo CV (amendment 12) | Ngưỡng max validation (không phải luật của bài) |
 |---|---|---|---|---|---|
 | 50 | 128 | 0,955 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0,066 |
 | 50 | 32 | 0,946 | bắt 0 | 0,924 (POT, nhãn thời gian) | F1 0 |
@@ -355,18 +360,18 @@ Danh sách syscall bằng t3 khi chấm theo bản ghi. Bản ghi tấn công c�
 | 100 | 32 | 1,000 | bắt 0 | **1,000** (POT theo bản ghi, level 0,98, q 10⁻³); SPOT 0,990; theo cửa sổ 0,924 / 0,828 | F1 0,985 |
 
 - fastText 50 không đạt (cần ≥ 0,961), không chạy đủ. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds-ft50/all-summary.json` (host).
-- fastText 100 tách hai lớp hoàn toàn (AUC 1,0). Ngưỡng POT mặc định (level 0,98, q 10⁻⁴ trên validation) không bắt được gì; khi level và q được chọn bằng CV (amendment 12), cách đọc theo bản ghi đạt cổng: 0,985 (bước 128) và 1,000 (bước 32), các fold 0,96–1,0. Cách đọc theo cửa sổ (nhãn thời gian 0,924, nhãn tiến trình 0,83) không đạt. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
+- fastText 100 tách hai lớp hoàn toàn (AUC 1,0). POT cố định mặc định (level 0,98, q 10⁻⁴) không bắt được gì; khi level và q được chọn bằng CV (amendment 12), cách đọc theo bản ghi đạt cổng: 0,985 (bước 128) và 1,000 (bước 32), các fold 0,96–1,0. Cách đọc theo cửa sổ (nhãn thời gian 0,924, nhãn tiến trình 0,83) không đạt. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds/all-summary.json` (host).
 - Theo quy tắc chạy ngắn, fastText 100 chạy đủ 9 kịch bản và mọi bản ghi normal (unit `uscad-a13-full100`, ra `/home/tndat/Data/compare-gpu/a13/cbds-full100`), sau đó tự pool `--cv` (unit `uscad-a13-pool-full100`, 14 tiến trình).
 - Hồ sơ py-spy của bước pool: gần như toàn bộ thời gian là SPOT khớp lại phân phối Pareto (scipy `genpareto.fit`) mỗi khi thêm một đỉnh; lượt ngắn mất 2,5 giờ với 6 tiến trình.
 
 **U-SCAD bản 3 fastText 100, chạy đủ (9 kịch bản, 891 bản ghi tấn công / 1.410 normal; pool `--cv` xong 14/12 00:31):**
 
-| Bước cửa sổ | AUC bản ghi | POT của U-SCAD (own) | CV theo bản ghi: POT / SPOT | CV theo cửa sổ nhãn thời gian: POT / SPOT | CV nhãn tiến trình: POT / SPOT |
+| Bước cửa sổ | AUC bản ghi | POT cố định (đồ án đọc nhầm) | CV theo bản ghi: POT / SPOT | CV theo cửa sổ nhãn thời gian: POT / SPOT | CV nhãn tiến trình: POT / SPOT |
 |---|---|---|---|---|---|
 | 128 | 0,989 | bắt 0 | 0,699 / **0,967** | 0,890 / 0,881 | 0,822 / 0,686 |
 | 32 | 0,991 | bắt 0 | 0,780 / 0,821 | 0,890 / 0,883 | 0,820 / 0,708 |
 
-- Cổng (amendment 12: trung bình 4 fold giữ ra trong 0,991 ± 0,03, tức ≥ 0,961): **đạt một cách đọc, SPOT theo bản ghi ở bước 128: 0,967**. Cả 4 fold chọn cùng điểm level 0,98, q 10⁻³, các fold giữ ra 0,954–0,976; ở điểm này trên toàn tập bắt 837/891 bản ghi tấn công, 0/1.410 báo nhầm. Mọi cách đọc khác chưa đạt, kể cả cổng chính (POT của U-SCAD bắt 0).
+- Cổng (amendment 12: trung bình 4 fold giữ ra trong 0,991 ± 0,03, tức ≥ 0,961): **đạt một cách đọc, SPOT theo bản ghi ở bước 128: 0,967**. Cả 4 fold chọn cùng điểm level 0,98, q 10⁻³, các fold giữ ra 0,954–0,976; ở điểm này trên toàn tập bắt 837/891 bản ghi tấn công, 0/1.410 báo nhầm. Mọi cách đọc khác chưa đạt, kể cả cổng chính khi đó (POT cố định, bắt 0).
 - So với lượt ngắn: theo bản ghi giảm từ 0,985–1,000 xuống 0,70–0,97 khi thêm 7 kịch bản; bước 32 giảm mạnh nhất (SPOT 0,990 → 0,821). Lượt ngắn chỉ có 2 kịch bản nên lạc quan; cổng tính theo lượt đủ.
 - Theo amendment 12, cấu hình đi tiếp sang LID-DS là bước 128 với SPOT level 0,98, q 10⁻³ (chọn trên cả 4 fold), mọi kết quả LID-DS phải ghi cách đọc này và ghi rằng cổng chính không đạt. LID-DS chạy ngắn trước (amendment 13: tối đa 2 kịch bản, nêu trong amendment khởi động).
 - Thời gian: học và chấm 74 phút (bước 128) và 98 phút (bước 32) trên GPU; pool `--cv` 14 tiến trình, lần cuối chạy 13/12 12:32 → 14/12 00:31, qua hai lần host tắt (12/12 19:41, 13/12 sau 20:02); lần sau giữ được 76/84 phần nhờ lưu từng phần. Kết quả: `/home/tndat/Data/compare-gpu/a13/cbds-full100/all-summary.json` (host).
@@ -410,7 +415,7 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 
 - Cấu hình: đúng cấu hình đã đạt trên CB-DS (fastText 100, học trên mọi chuỗi, decode teacher, bước 128).
 - Kịch bản: Bruteforce_CWE-307 và CVE-2012-2122, hai kịch bản đầu tiên theo thứ tự tên (cùng luật amendment 13 dùng cho CB-DS), phần development. Mỗi kịch bản học trên bản ghi train của nó, validation để hiệu chỉnh ngưỡng.
-- Cách đọc: các ngưỡng của protocol gốc (gumbel, POT của U-SCAD, max), AUC bản ghi; và SPOT tại điểm CV đã chọn trên CB-DS (level 0,98, q 10⁻³), hiệu chỉnh trên validation của từng kịch bản. Kết quả SPOT luôn ghi kèm rằng cổng chính trên CB-DS không đạt.
+- Cách đọc: các ngưỡng của protocol gốc (gumbel, POT cố định, max), AUC bản ghi; và SPOT tại điểm CV đã chọn trên CB-DS (level 0,98, q 10⁻³), hiệu chỉnh trên validation của từng kịch bản. Kết quả SPOT luôn ghi kèm rằng cổng chính trên CB-DS không đạt.
 - Đối chiếu: t3 và U-SCAD bản 2 trên cùng hai kịch bản (shard chép nguyên từ NFS).
 - Chạy tiếp: U-SCAD không công bố số trên LID-DS, nên không có mốc "sát số công bố". 13 kịch bản còn lại chỉ chạy khi chủ đồ án xem kết quả lượt ngắn và đồng ý.
 - Code: `pool --spot-point 0.98,0.001` trong `compare_detectors.py`, test `test_pool_spot_point_overrides_the_shard_q_and_level` (20 test qua).
@@ -422,16 +427,16 @@ Chủ đồ án đồng ý chạy ngắn trên LID-DS sau khi U-SCAD bản 3 đ�
 |---|---|---|---|
 | t3 (Pulse), gumbel | 78/78 | 0/459 | 1,000 |
 | U-SCAD bản 3, gumbel | 0/78 | 0/459 | 0,833 |
-| U-SCAD bản 3, POT của U-SCAD | 11/78 | 9/459 | |
+| U-SCAD bản 3, POT cố định (đồ án đọc nhầm) | 11/78 | 9/459 | |
 | U-SCAD bản 3, max | 11/78 | 11/459 | |
 | U-SCAD bản 3, SPOT 0,98 / 10⁻³ (cách đọc của amendment 12; cổng chính CB-DS không đạt) | 49/78 | 37/459 | |
-| U-SCAD bản 2 (teacher), POT của U-SCAD | 5/78 | 3/459 | 0,563 |
+| U-SCAD bản 2 (teacher), POT cố định (đồ án đọc nhầm) | 5/78 | 3/459 | 0,563 |
 
-- Theo kịch bản (POT của U-SCAD): Bruteforce_CWE-307 bắt 1/42 (1 báo nhầm/230), CVE-2012-2122 bắt 10/36 (8/229). t3 bắt đủ cả hai, 0 báo nhầm.
-- Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (ngưỡng POT, đã đính chính theo amendment 20): 67 bản ghi tấn công chỉ t3 bắt, 0 chỉ U-SCAD, p_holm 1·10⁻¹⁹; báo nhầm 0 chỉ t3, 9 chỉ U-SCAD, p_holm 0,02.
+- Theo kịch bản (POT cố định): Bruteforce_CWE-307 bắt 1/42 (1 báo nhầm/230), CVE-2012-2122 bắt 10/36 (8/229). t3 bắt đủ cả hai, 0 báo nhầm.
+- Ở 3 báo nhầm, U-SCAD bản 3 bắt 9/78; ở 12 báo nhầm bắt 37/78. McNemar với t3 (POT cố định, đã đính chính theo amendment 20): 67 bản ghi tấn công chỉ t3 bắt, 0 chỉ U-SCAD, p_holm 1·10⁻¹⁹; báo nhầm 0 chỉ t3, 9 chỉ U-SCAD, p_holm 0,02.
 - Bản 3 tốt hơn bản 2 (AUC 0,83 so với 0,56) nhưng vẫn kém xa t3. Trên CB-DS, bản 3 tách hai lớp gần hoàn toàn (AUC 0,99); trên LID-DS thì không.
 - Học 46 và 49 phút, chấm 2 và 4 phút trên GPU. Kết quả: `/home/tndat/Data/compare-gpu/a16/lidds2021/development-summary.json` (host).
-- **Kết luận (14/12, chủ đồ án):** U-SCAD **chưa đạt tái lập** theo cổng chính: luật ngưỡng POT của bài bắt 0/891 bản ghi tấn công trên CB-DS. Chỉ cách đọc phụ theo bản ghi, với level và q của SPOT chọn bằng kiểm định chéo (bài không cho), đạt 0,967; theo cửa sổ chỉ 0,89. Mô hình phân biệt được bản ghi (AUC 0,99), chỗ hỏng là luật ngưỡng. Vì chưa đạt tái lập, 13 kịch bản LID-DS còn lại không chạy; kết quả LID-DS của U-SCAD là lượt ngắn 2 kịch bản này (ghi vào `outcome` của amendment 16).
+- **Kết luận (14/12, chủ đồ án):** U-SCAD **chưa đạt tái lập** theo cổng chính khi đó: POT cố định bắt 0/891 bản ghi tấn công trên CB-DS. (Đính chính 31/12: POT cố định là đồ án đọc nhầm, không phải luật của bài.) Chỉ cách đọc phụ theo bản ghi, với level và q của SPOT chọn bằng kiểm định chéo (bài không cho), đạt 0,967; theo cửa sổ chỉ 0,89. Mô hình phân biệt được bản ghi (AUC 0,99), chỗ hỏng là ngưỡng. Vì chưa đạt tái lập, 13 kịch bản LID-DS còn lại không chạy; kết quả LID-DS của U-SCAD là lượt ngắn 2 kịch bản này (ghi vào `outcome` của amendment 16).
 
 ### 4.11 Amendment 17: DeSFAM trên LID-DS, lượt chạy ngắn (14/12)
 
@@ -526,8 +531,8 @@ Chủ đồ án yêu cầu nghiên cứu kỹ xem tái lập đã đúng chưa. 
 | Cửa sổ, nhãn tiến trình | 0,823 | 0,823 | 0,991 |
 | Bản ghi | 0,719 | 0,793 | 0,991 |
 
-- Theo cửa sổ, **không tham số POT nào đưa mô hình này tới 0,961**. Nhãn cửa sổ của bài không được nêu, nên một phần khoảng cách có thể do nhãn.
-- POT mặc định cho ngưỡng 1,52, cao hơn điểm tấn công cao nhất (1,08). Nguyên nhân: 6/58 bản ghi validation và 97/1.409 bản ghi normal của test có một đợt cửa sổ điểm cao (thường 4–5 cửa sổ, tới 0,89), phần lớn ở giây 6–7. Đợt này nằm giữa bản ghi, không phải lỗi đệm cửa sổ. Mô hình dựng lại kém hành vi normal hiếm này.
+- Theo cửa sổ, **không ngưỡng tĩnh nào đưa mô hình này tới 0,961**. Nhãn cửa sổ của bài không được nêu, nên một phần khoảng cách có thể do nhãn.
+- Ngưỡng khớp ban đầu ở level 0,98, q 10⁻⁴ là 1,52, cao hơn điểm tấn công cao nhất (1,08). Nguyên nhân: 6/58 bản ghi validation và 97/1.409 bản ghi normal của test có một đợt cửa sổ điểm cao (thường 4–5 cửa sổ, tới 0,89), phần lớn ở giây 6–7. Đợt này nằm giữa bản ghi, không phải lỗi đệm cửa sổ. Mô hình dựng lại kém hành vi normal hiếm này.
 - SPOT đạt 0,967 theo bản ghi vì ngưỡng tự hạ trong lúc đọc bản ghi tấn công (0,92 xuống khoảng 0,86 khi báo lần đầu, mẫu 40 bản ghi). Điểm SPOT này đồ án chọn bằng nhãn.
 - **Bài U-SCAD có số không khớp nhau:** 4 ô F1 ở bảng 7 và 9 không suy ra được từ P và R (ví dụ P 0,802, R 0,822 ghi F1 0,779, tính lại 0,812); hai cặp hàng LSTM-VAE ở bảng 7 trùng hệt nhau; báo nhầm 1,4 % và precision 0,91 cần khoảng 13 % cửa sổ bất thường, trong khi bài ghi dữ liệu có 0,005 % sự kiện bất thường.
 
@@ -814,7 +819,7 @@ Chủ đồ án yêu cầu xem kỹ hai bản tái lập có lệch nhiều so v
 
 | | U-SCAD | DeSFAM |
 |---|---|---|
-| Khung xử lý | Đúng bài: lọc 16-gram và template, Syscall2vec, Transformer 3 lớp, 8 đầu, 512, ngưỡng POT | Đúng bài: cửa sổ 5/10/15, VAE 32–8–32, Isolation Forest, EMA |
+| Khung xử lý | Đúng bài: lọc 16-gram và template, Syscall2vec, Transformer 3 lớp, 8 đầu, 512, ngưỡng động POT (SPOT) | Đúng bài: cửa sổ 5/10/15, VAE 32–8–32, Isolation Forest, EMA |
 | Mức lệch | **Vừa.** Hai chỗ nhúng tham số khác bài mà trước đây chưa ghi (mục 1) | **Lớn.** Phần VAE gần như không góp vào điểm (mục 3), α và luật 2 % không phải của bài |
 | Số của bài | Khớp được nếu bài chấm kiểu TranAD (mục 2); chưa chứng minh được | Không tái lập được |
 
@@ -839,21 +844,17 @@ Hai chỗ đầu có thể làm U-SCAD trên LID-DS yếu hơn bản của bài,
 
 - Đoạn cửa sổ cục bộ K, cách đệm và POT ở mục 3.4.2–3.4.3 gần trùng lời văn của TranAD (Tuli và c.s., VLDB 2022). Bài lại trích DGHL, một mô hình không có encoder theo bài báo của nó. Đính chính 30/12: repo của DGHL có thêm một bản thử có encoder, cũng dùng cửa sổ 256, và cũng chấm theo đoạn (mục 4.26).
 - Code công khai của TranAD tính cả đoạn tấn công là bắt được khi có một điểm trong đoạn vượt ngưỡng (point adjustment, `adjust_predicts` trong `src/pot.py`).
-- Hình 9 của bài: trong vùng tấn công, ít nhất 14–29 % bề ngang nằm dưới đường ngưỡng vẽ trên hình, nhiều chỗ thấp ngang mức bình thường. Bảng 7 ghi recall 0,998 cho chính kịch bản đó. Đếm thẳng từng cửa sổ khó ra con số này.
+- Hình 9 của bài: trong vùng tấn công, nhiều cửa sổ có điểm thấp ngang mức bình thường. (Đính chính 31/12: bản trước lấy đường ngang trong hình làm ngưỡng để tính tỉ lệ. Đường đó chỉ là giữa trục, nên con số ấy đã bỏ.) Bảng 7 ghi recall 0,998 cho chính kịch bản đó. Đếm thẳng từng cửa sổ khó ra con số này.
 
 Chấm lại điểm CB-DS đã lưu theo cửa sổ (F1 trung bình 9 kịch bản, bài 0,991):
 
 | Ngưỡng | Đếm thẳng từng cửa sổ | Kiểu TranAD |
 |---|---|---|
-| POT tĩnh, level 0,98, q 10⁻³ | 0,089 | 0,554 |
-| POT tĩnh, level 0,98, q 10⁻⁴ và 10⁻⁵ | 0 | 0 |
-| POT tĩnh, level 0,99, q 10⁻³ | 0,131 | 0,934 |
-| POT tĩnh, level 0,99, q 10⁻⁴ / 10⁻⁵ | 0,113 / 0,113 | 0,769 / 0,762 |
 | SPOT đang dùng, level 0,98, q 10⁻³ (chọn bằng nhãn theo bản ghi) | 0,151 | **0,969** |
 | Chọn bằng nhãn (trần) | 0,890 | **0,995** |
 | Đối chứng: điểm ngẫu nhiên, ngưỡng chọn bằng nhãn | 0,299 | 0,910–0,920 |
 
-- Đếm thẳng thì không ngưỡng nào tới 0,991. Kiểu TranAD thì tới: 0,995 với ngưỡng chọn bằng nhãn, 0,969 với SPOT đang dùng (precision 1,000, recall 0,942), trong khoảng ± 0,03 của bài. Không POT tĩnh nào trong sáu mức đã thử vào khoảng này. Code TranAD cũng đặt level riêng cho từng bộ dữ liệu.
+- Đếm thẳng thì không ngưỡng nào tới 0,991. Kiểu TranAD thì tới: 0,995 với ngưỡng chọn bằng nhãn, 0,969 với SPOT đang dùng (precision 1,000, recall 0,942), trong khoảng ± 0,03 của bài. Code TranAD cũng đặt level riêng cho từng bộ dữ liệu.
 - Đây là **bằng chứng tương thích, không phải bằng chứng tác giả đã làm vậy**. Cách chấm này còn rất dễ: điểm ngẫu nhiên đã được 0,91–0,92.
 - Trên CB-DS, mỗi bản ghi tấn công là một đoạn, nên kiểu TranAD gần với cách đọc theo bản ghi mà thầy chấp nhận (F1 0,967).
 
@@ -902,13 +903,12 @@ F1 của CB-DS là trung bình 9 kịch bản; F1 của LID-DS tính trên bản
 
 | Ngưỡng | Đếm thẳng | Kiểu TranAD |
 |---|---|---|
-| POT tĩnh, level 0,98, q 10⁻³ / 10⁻⁴ / 10⁻⁵ | 0,782 / 0,749 / 0,742 | 0,999 / 1,000 / 1,000 |
-| POT tĩnh, level 0,99, q 10⁻³ / 10⁻⁴ / 10⁻⁵ | 0,782 / 0,749 / 0,742 | 0,999 / 1,000 / 1,000 |
+| SPOT level 0,98, q 10⁻⁴ (mặc định, không dùng nhãn) | 0,747 | 1,000 |
 | SPOT level 0,98, q 10⁻³ | 0,777 | 0,999 |
 | Chọn bằng nhãn (trần) | 0,842 | 1,000 |
 | Đối chứng: điểm ngẫu nhiên | 0,299 | 0,912–0,917 |
 
-Với bản cũ, không POT tĩnh nào vào khoảng ± 0,03 của bài khi chấm kiểu TranAD. Với bản sửa, cả sáu mức đều vào, tức không cần chọn ngưỡng bằng nhãn. Đếm thẳng từng cửa sổ vẫn không tới số của bài. Kết quả này vẫn chỉ là tương thích với cách chấm TranAD, chưa chứng minh tác giả đã chấm như vậy.
+Với bản sửa, chấm kiểu TranAD vào khoảng ± 0,03 của bài ở cả ngưỡng động mặc định, tức không cần chọn ngưỡng bằng nhãn. Đếm thẳng từng cửa sổ vẫn không tới số của bài. Kết quả này vẫn chỉ là tương thích với cách chấm TranAD, chưa chứng minh tác giả đã chấm như vậy.
 
 **Hệ quả.** Số U-SCAD trên LID-DS ở 4.18 và 4.21 có thể thấp hơn thực lực của phương pháp ở một số kịch bản. Theo luật đã đăng ký: đề xuất chạy đủ 15 kịch bản và báo thầy. Bốn trường hợp trên được chọn sau khi biết kết quả cũ, không đại diện cho 15 kịch bản. Nếu thay baseline, lý do phải là sát bài hơn, và phải ghi là đổi sau khi đã thấy kết quả CB-DS.
 
@@ -999,15 +999,15 @@ Bài chỉ nêu ba ví dụ về nhóm syscall và không nói có chuẩn hoá 
 
 **5. U-SCAD đã sửa: vào khoảng số công bố trên CB-DS mà không cần nhãn**
 
-Mục 4.23 và 4.24 đọc bản đã sửa ở ngưỡng chọn bằng nhãn. Sát bài hơn là để U-SCAD tự đặt ngưỡng: POT với tham số mặc định của thư viện SPOT (level 0,98, q 10⁻⁴), khớp một lần trên dữ liệu bình thường. Đọc lại điểm đã lưu của amendment 40:
+Mục 4.23 và 4.24 đọc bản đã sửa ở ngưỡng chọn bằng nhãn. Sát bài hơn là để U-SCAD tự đặt ngưỡng: ngưỡng động SPOT với tham số mặc định của thư viện (level 0,98, q 10⁻⁴), khởi tạo trên dữ liệu bình thường rồi cập nhật dọc từng bản ghi, như bài mô tả. Đọc lại điểm đã lưu của amendment 40:
 
 | Đơn vị chấm | F1, bản đã sửa | Bài | Đối chứng: điểm ngẫu nhiên, ngưỡng chọn bằng nhãn |
 |---|---|---|---|
 | Bản ghi (891/891 phát hiện, 6/1.410 báo nhầm) | **0,971** | 0,991 | 0,220 |
 | Cửa sổ, kiểu TranAD | 1,000 | 0,991 | 0,917 |
-| Cửa sổ, đếm thẳng | 0,749 | 0,991 | 0,299 |
+| Cửa sổ, đếm thẳng | 0,747 | 0,991 | 0,299 |
 
-- Ở cùng ngưỡng này, bản được chấp nhận không bắt được bản ghi nào.
+- Ở cùng ngưỡng này, bản được chấp nhận chỉ đạt F1 0,605 theo bản ghi. (Đính chính 31/12: bản trước ghi "không bắt được bản ghi nào", vì khi đó tính bằng POT cố định.)
 - Theo bản ghi và theo kiểu TranAD, kết quả nằm trong khoảng ± 0,03 của bài. Đếm thẳng từng cửa sổ, tức cổng chính của amendment 5–6, vẫn không đạt. Bài không nói đã chấm theo đơn vị nào.
 - Hạn chế: mới có một lần học. Hai chỗ sửa, 100 chiều fastText và đơn vị bản ghi đều được chốt sau khi đã thấy kết quả CB-DS. CB-DS cũng dễ: chỉ cần danh sách syscall đã thấy là bắt đủ 891/891, không báo nhầm (4.8).
 
@@ -1016,8 +1016,8 @@ Mục 4.23 và 4.24 đọc bản đã sửa ở ngưỡng chọn bằng nhãn. S
 *U-SCAD: còn khả năng tái lập trên CB-DS.*
 
 1. Cố định bản đã sửa: hai chỗ sửa của 4.23, giữ Drain3, ngưỡng do U-SCAD tự đặt. Không chỉnh thêm gì theo kết quả.
-2. Thử giải mã đúng chữ của bài (decoder nhận đầu ra của chính nó) trên một mẫu bản ghi CB-DS. Đây là chỗ lệch đáng kể nhất còn lại so với lời văn của phương pháp, mới thử với bản cũ và thất bại. **Đã chạy 30/12: dùng được với bản đã sửa.** Trên mẫu 90 bản ghi tấn công và 90 bản ghi bình thường, AUC 1,000, bắt 90/90, báo nhầm 0/90 ở ngưỡng U-SCAD tự đặt, bằng cách đang dùng. Nhưng biên hẹp hơn nhiều: điểm bình thường cao nhất 0,084, điểm tấn công thấp nhất 0,087 (cách đang dùng: 0,041 và 0,131). Báo nhầm 0/90 vẫn hợp với tỉ lệ thật tới 4 %, trong khi cổng chỉ cho phép 0,6 %, nên mẫu này chưa đủ để kết luận. Theo luật đã đăng ký, cổng tái lập chấm thêm cách này trên đủ CB-DS.
-3. Chạy cổng tái lập: học lại từ đầu hai lần với seed mới, thêm một lần với 50 chiều fastText (bảng 6 của bài). Tiêu chí chính chấm theo cách giải mã đang dùng; cách đúng chữ của bài báo cạnh, trên cả mô hình đã có của 4.23. Đạt khi F1 theo bản ghi nằm trong khoảng ± 0,03 của bài ở cả hai seed. Trượt thì coi kết quả hiện có là một lần chạy không lặp lại được, và giữ baseline cũ. Biên khá hẹp: khi bắt đủ mọi bản ghi tấn công, F1 đạt mốc 0,961 chỉ khi báo nhầm không quá 8/1.410; lần học hiện có báo nhầm 6.
+2. Thử giải mã đúng chữ của bài (decoder nhận đầu ra của chính nó) trên một mẫu bản ghi CB-DS. Đây là chỗ lệch đáng kể nhất còn lại so với lời văn của phương pháp, mới thử với bản cũ và thất bại. **Đã chạy 30/12: dùng được với bản đã sửa.** Trên mẫu 90 bản ghi tấn công và 90 bản ghi bình thường, AUC 1,000, bằng cách đang dùng. Nhưng biên hẹp hơn nhiều: điểm bình thường cao nhất 0,084, điểm tấn công thấp nhất 0,087 (cách đang dùng: 0,041 và 0,131). Chưa đếm bắt và báo nhầm ở ngưỡng động trên mẫu này; số đó lấy từ lượt chấm đủ. Theo luật đã đăng ký, cổng tái lập chấm thêm cách này trên đủ CB-DS.
+3. Chạy cổng tái lập: học lại từ đầu hai lần với seed mới, thêm một lần với 50 chiều fastText (bảng 6 của bài). Tiêu chí chính chấm theo cách giải mã đang dùng; cách đúng chữ của bài báo cạnh, trên cả mô hình đã có của 4.23. Đạt khi F1 theo bản ghi, ở ngưỡng động mặc định và không dùng nhãn, nằm trong khoảng ± 0,03 của bài ở cả hai seed ([amendment 46](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-46.json)). Trượt thì coi kết quả hiện có là một lần chạy không lặp lại được, và giữ baseline cũ. Biên khá hẹp: khi bắt đủ mọi bản ghi tấn công, F1 đạt mốc 0,961 chỉ khi báo nhầm không quá 8/1.410; lần học hiện có báo nhầm 6.
 4. Nếu đạt, trình thầy thay baseline bằng bản đã sửa, kèm số LID-DS của 4.24.
 
 Bước 2 và 3 đăng ký ở [amendment 44](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-44.json). Bước 3 chạy từ 30/12 trên .237, sau khi chủ đồ án đồng ý; chưa có kết quả. Các chỗ lệch nhỏ hơn không đưa vào chiến lược, nhưng phải nêu khi viết: mỗi 128 sự kiện mới lấy một cửa sổ, thay vì mỗi sự kiện một cửa sổ, vì chi phí tính toán; và không có bước lọc sơ bộ ở bộ thu ([uscad/CHOICES.md](uscad/CHOICES.md)).
@@ -1152,7 +1152,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 
 | Việc | Trạng thái |
 |---|---|
-| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Xong cả hai cách giải mã, 14 kịch bản. POT: teacher 195/509, báo nhầm 394/3.176, AUC 0,542; free 152/509, 329/3.176, 0,497 (t3 495/509, 5/3.176, 0,992; mục 3.4). Bỏ CVE-2020-13942 vì hết RAM (amendment 18) |
+| U-SCAD bản 2 trên LID-DS development (CPU, lab) | Xong cả hai cách giải mã, 14 kịch bản. POT cố định (đồ án đọc nhầm): teacher 195/509, báo nhầm 394/3.176, AUC 0,542; free 152/509, 329/3.176, 0,497 (t3 495/509, 5/3.176, 0,992; mục 3.4). Bỏ CVE-2020-13942 vì hết RAM (amendment 18) |
 | U-SCAD bản 2, kiểm tra tái lập CB-DS | Xong, chưa đạt |
 | Môi trường GPU trên host | Xong |
 | Dữ liệu trên host: CB-DS (có trường process), DongTing | Xong, DongTing khớp md5 của Zenodo |
@@ -1163,7 +1163,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843, dưới mốc 0,91, không tái lập được từ bài, dừng thử** (mục 4.26) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại (seed 1, seed 2, fastText 50) đang chạy trên .237 từ 30/12, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
-| U-SCAD đã sửa, đọc thêm bằng SPOT mặc định không dùng nhãn, trên CB-DS và LID-DS (amendment 45) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971, bằng cổng dùng POT khớp một lần |
+| U-SCAD đã sửa, ngưỡng động mặc định không dùng nhãn (amendment 45–46) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Cổng tái lập dùng ngưỡng này thay cho POT cố định mà đồ án đọc nhầm. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971. LID-DS sẽ đọc thêm ở cùng ngưỡng |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
 | CHIDS trên LID-DS 2021 development (amendment 38) | Xong 28/12, đủ 15 kịch bản: 485/544, 424/3.403 báo nhầm, F1 0,668 (mục 5.4) |
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
@@ -1173,4 +1173,4 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | **Kết quả LID-DS 2021 development của hai baseline, 15 kịch bản (dùng số này)** | Xong 27/12: U-SCAD 352/544, 1.531/3.403 báo nhầm, F1 0,290; DeSFAM 157/544, 28/3.403, 0,431; Pulse 529/544, 5/3.403, 0,981 (mục 4.18, 4.21; cách đọc phụ 4.20, 4.21) |
-| DeSFAM và U-SCAD bản 3 trên LID-DS (các lượt trước) | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |
+| DeSFAM và U-SCAD bản 3 trên LID-DS (các lượt trước) | U-SCAD bản 3, lượt ngắn 2 kịch bản (amendment 16) xong 14/12: POT cố định (đồ án đọc nhầm) bắt 11/78, 9/459 báo nhầm; SPOT 0,98 / 10⁻³ bắt 49/78, 37/459; AUC 0,83 (t3 78/78, 0/459); U-SCAD chưa đạt tái lập theo cổng chính nên không chạy đủ (chủ đồ án 14/12). DeSFAM (amendment 17): dừng sớm theo chủ đồ án, chấm 6/15 kịch bản, xong 15/12: R1 218/221 với 1.035/1.370 báo nhầm; R2 gumbel 96/221, 11/1.370, AUC 0,757 (t3 221/221, 1/1.370). Đủ 15 kịch bản (amendment 21–22, xong 21/12): R1 448/544 với 1.914/3.403 báo nhầm; R2 gumbel trên 9 kịch bản 96/327, 33/2.053, AUC 0,668 (t3 529/544, 5/3.403) |

@@ -34,11 +34,11 @@ Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi l�
 
 ### 2.2 Chỉ tính trên điểm đã lưu, không học lại
 
-Đã đăng ký ở [amendment 45](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-45.json), làm ngay khi điểm có đủ.
+Đã đăng ký ở [amendment 45](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-45.json) và [46](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-46.json), làm ngay khi điểm có đủ.
 
 | # | Cách đọc | Áp dụng cho | Để làm gì |
 |---|---|---|---|
-| 7 | SPOT mặc định, level 0,98, q 10⁻⁴, **không dùng nhãn** | #1, #2, #3, #5 | Bài viết ngưỡng được chọn "động"; đây là cách sẽ trình bày, thay cho POT cố định |
+| 7 | Ngưỡng **động** SPOT mặc định, level 0,98, q 10⁻⁴, **không dùng nhãn** | #1, #2, #3, #5 | **Đây là ngưỡng của cổng tái lập**, đúng cách bài mô tả |
 | 8 | Cùng ngưỡng đó trên LID-DS | #6 | Một cấu hình không nhãn dùng chung cho cả hai bộ dữ liệu |
 | 9 | Mức báo chỉnh theo từng kịch bản bằng dữ liệu bình thường | #6 | Các baseline khác đều đã có cách đọc phụ này |
 
@@ -65,18 +65,18 @@ Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi l�
 | Đầu vào của decoder khi chấm | đầu ra của chính nó | sự kiện thật liền trước | sự kiện thật liền trước; **chấm thêm cách của bài** |
 | Huấn luyện | không nêu | Adam 10⁻⁴, batch 16, che 15 % loại syscall, tối đa 20 vòng, dừng sớm sau 3 vòng | như bản được chấp nhận |
 | Dữ liệu học | không nêu | CB-DS: mọi cửa sổ; LID-DS: tối đa 21.000 cửa sổ mỗi kịch bản | như bản được chấp nhận |
-| Ngưỡng | POT, chọn "động", không nêu tham số | SPOT 0,98 / 10⁻³, **chọn bằng nhãn** | mặc định 0,98 / 10⁻⁴, **không dùng nhãn** |
+| Ngưỡng | **động**, POT theo bài SPOT, không nêu tham số | động, SPOT 0,98 / 10⁻³, **chọn bằng nhãn** | động, SPOT mặc định 0,98 / 10⁻⁴, **không dùng nhãn** |
 | Đơn vị chấm | không nêu | bản ghi | bản ghi; báo thêm hai cách theo cửa sổ |
 
 ### 3.2 Kết quả hiện có trên CB-DS (bài: F1 0,991)
 
 | | Bắt được | Báo nhầm | F1 theo bản ghi | AUC |
 |---|---|---|---|---|
-| Bản được chấp nhận | 837/891 | 0/1.410 | 0,967 | 0,989 |
-| Bản đã sửa, một lần học, không dùng nhãn | 891/891 | 6/1.410 | 0,971 | 1,000 |
+| Bản được chấp nhận, tham số ngưỡng chọn bằng nhãn | 837/891 | 0/1.410 | 0,967 | 0,989 |
+| Bản đã sửa, một lần học, ngưỡng mặc định, không dùng nhãn | 891/891 | 6/1.410 | 0,971 | 1,000 |
 
-- **POT khớp một lần và SPOT động cho cùng kết quả** ở tham số mặc định trên bản đã sửa.
-- **Theo cửa sổ thì tuỳ cách đếm:** 1,000 nếu tính cả bản ghi tấn công là một đoạn, 0,749 nếu đếm thẳng từng cửa sổ. Bài không nói đã đếm cách nào.
+- **Ngưỡng ở cả hai dòng đều là ngưỡng động**, cập nhật dọc từng bản ghi. Ở ngưỡng mặc định, không dùng nhãn, bản được chấp nhận chỉ đạt 0,605.
+- **Theo cửa sổ thì tuỳ cách đếm:** 1,000 nếu tính cả bản ghi tấn công là một đoạn, 0,747 nếu đếm thẳng từng cửa sổ. Bài không nói đã đếm cách nào.
 - **CB-DS dễ:** chỉ cần danh sách syscall đã thấy cũng bắt đủ 891/891, không báo nhầm. Đạt trên CB-DS không có nghĩa là mạnh trên dữ liệu khác.
 
 ### 3.3 Các bước
@@ -84,7 +84,7 @@ Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi l�
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
 | 1 | Cố định bản đã sửa, không chỉnh thêm gì theo kết quả | Xong |
-| 2 | Thử giải mã đúng chữ của bài trên mẫu 180 bản ghi | Xong: AUC 1,000, 90/90, báo nhầm 0/90, nhưng biên chỉ 3 % |
+| 2 | Thử giải mã đúng chữ của bài trên mẫu 180 bản ghi | Xong: AUC 1,000, nhưng điểm tấn công thấp nhất chỉ hơn điểm bình thường cao nhất 3 % |
 | 3 | **Cổng tái lập:** học lại từ đầu với hai seed mới | Đang chạy (#1, #2) |
 | 4 | Xem kết quả phụ thuộc bao nhiêu vào số chiều fastText | Chờ (#3) |
 | 5 | Chấm đủ CB-DS theo cách giải mã đúng chữ của bài | Chờ (#5) |
@@ -92,7 +92,7 @@ Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi l�
 | 7 | Tính các cách đọc #7–#9 | Khi có điểm |
 | 8 | Trình thầy | Sau bước 7 |
 
-**Tiêu chí của cổng (bước 3):** F1 theo bản ghi từ **0,961** trở lên ở **cả hai** seed mới, ngưỡng mặc định, không dùng nhãn. Khi bắt đủ mọi bản ghi tấn công, mức này cho phép tối đa 8/1.410 báo nhầm; lần học đầu có 6, nên biên hẹp.
+**Tiêu chí của cổng (bước 3):** F1 theo bản ghi từ **0,961** trở lên ở **cả hai** seed mới, ngưỡng động mặc định, không dùng nhãn. Khi bắt đủ mọi bản ghi tấn công, mức này cho phép tối đa 8/1.410 báo nhầm; lần học đầu có 6, nên biên hẹp.
 
 ### 3.4 Có kết quả thì làm gì
 
@@ -101,7 +101,6 @@ Các mốc là ước tính từ thời gian đo được: trên CB-DS mỗi l�
 | **Cả hai seed đạt** | Đề xuất thầy thay baseline bằng bản đã sửa. Lý do là sát bài hơn, không phải vì số đẹp hơn. Nêu rõ bản này được sửa sau khi đã thấy kết quả CB-DS |
 | **Một hoặc cả hai seed trượt** | Báo là một lần chạy không lặp lại được. Giữ baseline hiện tại. Không chỉnh cấu hình để chạy lại cho đạt |
 | Seed đạt nhưng fastText 50 kém hẳn | Vẫn tính là đạt, nhưng phải nêu kết quả phụ thuộc vào số chiều mà bài ghi hai giá trị khác nhau |
-| POT và SPOT nằm hai bên mốc 0,961 | Báo cả hai; cổng tính theo POT như đã đăng ký |
 | Giải mã đúng chữ kém hơn | Tiêu chí của cổng không đổi; ghi là chỗ lệch còn lại so với bài |
 | Giải mã đúng chữ cũng đạt | Nêu là cách sát bài nhất, đặt cạnh số chính |
 | LID-DS bản đã sửa tốt hơn hoặc kém hơn | Báo cả hai bản. Không dùng kết quả LID-DS để quyết định thay baseline |
@@ -185,7 +184,7 @@ Cấu hình Pulse được chọn trên chính phần development này, nên ph�
 | Thêm biến thể DeSFAM | Trần đã đo đều dưới mốc |
 | U-SCAD học lâu hơn | Học 87 vòng: báo nhầm 53/1.410, F1 0,755, trong khi bản 20 vòng được 0,967. AUC không giảm |
 | Tự dựng thuật toán template của tác giả U-SCAD | Không có mốc để kiểm |
-| Trình bày U-SCAD với POT cố định | Chủ đồ án đã bỏ; dùng SPOT |
+| Dùng POT cố định cho U-SCAD | Bài dùng ngưỡng động. POT cố định là đồ án đọc nhầm đường ngang ở hình 9, 10; đường đó chỉ là giữa trục |
 | FedMon | Đã bỏ khỏi phép so ngày 11/12 |
 | STIDE, mô hình học sâu khác, Falco | Tạm dừng từ 3/12, chờ chủ đồ án mở lại |
 | Liên hệ lại tác giả | Không trả lời, mail trường không còn dùng được |
