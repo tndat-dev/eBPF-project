@@ -1,0 +1,33 @@
+{
+  "schema": "baseline-comparison-v1-amendment-48",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2026-12-31T11:52+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any score with the labels below. Seen before registering: three of the 24 fits of amendment 47 (cut 315, windows divided at random, G10 z, G10 count, G28 z), whose best recall at the paper FPR is 0.38 against 0.8935; and counts of windows without any score",
+  "reason": "DongTing labels sequences, the paper counted windows (amendment 47), so its authors had to label windows and do not say how. The paper names clone and setuid as its examples of high-risk syscalls (IV.D.3). At the cut of 315 syscalls, fixed earlier from the 2.6 million syscalls of the paper, windows of attack sequences that hold clone or setuid are 26.38 % of all windows without any sampling; Figure 15 has 26.476 %",
+  "weight_of_the_hint": "weak: this share was the nearest of 54 (three cuts, six label rules, three ways to count), so one so near by chance is not unlikely. Taking out truncated, short or repeated sequences or repeated windows did not give the share either (nearest 0.31, and 0.53 for repeated ones)",
+  "arms": {
+    "A": "attack = window of an attack sequence with clone or setuid; normal = every other window, also trained on",
+    "B": "same labels; trained on windows of benign sequences only",
+    "C": "same attacks; normal = windows of benign sequences, trained on them; attacks drawn to the share of the figure",
+    "D": "attack = any window with clone or setuid; normal = windows without them, trained on them",
+    "E": "attacks = windows of attack sequences with one syscall replaced by clone or setuid at a random place (the paper modifies malicious sequences); normal = windows of benign sequences, trained on them"
+  },
+  "design": {
+    "data": "DongTing cut at 315 syscalls, windows of 15, stride 3, divided at random 80/10/10, division 0; at most 160,000 training windows, 30,000 normal test windows, attacks drawn to 26.476 %",
+    "features_models_scores_thresholds": "as amendment 47: tables G10, G28, NAME x standardised or raw counts; VAE and Isolation Forest unchanged; raw sum and min-max; six alphas; three ways to use the known benign windows; threshold word for word, at the paper FPR from benign validation windows, 99.5th percentile; ceiling with labels as a bound"
+  },
+  "rule": {
+    "goes_on": "recall at least 0.8635 with a measured FPR of at most 3 %, threshold from normal validation windows only",
+    "reproduced": "F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96 with the threshold word for word",
+    "beside": "F1 for every alpha next to Figure 6 of the paper (0.87, 0.89, 0.91, 0.93, 0.91, 0.86 for alpha 0, 0.25, 0.5, 0.7, 0.85, 1): the right reading should also show that shape",
+    "confirmation": "the reading that goes on is fixed and must hold on divisions 2 to 5"
+  },
+  "caveat": "in arms A, B and D the label is a function of the content that the detector sees, and in E the detector is given the syscall we inserted. Success there would explain how the paper may have obtained its numbers; it would not show that attacks are detected, and must be written that way",
+  "where": "10.1.16.237, unit desfam-a48, nice 19, 2 processes of one thread, MemoryMax 6G, beside desfam-a47; output /mnt/sentinel-pulse-archive/compare-1210/a48/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a48.py": "b16a02006472f2e6ed1e06712b9db22b1a58783d8e59d6f580ff63e699287ca7"
+  },
+  "checks": "the detector fitted on windows gives exactly the scores of the sequence version (synthetic data, tables G10 and NAME)",
+  "unchanged": "amendment 47 runs to its end; U-SCAD, CHIDS; no LID-DS run"
+}
