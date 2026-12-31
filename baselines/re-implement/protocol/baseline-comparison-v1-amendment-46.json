@@ -1,0 +1,22 @@
+{
+  "schema": "baseline-comparison-v1-amendment-46",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json (with amendments 1-45)",
+  "registered_at": "2026-12-31T11:20+07:00",
+  "owner_correction": "31/12: 'POT cố định là do mày nhận diện nhầm biểu đồ trong bài báo, không phải bài báo dùng POT cố định!'",
+  "what_was_wrong": [
+    "The paper uses a dynamic threshold: 'the POT threshold (Peak Over Threshold) method [33] is then used to dynamically select the threshold ... determines an appropriate risk value for dynamic thresholding' (section 3.4.3; [33] is Siffer et al., KDD 2017, the SPOT paper). It nowhere fits POT once and keeps it",
+    "The horizontal line in Figures 9 and 10 was read as a fixed threshold. It lies exactly in the middle of the axis (0.025 of 0 to 0.05), at the same height for both models, and is named nowhere in the figure, caption or text: it is no threshold. This was corrected in slides and package on 18/12 but came back in amendment 39 and in the gate of amendment 44",
+    "Readings called 'POT', 'own' or 'U-SCAD's own threshold' since 10/12 (POT fitted once on validation, then kept) are therefore a misreading by this project and not the paper's rule. No statement about the paper or about U-SCAD's reproduction may rest on them"
+  ],
+  "gate": "amendment 44 part B with one change: the threshold is dynamic, SPOT level 0.98, q 1e-4 (defaults of the SPOT library), started on the validation windows, moving along each test recording and started again for the next; no labels. Pass mark (0.961 in both new seeds), unit, seeds and everything else stay. The window and segment readings beside it use the same dynamic flags. POT fitted once is computed no more, neither as gate nor beside; the sentence of amendment 45 'the gate and its pass mark (POT ...) do not change' no longer holds",
+  "part_a": "the counts 90/90 and 0/90 of amendment 44 part A came from POT fitted once and are withdrawn. The rule that decided was the AUC (1.000), which needs no threshold, so its decision stands. Counts with own outputs come from the full scoring with the dynamic threshold",
+  "withdrawn_in_39": "'inside the labelled segments at least 14 to 29 % of the plotted columns stay below the drawn line' is no evidence about the threshold. What remains is visible without the line: inside the attack regions many windows score as low as normal ones, while Table 7 gives recall 0.998",
+  "already_seen": "CB-DS, saved model of amendment 40 with this very rule: 891/891, 6/1,410, F1 0.971 (amendments 41 and 45), the same as with POT fitted once. So the change is not made for a better number",
+  "registered_before": "any score of seed 1 (epoch 18 of at most 20), seed 2 or the 50-dimensional run, and any scoring of all of CB-DS with own outputs",
+  "code": {
+    "scripts/analysis/uscad_a44_gate.py": "3358ffeb8e190c4a513fb2fd66316824b0254d1d98725144d2afd10220d69565",
+    "scripts/analysis/uscad_a44_decode.py": "2fe96224a5a971818e7e5322f55d0550f6391b88dcbe840db4df4e549123b019"
+  },
+  "code_note": "both scripts now use SPOT from baselines/pot.py. Check on 40 saved recordings: the alarms of the summary equal SPOT.stream",
+  "unchanged": "everything else of amendments 1-45"
+}

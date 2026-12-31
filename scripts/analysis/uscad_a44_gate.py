@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
 """Amendment 44 of baseline-comparison-v1: the reproduction gate of U-SCAD on CB-DS, read from saved scores.
 
-    uscad_a44_gate.py --out FILE NAME=PATH/CB-DS.json [NAME=PATH/CB-DS.json ...]
+    uscad_a44_gate.py --out FILE [--parallel 14] NAME=PATH/CB-DS.json [NAME=PATH/CB-DS.json ...]
 
-Threshold: U-SCAD's own rule with the library defaults (POT, level 0.98, q 1e-4), fitted once on the benign validation
-windows. No label takes part in it. Three units, F1 as the mean of the nine attack scenarios, each with every normal recording:
+Threshold (amendment 46): dynamic, as the paper words it ("dynamically select the threshold", Siffer et al. 2017): SPOT with
+the library defaults (level 0.98, q 1e-4), started on the benign validation windows, moving along every test recording and
+started again for the next. No label takes part in it. Three units, F1 as the mean of the nine attack scenarios, each with every normal recording:
 recording (primary: CB-DS labels recordings, not moments), window with every attack recording as one segment (what the public
 code of TranAD and DGHL computes), window counted one by one (the gate of amendments 5 and 6, reported again).
 """
-# Đọc cổng tái lập U-SCAD trên CB-DS từ điểm đã lưu: ngưỡng POT mặc định, không dùng nhãn, ba đơn vị chấm.
+# Đọc cổng tái lập U-SCAD trên CB-DS từ điểm đã lưu: ngưỡng động SPOT mặc định, không dùng nhãn, ba đơn vị chấm.
 import argparse
 import json
+import multiprocessing as mp
 from pathlib import Path
 import sys
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2])); sys.path.insert(0, str(Path(__file__).resolve().parent))
-from baselines.pot import pot_threshold  # noqa: E402
+from baselines.pot import SPOT  # noqa: E402
 from fidelity_check import ceiling, f1_of, groups_of, mean_scores  # noqa: E402
 
 PAPER, WITHIN, LEVEL, Q = .991, .03, .98, 1e-4
 
 
-def by_recording(groups, t):
-    hit = {g: [bool((s[seg] if g != 'normal' else s).size and (s[seg] if g != 'normal' else s).max() > t) for s, seg in v] for g, v in groups.items()}
+def by_recording(groups, flags_of):
+    hit = {g: [bool((flags_of(s)[seg] if g != 'normal' else flags_of(s)).any()) for s, seg in v] for g, v in groups.items()}
     fp, rows = sum(hit['normal']), {}
     for g, h in hit.items():
         if g != 'normal':
@@ -46,17 +48,20 @@ def best_by_recording(top):
     return float(np.mean(f1, 0).max())
 
 
-def read(shard):
+def read(shard, parallel):
     doc, (val, groups) = json.loads(Path(shard).read_text()), groups_of(shard)
-    t = float(pot_threshold(val, Q, LEVEL))
+    spot, recs = SPOT(val, Q, LEVEL), sorted((s for v in groups.values() for s, _ in v), key=len, reverse=True)
+    with mp.get_context('fork').Pool(parallel) as pool:                              # every new peak costs a refit
+        memo = {id(s): f for s, (f, _) in zip(recs, pool.imap(spot.stream, recs))}
+    flags_of = lambda s: memo[id(s)]
     top = lambda g: [float((s if g == 'normal' else s[seg]).max()) if len(s) else 0. for s, seg in groups[g]]
     normal, attack = top('normal'), [x for g in groups if g != 'normal' for x in top(g)]
     length = {g: [len(s) for s, _ in v] for g, v in groups.items()}
     rng = np.random.default_rng(1212)
     noise = {k: [(rng.random(len(s)), seg) for s, seg in v] for k, v in groups.items()}
-    r = by_recording(groups, t)
+    r = by_recording(groups, flags_of)
     return dict(settings={k: doc['settings'][k] for k in ('fasttext_dim', 'seed', 'epochs', 'unit_vectors', 'per_field') if k in doc['settings']}, epochs_run=len(doc.get('history') or []),
-                validation_windows=len(val), threshold=t, recording=r, segment=mean_scores(groups, lambda s: s > t, True), window=mean_scores(groups, lambda s: s > t, False),
+                validation_windows=len(val), first_threshold=float(spot.initial()), recording=r, segment=mean_scores(groups, flags_of, True), window=mean_scores(groups, flags_of, False),
                 passes=abs(r['f1'] - PAPER) <= WITHIN or r['f1'] > PAPER, highest_normal=max(normal), lowest_attack=min(attack),
                 auc=float(np.mean([(np.asarray(attack) > n).mean() + .5 * (np.asarray(attack) == n).mean() for n in normal])),
                 control_random_scores_label_chosen=dict(recording=best_by_recording({g: [float(s.max()) if len(s) else 0. for s, _ in v] for g, v in noise.items()}),
@@ -66,15 +71,15 @@ def read(shard):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--out', required=True); ap.add_argument('shards', nargs='+')
+    ap.add_argument('--out', required=True); ap.add_argument('--parallel', type=int, default=14); ap.add_argument('shards', nargs='+')
     a = ap.parse_args()
-    out = dict(protocol='baseline-comparison-v1 amendment 44', paper_f1=PAPER, within=WITHIN, rule=f'POT level {LEVEL}, q {Q}, fitted on validation, no labels',
-               runs={n: read(p) for n, p in (s.split('=', 1) for s in a.shards)})
+    out = dict(protocol='baseline-comparison-v1 amendments 44 and 46', paper_f1=PAPER, within=WITHIN, rule=f'dynamic threshold: SPOT level {LEVEL}, q {Q}, started on validation, restarted for every recording, no labels',
+               runs={n: read(p, a.parallel) for n, p in (s.split('=', 1) for s in a.shards)})
     Path(a.out).write_text(json.dumps(out, indent=1))
     for n, r in out['runs'].items():
         x = r['recording']
         print(f"{n}: recording {x['detected']}/{x['attack']}, false alarms {x['false_alarms']}/{x['normal']}, P {x['precision']:.3f} R {x['recall']:.3f} F1 {x['f1']:.4f} {'passes' if r['passes'] else 'fails'}; "
-              f"segment F1 {r['segment']['f1']:.4f}; window F1 {r['window']['f1']:.4f}; AUC {r['auc']:.4f}; threshold {r['threshold']:.4f}, normal up to {r['highest_normal']:.4f}, attack from {r['lowest_attack']:.4f}")
+              f"segment F1 {r['segment']['f1']:.4f}; window F1 {r['window']['f1']:.4f}; AUC {r['auc']:.4f}; first threshold {r['first_threshold']:.4f}, normal up to {r['highest_normal']:.4f}, attack from {r['lowest_attack']:.4f}")
 
 
 if __name__ == '__main__':
