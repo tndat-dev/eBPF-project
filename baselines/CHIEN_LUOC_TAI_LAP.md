@@ -24,7 +24,7 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 | 4 | DeSFAM, cách chia chính thức của DongTing, ba bảng nhóm × hai thang đặc trưng | DongTing | .237 | Tạm dừng, tự chạy tiếp sau #3; chỉ để tham khảo | sáng 2/1 |
 | 5 | U-SCAD đã sửa, **giải mã đúng chữ của bài**, cho mô hình cũ và ba mô hình #1–#3 | CB-DS, đủ 2.301 bản ghi test | .237 | Chờ #4; không học lại, chỉ chấm | tối 2/1 |
 | 6 | U-SCAD đã sửa, fastText 100, seed 0 | LID-DS 2021 development, 12 kịch bản | .234, .235, .236 | Xong 1, đang chạy 3, còn chờ 8 | sáng 3/1 |
-| 6b | **DeSFAM, đơn vị là cửa sổ**, chia ngẫu nhiên theo cửa sổ, ba bảng nhóm × hai thang đặc trưng; kèm nhánh tấn công có chèn syscall rủi ro ([amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json)) | DongTing | .237, chạy cạnh #1 | Lượt ngắn, bắt đầu trưa 31/12 | chiều 31/12 |
+| 6b | **DeSFAM, đơn vị là cửa sổ**, chia ngẫu nhiên theo cửa sổ, ba bảng nhóm × hai thang đặc trưng; kèm nhánh tấn công có chèn syscall rủi ro ([amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json) đến [50](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-50.json)) | DongTing | .237, chạy cạnh #1 | Amendment 47–49 xong, chưa đạt; 50 đang chạy | chiều 31/12 |
 
 Chi tiết #6:
 - **Xong:** EPS_CWE-434. Ba kịch bản khác đã có từ lượt ngắn: CVE-2014-0160, CVE-2017-7529, PHP_CWE-434.
@@ -131,9 +131,11 @@ Thứ tự thử:
 
 | Bước | Thử gì | Đi tiếp khi |
 |---|---|---|
-| 1 | Cắt cửa sổ trước rồi chia ngẫu nhiên, mỗi cửa sổ là một mẫu | Recall ở FPR 2,09 % đạt từ 0,8635 (bài 0,8935), ngưỡng lấy từ dữ liệu bình thường |
-| 2 | Như trên, tấn công trong tập test có chèn syscall rủi ro cao, vì bài có nói biến đổi chuỗi tấn công | Như trên, và phải ghi rõ là tấn công đã biến đổi |
-| 3 | Tham số học bài không nêu (tốc độ học, số vòng, số cây), vẫn theo cửa sổ | Như trên |
+| 1 | Cắt cửa sổ trước rồi chia ngẫu nhiên, mỗi cửa sổ là một mẫu. **Trượt: bắt 0,415** | Recall ở FPR 2,09 % đạt từ 0,8635 (bài 0,8935), ngưỡng lấy từ dữ liệu bình thường |
+| 2 | Như trên, tấn công trong tập test có chèn syscall rủi ro cao, vì bài có nói biến đổi chuỗi tấn công. **Trượt: bắt 0,623** | Như trên, và phải ghi rõ là tấn công đã biến đổi |
+| 2b | Gán nhãn cửa sổ theo `clone`/`setuid`, năm cách. **Trượt; gần bài nhất: F1 0,833, bắt 0,849, báo nhầm 0,068** | Như trên |
+| 2c | Kho mẫu bình thường lấy từ toàn bộ phần bình thường. **Trượt: mô hình quyết định thì F1 0,796; F1 0,951 chỉ do tra kho mẫu đã chứa dữ liệu test** | F1, độ chính xác cân bằng, độ chính xác trong ± 0,03 |
+| 3 | Học VAE đúng chữ của bài, chỉ tối thiểu lỗi tái tạo; bản cũ cộng thêm thành phần KL. Kèm học lâu hơn, tốc độ học nhỏ hơn, rừng lớn hơn. **Đang chạy** (amendment 50) | Như bước 1 |
 | 4 | Cho nhãn tấn công tham gia lúc học, vì bài viết "tập huấn luyện cân bằng" | Như trên, và phải ghi rõ |
 | 5 | Cấu hình đạt: khoá lại, chạy trên bốn cách chia mới | F1, độ chính xác cân bằng và độ chính xác đều trong ± 0,03 của bài |
 
@@ -157,7 +159,7 @@ Cấu hình đang dùng tạm, chưa được thầy chấp nhận:
 | DongTing | F1 0,926 (bài 0,92); độ chính xác cân bằng 0,865 (bài 0,94) |
 | LID-DS 2021 development | 157/544, 28/3.403 báo nhầm, F1 0,431 |
 
-- **Đang chạy:** #6b (bước 1 và 2). Mục #4 vẫn chia theo chuỗi nên chỉ để tham khảo.
+- **Đang chạy:** #6b (bước 3). Mục #4 vẫn chia theo chuỗi nên chỉ để tham khảo.
 
 ## 5. CHIDS
 

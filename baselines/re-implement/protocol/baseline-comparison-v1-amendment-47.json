@@ -45,5 +45,182 @@
     "scripts/analysis/desfam_dongting_a47.py": "60ff804e598c7e7a61fba94a60cb5eb3bbcbf0a21febbe1575b6bcd1752a52d7",
     "scripts/analysis/desfam_figure15.py": "8ef444afea3de0cc59a0584dbbe0a92c1051738dadcbea4ffe758b3600b1d9ea"
   },
-  "unchanged": "U-SCAD and CHIDS; no LID-DS run under this amendment"
+  "unchanged": "U-SCAD and CHIDS; no LID-DS run under this amendment",
+  "outcome": {
+    "at": "2026-12-31T12:57+07:00",
+    "output": "validation-evidence/results-20261231/desfam-a47/",
+    "result": "neither H1 nor H2 goes on, nothing is reproduced",
+    "fits": "18 of 24. Stopped at 12:56 by Claude because the light runs slowed the U-SCAD training on the same machine (6.6 instead of 9.3 cores); missing are one fit with sequences divided (NAME count) and five of the six with whole sequences. Every finished fit is far below the mark",
+    "arms": {
+      "plain | cut 315 | window": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 count | R|seen 1|0.25",
+          "f1": 0.561,
+          "recall": 0.415,
+          "fpr": 0.023,
+          "balanced_accuracy": 0.696,
+          "accuracy": 0.828
+        },
+        "word_for_word": {
+          "reading": "NAME z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.344,
+            "recall": 0.22,
+            "fpr": 0.022,
+            "balanced_accuracy": 0.599,
+            "accuracy": 0.777
+          },
+          "algorithm_2": {
+            "f1": 0.673,
+            "recall": 0.603,
+            "fpr": 0.068,
+            "balanced_accuracy": 0.768,
+            "accuracy": 0.845
+          }
+        },
+        "ceiling_balanced_accuracy": 0.872
+      },
+      "plain | cut 315 | sequence": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 count | M|seen 1|0.85",
+          "f1": 0.541,
+          "recall": 0.405,
+          "fpr": 0.033,
+          "balanced_accuracy": 0.686,
+          "accuracy": 0.818
+        },
+        "word_for_word": {
+          "reading": "NAME z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.236,
+            "recall": 0.146,
+            "fpr": 0.033,
+            "balanced_accuracy": 0.556,
+            "accuracy": 0.75
+          },
+          "algorithm_2": {
+            "f1": 0.723,
+            "recall": 0.726,
+            "fpr": 0.102,
+            "balanced_accuracy": 0.812,
+            "accuracy": 0.853
+          }
+        },
+        "ceiling_balanced_accuracy": 0.852
+      },
+      "plain | cut none | window": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 z | R|seen 1|0.5",
+          "f1": 0.564,
+          "recall": 0.415,
+          "fpr": 0.02,
+          "balanced_accuracy": 0.697,
+          "accuracy": 0.83
+        },
+        "word_for_word": {
+          "reading": "G10 z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.039,
+            "recall": 0.02,
+            "fpr": 0.001,
+            "balanced_accuracy": 0.509,
+            "accuracy": 0.74
+          },
+          "algorithm_2": {
+            "f1": 0.039,
+            "recall": 0.02,
+            "fpr": 0.001,
+            "balanced_accuracy": 0.509,
+            "accuracy": 0.74
+          }
+        },
+        "ceiling_balanced_accuracy": 0.916
+      },
+      "changed | cut 315 | window": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 z | R|seen 1|0.25",
+          "f1": 0.739,
+          "recall": 0.623,
+          "fpr": 0.023,
+          "balanced_accuracy": 0.8,
+          "accuracy": 0.883
+        },
+        "word_for_word": {
+          "reading": "NAME z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.381,
+            "recall": 0.25,
+            "fpr": 0.022,
+            "balanced_accuracy": 0.614,
+            "accuracy": 0.785
+          },
+          "algorithm_2": {
+            "f1": 0.81,
+            "recall": 0.809,
+            "fpr": 0.068,
+            "balanced_accuracy": 0.87,
+            "accuracy": 0.899
+          }
+        },
+        "ceiling_balanced_accuracy": 0.922
+      },
+      "changed | cut 315 | sequence": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 z | M|seen 1|0.85",
+          "f1": 0.654,
+          "recall": 0.528,
+          "fpr": 0.031,
+          "balanced_accuracy": 0.749,
+          "accuracy": 0.852
+        },
+        "word_for_word": {
+          "reading": "NAME z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.325,
+            "recall": 0.21,
+            "fpr": 0.031,
+            "balanced_accuracy": 0.59,
+            "accuracy": 0.768
+          },
+          "algorithm_2": {
+            "f1": 0.818,
+            "recall": 0.887,
+            "fpr": 0.102,
+            "balanced_accuracy": 0.893,
+            "accuracy": 0.895
+          }
+        },
+        "ceiling_balanced_accuracy": 0.906
+      },
+      "changed | cut none | window": {
+        "best_recall_at_paper_fpr": {
+          "reading": "G10 z | R|seen 1|0.5",
+          "f1": 0.774,
+          "recall": 0.668,
+          "fpr": 0.02,
+          "balanced_accuracy": 0.824,
+          "accuracy": 0.897
+        },
+        "word_for_word": {
+          "reading": "G10 z | R|seen 1|0.7",
+          "equation_3": {
+            "f1": 0.21,
+            "recall": 0.118,
+            "fpr": 0.001,
+            "balanced_accuracy": 0.558,
+            "accuracy": 0.766
+          },
+          "algorithm_2": {
+            "f1": 0.212,
+            "recall": 0.119,
+            "fpr": 0.001,
+            "balanced_accuracy": 0.559,
+            "accuracy": 0.766
+          }
+        },
+        "ceiling_balanced_accuracy": 0.929
+      }
+    },
+    "supervised_bound": "a random forest that learns from labelled attack windows finds 0.845-0.866 (G10), 0.924-0.934 (G28) and 0.936-0.940 (one category per name) of the attack windows at the FPR of the paper (cut 315), also when sequences are divided first. The 0.8935 of the paper lies in this range; the VAE and the forest as described reach at most 0.415"
+  }
 }

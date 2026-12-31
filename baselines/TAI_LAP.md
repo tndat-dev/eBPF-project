@@ -1048,7 +1048,26 @@ Bốn số này phải sinh ra từ số nguyên mẫu. Bộ nhỏ nhất khớp
 
 **Các lượt trước lệch ở đâu.** Tất cả chia theo chuỗi, và gần như mọi cách đọc đều kết luận theo chuỗi. Lượt này cắt cửa sổ trước rồi chia ngẫu nhiên, mỗi cửa sổ là một mẫu. Thiết kế và luật đi tiếp ghi trong [amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json).
 
-Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py). Phép đọc hình: [figure15.json](../validation-evidence/results-20261231/desfam-a47/figure15.json).
+**Kết quả ba lượt ngắn đầu (31/12, một cách chia, mức cắt 315).** Mốc để đi tiếp: bắt từ 0,8635 ở mức báo nhầm khoảng 2 %.
+
+| Lượt | Thay đổi | Bắt tốt nhất ở mức báo nhầm của bài | Đúng công thức và ngưỡng của bài: F1, bắt, báo nhầm |
+|---|---|---|---|
+| [47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json) | Chia ngẫu nhiên theo cửa sổ | 0,415 | 0,673; 0,603; 0,068 |
+| 47 | Như trên, chuỗi tấn công có chèn syscall rủi ro | 0,623 | 0,810; 0,809; 0,068 |
+| [48](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-48.json) | Nhãn theo `clone`/`setuid`, cách gần bài nhất (C) | 0,361 | **0,833; 0,849; 0,068** |
+| [49](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-49.json) | Kho mẫu từ toàn bộ phần bình thường, mô hình quyết định | không áp dụng | 0,796; 0,661; 0 |
+| 49 | Như trên, chỉ tra kho mẫu | không áp dụng | 0,951; 0,907; 0 |
+| Bài | | 0,894 | 0,92; 0,90; 0,02 |
+
+- **Chưa lượt nào đạt.** Mọi dòng "đúng công thức" dùng bảng mỗi tên syscall một nhóm, thuật toán 2, và cho qua cửa sổ đã gặp trong dữ liệu bình thường.
+- Lượt 49 có báo nhầm bằng 0 chỉ vì cửa sổ bình thường của tập test nằm sẵn trong kho mẫu. Bài có 2,09 %, nên giả thuyết này không giải thích được bài.
+- Tỉ lệ 26,38 % cửa sổ có `clone`/`setuid` gần 26,48 % của bài, nhưng hai cách gán nhãn dựa trên nó (A, B) là kém nhất. Đây là trùng hợp.
+- **Rừng ngẫu nhiên học bằng nhãn tấn công** bắt 0,85–0,94 ở cùng mức báo nhầm, tuỳ bảng nhóm. Con số 0,894 của bài nằm trong khoảng này, còn VAE và Isolation Forest như bài mô tả chỉ tới 0,415. Đây là giới hạn trên để so, không phải kết quả của DeSFAM.
+- Lượt 47 dừng ở 18/24 mô hình vì làm chậm lượt học U-SCAD trên cùng máy.
+
+**Chỗ cài khác bài, tìm ra 31/12:** bài viết VAE học bằng cách tối thiểu lỗi tái tạo (mục IV.D.4), còn bản của đồ án cộng thêm thành phần KL trọng số 1. [Amendment 50](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-50.json) thử bỏ thành phần này, học lâu hơn và dùng rừng lớn hơn; đang chạy.
+
+Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py), [desfam_dongting_a48.py](../scripts/analysis/desfam_dongting_a48.py), [desfam_dongting_a49.py](../scripts/analysis/desfam_dongting_a49.py), [desfam_dongting_a50.py](../scripts/analysis/desfam_dongting_a50.py). Dữ liệu: [desfam-a47](../validation-evidence/results-20261231/desfam-a47/), [desfam-a48](../validation-evidence/results-20261231/desfam-a48/), [desfam-a49](../validation-evidence/results-20261231/desfam-a49/).
 
 ## 5. CHIDS
 
@@ -1180,7 +1199,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843 khi chia theo chuỗi, dưới mốc 0,91** (mục 4.26); luật dừng rút ngày 31/12 |
-| DeSFAM, đơn vị là cửa sổ (amendment 47) | Đăng ký 31/12 sau khi Hình 15 cho thấy bài không đếm theo chuỗi; lượt ngắn trên DongTing đang chạy trên .237 (mục 4.27) |
+| DeSFAM, đơn vị là cửa sổ (amendment 47–50) | 31/12: ba lượt đầu chưa đạt (chia theo cửa sổ, gán nhãn theo syscall rủi ro, kho mẫu toàn phần bình thường); lượt bỏ thành phần KL đang chạy trên .237 (mục 4.27) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại (seed 1, seed 2, fastText 50) đang chạy trên .237 từ 30/12, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
 | U-SCAD đã sửa, ngưỡng động mặc định không dùng nhãn (amendment 45–46) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Cổng tái lập dùng ngưỡng này thay cho POT cố định mà đồ án đọc nhầm. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971. LID-DS sẽ đọc thêm ở cùng ngưỡng |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |

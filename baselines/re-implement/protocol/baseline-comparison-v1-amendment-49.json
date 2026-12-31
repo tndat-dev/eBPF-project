@@ -25,52 +25,94 @@
   },
   "checks": "the threshold equals the one of amendment 24 when bypassed windows are skipped; a database of all benign windows gives FPR 0 at k 1 (synthetic data)",
   "unchanged": "amendments 47 and 48 run to their end; U-SCAD, CHIDS; no LID-DS run",
-  "outcome_cut_315": {
-    "at": "2026-12-31T12:37+07:00",
-    "output": "/mnt/sentinel-pulse-archive/compare-1210/a49/ (315-0-*)",
-    "result": "not reproduced",
-    "database_alone": {
-      "1": {
-        "f1": 0.951,
-        "recall": 0.907,
-        "fpr": 0.0,
-        "balanced_accuracy": 0.953,
-        "accuracy": 0.975
+  "outcome": {
+    "at": "2026-12-31T12:57+07:00",
+    "result": "not reproduced at either cut",
+    "output": "validation-evidence/results-20261231/desfam-a49/",
+    "cut_315": {
+      "database_alone": {
+        "1": {
+          "f1": 0.951,
+          "recall": 0.907,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.953,
+          "accuracy": 0.975
+        },
+        "2": {
+          "f1": 0.766,
+          "recall": 0.909,
+          "fpr": 0.168,
+          "balanced_accuracy": 0.871,
+          "accuracy": 0.853
+        },
+        "3": {
+          "f1": 0.73,
+          "recall": 0.914,
+          "fpr": 0.212,
+          "balanced_accuracy": 0.851,
+          "accuracy": 0.821
+        },
+        "5": {
+          "f1": 0.702,
+          "recall": 0.914,
+          "fpr": 0.249,
+          "balanced_accuracy": 0.833,
+          "accuracy": 0.794
+        },
+        "10": {
+          "f1": 0.673,
+          "recall": 0.914,
+          "fpr": 0.289,
+          "balanced_accuracy": 0.813,
+          "accuracy": 0.765
+        }
       },
-      "2": {
-        "f1": 0.766,
-        "recall": 0.909,
-        "fpr": 0.168,
-        "balanced_accuracy": 0.871,
-        "accuracy": 0.853
+      "formula_of_the_paper": {
+        "threshold_zero": "T0 after the bypass is 0 at k 1 and Algorithm 2 never moves it, so every window outside the database is flagged: F1 0.951, recall 0.907, FPR 0, balanced accuracy 0.953 with every table and every alpha. This is the database alone; F1 misses the bounds by 0.001 on the high side",
+        "models_decide": "k 1: best F1 0.796 (one category per name, Algorithm 2, recall 0.661, FPR 0); k 2: F1 0.721, recall 0.661, FPR 0.062"
       },
-      "3": {
-        "f1": 0.73,
-        "recall": 0.914,
-        "fpr": 0.212,
-        "balanced_accuracy": 0.851,
-        "accuracy": 0.821
-      },
-      "5": {
-        "f1": 0.702,
-        "recall": 0.914,
-        "fpr": 0.249,
-        "balanced_accuracy": 0.833,
-        "accuracy": 0.794
-      },
-      "10": {
-        "f1": 0.673,
-        "recall": 0.914,
-        "fpr": 0.289,
-        "balanced_accuracy": 0.813,
-        "accuracy": 0.765
-      }
+      "reading": "FPR is 0 only because the benign test windows are in the database; the paper reports 2.09 %. With this database the two models only lower the recall of a look-up table, and F1 does not depend on alpha, against Figure 6. The hypothesis does not explain the paper"
     },
-    "formula_of_the_paper": {
-      "threshold_zero": "T0 after the bypass is 0 at k 1 and Algorithm 2 never moves it, so every window outside the database is flagged: F1 0.951, recall 0.907, FPR 0, balanced accuracy 0.953 with every table and every alpha. This is the database alone; F1 misses the bounds by 0.001 on the high side",
-      "models_decide": "k 1: best F1 0.796 (one category per name, Algorithm 2, recall 0.661, FPR 0); k 2: F1 0.721, recall 0.661, FPR 0.062"
-    },
-    "reading": "FPR is 0 only because the benign test windows are in the database; the paper reports 2.09 %. With this database the two models only lower the recall of a look-up table, and F1 does not depend on alpha, against Figure 6. The hypothesis does not explain the paper",
-    "whole_sequences": "still running at this time"
+    "whole_sequences": {
+      "database_alone": {
+        "1": {
+          "f1": 0.987,
+          "recall": 0.973,
+          "fpr": 0.0,
+          "balanced_accuracy": 0.987,
+          "accuracy": 0.993
+        },
+        "2": {
+          "f1": 0.839,
+          "recall": 0.973,
+          "fpr": 0.125,
+          "balanced_accuracy": 0.924,
+          "accuracy": 0.901
+        },
+        "3": {
+          "f1": 0.81,
+          "recall": 0.974,
+          "fpr": 0.155,
+          "balanced_accuracy": 0.909,
+          "accuracy": 0.879
+        },
+        "5": {
+          "f1": 0.782,
+          "recall": 0.975,
+          "fpr": 0.186,
+          "balanced_accuracy": 0.894,
+          "accuracy": 0.856
+        },
+        "10": {
+          "f1": 0.75,
+          "recall": 0.975,
+          "fpr": 0.224,
+          "balanced_accuracy": 0.875,
+          "accuracy": 0.828
+        }
+      },
+      "models_decide": "formula of the paper, k 1: best F1 0.679 (one category per name, Algorithm 2)",
+      "one_reading_near_the_paper": "min-max, alpha 0.25, k 1, one category per name, Algorithm 2: F1 0.916, recall 0.844, FPR 0, balanced accuracy 0.922; not the formula of the paper, and FPR 0 comes from the leak, so it is not taken up"
+    }
   }
 }
