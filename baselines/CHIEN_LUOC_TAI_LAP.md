@@ -1,16 +1,16 @@
 # Chiến lược tái lập baseline và việc còn phải làm
 
-Cập nhật: 31/12/2026, 11:10. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
+Cập nhật: 31/12/2026, 11:33. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
 
 ## 1. Tóm tắt
 
 | Phương pháp | Tái lập được số của bài chưa | Còn phải làm |
 |---|---|---|
 | **U-SCAD** | Bản được thầy chấp nhận: chưa. Bản đã sửa cho sát bài hơn: vào khoảng số của bài khi chấm theo bản ghi, nhưng mới học một lần | Học lại ba lần trên CB-DS, chạy nốt LID-DS, rồi trình thầy |
-| **DeSFAM** | Không tái lập được từ bài | Không thử thêm; giữ cấu hình đã chốt làm baseline |
+| **DeSFAM** | Chưa. **Thầy chưa chấp nhận bản nào** | Tiếp tục tái lập. Hình 15 cho biết bài chấm theo cửa sổ; đang thử chia dữ liệu theo cửa sổ (mục 4) |
 | **CHIDS** | Đạt, chạy bằng code của tác giả | Không còn gì, trừ khi chấm phần official của LID-DS |
 
-Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch bản) để so với Pulse. Việc còn lại chủ yếu là quyết định có thay U-SCAD bằng bản đã sửa không.
+Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch bản) để so với Pulse. Số của DeSFAM trong đó là của bản đang dùng tạm, chưa được thầy chấp nhận. Việc còn lại: tái lập tiếp DeSFAM, và quyết định có thay U-SCAD bằng bản đã sửa không.
 
 ## 2. Các cấu hình còn phải chạy
 
@@ -24,6 +24,7 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 | 4 | DeSFAM, cách chia chính thức của DongTing, ba bảng nhóm × hai thang đặc trưng | DongTing | .237 | Tạm dừng, tự chạy tiếp sau #3; chỉ để tham khảo | sáng 2/1 |
 | 5 | U-SCAD đã sửa, **giải mã đúng chữ của bài**, cho mô hình cũ và ba mô hình #1–#3 | CB-DS, đủ 2.301 bản ghi test | .237 | Chờ #4; không học lại, chỉ chấm | tối 2/1 |
 | 6 | U-SCAD đã sửa, fastText 100, seed 0 | LID-DS 2021 development, 12 kịch bản | .234, .235, .236 | Xong 1, đang chạy 3, còn chờ 8 | sáng 3/1 |
+| 6b | **DeSFAM, đơn vị là cửa sổ**, chia ngẫu nhiên theo cửa sổ, ba bảng nhóm × hai thang đặc trưng; kèm nhánh tấn công có chèn syscall rủi ro ([amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json)) | DongTing | .237, chạy cạnh #1 | Lượt ngắn, bắt đầu trưa 31/12 | chiều 31/12 |
 
 Chi tiết #6:
 - **Xong:** EPS_CWE-434. Ba kịch bản khác đã có từ lượt ngắn: CVE-2014-0160, CVE-2017-7529, PHP_CWE-434.
@@ -120,11 +121,27 @@ Nếu thầy đồng ý thay, phải cập nhật: gói [re-implement/](re-imple
 
 ## 4. DeSFAM
 
-**Kết luận: không tái lập được từ bài, dừng thử.** Lần cuối thử ba bảng nhóm syscall với hai thang đặc trưng. Độ chính xác cân bằng cao nhất là 0,843 dù ngưỡng được chọn bằng nhãn test; mốc để đi tiếp là 0,91, bài báo 0,94.
+**Chưa tái lập được, thầy chưa chấp nhận bản nào, đang làm tiếp (31/12).** Luật dừng của amendment 31 và 43 đã rút.
 
-Cấu hình giữ làm baseline:
+Các lượt trước đều chia theo chuỗi, và gần như mọi cách đọc đều kết luận theo chuỗi. Mức cao nhất là độ chính xác cân bằng 0,843, dù ngưỡng chọn bằng nhãn test (bài 0,94).
 
-| | Bài | Cấu hình giữ |
+**Phát hiện mới: bài chấm theo cửa sổ, không theo chuỗi.** Hình 15 là hình vector, nên đọc được đúng toạ độ: FPR 2,09 %, recall 89,4 %, 26,48 % tấn công. Tập test nhỏ nhất khớp cả bốn số cần 12.313 mẫu bình thường (9.678 nếu cho sai số gấp đôi), trong khi DongTing chỉ có 6.850 chuỗi bình thường. FPR 2,09 % cũng gần đúng bằng tỉ lệ 2 % đặt cho Isolation Forest.
+
+Thứ tự thử:
+
+| Bước | Thử gì | Đi tiếp khi |
+|---|---|---|
+| 1 | Cắt cửa sổ trước rồi chia ngẫu nhiên, mỗi cửa sổ là một mẫu | Recall ở FPR 2,09 % đạt từ 0,8635 (bài 0,8935), ngưỡng lấy từ dữ liệu bình thường |
+| 2 | Như trên, tấn công trong tập test có chèn syscall rủi ro cao, vì bài có nói biến đổi chuỗi tấn công | Như trên, và phải ghi rõ là tấn công đã biến đổi |
+| 3 | Tham số học bài không nêu (tốc độ học, số vòng, số cây), vẫn theo cửa sổ | Như trên |
+| 4 | Cho nhãn tấn công tham gia lúc học, vì bài viết "tập huấn luyện cân bằng" | Như trên, và phải ghi rõ |
+| 5 | Cấu hình đạt: khoá lại, chạy trên bốn cách chia mới | F1, độ chính xác cân bằng và độ chính xác đều trong ± 0,03 của bài |
+
+Nếu đạt ở bước 1, phải nói rõ khi viết: các cửa sổ cạnh nhau trùng 12/15 syscall, nên chia ngẫu nhiên theo cửa sổ đưa bản gần giống vào cả hai phía. Kết quả như vậy cho biết bài có thể đã đo thế nào, không cho biết phương pháp phát hiện tốt đến đâu.
+
+Cấu hình đang dùng tạm, chưa được thầy chấp nhận:
+
+| | Bài | Cấu hình dùng tạm |
 |---|---|---|
 | Cửa sổ | 15 syscall, bước 3; thuật toán 2 nêu 5, 10, 15 | 5, 10, 15 syscall, bước 3, chung một ngưỡng |
 | Mô hình | VAE 32–8–32 và Isolation Forest 2 % | như bài; Adam 10⁻³, batch 256, tối đa 50 vòng, 100 cây |
@@ -140,8 +157,7 @@ Cấu hình giữ làm baseline:
 | DongTing | F1 0,926 (bài 0,92); độ chính xác cân bằng 0,865 (bài 0,94) |
 | LID-DS 2021 development | 157/544, 28/3.403 báo nhầm, F1 0,431 |
 
-- **Còn chạy:** chỉ mục #4 ở trên, để tham khảo. Kết quả không đổi kết luận.
-- **Chỉ mở lại khi:** tác giả công bố code hoặc cách chia dữ liệu.
+- **Đang chạy:** #6b (bước 1 và 2). Mục #4 vẫn chia theo chuỗi nên chỉ để tham khảo.
 
 ## 5. CHIDS
 
@@ -156,13 +172,13 @@ Dùng nguyên code tác giả ([Asbatel/ContainerHIDS](https://github.com/Asbate
 
 ## 6. So với Pulse hiện nay
 
-LID-DS 2021 development, 15 kịch bản, các cấu hình đang được chấp nhận:
+LID-DS 2021 development, 15 kịch bản. U-SCAD là bản thầy chấp nhận; DeSFAM là bản dùng tạm, thầy chưa chấp nhận:
 
 | | Bắt được | Báo nhầm | F1 | AUC trung bình |
 |---|---|---|---|---|
 | Pulse | 529/544 | 5/3.403 | 0,981 | 0,996 |
 | CHIDS | 485/544 | 424/3.403 | 0,668 | 0,855 |
-| DeSFAM | 157/544 | 28/3.403 | 0,431 | 0,764 |
+| DeSFAM (bản dùng tạm) | 157/544 | 28/3.403 | 0,431 | 0,764 |
 | U-SCAD (bản được chấp nhận) | 352/544 | 1.531/3.403 | 0,290 | 0,672 |
 
 Cấu hình Pulse được chọn trên chính phần development này, nên phép so nghiêng về Pulse. Phần official (#10) cho thêm một phép so trên dữ liệu chưa dùng để chỉnh baseline nào.
@@ -172,16 +188,15 @@ Cấu hình Pulse được chọn trên chính phần development này, nên ph�
 | Ai | Việc | Khi nào |
 |---|---|---|
 | Thầy | Thay U-SCAD bằng bản đã sửa hay không | Sau khi có #1, #2 và #6, khoảng 3/1 |
-| Thầy | Chấm baseline nào trên LID-DS official. Đề xuất: CHIDS, U-SCAD bản được chọn, và DeSFAM kèm câu "không tái lập được" | Cùng lúc |
-| Thầy | Cách gọi DeSFAM trong đồ án khi không tái lập được | Cùng lúc |
+| Thầy | Chấm baseline nào trên LID-DS official. Đề xuất: CHIDS, U-SCAD bản được chọn, và DeSFAM khi có bản được chấp nhận | Cùng lúc |
+| Thầy | Chấp nhận bản DeSFAM nào | Khi có bản đạt các bước ở mục 4 |
 | Chủ đồ án | Khi nào chạy POT/SPOT cho Pulse (#11) và bật lại cụm (#12) | Sau khi chốt baseline |
 
 ## 8. Không làm nữa
 
 | Việc | Lý do |
 |---|---|
-| DeSFAM với α 0,7 | Đã thử: báo nhầm 42 % chuỗi bình thường, hoặc F1 chỉ 0,685 khi sửa ngưỡng khởi đầu |
-| Thêm biến thể DeSFAM | Trần đã đo đều dưới mốc |
+| DeSFAM kết luận theo chuỗi | Đã thử mọi thang điểm, α, cửa sổ và cách gộp; trần cao nhất 0,843, và Hình 15 cho thấy bài không đếm theo chuỗi |
 | U-SCAD học lâu hơn | Học 87 vòng: báo nhầm 53/1.410, F1 0,755, trong khi bản 20 vòng được 0,967. AUC không giảm |
 | Tự dựng thuật toán template của tác giả U-SCAD | Không có mốc để kiểm |
 | Dùng POT cố định cho U-SCAD | Bài dùng ngưỡng động. POT cố định là đồ án đọc nhầm đường ngang ở hình 9, 10; đường đó chỉ là giữa trục |
@@ -193,7 +208,7 @@ Cấu hình Pulse được chọn trên chính phần development này, nên ph�
 
 - **U-SCAD, bản được chấp nhận:** "Chọn ngưỡng bằng nhãn và chấm theo bản ghi là hai phần đồ án thêm."
 - **U-SCAD, bản đã sửa, nếu đạt cổng:** "Đạt F1 công bố trên CB-DS khi chấm theo bản ghi, không dùng nhãn, ở các lần học mới. Bài không nêu cách đếm, và đếm từng cửa sổ thì không đạt."
-- **DeSFAM:** "Dựng lại theo bài, không tái lập được số công bố." Kèm hai điều: 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có vì ngưỡng xuất phát 0,009 thấp hơn sàn 0,5 (xuất phát từ sàn thì F1 còn 0,672); và phương pháp thực chất gần như chỉ là Isolation Forest.
+- **DeSFAM (bản dùng tạm):** "Dựng lại theo bài, chưa tái lập được số công bố." Kèm hai điều: 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có vì ngưỡng xuất phát 0,009 thấp hơn sàn 0,5 (xuất phát từ sàn thì F1 còn 0,672); và phương pháp thực chất gần như chỉ là Isolation Forest.
 - **Mọi so sánh trên LID-DS development:** "Cấu hình Pulse được chọn trên phần này."
 
 ## 10. Vận hành

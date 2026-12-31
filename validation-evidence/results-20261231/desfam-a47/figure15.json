@@ -1,0 +1,44 @@
+{
+ "figure": {
+  "fpr": 0.0208738973008743,
+  "recall": 0.8935476139827611,
+  "share": 0.2647622907067658,
+  "precision": 0.9390862744723856
+ },
+ "check": {
+  "precision_from_the_other_three": 0.9390799759017,
+  "f1": 0.915751154843165,
+  "accuracy": 0.9564681459913579,
+  "balanced_accuracy": 0.9363368583409433,
+  "average_precision": 0.8673028774518855
+ },
+ "benign_sequences_in_dongting": 6850,
+ "searches": [
+  {
+   "tolerance_points": 0.0006,
+   "up_to": 17000,
+   "solutions": 1,
+   "smallest": [
+    16747,
+    4434,
+    12313,
+    3962,
+    257
+   ],
+   "with_at_most_all_benign_sequences": null
+  },
+  {
+   "tolerance_points": 0.001,
+   "up_to": 17000,
+   "solutions": 2,
+   "smallest": [
+    13163,
+    3485,
+    9678,
+    3114,
+    202
+   ],
+   "with_at_most_all_benign_sequences": null
+  }
+ ]
+}

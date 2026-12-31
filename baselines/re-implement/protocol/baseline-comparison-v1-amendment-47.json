@@ -1,0 +1,49 @@
+{
+  "schema": "baseline-comparison-v1-amendment-47",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2026-12-31T11:33+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "reopens": "amendments 31 and 43 closed DeSFAM (not reproducible, no further attempt) and amendment 32 kept a configuration. The supervisor has accepted no DeSFAM version: the stop is withdrawn and the configuration of amendment 32 is only the current working version",
+  "registered_before": "any score of the readings below on DongTing. The code was run on synthetic sequences only; of DongTing only lengths and numbers of windows were counted",
+  "found": {
+    "source": "Figure 15 (page 19) is vector graphics; its corners are written with three decimals (validation-evidence/results-20261231/desfam-a47/figure15.json)",
+    "operating_point": {
+      "fpr": 0.020874,
+      "recall": 0.893548,
+      "precision": 0.939086,
+      "attack_share": 0.264762
+    },
+    "unit": "only whole numbers of attacks, benign units, detections and false alarms can give these four values. The smallest test set that does has 16,747 units, 12,313 of them benign (9,678 benign at twice the rounding error). DongTing has 6,850 benign sequences, so the paper did not count sequences; its formulas score and flag windows. The only other way out is a test set with repeated benign sequences",
+    "fpr_is_the_contamination": "2.09 % of benign units flagged is about the contamination of 2 % given to the Isolation Forest: what one expects when benign test windows are drawn like the training windows",
+    "never_tried": "every earlier amendment divided sequences and, except for one reading of amendments 10 and 43, gave one verdict per sequence. In amendment 43 the highest ceiling (0.843) came from exactly the paper formula (raw sum, window 15, alpha 0.7) with the window as the unit, still with sequences divided"
+  },
+  "hypotheses": {
+    "H1": "windows of 15 syscalls, stride 3, are cut first and then divided at random (80/10/10); attack windows are drawn to the share of the figure; every window counts",
+    "H2": "the same, and the attacks of the test set carry inserted high-risk syscalls (one per 15 on average): the paper modifies malicious sequences 'to simulate zero-day scenarios'"
+  },
+  "design": {
+    "data": "DongTing, cut at 315 syscalls (the 2.6 million syscalls of the paper; random divisions 0 and 1) and whole sequences (300,000 benign windows, division 0). Beside them sequences divided first (division 0), which shows how much comes from neighbouring windows on both sides",
+    "features": "tables of categories G10, G28, NAME x standardised or raw counts (as amendment 43)",
+    "models": "as before: VAE 32-8-32, Isolation Forest 100 trees, contamination 2 %; one run each, no feedback loop",
+    "score": "raw sum as the paper writes it, and min-max; alpha 0, 0.25, 0.5, 0.7, 0.85, 1; benign when the same window occurs at least 5 times / once in training, or no such rule",
+    "thresholds": {
+      "word_for_word": "T0 = 99.5th percentile of the VAE errors on benign validation windows, floor 0.5, beta 0.9, equation 3 and Algorithm 2, over the test windows in random order",
+      "at_paper_fpr": "the percentile of benign validation scores that leaves 2.0874 % above it: no attack label, no test data",
+      "p995": "99.5th percentile of the benign validation scores"
+    },
+    "bounds_not_results": "ceiling (best threshold with test labels) and supervised (random forest trained on labelled attack windows)"
+  },
+  "rule": {
+    "goes_on": "recall at the paper FPR at least 0.8635 (0.8935 - 0.03) in H1; if only H2 reaches it, H2 is reported as such",
+    "reproduced": "F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96 with the threshold word for word",
+    "confirmation": "many readings are looked at, so the one that goes on is fixed and must hold on new divisions (seeds 2 to 5) before it is called anything",
+    "neither": "the next open points are the training parameters the paper does not give (learning rate, epochs, trees, latent sampling) at the window level, then the use of attack labels in training; no stop is declared without the owner"
+  },
+  "caveat": "neighbouring windows overlap by 12 syscalls, so a random division of windows puts near copies on both sides; a result obtained this way describes how the paper may have measured, not how well the method detects. DongTing has been seen in earlier amendments",
+  "where": "10.1.16.237 beside compare-a44, unit desfam-a47, nice 19, 3 processes of one thread, MemoryMax 9G, OOMPolicy=continue; output /mnt/sentinel-pulse-archive/compare-1210/a47/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a47.py": "60ff804e598c7e7a61fba94a60cb5eb3bbcbf0a21febbe1575b6bcd1752a52d7",
+    "scripts/analysis/desfam_figure15.py": "8ef444afea3de0cc59a0584dbbe0a92c1051738dadcbea4ffe758b3600b1d9ea"
+  },
+  "unchanged": "U-SCAD and CHIDS; no LID-DS run under this amendment"
+}

@@ -629,8 +629,8 @@ Kết quả: `/home/tndat/Data/compare-gpu/desfam/dongting-a24/dongting-a24-summ
 
 - **F1 0,926 ở mục 4.15 không phải bằng chứng gần tái lập.** T0 = 0,009 thấp hơn sàn 0,5, nên cửa sổ đầu tiên được chấm của mỗi chuỗi luôn bị báo; với k 2 %, chuỗi có từ 50 cửa sổ trở xuống bị báo chỉ vì cửa sổ đó. 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có nhờ điều này. Bắt đầu từ sàn: 854/1.633, 56/678, F1 0,672. Bỏ VAE: F1 0,924.
 - **Sửa khởi đầu ngưỡng và thang điểm (amendment 30):** α 0,25 F1 0,720, độ chính xác cân bằng 0,750; α 0,7 F1 0,685 và 0,727.
-- **Lượt thử cuối (amendment 31):** chia ngẫu nhiên, cắt 315 syscall, 26,5 % tấn công, 4 lượt chia. Trần độ chính xác cân bằng 0,808 (học trên benign) và 0,801 (rừng cô lập học thêm tấn công), dưới mốc 0,91; trigram 0,828. Theo luật dừng: **DeSFAM không tái lập được từ bài, không thử thêm.**
-- **Cấu hình được giữ (amendment 32, chủ đồ án):** cấu hình của mục 4.15 (α 0,25), vì gần F1 và độ chính xác cân bằng của bài nhất trong các cấu hình có EMA và cửa sổ 5/10/15. Việc chọn dùng nhãn test. Căn cứ theo chữ: Algorithm 2 đặt T = T0 và chỉ áp T_min khi cập nhật. Mọi số của nó phải kèm câu "không tái lập được" và tác dụng của ngưỡng khởi đầu; trên LID-DS báo thêm bản bắt đầu từ sàn.
+- **Lượt thử cuối (amendment 31):** chia ngẫu nhiên, cắt 315 syscall, 26,5 % tấn công, 4 lượt chia. Trần độ chính xác cân bằng 0,808 (học trên benign) và 0,801 (rừng cô lập học thêm tấn công), dưới mốc 0,91; trigram 0,828. Theo luật dừng lúc đó: không tái lập được từ bài. (Luật dừng này đã rút ngày 31/12 vì thầy chưa chấp nhận bản nào; xem 4.27.)
+- **Cấu hình dùng tạm (amendment 32, chủ đồ án chọn, thầy chưa chấp nhận):** cấu hình của mục 4.15 (α 0,25), vì gần F1 và độ chính xác cân bằng của bài nhất trong các cấu hình có EMA và cửa sổ 5/10/15. Việc chọn dùng nhãn test. Căn cứ theo chữ: Algorithm 2 đặt T = T0 và chỉ áp T_min khi cập nhật. Mọi số của nó phải kèm câu "không tái lập được" và tác dụng của ngưỡng khởi đầu; trên LID-DS báo thêm bản bắt đầu từ sàn.
 
 ### 4.17 Amendment 33–34: U-SCAD học lâu hơn cho kết quả tệ hơn (24/12)
 
@@ -990,7 +990,7 @@ Bài chỉ nêu ba ví dụ về nhóm syscall và không nói có chuẩn hoá 
 | Từng tên syscall, chuẩn hoá | 333 | 0,843 | 0,696 | 0,996 |
 | Từng tên syscall, đếm thô | 333 | 0,827 | 0,516 | 0,996 |
 
-- **Không tổ hợp nào tới 0,91.** Theo luật đã đăng ký: DeSFAM không tái lập được từ bài, dừng thử. Đây là hai chỗ cuối cùng bài để ngỏ trong cách dựng đặc trưng.
+- **Không tổ hợp nào tới 0,91** khi chia theo chuỗi. Luật dừng của lượt này đã rút ngày 31/12 (mục 4.27).
 - Các tham số học bài không nêu (tốc độ học, số vòng học, số cây) chưa được dò riêng. Chúng khó đổi được kết luận: với mười nhóm, trần cao nhất đạt được khi bỏ hẳn VAE (α = 0), và hai cách không dùng mô hình này cũng dừng ở mức tương tự (trigram 0,828; tỉ lệ cửa sổ chưa từng gặp 0,824; amendment 31).
 - **Đặc trưng có đủ thông tin, nhưng chỉ khai thác được khi học bằng nhãn tấn công.** Rừng ngẫu nhiên học trên cùng đặc trưng, có nhãn, đạt trên 0,99. Bài viết rằng VAE chỉ học dữ liệu bình thường, nhưng cũng nhắc tới tập huấn luyện "cân bằng" và việc biến đổi chuỗi tấn công. Nếu nhãn tấn công có tham gia lúc học thì mức 0,94 là trong tầm với. Bài không cho biết, và đồ án không kết luận điều này.
 - Cột cuối cao không phải vì dữ liệu trùng. 57–60 % chuỗi tấn công của tập test giống hệt một chuỗi đã học, nhưng chấm riêng các chuỗi không trùng vẫn được 0,995–0,997 với ngưỡng cố định 0,5 (kiểm thêm ngoài đăng ký, trên tần suất từng tên syscall).
@@ -1024,13 +1024,31 @@ Bước 2 và 3 đăng ký ở [amendment 44](../sentinel_pulse/protocol/baselin
 
 Dù cổng đạt, câu viết ra vẫn phải là: "đạt F1 công bố trên CB-DS khi chấm theo bản ghi; bài không nêu cách đếm, và đếm từng cửa sổ thì không đạt". Kết quả trên KAS-DS không kiểm được vì tác giả không công bố bản ghi.
 
-*DeSFAM: không tái lập được từ bài, dừng thử.*
+*DeSFAM: chưa tái lập được, thầy chưa chấp nhận bản nào, làm tiếp từ 31/12 (mục 4.27).*
 
-- Giữ cấu hình đã chốt (4.16) làm baseline, luôn kèm câu "dựng lại theo bài, không tái lập được số công bố".
-- Chỉ mở lại nếu tác giả công bố code hoặc cách chia dữ liệu.
+- Cấu hình ở 4.16 chỉ là bản dùng tạm; số của nó luôn kèm câu "dựng lại theo bài, chưa tái lập được số công bố".
 - Khi so sánh với Pulse, baseline đáng tin nhất là CHIDS vì chạy bằng code của tác giả (mục 5).
 
 Dữ liệu: [baselines-a43](../validation-evidence/results-20261230/baselines-a43/), [uscad-a44](../validation-evidence/results-20261230/uscad-a44/). Code: [uscad_a43_drain.py](../scripts/analysis/uscad_a43_drain.py), [desfam_dongting_a43.py](../scripts/analysis/desfam_dongting_a43.py), [desfam_a43_nodup.py](../scripts/analysis/desfam_a43_nodup.py), [uscad_a44_decode.py](../scripts/analysis/uscad_a44_decode.py), [uscad_a44_gate.py](../scripts/analysis/uscad_a44_gate.py).
+
+### 4.27 DeSFAM: bài chấm theo cửa sổ, không theo chuỗi (31/12, amendment 47)
+
+Thầy chưa chấp nhận bản DeSFAM nào, nên việc tái lập được mở lại.
+
+**Hình 15 cho biết tập test của bài.** Hình là đồ hoạ vector, toạ độ ghi ba chữ số thập phân. Hai đường cong vẽ từ dự đoán 0/1 nên mỗi đường có một góc gãy:
+
+| | Đọc từ hình | Bảng 11 |
+|---|---|---|
+| Tỉ lệ báo nhầm | 0,020874 | recall lớp bình thường 0,98 |
+| Recall tấn công | 0,893548 | 0,90 |
+| Precision tấn công | 0,939086 | 0,94 |
+| Tỉ lệ mẫu tấn công | 0,264762 | không ghi |
+
+Bốn số này phải sinh ra từ số nguyên mẫu. Bộ nhỏ nhất khớp là 16.747 mẫu, trong đó 12.313 bình thường; cho sai số đọc gấp đôi thì vẫn cần 9.678. DongTing có 6.850 chuỗi bình thường, nên **bài không đếm theo chuỗi**, trừ khi chuỗi bình thường bị lặp lại trong tập test. Công thức 2–4 và thuật toán 2 của bài cũng tính điểm và báo theo cửa sổ. Tỉ lệ báo nhầm 2,09 % gần đúng bằng mức 2 % đặt cho Isolation Forest, là điều xảy ra khi cửa sổ bình thường của tập test giống cửa sổ lúc học.
+
+**Các lượt trước lệch ở đâu.** Tất cả chia theo chuỗi, và gần như mọi cách đọc đều kết luận theo chuỗi. Lượt này cắt cửa sổ trước rồi chia ngẫu nhiên, mỗi cửa sổ là một mẫu. Thiết kế và luật đi tiếp ghi trong [amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json).
+
+Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py). Phép đọc hình: [figure15.json](../validation-evidence/results-20261231/desfam-a47/figure15.json).
 
 ## 5. CHIDS
 
@@ -1161,7 +1179,8 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD sửa hai chỗ lệch, lượt ngắn (amendment 40) | Xong 30/12: AUC CB-DS 0,989 → 1,000, PHP_CWE-434 0,111 → 1,000, hai kịch bản kia không đổi; ngưỡng cũ báo nhầm 37/1.410 trên CB-DS (mục 4.23). Baseline chưa đổi, chờ chủ đồ án và thầy |
 | U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
-| Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843, dưới mốc 0,91, không tái lập được từ bài, dừng thử** (mục 4.26) |
+| Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843 khi chia theo chuỗi, dưới mốc 0,91** (mục 4.26); luật dừng rút ngày 31/12 |
+| DeSFAM, đơn vị là cửa sổ (amendment 47) | Đăng ký 31/12 sau khi Hình 15 cho thấy bài không đếm theo chuỗi; lượt ngắn trên DongTing đang chạy trên .237 (mục 4.27) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. Phần học lại (seed 1, seed 2, fastText 50) đang chạy trên .237 từ 30/12, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
 | U-SCAD đã sửa, ngưỡng động mặc định không dùng nhãn (amendment 45–46) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Cổng tái lập dùng ngưỡng này thay cho POT cố định mà đồ án đọc nhầm. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971. LID-DS sẽ đọc thêm ở cùng ngưỡng |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |
@@ -1169,7 +1188,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | DeSFAM, kiểm tra tái lập DongTing | Xong, chưa đạt dưới mọi cách đọc (amendment 8, 9, 10, 12) |
 | DeSFAM tự dựng vòng phản hồi + cửa sổ 5/10/15 (amendment 15) | Xong 14/12: **đạt cổng F1** (D1 0,904), nhưng báo nhầm 51 % chuỗi benign, AUC 0,75 (bài 0,94, tính từ nhãn 0/1, xem 4.12); D2 và nhánh chỉ phản hồi chưa đạt. **Amendment 19: cổng F1 này không phân biệt được; ở tỉ lệ tấn công của bài F1 là 0,584, coi là chưa tái lập** |
 | DeSFAM, hai cách đọc sát chữ trên DongTing (amendment 23) | Xong 22/12, **chưa tái lập**: ngưỡng chung F1 0,914, báo nhầm 45 %; bỏ qua theo mẫu PrefixSpan F1 0,852, báo nhầm 79 %. Chờ chủ đồ án quyết định có thay baseline bằng ngưỡng chung không |
-| DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. **Được giữ làm baseline (amendment 32); LID-DS 2021 development đủ 15 kịch bản xong 25/12: 157/544, 28/3.403 báo nhầm, F1 0,431 (Pulse 529/544, 5/3.403, 0,981; mục 4.18)** |
+| DeSFAM, cấu hình có EMA sát bài nhất (amendment 24–25) | Xong 22/12: F1 0,926, báo nhầm 21 %, độ chính xác cân bằng 0,865; chưa tái lập. **Dùng tạm (amendment 32), thầy chưa chấp nhận; LID-DS 2021 development đủ 15 kịch bản xong 25/12: 157/544, 28/3.403 báo nhầm, F1 0,431 (Pulse 529/544, 5/3.403, 0,981; mục 4.18)** |
 | Liên hệ tác giả U-SCAD, DeSFAM | Không trả lời; mail trường đã bị vô hiệu (13/12). Dừng, tự dựng phần thiếu |
 | DeSFAM trên CB-DS | Xong (3 nhánh) |
 | **Kết quả LID-DS 2021 development của hai baseline, 15 kịch bản (dùng số này)** | Xong 27/12: U-SCAD 352/544, 1.531/3.403 báo nhầm, F1 0,290; DeSFAM 157/544, 28/3.403, 0,431; Pulse 529/544, 5/3.403, 0,981 (mục 4.18, 4.21; cách đọc phụ 4.20, 4.21) |
