@@ -40,5 +40,44 @@
     "scripts/analysis/desfam_figure6.py": "215fa0a3bc6c30ce14a6eaafde11cae64c36238adbaa1b992bb27e32e27e1a36"
   },
   "checks": "synthetic data: 'features' equals amendment 54 on every reading, epochs included; the error, hidden and latent views are those of the network; F1 of the forest alone computed again from the saved scores",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T22:46+07:00",
+    "finished_at": "2027-01-01T22:26+07:00",
+    "output": "validation-evidence/results-20270101/desfam-a55/",
+    "result": "no input of the forest meets table 11 and figure 6 together, so the configuration of amendment 54 stays the one to confirm. 21 of 120 readings meet table 11, none figure 6",
+    "forest_alone_f1_plain_attacks": {
+      "features": 0.376,
+      "errors": 0.887,
+      "hidden": 0.226,
+      "joint": 0.48,
+      "pair": 0.73
+    },
+    "hypothesis": "half right: a forest on the squared error of every feature is as good as the network alone (F1 0.887, paper 0.87), so both ends of figure 6 are met. The sum of the two is not better than either, so the peak of 0.93 at alpha 0.7 is missing: both miss the same windows",
+    "errors_plain": {
+      "table_11": "F1 0.890, precision 0.927, recall 0.857, FPR 0.024, balanced accuracy 0.916, accuracy 0.944; 4 of 5 divisions within",
+      "figure_6_f1": [
+        0.887,
+        0.89,
+        0.89,
+        0.889,
+        0.889,
+        0.888
+      ],
+      "figure_6_auc": [
+        0.911,
+        0.914,
+        0.913,
+        0.913,
+        0.912,
+        0.912
+      ],
+      "farthest": "F1 0.041, AUC 0.027 (all six AUC within 0.03)"
+    },
+    "errors_half_changed": {
+      "table_11": "F1 0.918, precision 0.931, recall 0.906, balanced accuracy 0.941, accuracy 0.957; 5 of 5 divisions",
+      "figure_6": "farthest 0.058 in F1, 0.048 in AUC"
+    },
+    "next": "amendment 56 runs as registered"
+  }
 }

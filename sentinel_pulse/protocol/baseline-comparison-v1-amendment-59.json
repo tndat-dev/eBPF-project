@@ -1,0 +1,39 @@
+{
+  "schema": "baseline-comparison-v1-amendment-59",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T22:55+07:00",
+  "owner_request": "01/01: 'Kết quả mới nhất của uscad và desfam, uscad cứ coi như chưa chấp nhận, tìm mọi cấu hình gần bài nhất và thử hết. Đọc kĩ lại 2 báo desfam và uscad'",
+  "registered_before": "any scoring of these variants on DongTing (code run on synthetic data only). Seen: amendments 47 to 56 complete",
+  "why": "both papers were read again in full and compared with everything tried. Four things the DeSFAM paper describes were never built for windows",
+  "points": {
+    "sizes": "Algorithm 2: 'for each window size w in {5, 10, 15}'. Windows of the three sizes in one pool, against 15 only",
+    "training": "every benign window that is not held out, against 160,000 of them",
+    "feedback": "IV.D.6: detections are annotated as true or false positives, 'validated false positives appended to the benign training set', and the ensemble 'periodically retrains'. Three rounds, each over 30,000 benign windows outside training and test; alarms by Algorithm 2 with alpha 0.7; every benign window flagged is appended once. Control: as many windows appended without looking at the alarms",
+    "T0": "IV.D.4: the 99.5th percentile of the errors on benign training windows, against benign validation windows"
+  },
+  "crossed_with": {
+    "network": "benign only, as the paper writes (at most 50 epochs); with labels, at most 50 and at most 200 epochs (one syscall replaced in half of the training attacks)",
+    "forest": "on the features; on the error of every feature (amendment 55)",
+    "test_attacks": "plain; half and all with one syscall replaced; 2, 3, 4 replaced in all",
+    "readings": "raw sum and min-max, with and without the bypass of known benign windows, Algorithm 2 and equation 3, six values of alpha"
+  },
+  "divisions": "windows 0, 2, 3, all seen before: a screening on the mean of three",
+  "rule": {
+    "table_11": "mean F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96 by the formula of the paper at alpha 0.7",
+    "figure_6": "the six F1 at the FPR of the paper within 0.03",
+    "goes_on_first": "a variant that learns benign windows only and meets table 11 with at most one syscall replaced in half of the test attacks: closer to the text than the confirmed configuration, so it would replace it, meeting figure 6 or not",
+    "goes_on_second": "a variant with labels that meets table 11 and figure 6 with the same test attacks",
+    "then": "fixed and run on divisions 10 to 13, never used, by the rule of amendment 56 and a registration of its own",
+    "otherwise": "the configuration confirmed in amendment 56 stays the closest one"
+  },
+  "expectation": "T0 should not matter on a stream of 40,000 windows, because the moving average forgets its start within about 50 windows. Without labels the best F1 so far is 0.39; more training windows did not help before (amendment 50), and the feedback loop lowers false alarms, not misses, so a jump to 0.92 is unlikely",
+  "caveat": "3 divisions, 2 window pools, 11 networks, 2 forests and 6 kinds of test attacks are many readings, so a single one within the marks is a candidate, not a result",
+  "where": "10.1.16.237, unit desfam-a59, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 12G; output /mnt/sentinel-pulse-archive/compare-1210/a59/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a59.py": "f5819e4cfebc9fcc5d8c7a36d8910abe4f0490f5bc64d37d827a6f128a2ba488",
+    "scripts/analysis/desfam_dongting_a55.py": "6ffb45c7268df872fe6ae190358959a0eda7940ddb923695167df57fbae9c784",
+    "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
+  },
+  "checks": "synthetic data, run on .237: windows of 15 in the pool equal those of amendment 48; windows of 5 and 10 hold padding after their end; at most k syscalls differ after k replacements; the training grows by the appended windows only and the control by the same number",
+  "unchanged": "the configuration confirmed in amendment 56, the working configuration of amendment 32, the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}

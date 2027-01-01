@@ -50,5 +50,91 @@
     "sequences.npz": "88ba02fdf74cfa8c621b0303456cae752f1aab4c01f7bfee7b89b6edfb56cc4c (DongTing, 18,966 sequences, names only; the file of amendments 43 and 47 to 55)"
   },
   "checks": "synthetic data: both divisions by sequences run to the end; one of four divisions outside gives 'not confirmed'; the ten numbers equal those computed from counts; no reading beside the criterion carries the word confirmed",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T22:46+07:00",
+    "finished_at": "2027-01-01T22:45+07:00",
+    "output": "validation-evidence/results-20270101/desfam-a56/",
+    "result": "CONFIRMED: the fixed configuration is within 0.03 of table 11 in F1, balanced accuracy and accuracy in each of the four divisions of windows that no amendment had used",
+    "by_division": {
+      "distinct4": {
+        "attack_f1": 0.856,
+        "attack_precision": 0.826,
+        "attack_recall": 0.888,
+        "fpr": 0.068,
+        "balanced_accuracy": 0.91,
+        "accuracy": 0.921,
+        "average_precision": 0.763
+      },
+      "sequence4": {
+        "attack_f1": 0.899,
+        "attack_precision": 0.888,
+        "attack_recall": 0.911,
+        "fpr": 0.041,
+        "balanced_accuracy": 0.935,
+        "accuracy": 0.946,
+        "average_precision": 0.832
+      },
+      "window6": {
+        "attack_f1": 0.898,
+        "attack_precision": 0.921,
+        "attack_recall": 0.876,
+        "fpr": 0.027,
+        "balanced_accuracy": 0.925,
+        "accuracy": 0.947,
+        "average_precision": 0.84
+      },
+      "window7": {
+        "attack_f1": 0.901,
+        "attack_precision": 0.921,
+        "attack_recall": 0.882,
+        "fpr": 0.027,
+        "balanced_accuracy": 0.927,
+        "accuracy": 0.949,
+        "average_precision": 0.843
+      },
+      "window8": {
+        "attack_f1": 0.921,
+        "attack_precision": 0.938,
+        "attack_recall": 0.905,
+        "fpr": 0.021,
+        "balanced_accuracy": 0.942,
+        "accuracy": 0.959,
+        "average_precision": 0.874
+      },
+      "window9": {
+        "attack_f1": 0.911,
+        "attack_precision": 0.926,
+        "attack_recall": 0.897,
+        "fpr": 0.026,
+        "balanced_accuracy": 0.936,
+        "accuracy": 0.954,
+        "average_precision": 0.858
+      }
+    },
+    "mean_of_windows_6_to_9": {
+      "attack_f1": 0.908,
+      "attack_precision": 0.926,
+      "attack_recall": 0.89,
+      "fpr": 0.025,
+      "balanced_accuracy": 0.932,
+      "accuracy": 0.952,
+      "average_precision": 0.854
+    },
+    "near_copies": "F1 falls by 0.009 when whole sequences are kept on one side (0.899, still within) and by 0.052 when identical sequences are kept on one side too (0.856, outside: FPR 0.068)",
+    "plain_attacks": {
+      "attack_f1": 0.882,
+      "attack_precision": 0.923,
+      "attack_recall": 0.844,
+      "fpr": 0.025,
+      "balanced_accuracy": 0.909,
+      "accuracy": 0.94,
+      "average_precision": 0.82,
+      "note": "1 of 4 divisions within; the change of half of the test attacks is needed"
+    },
+    "equation_3": "not met, F1 0.769 with half of the attacks changed",
+    "figure_6": "not met: F1 by alpha 0.423, 0.896, 0.902, 0.904, 0.905, 0.905 (paper 0.87, 0.89, 0.91, 0.93, 0.91, 0.86). With a forest on the errors of the network, which amendment 55 did not select: 0.903, 0.908, 0.906, 0.906, 0.906, 0.905 and the same table 11 (F1 0.909, 4 of 4)",
+    "meaning": "table 11 and figure 15 can be reached on DongTing, repeatably, by the method of the paper with two additions of this project: attack labels in the training of the VAE, and one syscall replaced in half of the test attacks. The method as the paper words it, learning benign windows only, stays at F1 0.39 or lower",
+    "next": "shown to the supervisor; the work on figure 6 and on the version without labels goes on"
+  }
 }
