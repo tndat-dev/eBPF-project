@@ -1,0 +1,44 @@
+{
+  "schema": "baseline-comparison-v1-amendment-55",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T22:03+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any scoring with the new inputs of the forest on DongTing (code run on synthetic data only). Seen: amendments 47 to 54 complete, so all five divisions with the selected network",
+  "figure_6_read_in_full": {
+    "values": "vector graphics, all twelve points are whole hundredths: F1 0.87, 0.89, 0.91, 0.93, 0.91, 0.86 and AUC 0.90, 0.91, 0.92, 0.94, 0.93, 0.89 for alpha 0, 0.25, 0.5, 0.7, 0.85, 1. Only F1 was used so far",
+    "inference": "figure 15 computes its AUC from 0/1 predictions, and there AUC is (recall + 1 - FPR) / 2. If figure 6 does the same at the attack share of figure 15, the forest alone finds 0.83 at FPR 0.026, the network alone 0.80 at 0.023, both with alpha 0.7 0.89 at 0.008 (rounding: recall +-0.03, FPR +-0.016). Two models of equal strength that miss different windows",
+    "not_in_the_paper": "which set, which share of attacks and which threshold figure 6 uses"
+  },
+  "hypothesis": "the forest looks at something the network produced, so that it is as good as the network alone",
+  "design": {
+    "network": "fixed: the one amendment 54 selected, labels, at most 200 epochs with patience 20",
+    "input_of_the_forest": {
+      "features": "as before, bit for bit amendment 54",
+      "errors": "squared error of the network for every feature",
+      "hidden": "32 outputs of the hidden layer of the encoder",
+      "joint": "8 latent means and the error",
+      "pair": "a forest on benign minus a forest on attack windows, features, uses labels"
+    },
+    "fitted_on": "benign training windows (pair: also attack training windows)",
+    "test_attacks": "plain, half, all changed, as amendment 54",
+    "divisions": "windows 0, 2, 3, 4, 5, all seen before: a screening on the mean",
+    "readings": "raw sum and min-max, with and without the bypass of known benign windows, Algorithm 2 and equation 3"
+  },
+  "rule": {
+    "table_11": "as amendment 54: mean F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96 by the formula of the paper at alpha 0.7",
+    "figure_6": "the six F1 at the FPR of the paper within 0.03 (mean of five divisions)",
+    "goes_on": "both with the same test attacks; then it takes the place of the configuration of amendment 54 as the one to confirm",
+    "choice": "plain, then half, then all changed; the order of the inputs above",
+    "beside": "the six AUC within 0.03 (balanced accuracy at the same threshold), because that reading of the AUC is an inference",
+    "otherwise": "the configuration of amendment 54 stays the one to confirm and figure 6 stays open"
+  },
+  "caveat": "a flat curve at 0.895 would be 0.035 away, so 0.03 asks for a small peak only. The input is a choice of this project, the paper does not name it. Many configurations have been looked at on these divisions",
+  "where": "10.1.16.237, unit desfam-a55, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 6G; output /mnt/sentinel-pulse-archive/compare-1210/a55/; the scores are kept there",
+  "code": {
+    "scripts/analysis/desfam_dongting_a55.py": "6ffb45c7268df872fe6ae190358959a0eda7940ddb923695167df57fbae9c784",
+    "scripts/analysis/desfam_dongting_a54.py": "7a5c96d71d45d5cfbf24622ac0c038ce5cea9e4847c6f0741f3d4eac46a7ee69",
+    "scripts/analysis/desfam_figure6.py": "215fa0a3bc6c30ce14a6eaafde11cae64c36238adbaa1b992bb27e32e27e1a36"
+  },
+  "checks": "synthetic data: 'features' equals amendment 54 on every reading, epochs included; the error, hidden and latent views are those of the network; F1 of the forest alone computed again from the saved scores",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}

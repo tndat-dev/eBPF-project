@@ -38,5 +38,38 @@
     "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
   },
   "checks": "synthetic data: 'margin short+features' equals the configuration of amendment 52 bit for bit on 48 readings; the latent vector has 8 numbers and is the one the error comes from; every second test attack of the mixture is the changed one",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T22:03+07:00",
+    "finished_at": "2027-01-01T17:55+07:00",
+    "output": "validation-evidence/results-20270101/desfam-a54/",
+    "result": "one configuration goes on as table 11 only: network with labels, at most 200 epochs, forest on the features, half of the test attacks with one syscall replaced, raw sum, alpha 0.7, Algorithm 2, known benign windows bypassed. Of 192 readings 12 meet table 11 on the mean, none meets figure 6",
+    "selected": {
+      "mean_of_five_divisions": {
+        "f1": 0.918,
+        "precision": 0.933,
+        "recall": 0.903,
+        "fpr": 0.0235,
+        "balanced_accuracy": 0.94,
+        "accuracy": 0.957
+      },
+      "f1_by_division": {
+        "0": 0.926,
+        "2": 0.895,
+        "3": 0.926,
+        "4": 0.916,
+        "5": 0.924
+      },
+      "divisions_within_0.03": "5 of 5",
+      "every_number_of_table_11_and_figure_15": "all ten within 0.01 on the mean: attack precision 0.933 (0.94), recall 0.903 (0.90), F1 0.918 (0.92); normal 0.965 (0.97), 0.976 (0.98), 0.971 (0.97); accuracy 0.957 (0.96); figure 15 AUC 0.940 (0.94), average precision 0.868 (0.87), FPR 0.024 (0.021)",
+      "figure_6": "not met: F1 by alpha 0.404, 0.912, 0.916, 0.917, 0.917, 0.918 (paper 0.87, 0.89, 0.91, 0.93, 0.91, 0.86). The forest alone finds little and the sum is the network alone",
+      "equation_3": "not met: F1 0.775, recall 0.64"
+    },
+    "plain_attacks": "the same network on unchanged attacks: mean F1 0.890, recall 0.854, FPR 0.0235, 4 of 5 divisions within 0.03; the registered mark of 0.90 is missed by 0.010",
+    "why_half_is_weak_evidence": "the recall rises with the share of changed test attacks, 0.854 with none, 0.903 with half, 0.951 with all, so some share always meets the recall of the paper. The half was fixed before the run, as the share used in training, and precision and FPR do not depend on it much",
+    "hypothesis_latent": "rejected: the forest on the latent means alone gives F1 0.24 to 0.37, no better than on the features (0.38 to 0.43)",
+    "hypothesis_long": "holds with labels: mean F1 on unchanged attacks 0.864 with at most 50 epochs, 0.890 with at most 200, and the spread between divisions falls from 0.063 to 0.037. Without labels longer training lowers it (0.322 to 0.218)",
+    "no_label": "the two models of the paper that learn benign windows only reach F1 0.22 to 0.39 in every variant",
+    "next": "confirmation on the divisions 6 to 9, asked of the owner first"
+  }
 }
