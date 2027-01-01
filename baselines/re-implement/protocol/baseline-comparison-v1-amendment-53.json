@@ -32,5 +32,19 @@
     "scripts/analysis/desfam_dongting_a50.py": "97ff209747116b4d592b9b2986b9d8f5af6ac733a7de5dcfff6b9aec975b8828"
   },
   "checks": "synthetic data: doses nested, padding untouched, the changed places hold clone or setuid, the share of changed syscalls is the one asked for, the division equals the one of amendment 50",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T17:24+07:00",
+    "finished_at": "2027-01-01T17:17+07:00",
+    "output": "validation-evidence/results-20270101/desfam-a53/",
+    "networks": 10,
+    "result": "nothing goes on: of 1,040 readings (520 with the raw sum of the paper) 27 meet table 11, none meets figure 6",
+    "figure_15": "at the FPR of the paper the two models that learn benign windows only reach its recall (0.894, mark 0.8635) only when about half of the 15 syscalls of every attack window are replaced (8 per window, or a share of 0.5 to 0.7). With 1 to 4 replaced the recall is at most 0.72. Known benign windows bypassed, alpha 0.7, any table",
+    "meets_table_11_only": {
+      "few_changes": "one category per name, Algorithm 2, 3 or more of 15 replaced: F1 0.892 to 0.920, but precision 0.84 to 0.85 and FPR 0.062 to 0.065 (paper 0.94 and 0.021). The three measures of the mark let a high recall pay for a high FPR",
+      "nearest_to_every_number": "one category per name, equation 3 as written, no bypass, share 0.7: F1 0.914, precision 0.930, recall 0.900, FPR 0.025 (paper 0.92, 0.94, 0.90, 0.021). Two syscalls of three in every attack window are then clone or setuid, and F1 by alpha is 0 for the forest alone and 0.914 to 0.915 for every alpha from 0.25 on (paper 0.87, 0.89, 0.91, 0.93, 0.91, 0.86)"
+    },
+    "figure_6": "the smallest distance is 0.038 with the raw sum and 0.036 with min-max scores (10 groups, share 0.5), the mark is 0.03; the curves are flat, the paper has a peak 0.06 above its ends",
+    "reading": "inserted clone and setuid calls do not explain the published numbers, unless most of every attack window was replaced; even then figure 6 stays open"
+  }
 }

@@ -1,0 +1,42 @@
+{
+  "schema": "baseline-comparison-v1-amendment-54",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T17:24+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any scoring with the forest on latent vectors, and any training of the network with labels beyond 50 epochs (code run on synthetic data only). Seen: amendments 47 to 53 complete, divisions 0 and 2 to 5 with the old settings among them",
+  "text_of_the_paper": [
+    "IV.D.4: 'The system integrates a Variational Autoencoder (VAE) for learning compact latent representations of benign syscall behavior and an Isolation Forest (iForest) for detecting statistical outliers'",
+    "the input of the forest is never named; 'each syscall window Wi is evaluated by both models'",
+    "number of epochs and early stopping: not named"
+  ],
+  "hypotheses": {
+    "latent": "the forest looks at the 8 latent means of the network. The forest alone could then be about as good as the network alone, as figure 6 shows (0.87 and 0.86) and as no run so far has given (0.37 and 0.86 in amendment 52)",
+    "long": "the spread of amendment 52 comes from networks that stopped after 12 to 38 epochs; F1 rose with the epochs on the divisions of the windows"
+  },
+  "design": {
+    "networks": "benign: learns benign windows only, no label, as the paper writes; margin: with labels, as amendment 51",
+    "length": "at most 50 epochs with patience 5, as before; at most 200 with patience 20, the 'long' of amendment 50",
+    "forest": "on the features, as before; on the latent means of the same network, fitted on benign training windows",
+    "test_attacks": "plain; half of them with one syscall replaced by clone or setuid, the mixture of the training attacks; all of them",
+    "fixed": "table of 28 groups standardised, training attacks half changed, and everything else of amendment 52",
+    "divisions": "windows 0, 2, 3, 4, 5, all seen before: a screening on the mean of five divisions, because the best of one misled amendment 51"
+  },
+  "rule": {
+    "table_11": "formula of the paper (raw sum, alpha 0.7, T0, floor 0.5, Algorithm 2 or equation 3): the mean over the five divisions of F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96",
+    "figure_6": "the mean F1 for the six alphas at the FPR of the paper within 0.03 of 0.87, 0.89, 0.91, 0.93, 0.91, 0.86",
+    "goes_on": "both with the same test attacks",
+    "goes_on_as_table_11_only": "mean F1 at least 0.90 and at least four of the five divisions within 0.03; named as not meeting figure 6",
+    "choice": "no label before labels; test attacks plain, then half, then all changed; short before long; features before latent",
+    "confirmation": "what goes on is fixed and has to hold on each of the divisions 6 to 9, never used; divisions by sequences beside. Asked of the owner first",
+    "beside": "precision and recall next to 0.94 and 0.90; min-max scores"
+  },
+  "caveat": "with labels the detector has seen attacks of the kind it is tested on, against IV.D.4a; windows of one sequence lie on both sides, which gave about 0.06 of F1 in amendment 52. Many configurations have been looked at by now, so only new divisions can confirm one",
+  "where": "10.1.16.237, unit desfam-a54, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 6G; output /mnt/sentinel-pulse-archive/compare-1210/a54/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a54.py": "7a5c96d71d45d5cfbf24622ac0c038ce5cea9e4847c6f0741f3d4eac46a7ee69",
+    "scripts/analysis/desfam_dongting_a52.py": "d99bd74073087c7a68a8c54070e281b23d37c135d2318c5b3965b8d6ca81dc0f",
+    "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
+  },
+  "checks": "synthetic data: 'margin short+features' equals the configuration of amendment 52 bit for bit on 48 readings; the latent vector has 8 numbers and is the one the error comes from; every second test attack of the mixture is the changed one",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}
