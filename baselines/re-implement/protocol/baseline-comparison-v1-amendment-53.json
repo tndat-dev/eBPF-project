@@ -1,0 +1,36 @@
+{
+  "schema": "baseline-comparison-v1-amendment-53",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T16:49+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any scoring of a dose above one changed syscall per window (code run on synthetic data only). Seen: amendment 47 (one insertion per 15 syscalls: recall 0.623) and amendment 50 (one replaced syscall per window: recall 0.495), both at the FPR of the paper and without labels; amendment 51",
+  "text_of_the_paper": [
+    "IV.D.3: 'Malicious sequences are synthetically modified (e.g., insertion or permutation of high-risk syscalls like clone, setuid) to simulate zero-day scenarios, improving model robustness'",
+    "IV.D.4a: the VAE 'learns to reconstruct benign syscall windows by minimizing Mean Squared Reconstruction Error'",
+    "the paper never says how many syscalls are changed, nor whether the published test holds changed sequences"
+  ],
+  "hypothesis": "both models learn benign windows only, as the paper writes, and the published numbers come from attacks that hold more inserted clone and setuid calls than the one per window tried so far",
+  "why_now": "in the saved results of amendment 50, with one changed syscall per window, F1 by alpha is 0.601, 0.637, 0.624, 0.609, 0.593, 0.574: the shape of figure 6 (0.87, 0.89, 0.91, 0.93, 0.91, 0.86), far too low. The network trained with labels (amendment 51) has another shape (0.367 to 0.891)",
+  "doses": {
+    "number": "1, 2, 3, 4, 6 or 8 of the 15 syscalls of every attack window replaced by clone or setuid, drawn with equal chance",
+    "share": "every syscall of an attack window replaced with chance 0.1, 0.2, 0.3, 0.4, 0.5 or 0.7, as when a whole sequence is changed before it is cut",
+    "nested": "a larger dose keeps the changes of a smaller one; padding is never changed. Permutation is not tried: the counts of the features do not see the order"
+  },
+  "unchanged_settings": "division 0, windows of 15, stride 3, cut 315, 160,000 benign training windows, 20,000 benign and 7,202 attack test windows; tables G10, G28 (standardised, counts) and one category per name; VAE on the error only (as written) or with the KL term of weight 1; forest 100 trees of 256 windows, contamination 2 %; windows known from benign training bypassed or not. 10 networks",
+  "rule": {
+    "table_11": "formula of the paper (raw sum, alpha 0.7, T0 = p99.5 of the VAE errors on benign validation windows, floor 0.5, EMA by equation 3 or Algorithm 2): F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96",
+    "figure_6": "F1 for alpha 0, 0.25, 0.5, 0.7, 0.85 and 1 within 0.03 of 0.87, 0.89, 0.91, 0.93, 0.91, 0.86, raw sum, threshold from benign validation windows at FPR 2.09 %",
+    "goes_on": "both, at the same dose, table, network and bypass. Then everything is fixed, the dose too, and has to hold on divisions 2 to 5",
+    "table_11_alone": "is no evidence, because the dose is free; reported as such",
+    "choice": "VAE as written before KL; the smallest dose; then the table in the order G10, G28, one per name",
+    "beside": "min-max scores; the recall at the FPR of the paper next to figure 15 (0.894)"
+  },
+  "caveat": "a fit would say that the published numbers describe attacks made easier by inserted clone and setuid calls, not the attacks of DongTing as they are. The dose is found, not given by the paper. Both go wherever the numbers go",
+  "where": "10.1.16.237, unit desfam-a53, after desfam-a52, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 6G; output /mnt/sentinel-pulse-archive/compare-1210/a53/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a53.py": "2a789f30800f51d0ac4cd9a920df11b45139e535c2cb574e2eb9f6bd2250fa9c",
+    "scripts/analysis/desfam_dongting_a50.py": "97ff209747116b4d592b9b2986b9d8f5af6ac733a7de5dcfff6b9aec975b8828"
+  },
+  "checks": "synthetic data: doses nested, padding untouched, the changed places hold clone or setuid, the share of changed syscalls is the one asked for, the division equals the one of amendment 50",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}
