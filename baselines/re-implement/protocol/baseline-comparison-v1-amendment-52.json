@@ -42,5 +42,175 @@
     "sequences.npz": "88ba02fdf74cfa8c621b0303456cae752f1aab4c01f7bfee7b89b6edfb56cc4c (DongTing, 18,966 sequences, names only; the file of amendments 43 and 47 to 51)"
   },
   "checks": "synthetic data: no sequence lies in two parts, identical sequences stay on one side, the output of every division is written and pooled",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T17:10+07:00",
+    "finished_at": "2027-01-01T17:09+07:00",
+    "output": "validation-evidence/results-20270101/desfam-a52/",
+    "result": "NOT CONFIRMED: none of the four divisions of the windows is within 0.03 of the paper on unchanged attacks. DeSFAM is not reproduced; the work goes on",
+    "unchanged_attacks": {
+      "distinct2": {
+        "f1": 0.8135,
+        "precision": 0.8388,
+        "recall": 0.7898,
+        "fpr": 0.0546,
+        "balanced_accuracy": 0.8676,
+        "accuracy": 0.9042,
+        "epochs_of_the_vae": 50
+      },
+      "distinct3": {
+        "f1": 0.7855,
+        "precision": 0.803,
+        "recall": 0.7687,
+        "fpr": 0.0679,
+        "balanced_accuracy": 0.8504,
+        "accuracy": 0.8888,
+        "epochs_of_the_vae": 24
+      },
+      "sequence2": {
+        "f1": 0.7965,
+        "precision": 0.8124,
+        "recall": 0.7812,
+        "fpr": 0.0649,
+        "balanced_accuracy": 0.8581,
+        "accuracy": 0.8943,
+        "epochs_of_the_vae": 10
+      },
+      "sequence3": {
+        "f1": 0.7868,
+        "precision": 0.7942,
+        "recall": 0.7796,
+        "fpr": 0.0728,
+        "balanced_accuracy": 0.8534,
+        "accuracy": 0.8882,
+        "epochs_of_the_vae": 44
+      },
+      "window2": {
+        "f1": 0.8641,
+        "precision": 0.9011,
+        "recall": 0.83,
+        "fpr": 0.0328,
+        "balanced_accuracy": 0.8986,
+        "accuracy": 0.9309,
+        "epochs_of_the_vae": 26
+      },
+      "window3": {
+        "f1": 0.8523,
+        "precision": 0.8993,
+        "recall": 0.8099,
+        "fpr": 0.0326,
+        "balanced_accuracy": 0.8886,
+        "accuracy": 0.9257,
+        "epochs_of_the_vae": 14
+      },
+      "window4": {
+        "f1": 0.8872,
+        "precision": 0.9217,
+        "recall": 0.8552,
+        "fpr": 0.0261,
+        "balanced_accuracy": 0.9145,
+        "accuracy": 0.9424,
+        "epochs_of_the_vae": 38
+      },
+      "window5": {
+        "f1": 0.8277,
+        "precision": 0.8894,
+        "recall": 0.774,
+        "fpr": 0.0347,
+        "balanced_accuracy": 0.8697,
+        "accuracy": 0.9147,
+        "epochs_of_the_vae": 12
+      }
+    },
+    "mean_of_the_windows": {
+      "f1": 0.8578,
+      "precision": 0.9029,
+      "recall": 0.8173,
+      "fpr": 0.0316,
+      "balanced_accuracy": 0.8928,
+      "accuracy": 0.9284
+    },
+    "range_of_the_windows": "F1 0.828 to 0.887 (division 0, on which it was chosen: 0.890)",
+    "near_copies": {
+      "f1_window": 0.8578,
+      "f1_sequence": 0.7916,
+      "f1_distinct": 0.7995,
+      "window_minus_sequence": 0.066,
+      "window_minus_distinct": 0.058,
+      "reading": "about 0.06 of the F1 of the window divisions comes from windows of the same sequence, or of an identical one, on both sides; mostly as false alarms (FPR 0.032 against 0.069 and 0.061)"
+    },
+    "beside": {
+      "one_syscall_replaced": {
+        "distinct2": {
+          "f1": 0.8784,
+          "precision": 0.856,
+          "recall": 0.902,
+          "fpr": 0.0546,
+          "balanced_accuracy": 0.9237,
+          "accuracy": 0.9339
+        },
+        "distinct3": {
+          "f1": 0.8559,
+          "precision": 0.825,
+          "recall": 0.8892,
+          "fpr": 0.0679,
+          "balanced_accuracy": 0.9106,
+          "accuracy": 0.9207
+        },
+        "sequence2": {
+          "f1": 0.8766,
+          "precision": 0.8363,
+          "recall": 0.9211,
+          "fpr": 0.0649,
+          "balanced_accuracy": 0.9281,
+          "accuracy": 0.9314
+        },
+        "sequence3": {
+          "f1": 0.8662,
+          "precision": 0.8196,
+          "recall": 0.9183,
+          "fpr": 0.0728,
+          "balanced_accuracy": 0.9228,
+          "accuracy": 0.9249
+        },
+        "window2": {
+          "f1": 0.9243,
+          "precision": 0.9114,
+          "recall": 0.9375,
+          "fpr": 0.0328,
+          "balanced_accuracy": 0.9524,
+          "accuracy": 0.9593
+        },
+        "window3": {
+          "f1": 0.9235,
+          "precision": 0.9117,
+          "recall": 0.9357,
+          "fpr": 0.0326,
+          "balanced_accuracy": 0.9515,
+          "accuracy": 0.959
+        },
+        "window4": {
+          "f1": 0.9335,
+          "precision": 0.9282,
+          "recall": 0.9388,
+          "fpr": 0.0261,
+          "balanced_accuracy": 0.9563,
+          "accuracy": 0.9646
+        },
+        "window5": {
+          "f1": 0.9127,
+          "precision": 0.9054,
+          "recall": 0.92,
+          "fpr": 0.0346,
+          "balanced_accuracy": 0.9427,
+          "accuracy": 0.9534
+        }
+      },
+      "one_syscall_replaced_reading": "with one syscall of every attack window of the test replaced by clone or setuid, the same configuration is within 0.03 in F1, balanced accuracy and accuracy on all four new divisions of the windows (mean F1 0.924, balanced accuracy 0.951, accuracy 0.959), on none of the divisions by sequences (F1 0.856 to 0.878). This was registered as beside, so it confirms nothing by itself; recall is higher (0.933 against 0.894) and FPR higher (0.032 against 0.021) than figure 15. As its own claim it has to be registered and run on further divisions",
+      "equation_3": "F1 0.66 to 0.74 on the windows: only Algorithm 2 comes near",
+      "figure_6": "not met: the forest alone gives F1 0.37 to 0.39, and 0.81 to 0.89 for every alpha from 0.25 on",
+      "other_pairs": "VAE with labels and random forest on labels: two of four within 0.03 (mean F1 0.891); every other pair 0 of 4"
+    },
+    "seen_afterwards": "on the five divisions of the windows F1 rises with the epochs the VAE ran before it stopped early (12: 0.828, 14: 0.852, 26: 0.864, 38: 0.887, 50: 0.890); on the divisions by sequences it does not (10: 0.797, 24: 0.785, 44: 0.787, 50: 0.814). The paper names no number of epochs. Found after the results, so a hypothesis only"
+  }
 }

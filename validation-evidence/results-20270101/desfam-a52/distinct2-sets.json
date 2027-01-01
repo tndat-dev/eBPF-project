@@ -1,0 +1,29 @@
+{
+ "sizes": {
+  "test": 15334,
+  "validation": 16539,
+  "train": 160000,
+  "plain": 5522,
+  "replaced": 5522,
+  "risky": 5522,
+  "attack_validation plain": 16539,
+  "attack_validation augmented": 16539,
+  "attack_train plain": 80000,
+  "attack_train augmented": 80000
+ },
+ "known_good": {
+  "test": 0.7107734446328421,
+  "validation": 0.6987725981014572,
+  "plain": 0.14469395146685984,
+  "replaced": 0.0007243752263672582,
+  "risky": 0.005613908004346252,
+  "attack_validation plain": 0.08682508011367072,
+  "attack_validation augmented": 0.04468226615877623
+ },
+ "in_attack_training": {
+  "test": 0.08680057388809183,
+  "plain": 0.6110105034407823,
+  "replaced": 0.00796812749003984,
+  "risky": 0.4630568634552698
+ }
+}

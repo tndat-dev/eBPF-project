@@ -81,7 +81,50 @@
       "owner": "30/12 20:16+07: 'ok học lại U-SCAD đã sửa trên CB-DS đi'",
       "started": "2026-12-30T20:19+07:00, unit compare-a44 on 10.1.16.237, seed1, seed2, ft50 one after the other",
       "order": "the trainings go first; the scoring with own outputs (all of CB-DS, saved model of amendment 40 and the three new ones) follows on the same machine",
-      "other_jobs": "the official split of amendment 43 is frozen while the trainings run and goes on by itself afterwards, so that one job runs at a time"
+      "other_jobs": "the official split of amendment 43 is frozen while the trainings run and goes on by itself afterwards, so that one job runs at a time",
+      "gate": {
+        "at": "2027-01-01T16:50+07:00",
+        "threshold": "as amendment 46 changed it before any new run had a score: SPOT level 0.98, q 1e-4, started on validation, no labels",
+        "pass_mark": 0.961,
+        "output": "validation-evidence/results-20270101/uscad-a44/",
+        "runs": {
+          "seed 1": {
+            "detected": 891,
+            "attack": 891,
+            "false_alarms": 3,
+            "normal": 1410,
+            "precision": 0.9706,
+            "recall": 1.0,
+            "f1": 0.9851,
+            "passes": true,
+            "segment_f1": 0.9998,
+            "window_f1": 0.7471,
+            "auc": 1.0,
+            "first_threshold": 0.0417,
+            "highest_normal": 0.0445,
+            "lowest_attack": 0.0829
+          },
+          "seed 2": {
+            "detected": 891,
+            "attack": 891,
+            "false_alarms": 8,
+            "normal": 1410,
+            "precision": 0.9252,
+            "recall": 1.0,
+            "f1": 0.9612,
+            "passes": true,
+            "segment_f1": 0.9997,
+            "window_f1": 0.7507,
+            "auc": 1.0,
+            "first_threshold": 0.0404,
+            "highest_normal": 0.0449,
+            "lowest_attack": 0.0805
+          }
+        },
+        "result": "passed: both new seeds reach the published F1 within 0.03, counted per recording. Seed 2 passes at the edge: 8 false alarms are the most the mark allows with every attack found. Mean of the three trainings (0.971, 0.985, 0.961) 0.972; paper 0.991",
+        "wording": "as registered: 'the published F1 on CB-DS is reached per recording without labels, in new trainings; the paper does not say how it counts, and counted window by window it is not reached'",
+        "not_yet": "the run with 50 dimensions and the reading with its own outputs; neither changes the gate"
+      }
     },
     "added_before_scoring": "the saved model of amendment 40 (seed 0) is scored on all of CB-DS with its own outputs too, same threshold rule and units as part B; about 3.2 h with 14 processes"
   },
