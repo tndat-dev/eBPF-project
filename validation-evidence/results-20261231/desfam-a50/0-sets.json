@@ -1,0 +1,33 @@
+{
+ "sizes": {
+  "test": 20000,
+  "validation": 20129,
+  "train": 160000,
+  "plain": 7202,
+  "replaced": 7202,
+  "risky": 7202
+ },
+ "known_good": {
+  "none": {
+   "test": 0.0,
+   "validation": 0.0,
+   "plain": 0.0,
+   "replaced": 0.0,
+   "risky": 0.0
+  },
+  "training": {
+   "test": 0.82315,
+   "validation": 0.8255750409856426,
+   "plain": 0.09302971396834213,
+   "replaced": 0.0,
+   "risky": 0.004720910858094974
+  },
+  "whole": {
+   "test": 1.0,
+   "validation": 1.0,
+   "plain": 0.09302971396834213,
+   "replaced": 0.0,
+   "risky": 0.004720910858094974
+  }
+ }
+}

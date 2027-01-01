@@ -1,0 +1,46 @@
+{
+  "schema": "baseline-comparison-v1-amendment-51",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T12:03+07:00",
+  "owner_request": "31/12: 'thầy chưa chấp nhận bản nào desfam, cứ tiếp tục tái lập'",
+  "registered_before": "any training or scoring of the pairs below on DongTing (code run on synthetic data only). Seen: amendments 47 to 50 complete, among them the supervised random forest of amendment 47 (recall 0.85 to 0.94 at the FPR of the paper)",
+  "text_of_the_paper": [
+    "II.E: 'leveraging its 18,966 labeled sequences to train and calibrate its anomaly detection models'",
+    "IV.D.1: 'more malicious sequences than benign, sampling techniques were applied to prevent model bias. This preprocessing ensures a balanced and high-quality training set'",
+    "IV.D.3: 'Malicious sequences are synthetically modified (e.g., insertion or permutation of high-risk syscalls like clone, setuid) to simulate zero-day scenarios, improving model robustness'",
+    "against it, IV.D.4a: the VAE 'learns to reconstruct benign syscall windows'",
+    "the paper never says how malicious sequences enter the training"
+  ],
+  "hypothesis": "the published numbers need attack windows, or their labels, in the training",
+  "pairs_from_closest_to_the_text": {
+    "mixed+mixed": "VAE and isolation forest of the paper on 80,000 benign and 80,000 attack windows, no label used",
+    "benign+mixed": "VAE on benign windows, forest on the mixture",
+    "margin+benign": "the VAE lowers the error of benign windows and raises that of attack windows up to 1, twice the floor 0.5 of the threshold; forest on benign windows",
+    "margin+mixed": "the same network, forest on the mixture",
+    "pair+pair": "one network and one forest per class, score = benign model minus attack model",
+    "benign+labels": "a random forest trained on the labels (200 trees, 60,000 windows per class) in place of the isolation forest: no longer the model of the paper",
+    "margin+labels": "the same with the margin network"
+  },
+  "training_attacks": "plain; or half of them with one syscall replaced by clone or setuid",
+  "unchanged_settings": "VAE trained on the error only (amendment 50, mse): 32-8-32, SELU, dropout 0.2, L2 1e-4, Adam 1e-3, batch 256, at most 50 epochs; forest 100 trees of 256 windows, contamination 2 %; windows of 15, stride 3, cut 315; tables G10, G28 standardised and raw counts, one category per name standardised",
+  "test_sets": "division 0 of amendment 50: 20,000 benign windows held out, 7,202 attack windows (plain; with clone or setuid put in; or chosen because they hold them). Attack windows for training and validation are others",
+  "thresholds": {
+    "main": "from benign validation windows only, at FPR 2.09 %",
+    "formula_of_the_paper": "raw sum, alpha 0.7, T0, floor 0.5, EMA equation 3 or Algorithm 2",
+    "calibrated": "largest F1 on validation windows of both classes"
+  },
+  "rule": {
+    "goes_on": "recall at least 0.8635 with a measured FPR of at most 3 %, main threshold",
+    "reproduced": "formula of the paper: F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96",
+    "choice": "among the configurations that fit: the pair closest to the text first, then plain before changed attacks, then the table G10, G28, one per name",
+    "beside": "calibrated threshold; F1 for every alpha next to Figure 6; recall on attack windows that never occur in the attack training windows; share of benign and attack windows that hold clone or setuid (a rule without any model)",
+    "confirmation": "what fits is fixed and must hold on divisions 2 to 5, and is also run with sequences divided before the windows are cut"
+  },
+  "caveat": "a fit here says how the paper may have measured. It is a detector that has seen the attacks it is tested on, not one of unknown attacks, and every pair after benign+mixed is an assumption the paper does not state. To be said wherever the numbers appear",
+  "where": "10.1.16.237, unit desfam-a51, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 6G; output /mnt/sentinel-pulse-archive/compare-1210/a51/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
+  },
+  "checks": "synthetic data: without labels the network equals the one of amendment 50 bit for bit; with labels the error of attack windows rises above three times that of benign ones; training and test attack windows are disjoint parts of one division",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}

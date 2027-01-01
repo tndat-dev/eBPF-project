@@ -34,5 +34,123 @@
     "scripts/analysis/desfam_dongting_a50.py": "97ff209747116b4d592b9b2986b9d8f5af6ac733a7de5dcfff6b9aec975b8828"
   },
   "checks": "with KL weight 1 the scores equal those of the version used so far, bit for bit (synthetic data)",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T12:03+07:00",
+    "finished_at": "2026-12-31T13:26+07:00",
+    "result": "not reproduced; no configuration goes on",
+    "fits": 25,
+    "output": "validation-evidence/results-20261231/desfam-a50/",
+    "without_the_leak": {
+      "plain | training": {
+        "best_at_paper_fpr": {
+          "name": "G10 count | kl1 | 100x256 | plain|R|0.5|training",
+          "f1": 0.602,
+          "recall": 0.456,
+          "fpr": 0.021,
+          "balanced_accuracy": 0.717,
+          "accuracy": 0.84
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | kl1 | 100x256 | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.351,
+            "recall": 0.225,
+            "fpr": 0.02,
+            "balanced_accuracy": 0.602,
+            "accuracy": 0.78
+          },
+          "algorithm_2": {
+            "f1": 0.717,
+            "recall": 0.659,
+            "fpr": 0.065,
+            "balanced_accuracy": 0.797,
+            "accuracy": 0.862
+          }
+        },
+        "ceiling": {
+          "name": "NAME z | mse slow | 300x4096 | plain|R|0.25|training",
+          "f1": 0.798,
+          "recall": 0.857,
+          "fpr": 0.104,
+          "balanced_accuracy": 0.876,
+          "accuracy": 0.885
+        }
+      },
+      "replaced | training": {
+        "best_at_paper_fpr": {
+          "name": "G10 count | kl1 | 100x256 | replaced|R|0.25|training",
+          "f1": 0.637,
+          "recall": 0.495,
+          "fpr": 0.021,
+          "balanced_accuracy": 0.737,
+          "accuracy": 0.851
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | kl0.01 | 100x256 | replaced|R|0.7|training",
+          "equation_3": {
+            "f1": 0.361,
+            "recall": 0.233,
+            "fpr": 0.021,
+            "balanced_accuracy": 0.606,
+            "accuracy": 0.781
+          },
+          "algorithm_2": {
+            "f1": 0.826,
+            "recall": 0.825,
+            "fpr": 0.062,
+            "balanced_accuracy": 0.881,
+            "accuracy": 0.908
+          }
+        },
+        "ceiling": {
+          "name": "NAME z | mse slow | 300x4096 | replaced|R|0.25|training",
+          "f1": 0.846,
+          "recall": 0.935,
+          "fpr": 0.1,
+          "balanced_accuracy": 0.918,
+          "accuracy": 0.91
+        }
+      },
+      "risky | training": {
+        "best_at_paper_fpr": {
+          "name": "G10 z | mse slow | 100x256 | risky|R|0.5|training",
+          "f1": 0.535,
+          "recall": 0.385,
+          "fpr": 0.02,
+          "balanced_accuracy": 0.683,
+          "accuracy": 0.823
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | kl0.01 | 100x256 | risky|R|0.7|training",
+          "equation_3": {
+            "f1": 0.336,
+            "recall": 0.218,
+            "fpr": 0.028,
+            "balanced_accuracy": 0.595,
+            "accuracy": 0.772
+          },
+          "algorithm_2": {
+            "f1": 0.826,
+            "recall": 0.825,
+            "fpr": 0.062,
+            "balanced_accuracy": 0.881,
+            "accuracy": 0.908
+          }
+        },
+        "ceiling": {
+          "name": "NAME z | mse slow | 300x4096 | risky|R|0.5|training",
+          "f1": 0.859,
+          "recall": 0.952,
+          "fpr": 0.095,
+          "balanced_accuracy": 0.928,
+          "accuracy": 0.917
+        }
+      }
+    },
+    "error_only_training": "the error falls (G10 z 0.113 to 0.013-0.022, G28 z 0.339 to 0.084-0.138), so the KL term did hold the network near the mean; detection does not improve (recall at the paper FPR 0.40-0.42 on G10 z, 0.32-0.38 on G28 z, 0.298 with one category per name). Longer training, a smaller learning rate and the larger forest do not help either",
+    "leaking_database": "ten readings within 0.03 of the paper exist only with the known-good windows of the whole benign subset and changed or chosen attacks (F1 0.903-0.904, recall 0.824, FPR 0). Excluded by the rule: the database holds the benign test windows, the look-up alone gives F1 1.000 and 0.998 there, and the paper has FPR 2.09 %. Not a reproduction",
+    "figure_6": "the curve of F1 by alpha has neither the level nor the peak of Figure 6: best plain 0.548, 0.599, 0.602, 0.600, 0.591, 0.582",
+    "decision": "the KL deviation is not the reason; amendment 51 lets attack windows take part in the training"
+  }
 }

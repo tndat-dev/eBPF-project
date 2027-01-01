@@ -1059,7 +1059,7 @@ Bốn số này phải sinh ra từ số nguyên mẫu. Bộ nhỏ nhất khớp
 | 49 | Như trên, chỉ tra kho mẫu | không áp dụng | 0,951; 0,907; 0 |
 | Bài | | 0,894 | 0,92; 0,90; 0,02 |
 
-- **Chưa lượt nào đạt.** Mọi dòng "đúng công thức" dùng bảng mỗi tên syscall một nhóm, thuật toán 2, và cho qua cửa sổ đã gặp trong dữ liệu bình thường.
+- **Chưa lượt nào đạt.** Trừ dòng chỉ tra kho mẫu, các số "đúng công thức" đều dùng bảng mỗi tên syscall một nhóm, thuật toán 2, và cho qua cửa sổ đã gặp trong dữ liệu bình thường.
 - Lượt 49 có báo nhầm bằng 0 chỉ vì cửa sổ bình thường của tập test nằm sẵn trong kho mẫu. Bài có 2,09 %, nên giả thuyết này không giải thích được bài.
 - Tỉ lệ 26,38 % cửa sổ có `clone`/`setuid` gần 26,48 % của bài, nhưng hai cách gán nhãn dựa trên nó (A, B) là kém nhất. Đây là trùng hợp.
 - **Rừng ngẫu nhiên học bằng nhãn tấn công** bắt 0,85–0,94 ở cùng mức báo nhầm, tuỳ bảng nhóm. Con số 0,894 của bài nằm trong khoảng này, còn VAE và Isolation Forest như bài mô tả chỉ tới 0,415. Đây là giới hạn trên để so, không phải kết quả của DeSFAM.
