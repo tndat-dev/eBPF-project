@@ -35,5 +35,102 @@
     "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
   },
   "checks": "synthetic data, run on .237: windows of 15 in the pool equal those of amendment 48; windows of 5 and 10 hold padding after their end; at most k syscalls differ after k replacements; the training grows by the appended windows only and the control by the same number",
-  "unchanged": "the configuration confirmed in amendment 56, the working configuration of amendment 32, the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the configuration confirmed in amendment 56, the working configuration of amendment 32, the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-02T01:25+07:00",
+    "output": "validation-evidence/results-20270102/desfam-a59/",
+    "result": "no variant goes on by the registered rule: 189 of 2,112 readings meet table 11, all with labels; none meets figure 6; none of the networks that learn benign windows only meets table 11 with any kind of test attack",
+    "without_labels": {
+      "before": {
+        "f1": 0.29,
+        "precision": 0.822,
+        "recall": 0.178,
+        "fpr": 0.014,
+        "balanced_accuracy": 0.582,
+        "accuracy": 0.772,
+        "divisions_within": "0 of 3"
+      },
+      "three_rounds_of_feedback": {
+        "f1": 0.404,
+        "precision": 0.864,
+        "recall": 0.265,
+        "fpr": 0.015,
+        "balanced_accuracy": 0.625,
+        "accuracy": 0.794,
+        "divisions_within": "0 of 3"
+      },
+      "control": {
+        "f1": 0.312,
+        "precision": 0.835,
+        "recall": 0.196,
+        "fpr": 0.013,
+        "balanced_accuracy": 0.591,
+        "accuracy": 0.777,
+        "divisions_within": "0 of 3"
+      }
+    },
+    "with_labels_plain_attacks": {
+      "before": {
+        "f1": 0.896,
+        "precision": 0.927,
+        "recall": 0.866,
+        "fpr": 0.024,
+        "balanced_accuracy": 0.921,
+        "accuracy": 0.947,
+        "divisions_within": "3 of 3"
+      },
+      "three_rounds_of_feedback": {
+        "f1": 0.899,
+        "precision": 0.939,
+        "recall": 0.863,
+        "fpr": 0.02,
+        "balanced_accuracy": 0.921,
+        "accuracy": 0.949,
+        "divisions_within": "3 of 3"
+      },
+      "control": {
+        "f1": 0.884,
+        "precision": 0.922,
+        "recall": 0.849,
+        "fpr": 0.026,
+        "balanced_accuracy": 0.911,
+        "accuracy": 0.941,
+        "divisions_within": "2 of 3"
+      }
+    },
+    "with_labels_half_changed": {
+      "before": {
+        "f1": 0.919,
+        "precision": 0.931,
+        "recall": 0.907,
+        "fpr": 0.024,
+        "balanced_accuracy": 0.941,
+        "accuracy": 0.958,
+        "divisions_within": "3 of 3"
+      },
+      "three_rounds_of_feedback": {
+        "f1": 0.924,
+        "precision": 0.941,
+        "recall": 0.908,
+        "fpr": 0.02,
+        "balanced_accuracy": 0.944,
+        "accuracy": 0.961,
+        "divisions_within": "3 of 3"
+      }
+    },
+    "sizes": {
+      "5+10+15, labels, half changed, three rounds": {
+        "f1": 0.894,
+        "precision": 0.942,
+        "recall": 0.851,
+        "fpr": 0.019,
+        "balanced_accuracy": 0.916,
+        "accuracy": 0.947,
+        "divisions_within": "2 of 3"
+      },
+      "note": "lower than windows of 15 alone: short windows hold less"
+    },
+    "T0": "no effect for Algorithm 2 on the raw sum (F1 moves by 0.0002 at most), up to 0.035 in other readings",
+    "observation": "with labels and feedback, unchanged attacks meet table 11 in all three divisions. Not one of the registered ways on, and the divisions have been seen: amendment 60 asks it on new ones"
+  }
 }

@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 01/01/2027. **Việc còn phải làm và chiến lược: [CHIEN_LUOC_TAI_LAP.md](CHIEN_LUOC_TAI_LAP.md).** Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 02/01/2027. **Việc còn phải làm và chiến lược: [CHIEN_LUOC_TAI_LAP.md](CHIEN_LUOC_TAI_LAP.md).** Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -1031,7 +1031,7 @@ Cổng đạt, nhưng câu viết ra vẫn phải là: "đạt F1 công bố tr�
 
 Dữ liệu: [baselines-a43](../validation-evidence/results-20261230/baselines-a43/), [uscad-a44](../validation-evidence/results-20261230/uscad-a44/). Code: [uscad_a43_drain.py](../scripts/analysis/uscad_a43_drain.py), [desfam_dongting_a43.py](../scripts/analysis/desfam_dongting_a43.py), [desfam_a43_nodup.py](../scripts/analysis/desfam_a43_nodup.py), [uscad_a44_decode.py](../scripts/analysis/uscad_a44_decode.py), [uscad_a44_gate.py](../scripts/analysis/uscad_a44_gate.py).
 
-### 4.27 DeSFAM: bài chấm theo cửa sổ, không theo chuỗi (31/12–1/1, amendment 47–59)
+### 4.27 DeSFAM: bài chấm theo cửa sổ, không theo chuỗi (31/12–2/1, amendment 47–60)
 
 Thầy chưa chấp nhận bản DeSFAM nào, nên việc tái lập được mở lại.
 
@@ -1212,7 +1212,19 @@ Khi trích kết quả này phải nói đủ:
 - Hình 6 vẫn không khớp, và phương trình 3 vẫn không đạt (F1 0,769).
 - Thầy chưa chấp nhận bản nào.
 
-**Những chỗ bài có mô tả mà đồ án chưa dựng ở mức cửa sổ (1/1, [amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json), đang chạy).** Sau khi đọc lại toàn bài: cửa sổ 5, 10 và 15 syscall gộp chung (thuật toán 2); học trên toàn bộ cửa sổ bình thường thay vì 160.000; vòng phản hồi ba lượt (IV.D.6: báo nhầm đã kiểm được đưa vào tập học rồi học lại); T0 lấy từ lỗi trên chính dữ liệu học (IV.D.4). Chạy cho cả VAE không nhãn lẫn có nhãn, trên ba cách chia đã dùng.
+**Những chỗ bài có mô tả mà đồ án chưa dựng ở mức cửa sổ (2/1, [amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json)): không cấu hình nào đi tiếp theo luật đã đăng ký.** Thử cửa sổ 5, 10, 15 gộp chung; học trên toàn bộ cửa sổ bình thường; vòng phản hồi ba lượt (IV.D.6); T0 lấy từ dữ liệu học (IV.D.4). Trong 2.112 cách đọc, 189 cách khớp bảng 11, đều là bản có nhãn; không cách nào khớp hình 6.
+
+| Cửa sổ 15, tấn công nguyên bản, trung bình ba cách chia đã dùng | F1 | Precision | Bắt được | Báo nhầm | Cách chia trong ± 0,03 |
+|---|---|---|---|---|---|
+| Không nhãn, chưa phản hồi | 0,290 | 0,822 | 0,178 | 0,014 | 0/3 |
+| Không nhãn, ba lượt phản hồi | 0,404 | 0,864 | 0,265 | 0,015 | 0/3 |
+| Có nhãn, chưa phản hồi | 0,896 | 0,927 | 0,866 | 0,024 | 3/3 |
+| **Có nhãn, ba lượt phản hồi** | 0,899 | 0,939 | 0,863 | 0,020 | 3/3 |
+| Có nhãn, đối chứng: thêm cùng số cửa sổ, không theo báo nhầm | 0,884 | 0,922 | 0,849 | 0,026 | 2/3 |
+
+- **Học đúng chữ bài, không nhãn, vẫn không đạt** với mọi kiểu tấn công.
+- **Có nhãn và phản hồi thì tấn công nguyên bản cũng khớp bảng 11**, tức có thể bỏ phần "thay một syscall" do đồ án thêm. Ba cách chia này đã dùng nên chưa kết luận được; [amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json) chạy xác nhận trên cách chia 10–13.
+- Gộp cửa sổ 5/10/15 kém hơn chỉ dùng cửa sổ 15. T0 lấy ở đâu không ảnh hưởng với thuật toán 2.
 
 Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py), [desfam_dongting_a48.py](../scripts/analysis/desfam_dongting_a48.py), [desfam_dongting_a49.py](../scripts/analysis/desfam_dongting_a49.py), [desfam_dongting_a50.py](../scripts/analysis/desfam_dongting_a50.py), [desfam_dongting_a51.py](../scripts/analysis/desfam_dongting_a51.py), [desfam_dongting_a52.py](../scripts/analysis/desfam_dongting_a52.py), [desfam_dongting_a53.py](../scripts/analysis/desfam_dongting_a53.py), [desfam_dongting_a54.py](../scripts/analysis/desfam_dongting_a54.py), [desfam_dongting_a55.py](../scripts/analysis/desfam_dongting_a55.py), [desfam_dongting_a56.py](../scripts/analysis/desfam_dongting_a56.py), [desfam_dongting_a59.py](../scripts/analysis/desfam_dongting_a59.py), [desfam_figure6.py](../scripts/analysis/desfam_figure6.py). Dữ liệu: [desfam-a47](../validation-evidence/results-20261231/desfam-a47/), [desfam-a48](../validation-evidence/results-20261231/desfam-a48/), [desfam-a49](../validation-evidence/results-20261231/desfam-a49/), [desfam-a50](../validation-evidence/results-20261231/desfam-a50/), [desfam-a51](../validation-evidence/results-20270101/desfam-a51/), [desfam-a52](../validation-evidence/results-20270101/desfam-a52/), [desfam-a53](../validation-evidence/results-20270101/desfam-a53/), [desfam-a54](../validation-evidence/results-20270101/desfam-a54/), [desfam-a55](../validation-evidence/results-20270101/desfam-a55/), [desfam-a56](../validation-evidence/results-20270101/desfam-a56/).
 
@@ -1390,7 +1402,7 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843 khi chia theo chuỗi, dưới mốc 0,91** (mục 4.26); luật dừng rút ngày 31/12 |
-| DeSFAM, đơn vị là cửa sổ (amendment 47–59) | Bốn lượt đầu chưa đạt (chia theo cửa sổ, gán nhãn theo syscall rủi ro, kho mẫu toàn phần bình thường, bỏ thành phần KL); cho tấn công tham gia lúc học thì F1 0,890 trên một cách chia, nhưng chỉ 0,828–0,887 trên bốn cách chia mới nên không được xác nhận (amendment 52). Học đúng chữ bài và quét số syscall chèn vào tấn công cũng không đạt (amendment 53). VAE học có nhãn, tối đa 200 vòng, một nửa tấn công của tập test bị thay một syscall: khớp bảng 11 và hình 15 (amendment 54), **xác nhận ngày 1/1 trên cả bốn cách chia chưa dùng, F1 0,898–0,921 (amendment 56)**; hình 6 chưa khớp, học không nhãn chưa đạt. Thầy chưa chấp nhận; amendment 59 đang chạy (mục 4.27) |
+| DeSFAM, đơn vị là cửa sổ (amendment 47–60) | Bốn lượt đầu chưa đạt (chia theo cửa sổ, gán nhãn theo syscall rủi ro, kho mẫu toàn phần bình thường, bỏ thành phần KL); cho tấn công tham gia lúc học thì F1 0,890 trên một cách chia, nhưng chỉ 0,828–0,887 trên bốn cách chia mới nên không được xác nhận (amendment 52). Học đúng chữ bài và quét số syscall chèn vào tấn công cũng không đạt (amendment 53). VAE học có nhãn, tối đa 200 vòng, một nửa tấn công của tập test bị thay một syscall: khớp bảng 11 và hình 15 (amendment 54), **xác nhận ngày 1/1 trên cả bốn cách chia chưa dùng, F1 0,898–0,921 (amendment 56)**; hình 6 chưa khớp, học không nhãn chưa đạt. Thầy chưa chấp nhận; amendment 59 xong, không cấu hình nào đi tiếp; amendment 60 đang chạy (mục 4.27) |
 | U-SCAD, coi như chưa chấp nhận từ 01/01/2027: mọi cách đếm trên điểm đã lưu (amendment 57) và sáu biến thể sát bài hơn, học lại (amendment 58) | Đang chạy (mục 4.28) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. **Cổng đạt ngày 1/1: seed 1 F1 0,985, seed 2 F1 0,961 (sát mép).** fastText 50 đang học trên .237, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
 | U-SCAD đã sửa, ngưỡng động mặc định không dùng nhãn (amendment 45–46) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Cổng tái lập dùng ngưỡng này thay cho POT cố định mà đồ án đọc nhầm. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971. LID-DS sẽ đọc thêm ở cùng ngưỡng |

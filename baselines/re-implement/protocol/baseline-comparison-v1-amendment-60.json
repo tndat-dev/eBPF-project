@@ -1,0 +1,19 @@
+{
+  "schema": "baseline-comparison-v1-amendment-60",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-02T01:25+07:00",
+  "owner_request": "01/01: 'tìm mọi cấu hình gần bài nhất và thử hết'",
+  "registered_before": "any use of the divisions 10 to 13. Seen: amendments 47 to 59 complete",
+  "question": "does DeSFAM with attack labels and the feedback loop of the paper reach table 11 on unchanged test attacks, so that one of the two additions of this project can go",
+  "fixed_configuration": "windows of 15; VAE with labels, at most 200 epochs, patience 20, half of the training attacks with one syscall replaced; isolation forest on the features; three rounds of feedback as amendment 59; raw sum with alpha 0.7, Algorithm 2, floor 0.5, known benign windows bypassed. Test attacks unchanged. In the files: 'margin long round 3+features', plain, R, training, algorithm 2",
+  "divisions": "windows 10, 11, 12, 13, never used",
+  "rule": "confirmed: F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94, 0.96 in EACH of the four. Otherwise not confirmed, and the configuration of amendment 56 stays the closest",
+  "beside": "the same with half of the attacks changed; without feedback; the control; windows of 5+10+15; figure 6. None can replace the criterion",
+  "expectation": "uncertain: without feedback one of four new divisions was within on unchanged attacks (amendment 56)",
+  "caveat": "the configuration was noticed among 2,112 readings of amendment 59; labels in the VAE remain an addition of this project",
+  "where": "10.1.16.237, unit desfam-a60, 3 processes of one thread beside compare-a44, MemoryMax 12G; output /mnt/sentinel-pulse-archive/compare-1210/a60/ (the script names its summary dongting-a59.json)",
+  "code": {
+    "scripts/analysis/desfam_dongting_a59.py": "f5819e4cfebc9fcc5d8c7a36d8910abe4f0490f5bc64d37d827a6f128a2ba488"
+  },
+  "unchanged": "all accepted or working configurations, the package re-implement, U-SCAD, CHIDS"
+}
