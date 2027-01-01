@@ -6,7 +6,7 @@ Tài liệu này mô tả cách đồ án cài lại hai phương pháp của b�
 - chỗ nào bài không nói nên phải tự chọn;
 - kiểm tra tái lập ra sao, kết quả đến đâu.
 
-Cập nhật lần cuối: 31/12/2026. **Việc còn phải làm và chiến lược: [CHIEN_LUOC_TAI_LAP.md](CHIEN_LUOC_TAI_LAP.md).** Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
+Cập nhật lần cuối: 01/01/2027. **Việc còn phải làm và chiến lược: [CHIEN_LUOC_TAI_LAP.md](CHIEN_LUOC_TAI_LAP.md).** Gói code, protocol, kết quả và báo cáo docx để xin ý kiến thầy: [re-implement/](re-implement/README.md). Số liệu chi tiết từng bước nằm trong [docs/notes/WORKLOG.md](../docs/notes/WORKLOG.md). Lựa chọn từng mục của U-SCAD nằm trong [uscad/CHOICES.md](uscad/CHOICES.md). Tóm tắt nội dung ba bài nằm trong [source/PAPERS.md](source/PAPERS.md).
 
 ## 1. Nguyên tắc
 
@@ -1031,7 +1031,7 @@ Cổng đạt, nhưng câu viết ra vẫn phải là: "đạt F1 công bố tr�
 
 Dữ liệu: [baselines-a43](../validation-evidence/results-20261230/baselines-a43/), [uscad-a44](../validation-evidence/results-20261230/uscad-a44/). Code: [uscad_a43_drain.py](../scripts/analysis/uscad_a43_drain.py), [desfam_dongting_a43.py](../scripts/analysis/desfam_dongting_a43.py), [desfam_a43_nodup.py](../scripts/analysis/desfam_a43_nodup.py), [uscad_a44_decode.py](../scripts/analysis/uscad_a44_decode.py), [uscad_a44_gate.py](../scripts/analysis/uscad_a44_gate.py).
 
-### 4.27 DeSFAM: bài chấm theo cửa sổ, không theo chuỗi (31/12–1/1, amendment 47–55)
+### 4.27 DeSFAM: bài chấm theo cửa sổ, không theo chuỗi (31/12–1/1, amendment 47–59)
 
 Thầy chưa chấp nhận bản DeSFAM nào, nên việc tái lập được mở lại.
 
@@ -1159,7 +1159,7 @@ Cấu hình được đi tiếp: VAE học có nhãn, tối đa 200 vòng (dừn
 
 Cả mười số trung bình lệch không quá 0,01 so với bài, và cả năm cách chia nằm trong ± 0,03. Điều phải nêu kèm:
 
-- **Chưa được xác nhận.** Năm cách chia này đã dùng ở các lượt trước, và nhiều cấu hình đã được thử trên đó. Phải chạy lại trên các cách chia 6–9, chưa dùng lần nào.
+- **Riêng lượt này chưa xác nhận được gì.** Năm cách chia này đã dùng ở các lượt trước, và nhiều cấu hình đã được thử trên đó. Lượt xác nhận trên cách chia 6–9 nằm ở cuối mục này.
 - **Tỉ lệ tấn công bị biến đổi là một số tự do.** Bài nói có biến đổi nhưng không nói bao nhiêu. Mức bắt tăng đều theo tỉ lệ này: không đổi 0,854, đổi một nửa 0,903, đổi hết 0,951. Vì vậy luôn có một tỉ lệ cho đúng 0,90. Mức một nửa được đặt trước khi chạy, và mức báo nhầm 0,024 không phụ thuộc vào nó.
 - **Với tấn công nguyên bản:** F1 0,890, bắt 0,854, báo nhầm 0,024, bốn trong năm cách chia nằm trong ± 0,03. Mốc đã đăng ký là 0,90 nên không đạt.
 - **Học lâu hơn có ích khi có nhãn.** F1 trên tấn công nguyên bản tăng từ 0,864 lên 0,890, chênh lệch giữa các cách chia giảm từ 0,063 xuống 0,037. Không có nhãn thì học lâu làm kết quả kém đi (0,322 xuống 0,218).
@@ -1177,9 +1177,74 @@ Cả mười số trung bình lệch không quá 0,01 so với bài, và cả n�
 | Suy ra: báo nhầm | 0,026 | 0,015 | 0,004 | 0,008 | 0,019 | 0,023 |
 | F1 của cấu hình trên | 0,40 | 0,91 | 0,92 | 0,92 | 0,92 | 0,92 |
 
-Hai dòng suy ra dựa trên giả định AUC tính từ dự đoán 0/1 như hình 15, với cùng tỉ lệ tấn công; do làm tròn nên sai số khoảng ± 0,03 ở mức bắt và ± 0,016 ở mức báo nhầm. Theo đó, riêng rừng và riêng VAE của bài mạnh ngang nhau nhưng bỏ sót những cửa sổ khác nhau. Ở cấu hình trên, riêng rừng rất yếu và tổng gần như chỉ là VAE. [Amendment 55](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-55.json) thử bốn đầu vào khác cho rừng.
+Hai dòng suy ra dựa trên giả định AUC tính từ dự đoán 0/1 như hình 15, với cùng tỉ lệ tấn công; do làm tròn nên sai số khoảng ± 0,03 ở mức bắt và ± 0,016 ở mức báo nhầm. Theo đó, riêng rừng và riêng VAE của bài mạnh ngang nhau nhưng bỏ sót những cửa sổ khác nhau. Ở cấu hình trên, riêng rừng rất yếu và tổng gần như chỉ là VAE. 
 
-Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py), [desfam_dongting_a48.py](../scripts/analysis/desfam_dongting_a48.py), [desfam_dongting_a49.py](../scripts/analysis/desfam_dongting_a49.py), [desfam_dongting_a50.py](../scripts/analysis/desfam_dongting_a50.py), [desfam_dongting_a51.py](../scripts/analysis/desfam_dongting_a51.py), [desfam_dongting_a52.py](../scripts/analysis/desfam_dongting_a52.py), [desfam_dongting_a53.py](../scripts/analysis/desfam_dongting_a53.py), [desfam_dongting_a54.py](../scripts/analysis/desfam_dongting_a54.py), [desfam_figure6.py](../scripts/analysis/desfam_figure6.py). Dữ liệu: [desfam-a47](../validation-evidence/results-20261231/desfam-a47/), [desfam-a48](../validation-evidence/results-20261231/desfam-a48/), [desfam-a49](../validation-evidence/results-20261231/desfam-a49/), [desfam-a50](../validation-evidence/results-20261231/desfam-a50/), [desfam-a51](../validation-evidence/results-20270101/desfam-a51/), [desfam-a52](../validation-evidence/results-20270101/desfam-a52/), [desfam-a53](../validation-evidence/results-20270101/desfam-a53/), [desfam-a54](../validation-evidence/results-20270101/desfam-a54/).
+**Đầu vào khác cho rừng cô lập (1/1, [amendment 55](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-55.json)): khớp hai đầu của hình 6, thiếu đỉnh.** Mạng giữ nguyên, chỉ đổi thứ rừng nhìn vào. 21 trong 120 cách đọc khớp bảng 11, không cách nào khớp hình 6.
+
+| Rừng học trên | F1 khi chỉ dùng rừng, tấn công nguyên bản |
+|---|---|
+| Đặc trưng của cửa sổ (như trước) | 0,376 |
+| **Lỗi tái tạo của từng đặc trưng** | **0,887** (bài 0,87) |
+| Lớp ẩn của VAE | 0,226 |
+| Biểu diễn ẩn kèm lỗi | 0,480 |
+| Hai rừng, một cho mỗi lớp (có dùng nhãn) | 0,730 |
+
+Khi rừng học trên lỗi tái tạo, F1 theo α là 0,887; 0,890; 0,890; 0,889; 0,889; 0,888 (bài 0,87; 0,89; 0,91; 0,93; 0,91; 0,86). Sáu giá trị AUC đều trong ± 0,03, sáu giá trị F1 thì không, vì thiếu đỉnh ở α 0,7. Rừng và VAE khi đó mạnh ngang nhau như trong bài, nhưng bỏ sót cùng những cửa sổ, nên cộng lại không hơn.
+
+**Xác nhận trên các cách chia chưa dùng (1/1, [amendment 56](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-56.json)): ĐẠT ở cả bốn.** Cấu hình của amendment 54 được khoá nguyên trước khi chạy, tiêu chí là từng cách chia phải trong ± 0,03 ở F1, độ chính xác cân bằng và độ chính xác.
+
+| | F1 | Precision | Bắt được | Báo nhầm | Độ chính xác cân bằng | Độ chính xác | Trong ± 0,03 |
+|---|---|---|---|---|---|---|---|
+| Bài | 0,92 | 0,94 | 0,90 | 0,021 | 0,94 | 0,96 | |
+| Cách chia 6 | 0,898 | 0,921 | 0,876 | 0,027 | 0,925 | 0,947 | có |
+| Cách chia 7 | 0,901 | 0,921 | 0,882 | 0,027 | 0,927 | 0,949 | có |
+| Cách chia 8 | 0,921 | 0,938 | 0,905 | 0,021 | 0,942 | 0,959 | có |
+| Cách chia 9 | 0,911 | 0,926 | 0,897 | 0,026 | 0,936 | 0,954 | có |
+| **Trung bình** | **0,908** | 0,926 | 0,890 | 0,025 | 0,932 | 0,952 | |
+| Chia theo chuỗi (số phụ) | 0,899 | 0,888 | 0,911 | 0,041 | 0,935 | 0,946 | có |
+| Theo chuỗi, chuỗi giống hệt ở cùng một phía (số phụ) | 0,856 | 0,826 | 0,888 | 0,068 | 0,910 | 0,921 | không |
+
+Khi trích kết quả này phải nói đủ:
+
+- **Có hai phần đồ án thêm vào phương pháp của bài:** nhãn tấn công khi học VAE, và một nửa số tấn công của tập test bị thay một syscall. Học đúng chữ bài, không nhãn, thì F1 chỉ tới 0,39.
+- Với tấn công nguyên bản, trung bình F1 là 0,882 và chỉ một trong bốn cách chia đạt.
+- Cửa sổ giống nhau ở hai phía đóng góp 0,009 khi chia theo chuỗi, 0,052 khi chuỗi giống hệt cũng được giữ ở cùng một phía.
+- Hình 6 vẫn không khớp, và phương trình 3 vẫn không đạt (F1 0,769).
+- Thầy chưa chấp nhận bản nào.
+
+**Những chỗ bài có mô tả mà đồ án chưa dựng ở mức cửa sổ (1/1, [amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json), đang chạy).** Sau khi đọc lại toàn bài: cửa sổ 5, 10 và 15 syscall gộp chung (thuật toán 2); học trên toàn bộ cửa sổ bình thường thay vì 160.000; vòng phản hồi ba lượt (IV.D.6: báo nhầm đã kiểm được đưa vào tập học rồi học lại); T0 lấy từ lỗi trên chính dữ liệu học (IV.D.4). Chạy cho cả VAE không nhãn lẫn có nhãn, trên ba cách chia đã dùng.
+
+Code: [desfam_figure15.py](../scripts/analysis/desfam_figure15.py), [desfam_dongting_a47.py](../scripts/analysis/desfam_dongting_a47.py), [desfam_dongting_a48.py](../scripts/analysis/desfam_dongting_a48.py), [desfam_dongting_a49.py](../scripts/analysis/desfam_dongting_a49.py), [desfam_dongting_a50.py](../scripts/analysis/desfam_dongting_a50.py), [desfam_dongting_a51.py](../scripts/analysis/desfam_dongting_a51.py), [desfam_dongting_a52.py](../scripts/analysis/desfam_dongting_a52.py), [desfam_dongting_a53.py](../scripts/analysis/desfam_dongting_a53.py), [desfam_dongting_a54.py](../scripts/analysis/desfam_dongting_a54.py), [desfam_dongting_a55.py](../scripts/analysis/desfam_dongting_a55.py), [desfam_dongting_a56.py](../scripts/analysis/desfam_dongting_a56.py), [desfam_dongting_a59.py](../scripts/analysis/desfam_dongting_a59.py), [desfam_figure6.py](../scripts/analysis/desfam_figure6.py). Dữ liệu: [desfam-a47](../validation-evidence/results-20261231/desfam-a47/), [desfam-a48](../validation-evidence/results-20261231/desfam-a48/), [desfam-a49](../validation-evidence/results-20261231/desfam-a49/), [desfam-a50](../validation-evidence/results-20261231/desfam-a50/), [desfam-a51](../validation-evidence/results-20270101/desfam-a51/), [desfam-a52](../validation-evidence/results-20270101/desfam-a52/), [desfam-a53](../validation-evidence/results-20270101/desfam-a53/), [desfam-a54](../validation-evidence/results-20270101/desfam-a54/), [desfam-a55](../validation-evidence/results-20270101/desfam-a55/), [desfam-a56](../validation-evidence/results-20270101/desfam-a56/).
+
+### 4.28 U-SCAD: coi như chưa chấp nhận, đọc lại toàn bài và thử mọi cấu hình gần bài (1/1, amendment 57–58)
+
+Ngày 01/01/2027 chủ đồ án yêu cầu coi U-SCAD là chưa được chấp nhận và thử hết các cấu hình gần bài nhất. Bản thầy duyệt ngày 18/12 và bản đã sửa (4.23, 4.26) từ nay đều chỉ là ứng viên.
+
+**1. Đọc lại toàn bài: chỗ nào bản đã sửa vẫn khác**
+
+| Chỗ | Bài viết | Bản đã sửa | Biến thể thử ở amendment 58 |
+|---|---|---|---|
+| Trường tham số | Bảng 1 có **chín** trường: proc.sname, pname, name, exe, args; evt.arg.name, addr, tuple, path | Sáu trường, bốn tham số gộp làm một | `nine`: đủ chín, mỗi trường một cặp vector |
+| Encoder và decoder | Hình 5 vẽ Transformer encoder–decoder | Decoder chỉ nhìn một vector trung bình | `full`: decoder nhìn đầu ra của encoder ở mọi sự kiện |
+| fastText | 3.4.2: "a reduced 100-dimensional feature vector" | Học từ văn bản của tập học | `reduced`: vector công khai cc.en.300 rút còn 100 chiều bằng phép chiếu của chính thư viện fastText |
+| Rút template | 3.3.2: BM25, LCS, Jaro, cây template | Drain3 | `miner`: dựng lại theo mô tả; các ngưỡng bài không nêu do đồ án đặt trước |
+| Tỉ lệ học và test | 5.2: 50 % và 50 % | 210/1.700 bản ghi bình thường, tức 12 % | `half`: 850 bản ghi đầu theo thời gian để học, 850 bản ghi sau để test |
+| Ngưỡng áp lên đâu | 3.4.3: chuỗi bất thường "if there are items in the sequence with an anomaly score greater than the POT threshold" | Lỗi trung bình của cả cửa sổ | Chấm thêm theo **từng sự kiện**, cho mọi biến thể và ba mô hình đã có |
+| Cả năm chỗ cùng lúc | | | `nine+full+reduced+miner+half`: sát chữ bài nhất mà đồ án dựng được |
+
+Năm biến thể đầu mỗi cái chỉ đổi một chỗ, để biết chỗ nào có tác dụng. Mỗi biến thể học lại từ đầu với seed 0; biến thể nào đạt thì học thêm seed 1 và 2 trước khi gọi là tái lập được.
+
+**2. Cách đếm của bảng 8**
+
+- Bài viết đơn vị là "each input sequence window, if it carries an anomaly label", nhưng CB-DS chỉ có nhãn cho cả bản ghi. Đồ án dựng ba cách gán nhãn cửa sổ từ thời điểm tấn công: cửa sổ sau lúc tấn công bắt đầu, cửa sổ có sự kiện của tiến trình tấn công, cửa sổ nằm trong khoảng từ sự kiện tấn công đầu đến cuối.
+- Cột HIDS ở bảng 8 của U-SCAD trùng số của bài CHIDS, mà CHIDS tính precision bằng TPR/(TPR + FPR), tức coi hai lớp đông như nhau. Theo công thức đó, ba mô hình đã có của bản đã sửa cho F1 0,998; 0,999; 0,997 theo bản ghi (bài 0,991). Theo số đếm là 0,971; 0,985; 0,961.
+- [Amendment 57](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-57.json) tính mọi cách đếm này trên điểm đã lưu, không học lại. Đang chạy.
+
+**3. Thứ tự đề xuất khi có kết quả** (ghi trước khi chạy): bản gộp cả năm chỗ nếu đạt; rồi tới biến thể đơn đạt; rồi mới tới bản đã sửa. Kết quả trên LID-DS không dùng để chọn.
+
+Các lượt LID-DS của bản đã sửa (amendment 41) tạm dừng để nhường máy: xong 6/12, CVE-2018-3760 đang chấm nốt, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection dừng sau vòng 4, ba kịch bản chưa bắt đầu. Tất cả chạy tiếp được từ chỗ dừng.
+
+Code: [uscad_a57_readings.py](../scripts/analysis/uscad_a57_readings.py), [uscad_a58.py](../scripts/analysis/uscad_a58.py), [uscad_a58_read.py](../scripts/analysis/uscad_a58_read.py), [uscad_a58_lab.sh](../scripts/uscad_a58_lab.sh).
 
 ## 5. CHIDS
 
@@ -1311,7 +1376,8 @@ Mức chỉnh lại nâng F1 lên 0,888, chủ yếu vì hai kịch bản trên 
 | U-SCAD đã sửa, ngưỡng chọn lại, 12 kịch bản LID-DS còn lại (amendment 41) | Ngưỡng xong 30/12 (level 0,99, q 10⁻⁴); lượt chạy LID-DS đang chạy (mục 4.24) |
 | U-SCAD, template gần nhất (amendment 42) | Xong 30/12, không đáng kể (mục 4.25) |
 | Rà soát lần nữa, thuật toán template của U-SCAD và bảng nhóm syscall của DeSFAM (amendment 43) | Xong 30/12: giữ Drain3 vì không kiểm được thuật toán của tác giả; **DeSFAM: trần cao nhất 0,843 khi chia theo chuỗi, dưới mốc 0,91** (mục 4.26); luật dừng rút ngày 31/12 |
-| DeSFAM, đơn vị là cửa sổ (amendment 47–55) | Bốn lượt đầu chưa đạt (chia theo cửa sổ, gán nhãn theo syscall rủi ro, kho mẫu toàn phần bình thường, bỏ thành phần KL); cho tấn công tham gia lúc học thì F1 0,890 trên một cách chia, nhưng chỉ 0,828–0,887 trên bốn cách chia mới nên không được xác nhận (amendment 52). Học đúng chữ bài và quét số syscall chèn vào tấn công cũng không đạt (amendment 53). VAE học có nhãn, tối đa 200 vòng, một nửa tấn công của tập test bị thay một syscall: trung bình năm cách chia đã dùng khớp mọi số của bảng 11 và hình 15 trong ± 0,01 (F1 0,918), chưa khớp hình 6, chờ xác nhận trên cách chia mới (amendment 54) (mục 4.27) |
+| DeSFAM, đơn vị là cửa sổ (amendment 47–59) | Bốn lượt đầu chưa đạt (chia theo cửa sổ, gán nhãn theo syscall rủi ro, kho mẫu toàn phần bình thường, bỏ thành phần KL); cho tấn công tham gia lúc học thì F1 0,890 trên một cách chia, nhưng chỉ 0,828–0,887 trên bốn cách chia mới nên không được xác nhận (amendment 52). Học đúng chữ bài và quét số syscall chèn vào tấn công cũng không đạt (amendment 53). VAE học có nhãn, tối đa 200 vòng, một nửa tấn công của tập test bị thay một syscall: khớp bảng 11 và hình 15 (amendment 54), **xác nhận ngày 1/1 trên cả bốn cách chia chưa dùng, F1 0,898–0,921 (amendment 56)**; hình 6 chưa khớp, học không nhãn chưa đạt. Thầy chưa chấp nhận; amendment 59 đang chạy (mục 4.27) |
+| U-SCAD, coi như chưa chấp nhận từ 01/01/2027: mọi cách đếm trên điểm đã lưu (amendment 57) và sáu biến thể sát bài hơn, học lại (amendment 58) | Đang chạy (mục 4.28) |
 | U-SCAD đã sửa, cổng tái lập với các lần học mới (amendment 44) | Phép thử giải mã đúng chữ của bài xong 30/12: dùng được trên mẫu 180 bản ghi, biên hẹp. **Cổng đạt ngày 1/1: seed 1 F1 0,985, seed 2 F1 0,961 (sát mép).** fastText 50 đang học trên .237, sau đó chấm đủ CB-DS theo cách giải mã này (mục 4.26) |
 | U-SCAD đã sửa, ngưỡng động mặc định không dùng nhãn (amendment 45–46) | Đăng ký 31/12, trước khi có điểm của các lần học mới. Cổng tái lập dùng ngưỡng này thay cho POT cố định mà đồ án đọc nhầm. Mô hình đã lưu: 891/891, 6/1.410, F1 0,971. LID-DS sẽ đọc thêm ở cùng ngưỡng |
 | CHIDS, kiểm tra tái lập CB-DS (amendment 14) | Xong, đạt cả 9 kịch bản (F1 0,9996, bài 0,9943–0,9981) |

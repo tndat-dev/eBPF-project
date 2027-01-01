@@ -1,0 +1,41 @@
+{
+  "schema": "baseline-comparison-v1-amendment-58",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T23:41+07:00",
+  "owner_request": "01/01: 'Kết quả mới nhất của uscad và desfam, uscad cứ coi như chưa chấp nhận, tìm mọi cấu hình gần bài nhất và thử hết. Đọc kĩ lại 2 báo desfam và uscad'",
+  "registered_before": "any score of these variants on the test part of CB-DS. Before this only: synthetic data; the preparation (fields, templates, number of features) on the real training recordings; a trial of the whole path with 48 windows per epoch and two epochs, whose scores were not looked at. Seen: everything of amendments 33 to 46 and the readings of 57 as far as they say",
+  "base": "the corrected version of amendment 40: fastText 100 trained on the training texts with unit vectors, one pair of vectors for each of six fields, Drain3, window 256, stride 128, decoder attending to one mean vector, Adam 1e-4, batch 16, 15 % masked types, at most 20 epochs, patience 3, all training recordings. Its three trained models (seeds 0, 1, 2) are the reference",
+  "variants": {
+    "nine": "the nine structural fields of table 1, each with its own pair of vectors: proc.sname, proc.pname, proc.name, proc.exe, proc.args, evt.arg.name, addr, tuple, path. Base: six, the four arguments in one and the name behind a descriptor, which table 1 does not list. Hexadecimal addresses are filled to 16 digits so the mask for hexadecimal numbers sees them",
+    "full": "the decoder attends to the encoder output of every event, the encoder-decoder Transformer figure 5 draws. Base: to the mean of them, from the word 'compressed vector'",
+    "reduced": "public fastText vectors (cc.en.300) reduced to 100 by the projection of the library (principal axes of the first 100,000 rows). 3.4.2: 'a reduced 100-dimensional feature vector', 'fastText for upstream embedding'. Base: vectors trained on the training texts",
+    "miner": "the template algorithm of 3.3.2 built from its description: candidates by BM25 and length (by length alone up to three words), alignment by longest common subsequence, Jaro similarity, similarity of formula 4, a tree of templates, the nearest template for a text that matches none. Base: Drain3, and a zero vector for such a text",
+    "half": "5.2: 50 % of the data trains, 50 % tests. The first 850 of 1,700 normal recordings in time train (one in ten of them for early stopping and to start the threshold), the other 850 and all 891 attacks are the test. 21,000 windows per epoch, as many steps as the base. Base: 210 recordings train, 12 %",
+    "nine+full+reduced+miner+half": "all five together: the closest to the text of the paper this project can build"
+  },
+  "open_in_the_paper_and_set_here": "miner: BM25 k1 1.5 and b 0.75, a candidate needs half of the score of the input against itself, lengths differ by at most one word or a half, a merge needs similarity 0.5, at most 4 levels and 8 children. None was chosen by a result",
+  "seed": "0 for every variant. A variant that meets the criterion is trained again with seeds 1 and 2 before it is called reproduced",
+  "scoring": "true events into the decoder, as the base; the two variants with 'full' also with the own outputs of the decoder, as figure 5 and 3.4.3 write. Besides the error of every window the error of every event is kept",
+  "threshold": "SPOT, level 0.98, q 1e-4, no labels, started on benign recordings outside training and test; on windows as before, and on events: 3.4.3 calls a sequence anomalous 'if there are items in the sequence with an anomaly score greater than the POT threshold'. Started again for every recording, and as one stream through all of them",
+  "rescoring": "the three models of the base are scored once more with the error of every event, no training",
+  "units": "those of amendment 57: recordings by counts and by rates, windows after the start of the attack, windows with an event of the attacking process, windows inside the interval of the attack",
+  "rule": {
+    "criterion": "precision, recall and F1 each within 0.03 of 0.989, 0.994, 0.991 in one unit, no labels",
+    "better_than_base": "a variant counts as closer in results when its F1 by recordings is at least that of the lowest base seed (0.961) and it meets the criterion in more units of windows than the base does",
+    "proposal": "the version shown to the supervisor is the one closest to the text that meets the criterion, in this order: all five together; the single variants that do; the base. Results on LID-DS do not enter",
+    "nothing_meets_on_windows": "said as it is: the paper does not say how it counts, and by single windows its numbers are not reached"
+  },
+  "caveat": "the base was corrected after results on CB-DS had been seen, and CB-DS is easy: a list of the system calls seen in training already separates all recordings. Meeting the numbers there does not show strength elsewhere. Six variants, two thresholded quantities, two streams and five units are 120 readings, so one within the marks alone is weak evidence",
+  "where": "10.1.16.234, .235 and .236, two processes of 7 threads each (1.5 times the throughput of one with 14, measured), nice 19, MemoryMax 14G, or 18G for the one with all five and 10G beside it; the rescoring of the base on .237 after the running fit. The LID-DS runs of amendment 41 are paused for it: ZipSlip after epoch 7, CWE-89-SQL-injection after epoch 4, three scenarios not started; all can go on. Output /mnt/sentinel-pulse-archive/compare-1210/a58/",
+  "code": {
+    "scripts/analysis/uscad_a58.py": "5a07f5389093e1a1db914c15d58944068b0a29eec42c28bac5219414e8503f7a",
+    "scripts/analysis/uscad_a58_read.py": "5fbfeee66d2eca6a56577cea74bc1610daee3ab3bae9ea902e7d8c3d828c9f4b",
+    "scripts/analysis/uscad_a57_readings.py": "11e41b82d3079d7a3f848e67de66f898d8104c90f20346145c8a5a2d229a8fe9",
+    "scripts/uscad_a58_lab.sh": "fafd91a82d651e0205708fc6fdefa9d55a4024dbb11911f05035dc245b32fd34",
+    "scripts/uscad_a58_base.sh": "ff53f55c4be1b725ecef08079e47d5226c66d1bbbe744b47803851b72132ec8a",
+    "baselines/uscad/detector.py": "f1743765eefc82d3661bfda3e9335c6b475e6103d18483daa8595c2871bf5f7b",
+    "baselines/pot.py": "adbf88689c353292de06456e0cb11684c59e8e4ceb290649dd8e7f45ac2f17e0"
+  },
+  "checks": "synthetic data, run on the lab: 'base' of the new code equals baselines.uscad bit for bit in weights and scores; the decoder that is fed its own outputs equals the plain loop; Jaro against published examples; the reduction keeps the principal axes; the event threshold gives the alarms of SPOT.stream; a saved and loaded model gives the same scores. On the lab: the window scores of seed 0 from the new code equal the saved ones bit for bit on 13 test recordings; training and scoring run from end to end on a handful of recordings",
+  "unchanged": "baselines/uscad, the package re-implement, the models of amendments 40 and 44, DeSFAM, CHIDS"
+}
