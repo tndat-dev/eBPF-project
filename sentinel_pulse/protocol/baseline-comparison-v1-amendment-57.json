@@ -1,0 +1,37 @@
+{
+  "schema": "baseline-comparison-v1-amendment-57",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T22:25+07:00",
+  "owner_request": "01/01: 'Kết quả mới nhất của uscad và desfam, uscad cứ coi như chưa chấp nhận, tìm mọi cấu hình gần bài nhất và thử hết. Đọc kĩ lại 2 báo desfam và uscad'",
+  "decision": "no U-SCAD version counts as accepted any more; the version of 18/12 and the corrected one of amendment 40 are candidates like every other. This amendment reads saved scores; rescoring and new trainings are registered apart",
+  "text_of_the_paper": [
+    "5.4: 'For each input sequence window, if it carries an anomaly label and is classified as an anomaly in the detection results, it is considered a True Positive (TP)'; precision is TP / (TP + FP)",
+    "4: 'Unlike the way of dividing by whole segments, we label the occurrence of attacks by timestamps'; the recording code of KAS-DS writes a start and an end for every attack",
+    "5.4, table 8: 'U-SCAD achieves a great performance that is roughly the same as HIDS'; the HIDS column is table 4 of the CB-DS paper, number for number (amendment 10)",
+    "3.4.3: POT is used 'to dynamically select the threshold'; KAS-DS is one stream of two hours, its second half is the test"
+  ],
+  "found": [
+    "Two baselines are gated here with two formulas. CHIDS (amendment 14): precision TPR / (TPR + FPR), because accuracy and F1 in table 4 of its paper agree only when both classes weigh the same. U-SCAD (amendments 10, 44): TP / (TP + FP) with 99 attack against 1,410 normal recordings. The HIDS column next to which U-SCAD prints its numbers was made the first way",
+    "The window label used since amendment 44 (every analysed window after the exploit time) calls the normal work of the E-shop in an attack recording an attack. The process label of amendment 6 was last read on the version before the corrections, and never the span of time that KAS-DS uses"
+  ],
+  "readings": {
+    "models": "corrected version, seeds 0 (amendment 40), 1 and 2 (amendment 44); the 50-dimensional model and the scores with own outputs (amendment 44) as soon as they exist",
+    "threshold": "SPOT, level 0.98, q 1e-4, started on benign validation windows, no labels. 'restart': again for every recording, as amendment 46. 'running': one stream over all test recordings in the order of their time",
+    "units": [
+      "recording, counts (the gate of amendment 44)",
+      "recording, by rate (as the HIDS column and as CHIDS here)",
+      "window, label 'after the exploit time'",
+      "window, label 'holds an event of a process that no normal training recording has'",
+      "window, label 'overlaps the time from the first to the last such event'"
+    ]
+  },
+  "rule": "a reading meets table 8 when P, R and F1 are all within 0.03 of 0.989, 0.994 and 0.991 in every model. The window with the span label is the one closest to the words of the paper, the recording by rate the one closest to the column beside it. All ten readings are reported; none is called reproduced on this alone, because the scores have been seen",
+  "already_seen": "recording counts in all three models (F1 0.971, 0.985, 0.961) and from them, by arithmetic, the recording by rate (0.998, 0.999, 0.997); window after the exploit 0.747, 0.747, 0.751. Window counts with the process label under other thresholds stand in the saved files; of one recording (CVE-2016-9962_1) they were looked at: 65 of 65 labelled windows flagged and about 40 of 101 others. Not seen: any mean over scenarios with the process label for these models, the span label, the running stream",
+  "limits": "CB-DS has no event labels; 'process' and 'span' come from process names (amendment 6) and miss an attack's own bash or cat. Windows that the filter drops are not counted, as in the saved scores",
+  "code": {
+    "scripts/analysis/uscad_a57_readings.py": "11e41b82d3079d7a3f848e67de66f898d8104c90f20346145c8a5a2d229a8fe9"
+  },
+  "checks": "synthetic data: labels and both formulas against hand counts, a run from files as compare_detectors writes them",
+  "where": "10.1.16.234, nice 19, 4 processes of one thread, a few minutes; output /mnt/sentinel-pulse-archive/compare-1210/a57/",
+  "unchanged": "scores and models; DeSFAM, CHIDS; the package re-implement"
+}
