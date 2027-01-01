@@ -33,5 +33,198 @@
   },
   "checks": "synthetic data: labels and both formulas against hand counts, a run from files as compare_detectors writes them",
   "where": "10.1.16.234, nice 19, 4 processes of one thread, a few minutes; output /mnt/sentinel-pulse-archive/compare-1210/a57/",
-  "unchanged": "scores and models; DeSFAM, CHIDS; the package re-implement"
+  "unchanged": "scores and models; DeSFAM, CHIDS; the package re-implement",
+  "outcome": {
+    "at": "2027-01-01T23:52+07:00",
+    "output": "validation-evidence/results-20270101/uscad-a57/",
+    "result": "one of ten readings meets table 8 in every model: recordings by rate, threshold started again for every recording (F1 0.998, 0.999, 0.997; paper 0.991). No reading by single windows does",
+    "restart": {
+      "seed0": {
+        "detected": "891/891",
+        "false_alarms": "6/1410",
+        "recording": [
+          0.943,
+          1.0,
+          0.971
+        ],
+        "recording, by rate": [
+          0.996,
+          1.0,
+          0.998,
+          "within"
+        ],
+        "window, after": [
+          0.999,
+          0.626,
+          0.748
+        ],
+        "window, process": [
+          0.752,
+          0.987,
+          0.844
+        ],
+        "window, interval": [
+          0.912,
+          0.698,
+          0.779
+        ]
+      },
+      "seed1": {
+        "detected": "891/891",
+        "false_alarms": "3/1410",
+        "recording": [
+          0.971,
+          1.0,
+          0.985,
+          "within"
+        ],
+        "recording, by rate": [
+          0.998,
+          1.0,
+          0.999,
+          "within"
+        ],
+        "window, after": [
+          0.999,
+          0.625,
+          0.747
+        ],
+        "window, process": [
+          0.755,
+          0.991,
+          0.848
+        ],
+        "window, interval": [
+          0.915,
+          0.699,
+          0.781
+        ]
+      },
+      "seed2": {
+        "detected": "891/891",
+        "false_alarms": "8/1410",
+        "recording": [
+          0.925,
+          1.0,
+          0.961
+        ],
+        "recording, by rate": [
+          0.994,
+          1.0,
+          0.997,
+          "within"
+        ],
+        "window, after": [
+          0.999,
+          0.63,
+          0.752
+        ],
+        "window, process": [
+          0.745,
+          0.987,
+          0.84
+        ],
+        "window, interval": [
+          0.911,
+          0.702,
+          0.782
+        ]
+      }
+    },
+    "running": {
+      "seed0": {
+        "detected": "191/891",
+        "false_alarms": "2/1410",
+        "recording": [
+          0.322,
+          0.214,
+          0.249
+        ],
+        "recording, by rate": [
+          0.332,
+          0.214,
+          0.252
+        ],
+        "window, after": [
+          0.33,
+          0.097,
+          0.127
+        ],
+        "window, process": [
+          0.284,
+          0.134,
+          0.123
+        ],
+        "window, interval": [
+          0.328,
+          0.101,
+          0.13
+        ]
+      },
+      "seed1": {
+        "detected": "229/891",
+        "false_alarms": "2/1410",
+        "recording": [
+          0.388,
+          0.257,
+          0.275
+        ],
+        "recording, by rate": [
+          0.439,
+          0.257,
+          0.278
+        ],
+        "window, after": [
+          0.427,
+          0.091,
+          0.119
+        ],
+        "window, process": [
+          0.381,
+          0.129,
+          0.116
+        ],
+        "window, interval": [
+          0.425,
+          0.096,
+          0.122
+        ]
+      },
+      "seed2": {
+        "detected": "136/891",
+        "false_alarms": "2/1410",
+        "recording": [
+          0.27,
+          0.153,
+          0.172
+        ],
+        "recording, by rate": [
+          0.325,
+          0.153,
+          0.173
+        ],
+        "window, after": [
+          0.278,
+          0.088,
+          0.114
+        ],
+        "window, process": [
+          0.233,
+          0.125,
+          0.11
+        ],
+        "window, interval": [
+          0.276,
+          0.092,
+          0.117
+        ]
+      }
+    },
+    "columns": "precision, recall, F1, mean of nine scenarios",
+    "windows": "the three labels fail in different ways: after the exploit, precision 0.999 and recall 0.63; an event of the attacking process, recall 0.99 and precision 0.75; the interval of the attack, 0.91 and 0.70. F1 0.75, 0.84 and 0.78. Labels without moments of the attack cannot tell whether the model or the label is wrong",
+    "running_stream": "collapses: 136 to 229 of 891 recordings. Attack windows raise the tail the next recordings are measured against, so one stream through a test part with 39 % attack recordings is not how the paper can have counted",
+    "departure_from_the_registration": "the tail is fitted again when the peaks have grown by 1 % instead of after every peak, because the running stream would have needed about a day. Started again for every recording the two ways give the same alarm on each of 30,604 windows of 160 random test recordings; the running stream was not compared. The registered run was stopped after about 85 minutes without output",
+    "meaning": "as registered, nothing is called reproduced on this alone: the rate formula follows from counts that had been seen, and the paper does not say which formula it used",
+    "left": "the 50-dimensional model and the scores with own outputs, read with amendment 58"
+  }
 }

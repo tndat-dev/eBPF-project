@@ -37,5 +37,12 @@
     "baselines/pot.py": "adbf88689c353292de06456e0cb11684c59e8e4ceb290649dd8e7f45ac2f17e0"
   },
   "checks": "synthetic data, run on the lab: 'base' of the new code equals baselines.uscad bit for bit in weights and scores; the decoder that is fed its own outputs equals the plain loop; Jaro against published examples; the reduction keeps the principal axes; the event threshold gives the alarms of SPOT.stream; a saved and loaded model gives the same scores. On the lab: the window scores of seed 0 from the new code equal the saved ones bit for bit on 13 test recordings; training and scoring run from end to end on a handful of recordings",
-  "unchanged": "baselines/uscad, the package re-implement, the models of amendments 40 and 44, DeSFAM, CHIDS"
+  "unchanged": "baselines/uscad, the package re-implement, the models of amendments 40 and 44, DeSFAM, CHIDS",
+  "correction": {
+    "at": "2027-01-01T23:51+07:00",
+    "what": "the file of public word vectors lacked words that appear only after masking, such as cart<NUM>, so the variant with all five stopped while preparing, before any training. The file now holds the masked words and what the masks stand for; a word it still lacks gets a zero vector and is counted. 'reduced' and the variant with all five started again from nothing; the other four had not used the file and run on. No score was seen",
+    "code": {
+      "scripts/analysis/uscad_a58.py": "074fa25a3fb6af7b7c23247415c9aa9525364ec0616132fd7a21092fd04898bc"
+    }
+  }
 }

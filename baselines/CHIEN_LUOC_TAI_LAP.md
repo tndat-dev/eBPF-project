@@ -1,12 +1,12 @@
 # Chiến lược tái lập baseline và việc còn phải làm
 
-Cập nhật: 01/01/2027, 23:00. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
+Cập nhật: 01/01/2027, 23:50. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
 
 ## 1. Tóm tắt
 
 | Phương pháp | Tái lập được số của bài chưa | Còn phải làm |
 |---|---|---|
-| **U-SCAD** | **Coi như chưa chấp nhận (chủ đồ án, 01/01/2027).** Bản gần bài nhất hiện có đạt số của bài trên CB-DS khi chấm theo bản ghi (F1 0,961–0,985 ở ba lần học, không dùng nhãn), nhưng còn khác bài ở năm chỗ và chưa đạt khi đếm từng cửa sổ | Học lại sáu biến thể sát chữ bài hơn (amendment 58), tính mọi cách đếm (amendment 57), rồi trình thầy |
+| **U-SCAD** | **Coi như chưa chấp nhận (chủ đồ án, 01/01/2027).** Bản gần bài nhất hiện có đạt số của bài trên CB-DS khi chấm theo bản ghi (F1 0,961–0,985 ở ba lần học, không dùng nhãn), nhưng còn khác bài ở năm chỗ và chưa đạt khi đếm từng cửa sổ | Học lại sáu biến thể sát chữ bài hơn (amendment 58), rồi trình thầy |
 | **DeSFAM** | **Thầy chưa chấp nhận bản nào.** Bản gần nhất (VAE học có nhãn tấn công, một nửa tấn công của tập test bị thay một syscall) **đạt bảng 11 và hình 15 trên cả bốn cách chia chưa dùng, F1 0,898–0,921**. Hình 6 chưa khớp; học đúng chữ bài, không nhãn, F1 chỉ tới 0,39 | Thử nốt bốn chỗ bài mô tả mà chưa dựng (amendment 59, đang chạy); trình thầy bản đã xác nhận |
 | **CHIDS** | Đạt, chạy bằng code của tác giả | Không còn gì, trừ khi chấm phần official của LID-DS |
 
@@ -18,20 +18,20 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 
 | # | Cấu hình | Dữ liệu | Máy | Trạng thái | Ước xong |
 |---|---|---|---|---|---|
-| 1 | U-SCAD `nine`: chín trường của bảng 1 | CB-DS | .234 | Amendment 58 | tối 2/1 |
-| 2 | U-SCAD `miner`: thuật toán template dựng theo mục 3.3.2 | CB-DS | .234 | Amendment 58 | tối 2/1 |
-| 3 | U-SCAD `reduced`: fastText công khai rút còn 100 chiều | CB-DS | .235 | Amendment 58, bắt đầu khi .235 chấm xong CVE-2018-3760 | đêm 2/1 |
-| 4 | **U-SCAD cả năm chỗ cùng lúc**, sát chữ bài nhất | CB-DS | .235 | như trên | sáng 3/1 |
-| 5 | U-SCAD `full`: decoder nhìn mọi đầu ra của encoder | CB-DS | .236 | Amendment 58 | đêm 2/1 |
-| 6 | U-SCAD `half`: 50 % bản ghi bình thường để học, 50 % để test | CB-DS | .236 | Amendment 58 | tối 2/1 |
-| 7 | U-SCAD đã sửa, fastText 50 (bảng 6 của bài) | CB-DS | .237 | Đang học, xong 10/20 vòng | sáng 2/1 |
+| 1 | U-SCAD `nine`: chín trường của bảng 1 | CB-DS | .234 | Đang học | rạng sáng 3/1 |
+| 2 | U-SCAD `miner`: thuật toán template dựng theo mục 3.3.2 | CB-DS | .234 | Đang học | rạng sáng 3/1 |
+| 3 | U-SCAD `reduced`: fastText công khai rút còn 100 chiều | CB-DS | .235 | Đang học | rạng sáng 3/1 |
+| 4 | **U-SCAD cả năm chỗ cùng lúc**, sát chữ bài nhất | CB-DS | .235 | Đang học | tối 3/1 (gồm cả hai cách giải mã) |
+| 5 | U-SCAD `full`: decoder nhìn mọi đầu ra của encoder | CB-DS | .236 | Đang học | tối 3/1 (gồm cả hai cách giải mã) |
+| 6 | U-SCAD `half`: 50 % bản ghi bình thường để học, 50 % để test | CB-DS | .236 | Đang học | rạng sáng 3/1 |
+| 7 | U-SCAD đã sửa, fastText 50 (bảng 6 của bài) | CB-DS | .237 | Đang học, xong 11/20 vòng | sáng 2/1 |
 | 8 | U-SCAD đã sửa, ba mô hình đã có: chấm lại để lấy điểm **từng sự kiện** | CB-DS | .237 | Sau #7 | tối 2/1 |
-| 9 | U-SCAD đã sửa, decoder nhận đầu ra của chính nó, bốn mô hình | CB-DS | .237 | Sau #8 | 3/1 |
+| 9 | U-SCAD đã sửa, decoder nhận đầu ra của chính nó, bốn mô hình | CB-DS | .237 | Sau #8 | 4/1 |
 | 10 | **DeSFAM**, vòng phản hồi, cửa sổ 5/10/15 gộp, toàn bộ cửa sổ bình thường, T0 từ dữ liệu học ([amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json)) | DongTing | .237 | Đang chạy từ 22:56 ngày 1/1 | rạng sáng 2/1 |
-| 11 | DeSFAM, cách chia chính thức của DongTing, theo chuỗi | DongTing | .237 | Tạm dừng, xếp cuối hàng; chỉ để tham khảo | 3/1 |
-| 12 | U-SCAD đã sửa trên LID-DS 2021 development, 12 kịch bản | LID-DS | .234–.236 | **Tạm dừng để nhường máy.** Xong 6, CVE-2018-3760 đang chấm nốt, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection sau vòng 4, ba kịch bản chưa bắt đầu | khi chốt được bản U-SCAD |
+| 11 | DeSFAM, cách chia chính thức của DongTing, theo chuỗi | DongTing | .237 | Tạm dừng, xếp cuối hàng; chỉ để tham khảo | sau #9 |
+| 12 | U-SCAD đã sửa trên LID-DS 2021 development, 12 kịch bản | LID-DS | .234–.236 | **Tạm dừng để nhường máy.** Xong 7, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection sau vòng 4, ba kịch bản chưa bắt đầu | khi chốt được bản U-SCAD |
 
-Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 luồng trên một máy, 2,9–3,6 giây mỗi bước học, 1.312 bước mỗi vòng, tối đa 20 vòng; dừng sớm thì nhanh hơn.
+Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 luồng trên một máy, 2,9–3,6 giây mỗi bước học, 1.312 bước mỗi vòng, tối đa 20 vòng, tức 21–26 giờ học; chấm thêm khoảng 4 giờ, riêng cách giải mã bằng đầu ra của chính nó khoảng 13 giờ. Dừng sớm thì nhanh hơn.
 
 ### 2.2 Chỉ tính trên điểm đã lưu, không học lại
 
@@ -83,7 +83,7 @@ Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 l
 | Bản đã sửa, **seed 2**, cùng ngưỡng | 891/891 | 8/1.410 | **0,961** | 1,000 |
 
 - **Ngưỡng ở mọi dòng đều là ngưỡng động**, cập nhật dọc từng bản ghi. Ở ngưỡng mặc định, không dùng nhãn, bản duyệt 18/12 chỉ đạt 0,605.
-- **Theo cửa sổ thì tuỳ cách đếm:** 1,000 nếu tính cả bản ghi tấn công là một đoạn, khoảng 0,75 nếu đếm thẳng từng cửa sổ, ở cả ba lần học. Bài không nói đã đếm cách nào.
+- **Tuỳ cách đếm** (amendment 57, xong 1/1): bản ghi theo tỉ lệ 0,997–0,999, đạt ở cả ba lần học; từng cửa sổ 0,75–0,85 tuỳ cách gán nhãn, không đạt; coi cả bản ghi tấn công là một đoạn thì 1,000. Bài không nói đã đếm cách nào.
 - **CB-DS dễ:** chỉ cần danh sách syscall đã thấy cũng bắt đủ 891/891, không báo nhầm. Đạt trên CB-DS không có nghĩa là mạnh trên dữ liệu khác.
 
 ### 3.3 Chỗ còn khác bài, và biến thể để thử

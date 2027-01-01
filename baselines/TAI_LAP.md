@@ -1238,11 +1238,25 @@ Năm biến thể đầu mỗi cái chỉ đổi một chỗ, để biết chỗ
 
 - Bài viết đơn vị là "each input sequence window, if it carries an anomaly label", nhưng CB-DS chỉ có nhãn cho cả bản ghi. Đồ án dựng ba cách gán nhãn cửa sổ từ thời điểm tấn công: cửa sổ sau lúc tấn công bắt đầu, cửa sổ có sự kiện của tiến trình tấn công, cửa sổ nằm trong khoảng từ sự kiện tấn công đầu đến cuối.
 - Cột HIDS ở bảng 8 của U-SCAD trùng số của bài CHIDS, mà CHIDS tính precision bằng TPR/(TPR + FPR), tức coi hai lớp đông như nhau. Theo công thức đó, ba mô hình đã có của bản đã sửa cho F1 0,998; 0,999; 0,997 theo bản ghi (bài 0,991). Theo số đếm là 0,971; 0,985; 0,961.
-- [Amendment 57](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-57.json) tính mọi cách đếm này trên điểm đã lưu, không học lại. Đang chạy.
+- [Amendment 57](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-57.json) tính mọi cách đếm này trên điểm đã lưu của ba mô hình, không học lại. Ngưỡng SPOT 0,98 / 10⁻⁴, không dùng nhãn, bắt đầu lại ở mỗi bản ghi:
+
+| Cách đếm | Precision | Recall | F1 (seed 0; 1; 2) | Cả ba mô hình trong ± 0,03 |
+|---|---|---|---|---|
+| Bài, bảng 8 | 0,989 | 0,994 | 0,991 | |
+| **Bản ghi, theo tỉ lệ** | 0,994–0,998 | 1,000 | **0,998; 0,999; 0,997** | **có** |
+| Bản ghi, theo số đếm | 0,925–0,971 | 1,000 | 0,971; 0,985; 0,961 | chỉ seed 1 |
+| Cửa sổ có sự kiện của tiến trình tấn công | 0,745–0,755 | 0,987–0,991 | 0,844; 0,848; 0,840 | không |
+| Cửa sổ nằm trong khoảng tấn công | 0,911–0,915 | 0,698–0,702 | 0,779; 0,781; 0,782 | không |
+| Cửa sổ sau lúc tấn công bắt đầu | 0,999 | 0,625–0,630 | 0,748; 0,747; 0,752 | không |
+
+- **Chỉ một cách đếm đạt ở cả ba mô hình:** bản ghi theo tỉ lệ, đúng công thức của cột HIDS bên cạnh. Theo luật đã đăng ký, riêng điều này chưa đủ để gọi là tái lập được, vì suy ra từ số đã thấy và bài không nói dùng công thức nào.
+- **Theo cửa sổ thì không cách nào đạt.** CB-DS không có nhãn theo thời điểm, nên không tách được lỗi của mô hình và lỗi của nhãn suy ra.
+- **Chạy ngưỡng liền một mạch qua mọi bản ghi thì hỏng:** chỉ bắt 136–229/891, vì cửa sổ tấn công của bản ghi trước kéo ngưỡng lên.
+- Khác bản đăng ký: đuôi phân phối được khớp lại khi số đỉnh tăng 1 % thay vì ở mỗi đỉnh. Trên 30.604 cửa sổ của 160 bản ghi ngẫu nhiên, hai cách cho cảnh báo giống hệt nhau.
 
 **3. Thứ tự đề xuất khi có kết quả** (ghi trước khi chạy): bản gộp cả năm chỗ nếu đạt; rồi tới biến thể đơn đạt; rồi mới tới bản đã sửa. Kết quả trên LID-DS không dùng để chọn.
 
-Các lượt LID-DS của bản đã sửa (amendment 41) tạm dừng để nhường máy: xong 6/12, CVE-2018-3760 đang chấm nốt, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection dừng sau vòng 4, ba kịch bản chưa bắt đầu. Tất cả chạy tiếp được từ chỗ dừng.
+Các lượt LID-DS của bản đã sửa (amendment 41) tạm dừng để nhường máy: xong 7/12, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection dừng sau vòng 4, ba kịch bản chưa bắt đầu. Tất cả chạy tiếp được từ chỗ dừng.
 
 Code: [uscad_a57_readings.py](../scripts/analysis/uscad_a57_readings.py), [uscad_a58.py](../scripts/analysis/uscad_a58.py), [uscad_a58_read.py](../scripts/analysis/uscad_a58_read.py), [uscad_a58_lab.sh](../scripts/uscad_a58_lab.sh).
 

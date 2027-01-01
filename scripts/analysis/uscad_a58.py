@@ -36,6 +36,7 @@ from baselines import events  # noqa: E402
 from baselines.uscad.detector import USCAD, Settings  # noqa: E402
 from baselines.uscad.templates import MASKS, Templates, words  # noqa: E402
 
+COMPILED = [(re.compile(p), f'<{m}>') for p, m in MASKS]
 POINTS = ('nine', 'full', 'reduced', 'miner', 'half')
 WINDOWS_PER_EPOCH = 21_000
 HEX = re.compile(r'[0-9A-Fa-f]+')
@@ -134,7 +135,7 @@ class TreeTemplates(Templates):
     SIM, DEPTH, WIDTH, K1, B = .5, 4, 8, 1.5, .75
 
     def __init__(self, dim=50, seed=0, unit=False):
-        self.masks = [(re.compile(p), f'<{m}>') for p, m in MASKS]
+        self.masks = COMPILED
         self.dim, self.seed, self.unit, self.memo, self.roots, self.df = dim, seed, unit, {}, [], Counter()
 
     def masked(self, text):
@@ -239,8 +240,26 @@ class TreeTemplates(Templates):
         return any(c is node or cls.below(c, node) for c in root.children)
 
 
+def tokens_of(text):
+    """Every token a template or its variables can ask a vector for: the words, the words after masking, and what the masks stand for."""
+    w, out = words(text), set()
+    out.update(w.split())
+    for p, m in COMPILED:
+        w = p.sub(lambda x: (out.update(x.group(0).split()), m)[1], w)
+        out.update(w.split())
+    return out
+
+
 class Words(dict):
-    """Word vectors from a file, where Templates.mean asks `self.ft.wv[word]`."""
+    """Word vectors from a file, where Templates.mean asks `self.ft.wv[word]`. A word the file lacks gets a zero vector and is counted."""
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.dim, self.missing = len(next(iter(self.values()))) if self else 0, Counter()
+
+    def __missing__(self, word):
+        self.missing[word] += 1
+        return np.zeros(self.dim, np.float32)
+
     @property
     def wv(self):
         return self
@@ -273,6 +292,8 @@ class Variant(USCAD):
         finally:
             module.Templates = own
         self.templates.__dict__.pop('learn', None)
+        if 'reduced' in self.points:
+            print('words without a vector after preparing:', sum(self.vectors.missing.values()), self.vectors.missing.most_common(5), flush=True)
         return out
 
     def training_store(self, training):
@@ -415,7 +436,7 @@ def train(a):
     os.environ['USCAD_RESUME'] = str(out / f'{name}.state.pt')
     det.fit(lambda: read(False), stopping())
     det.vectors = None if vectors is None else vectors
-    info = dict(variant=a.variant, seed=a.seed, seconds=round(time.time() - began), stats=det.stats, history=det.history, stopping=len(stop), half=sorted(half) if half else None)
+    info = dict(words_without_vector=None if vectors is None else dict(vectors.missing.most_common(20)), variant=a.variant, seed=a.seed, seconds=round(time.time() - began), stats=det.stats, history=det.history, stopping=len(stop), half=sorted(half) if half else None)
     part = out / f'{name}.part'
     part.write_bytes(cloudpickle.dumps((det, info, stop))); part.rename(out / f'{name}.pkl')
     (out / f'{name}.state.pt').unlink(missing_ok=True)
@@ -428,7 +449,10 @@ def _score(job):
     torch.set_num_threads(1)
     det = _d['det']
     det.s.decode, det.s.threads = decode, 1
-    return key, score_items(det, decode_blob(name, blob, nine))
+    lack = getattr(det.templates.ft, 'missing', None)
+    if lack is not None:
+        lack.clear()
+    return key, score_items(det, decode_blob(name, blob, nine)), sum(lack.values()) if lack else 0
 
 
 def score(a):
@@ -451,9 +475,10 @@ def score(a):
                 kind = 'test' if attack and n in alarms or not attack and n not in first else 'validation' if n in first and cd.st.fold_of(n, 10) == 0 else None
             if kind and (a.sample == 1 or kind == 'validation' or cd.st.fold_of(n, a.sample) == 0):
                 yield (kind + '/' + n, n, b, nine, a.decode)
-    arrays, docs = {}, {}
+    arrays, docs, lacked = {}, {}, 0
     with mp.get_context('fork').Pool(a.parallel) as pool:
-        for j, (key, (w, rng_, idx, item)) in enumerate(pool.imap_unordered(_score, jobs(), chunksize=1)):
+        for j, (key, (w, rng_, idx, item), lacking) in enumerate(pool.imap_unordered(_score, jobs(), chunksize=1)):
+            lacked += lacking
             arrays[key] = w
             arrays.update({f'range:{key}': rng_.astype(np.int32), f'index:{key}': idx, f'item:{key}': item})
             if key.startswith('test/'):
@@ -465,18 +490,18 @@ def score(a):
     np.savez_compressed(out / 'CB-DS.scores.npz', **windows)
     np.savez_compressed(out / 'CB-DS.items.npz', **{k: v for k, v in arrays.items() if k not in windows})
     (out / 'CB-DS.json').write_text(json.dumps(dict(schema='uscad-a58-shard', scenario='CB-DS', recordings=docs, settings={**vars(det.s), 'points': list(points)}, history=getattr(det, 'history', None),
-                                                    stats=getattr(det, 'stats', None), seconds=round(time.time() - began), decode=a.decode), default=float))
-    print('done', len(docs), 'test recordings', round(time.time() - began), 's', flush=True)
+                                                    stats=getattr(det, 'stats', None), seconds=round(time.time() - began), decode=a.decode, words_without_vector=lacked), default=float))
+    print('done', len(docs), 'test recordings', round(time.time() - began), 's, words without a vector', lacked, flush=True)
 
 
 def words_of(job):
     name, blob = job
     r, out = decode_blob(name, blob, True), set()
     for t in set(r.text) | {v for f in set(r.fields) for v in f}:
-        out.update(words(t).split())
+        out |= tokens_of(t)
     r = decode_blob(name, blob, False)
     for v in {v for f in set(r.fields) for v in f}:
-        out.update(words(v).split())
+        out |= tokens_of(v)
     return out
 
 
@@ -535,12 +560,14 @@ def test(_=None):
     bad = lambda n: parse('bad', lines(600, 50, True), n)
     w, rg, idx, item = score_items(base, bad(False))
     assert np.array_equal(w, ref.score(bad(False))[0]) and np.array_equal(idx, np.arange(600)) and len(item) == 600 and (rg[:, 1] - rg[:, 0] == 32).all()
-    every = {x for r in six + nine + [bad(True), bad(False)] for v in [*r.text, *(q for f in r.fields for q in f)] for x in words(v).split()}
+    assert {'cart-5', 'cart<NUM>', '-5', '<IP>', '10'} <= tokens_of('/cart-5/10.0.0.1')
+    every = {x for r in six + nine + [bad(True), bad(False)] for v in [*r.text, *(q for f in r.fields for q in f)] for x in tokens_of(v)}
     vec = Words({x: rng.normal(size=8).astype(np.float32) for x in every})
     for v in ('nine', 'full', 'reduced', 'miner', 'nine+full+reduced+miner'):
         p = tuple(v.split('+')); r = nine if 'nine' in p else six
         d = Variant(Settings(**s), p, vec if 'reduced' in p else None).fit(lambda: iter(r[:3]), iter(r[3:]))
         w, _, _, item = score_items(d, bad('nine' in p))
+        assert 'reduced' not in p or not vec.missing, vec.missing
         again = score_items(cloudpickle.loads(cloudpickle.dumps(d)), bad('nine' in p))
         assert np.array_equal(w, again[0]) and np.array_equal(item, again[3]), 'a saved model gives the same scores'
         a, b = item[:300], item[301::3]
