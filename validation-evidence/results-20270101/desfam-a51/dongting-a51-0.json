@@ -1,0 +1,1354 @@
+{
+ "protocol": "baseline-comparison-v1 amendment 51",
+ "seed": 0,
+ "fits": 10,
+ "figure_6": {
+  "0.0": 0.87,
+  "0.25": 0.89,
+  "0.5": 0.91,
+  "0.7": 0.93,
+  "0.85": 0.91,
+  "1.0": 0.86
+ },
+ "sets": {
+  "sizes": {
+   "test": 20000,
+   "validation": 20129,
+   "train": 160000,
+   "plain": 7202,
+   "replaced": 7202,
+   "risky": 7202,
+   "attack_validation plain": 20129,
+   "attack_validation augmented": 20129,
+   "attack_train plain": 80000,
+   "attack_train augmented": 80000
+  },
+  "known_good": {
+   "test": 0.82315,
+   "validation": 0.8255750409856426,
+   "plain": 0.09302971396834213,
+   "replaced": 0.0,
+   "risky": 0.005554012774229381,
+   "attack_validation plain": 0.09523572954443837,
+   "attack_validation augmented": 0.04749366585523374
+  },
+  "in_attack_training": {
+   "test": 0.08795,
+   "plain": 0.6266314912524299,
+   "replaced": 0.007914468203276867,
+   "risky": 0.47278533740627604
+  },
+  "holds_clone_or_setuid": {
+   "test": 0.15505,
+   "plain": 0.3504582060538739,
+   "replaced": 1.0,
+   "risky": 1.0
+  }
+ },
+ "groups": {
+  "plain | mixed+mixed": {
+   "best": {
+    "name": "G10 z | trained on augmented | plain|R|0.0|training",
+    "f1": 0.127,
+    "recall": 0.072,
+    "fpr": 0.021,
+    "balanced_accuracy": 0.525,
+    "accuracy": 0.739,
+    "recall_of_new_windows": 0.091
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.183,
+     "recall": 0.114,
+     "fpr": 0.05,
+     "balanced_accuracy": 0.532,
+     "accuracy": 0.729
+    },
+    "algorithm_2": {
+     "f1": 0.254,
+     "recall": 0.173,
+     "fpr": 0.069,
+     "balanced_accuracy": 0.552,
+     "accuracy": 0.731
+    }
+   },
+   "calibrated": {
+    "name": "G10 count | trained on plain | plain|R|0.7|training",
+    "f1": 0.757,
+    "recall": 0.906,
+    "fpr": 0.176,
+    "balanced_accuracy": 0.865,
+    "accuracy": 0.846
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.757,
+     "0.25": 0.757,
+     "0.5": 0.757,
+     "0.7": 0.757,
+     "0.85": 0.757,
+     "1.0": 0.757
+    },
+    "largest_difference": 0.173
+   }
+  },
+  "plain | benign+mixed": {
+   "best": {
+    "name": "G10 z | trained on augmented | plain|R|1.0|training",
+    "f1": 0.549,
+    "recall": 0.399,
+    "fpr": 0.02,
+    "balanced_accuracy": 0.69,
+    "accuracy": 0.826,
+    "recall_of_new_windows": 0.378
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.344,
+     "recall": 0.219,
+     "fpr": 0.02,
+     "balanced_accuracy": 0.599,
+     "accuracy": 0.778
+    },
+    "algorithm_2": {
+     "f1": 0.71,
+     "recall": 0.645,
+     "fpr": 0.062,
+     "balanced_accuracy": 0.791,
+     "accuracy": 0.86
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|training",
+    "f1": 0.797,
+    "recall": 0.839,
+    "fpr": 0.096,
+    "balanced_accuracy": 0.871,
+    "accuracy": 0.887
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "NAME z | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.756,
+     "0.25": 0.782,
+     "0.5": 0.795,
+     "0.7": 0.797,
+     "0.85": 0.798,
+     "1.0": 0.799
+    },
+    "largest_difference": 0.133
+   }
+  },
+  "plain | margin+benign": {
+   "best": {
+    "name": "G28 count | trained on plain | plain|R|1.0|training",
+    "f1": 0.891,
+    "recall": 0.853,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.915,
+    "accuracy": 0.945,
+    "recall_of_new_windows": 0.96
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "G28 count | trained on plain | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.728,
+     "recall": 0.585,
+     "fpr": 0.008,
+     "balanced_accuracy": 0.788,
+     "accuracy": 0.884
+    },
+    "algorithm_2": {
+     "f1": 0.891,
+     "recall": 0.864,
+     "fpr": 0.027,
+     "balanced_accuracy": 0.919,
+     "accuracy": 0.944
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on plain | plain|R|0.7|training",
+    "f1": 0.893,
+    "recall": 0.864,
+    "fpr": 0.025,
+    "balanced_accuracy": 0.919,
+    "accuracy": 0.945
+   },
+   "reproduced": [
+    "G28 count | trained on plain | plain|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | plain|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G28 count | trained on augmented | plain|R|0.7|training",
+    "G28 count | trained on plain | plain|R|0.7|training",
+    "G28 z | trained on augmented | plain|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.757,
+     "0.25": 0.813,
+     "0.5": 0.817,
+     "0.7": 0.818,
+     "0.85": 0.818,
+     "1.0": 0.818
+    },
+    "largest_difference": 0.113
+   }
+  },
+  "plain | margin+mixed": {
+   "best": {
+    "name": "G28 count | trained on plain | plain|R|1.0|training",
+    "f1": 0.891,
+    "recall": 0.853,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.915,
+    "accuracy": 0.945,
+    "recall_of_new_windows": 0.96
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "G28 count | trained on augmented | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.761,
+     "recall": 0.626,
+     "fpr": 0.007,
+     "balanced_accuracy": 0.81,
+     "accuracy": 0.896
+    },
+    "algorithm_2": {
+     "f1": 0.892,
+     "recall": 0.856,
+     "fpr": 0.022,
+     "balanced_accuracy": 0.917,
+     "accuracy": 0.945
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on plain | plain|R|0.7|training",
+    "f1": 0.893,
+    "recall": 0.863,
+    "fpr": 0.025,
+    "balanced_accuracy": 0.919,
+    "accuracy": 0.945
+   },
+   "reproduced": [
+    "G28 count | trained on augmented | plain|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | plain|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G28 count | trained on augmented | plain|R|0.7|training",
+    "G28 count | trained on plain | plain|R|0.7|training",
+    "G28 z | trained on augmented | plain|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "NAME z | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.757,
+     "0.25": 0.863,
+     "0.5": 0.866,
+     "0.7": 0.866,
+     "0.85": 0.866,
+     "1.0": 0.866
+    },
+    "largest_difference": 0.113
+   }
+  },
+  "plain | pair+pair": {
+   "best": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|training",
+    "f1": 0.9,
+    "recall": 0.863,
+    "fpr": 0.02,
+    "balanced_accuracy": 0.921,
+    "accuracy": 0.949,
+    "recall_of_new_windows": 0.973
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|none",
+    "equation_3": {
+     "f1": 0.512,
+     "recall": 0.35,
+     "fpr": 0.006,
+     "balanced_accuracy": 0.672,
+     "accuracy": 0.823
+    },
+    "algorithm_2": {
+     "f1": 0.568,
+     "recall": 0.405,
+     "fpr": 0.007,
+     "balanced_accuracy": 0.699,
+     "accuracy": 0.837
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | plain|R|0.7|training",
+    "f1": 0.9,
+    "recall": 0.856,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.92,
+    "accuracy": 0.95
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "NAME z | trained on augmented | plain|R|0.7|training",
+    "NAME z | trained on plain | plain|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.814,
+     "0.25": 0.836,
+     "0.5": 0.846,
+     "0.7": 0.849,
+     "0.85": 0.849,
+     "1.0": 0.854
+    },
+    "largest_difference": 0.081
+   }
+  },
+  "plain | benign+labels": {
+   "best": {
+    "name": "NAME z | trained on plain | plain|R|0.0|none",
+    "f1": 0.945,
+    "recall": 0.938,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.96,
+    "accuracy": 0.971,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "NAME z | trained on plain | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.351,
+     "recall": 0.224,
+     "fpr": 0.019,
+     "balanced_accuracy": 0.602,
+     "accuracy": 0.78
+    },
+    "algorithm_2": {
+     "f1": 0.82,
+     "recall": 0.805,
+     "fpr": 0.057,
+     "balanced_accuracy": 0.874,
+     "accuracy": 0.906
+    }
+   },
+   "calibrated": {
+    "name": "G10 z | trained on plain | plain|R|0.7|training",
+    "f1": 0.909,
+    "recall": 0.881,
+    "fpr": 0.021,
+    "balanced_accuracy": 0.93,
+    "accuracy": 0.953
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "G10 count | trained on augmented | plain|R|0.7|training",
+    "G10 count | trained on plain | plain|R|0.7|none",
+    "G10 count | trained on plain | plain|R|0.7|training",
+    "G10 z | trained on augmented | plain|R|0.7|training",
+    "G10 z | trained on plain | plain|R|0.7|none",
+    "G10 z | trained on plain | plain|R|0.7|training",
+    "G28 count | trained on augmented | plain|R|0.7|training",
+    "G28 count | trained on plain | plain|R|0.7|training",
+    "G28 z | trained on augmented | plain|R|0.7|training",
+    "G28 z | trained on plain | plain|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "NAME z | augmented | M | training | calibrated",
+    "f1": {
+     "0.0": 0.946,
+     "0.25": 0.946,
+     "0.5": 0.946,
+     "0.7": 0.945,
+     "0.85": 0.942,
+     "1.0": 0.799
+    },
+    "largest_difference": 0.076
+   }
+  },
+  "plain | margin+labels": {
+   "best": {
+    "name": "NAME z | trained on plain | plain|R|0.0|none",
+    "f1": 0.945,
+    "recall": 0.938,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.96,
+    "accuracy": 0.971,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 z | trained on augmented | plain|R|0.7|training",
+    "equation_3": {
+     "f1": 0.77,
+     "recall": 0.633,
+     "fpr": 0.004,
+     "balanced_accuracy": 0.815,
+     "accuracy": 0.9
+    },
+    "algorithm_2": {
+     "f1": 0.909,
+     "recall": 0.875,
+     "fpr": 0.018,
+     "balanced_accuracy": 0.928,
+     "accuracy": 0.954
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on plain | plain|R|0.7|training",
+    "f1": 0.91,
+    "recall": 0.875,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.929,
+    "accuracy": 0.954
+   },
+   "reproduced": [
+    "G28 count | trained on augmented | plain|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | plain|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | plain|R|0.7|training | algorithm 2",
+    "G28 z | trained on plain | plain|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G28 count | trained on augmented | plain|R|0.7|none",
+    "G28 count | trained on augmented | plain|R|0.7|training",
+    "G28 count | trained on plain | plain|R|0.7|none",
+    "G28 count | trained on plain | plain|R|0.7|training",
+    "G28 z | trained on augmented | plain|R|0.7|none",
+    "G28 z | trained on augmented | plain|R|0.7|training",
+    "G28 z | trained on plain | plain|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 z | augmented | M | training | at_paper_fpr",
+    "f1": {
+     "0.0": 0.905,
+     "0.25": 0.905,
+     "0.5": 0.904,
+     "0.7": 0.893,
+     "0.85": 0.893,
+     "1.0": 0.82
+    },
+    "largest_difference": 0.04
+   }
+  },
+  "replaced | mixed+mixed": {
+   "best": {
+    "name": "G10 count | trained on plain | replaced|R|1.0|training",
+    "f1": 0.288,
+    "recall": 0.179,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.578,
+    "accuracy": 0.766,
+    "recall_of_new_windows": 0.18
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on plain | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.375,
+     "recall": 0.26,
+     "fpr": 0.045,
+     "balanced_accuracy": 0.607,
+     "accuracy": 0.771
+    },
+    "algorithm_2": {
+     "f1": 0.661,
+     "recall": 0.589,
+     "fpr": 0.07,
+     "balanced_accuracy": 0.76,
+     "accuracy": 0.84
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.803,
+    "recall": 1.0,
+    "fpr": 0.177,
+    "balanced_accuracy": 0.912,
+    "accuracy": 0.87
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "G10 count | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.803,
+     "0.25": 0.803,
+     "0.5": 0.803,
+     "0.7": 0.803,
+     "0.85": 0.803,
+     "1.0": 0.803
+    },
+    "largest_difference": 0.127
+   }
+  },
+  "replaced | benign+mixed": {
+   "best": {
+    "name": "G10 count | trained on augmented | replaced|R|1.0|training",
+    "f1": 0.62,
+    "recall": 0.475,
+    "fpr": 0.021,
+    "balanced_accuracy": 0.727,
+    "accuracy": 0.846,
+    "recall_of_new_windows": 0.476
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.362,
+     "recall": 0.234,
+     "fpr": 0.022,
+     "balanced_accuracy": 0.606,
+     "accuracy": 0.781
+    },
+    "algorithm_2": {
+     "f1": 0.824,
+     "recall": 0.821,
+     "fpr": 0.062,
+     "balanced_accuracy": 0.879,
+     "accuracy": 0.907
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.843,
+    "recall": 0.924,
+    "fpr": 0.096,
+    "balanced_accuracy": 0.914,
+    "accuracy": 0.909
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "NAME z | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.803,
+     "0.25": 0.835,
+     "0.5": 0.839,
+     "0.7": 0.843,
+     "0.85": 0.843,
+     "1.0": 0.844
+    },
+    "largest_difference": 0.087
+   }
+  },
+  "replaced | margin+benign": {
+   "best": {
+    "name": "G28 z | trained on augmented | replaced|R|0.85|training",
+    "f1": 0.938,
+    "recall": 0.935,
+    "fpr": 0.021,
+    "balanced_accuracy": 0.957,
+    "accuracy": 0.967,
+    "recall_of_new_windows": 0.935
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.806,
+     "recall": 0.683,
+     "fpr": 0.004,
+     "balanced_accuracy": 0.839,
+     "accuracy": 0.913
+    },
+    "algorithm_2": {
+     "f1": 0.937,
+     "recall": 0.938,
+     "fpr": 0.023,
+     "balanced_accuracy": 0.958,
+     "accuracy": 0.967
+    }
+   },
+   "calibrated": {
+    "name": "G28 z | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.937,
+    "recall": 0.937,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.957,
+    "accuracy": 0.967
+   },
+   "reproduced": [
+    "G28 count | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 count | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G28 z | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | replaced|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G28 count | trained on augmented | replaced|R|0.7|none",
+    "G28 count | trained on augmented | replaced|R|0.7|training",
+    "G28 count | trained on plain | replaced|R|0.7|training",
+    "G28 z | trained on augmented | replaced|R|0.7|none",
+    "G28 z | trained on augmented | replaced|R|0.7|training",
+    "G28 z | trained on plain | replaced|R|0.7|training",
+    "NAME z | trained on augmented | replaced|R|0.7|training",
+    "NAME z | trained on plain | replaced|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "NAME z | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.804,
+     "0.25": 0.916,
+     "0.5": 0.917,
+     "0.7": 0.917,
+     "0.85": 0.918,
+     "1.0": 0.918
+    },
+    "largest_difference": 0.066
+   }
+  },
+  "replaced | margin+mixed": {
+   "best": {
+    "name": "G28 z | trained on augmented | replaced|R|0.85|training",
+    "f1": 0.938,
+    "recall": 0.936,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.957,
+    "accuracy": 0.967,
+    "recall_of_new_windows": 0.936
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.805,
+     "recall": 0.682,
+     "fpr": 0.004,
+     "balanced_accuracy": 0.839,
+     "accuracy": 0.912
+    },
+    "algorithm_2": {
+     "f1": 0.937,
+     "recall": 0.937,
+     "fpr": 0.022,
+     "balanced_accuracy": 0.957,
+     "accuracy": 0.967
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.938,
+    "recall": 0.937,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.957,
+    "accuracy": 0.967
+   },
+   "reproduced": [
+    "G28 count | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 count | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G28 z | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | replaced|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G28 count | trained on augmented | replaced|R|0.7|none",
+    "G28 count | trained on augmented | replaced|R|0.7|training",
+    "G28 count | trained on plain | replaced|R|0.7|training",
+    "G28 z | trained on augmented | replaced|R|0.7|none",
+    "G28 z | trained on augmented | replaced|R|0.7|training",
+    "G28 z | trained on plain | replaced|R|0.7|training",
+    "NAME z | trained on augmented | replaced|R|0.7|training",
+    "NAME z | trained on plain | replaced|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.803,
+     "0.25": 0.871,
+     "0.5": 0.874,
+     "0.7": 0.875,
+     "0.85": 0.875,
+     "1.0": 0.877
+    },
+    "largest_difference": 0.067
+   }
+  },
+  "replaced | pair+pair": {
+   "best": {
+    "name": "NAME z | trained on augmented | replaced|R|0.5|training",
+    "f1": 0.943,
+    "recall": 0.942,
+    "fpr": 0.02,
+    "balanced_accuracy": 0.961,
+    "accuracy": 0.97,
+    "recall_of_new_windows": 0.942
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.528,
+     "recall": 0.362,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.679,
+     "accuracy": 0.829
+    },
+    "algorithm_2": {
+     "f1": 0.797,
+     "recall": 0.671,
+     "fpr": 0.004,
+     "balanced_accuracy": 0.833,
+     "accuracy": 0.91
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.945,
+    "recall": 0.937,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.96,
+    "accuracy": 0.971
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "G10 count | trained on augmented | replaced|R|0.7|training",
+    "G10 count | trained on plain | replaced|R|0.7|training",
+    "G10 z | trained on augmented | replaced|R|0.7|training",
+    "G10 z | trained on plain | replaced|R|0.7|training",
+    "G28 count | trained on augmented | replaced|R|0.7|training",
+    "G28 count | trained on plain | replaced|R|0.7|training",
+    "G28 z | trained on augmented | replaced|R|0.7|training",
+    "NAME z | trained on augmented | replaced|R|0.7|none",
+    "NAME z | trained on augmented | replaced|R|0.7|training",
+    "NAME z | trained on plain | replaced|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 z | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.85,
+     "0.25": 0.879,
+     "0.5": 0.892,
+     "0.7": 0.898,
+     "0.85": 0.899,
+     "1.0": 0.904
+    },
+    "largest_difference": 0.044
+   }
+  },
+  "replaced | benign+labels": {
+   "best": {
+    "name": "G28 count | trained on augmented | replaced|R|0.0|training",
+    "f1": 0.97,
+    "recall": 1.0,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.989,
+    "accuracy": 0.984,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.373,
+     "recall": 0.242,
+     "fpr": 0.021,
+     "balanced_accuracy": 0.611,
+     "accuracy": 0.784
+    },
+    "algorithm_2": {
+     "f1": 0.873,
+     "recall": 0.896,
+     "fpr": 0.057,
+     "balanced_accuracy": 0.92,
+     "accuracy": 0.931
+    }
+   },
+   "calibrated": {
+    "name": "G10 z | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.955,
+    "recall": 0.974,
+    "fpr": 0.024,
+    "balanced_accuracy": 0.975,
+    "accuracy": 0.976
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "G10 count | trained on augmented | replaced|R|0.7|none",
+    "G10 z | trained on augmented | replaced|R|0.7|none",
+    "G28 count | trained on augmented | replaced|R|0.7|none",
+    "G28 z | trained on augmented | replaced|R|0.7|none",
+    "NAME z | trained on augmented | replaced|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 z | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.886,
+     "0.25": 0.886,
+     "0.5": 0.886,
+     "0.7": 0.884,
+     "0.85": 0.88,
+     "1.0": 0.803
+    },
+    "largest_difference": 0.057
+   }
+  },
+  "replaced | margin+labels": {
+   "best": {
+    "name": "G28 count | trained on augmented | replaced|R|0.0|training",
+    "f1": 0.97,
+    "recall": 1.0,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.989,
+    "accuracy": 0.984,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "equation_3": {
+     "f1": 0.836,
+     "recall": 0.725,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.861,
+     "accuracy": 0.925
+    },
+    "algorithm_2": {
+     "f1": 0.958,
+     "recall": 0.965,
+     "fpr": 0.018,
+     "balanced_accuracy": 0.974,
+     "accuracy": 0.978
+    }
+   },
+   "calibrated": {
+    "name": "G28 count | trained on augmented | replaced|R|0.7|training",
+    "f1": 0.959,
+    "recall": 0.969,
+    "fpr": 0.019,
+    "balanced_accuracy": 0.975,
+    "accuracy": 0.978
+   },
+   "reproduced": [
+    "G10 count | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G10 z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "G28 count | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 count | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | replaced|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | replaced|R|0.7|none | algorithm 2",
+    "G28 z | trained on plain | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on augmented | replaced|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | replaced|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G10 count | trained on augmented | replaced|R|0.7|training",
+    "G10 z | trained on augmented | replaced|R|0.7|training",
+    "G28 count | trained on augmented | replaced|R|0.7|none",
+    "G28 count | trained on plain | replaced|R|0.7|training",
+    "G28 z | trained on augmented | replaced|R|0.7|none",
+    "G28 z | trained on plain | replaced|R|0.7|training",
+    "NAME z | trained on augmented | replaced|R|0.7|training",
+    "NAME z | trained on plain | replaced|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | M | training | calibrated",
+    "f1": {
+     "0.0": 0.88,
+     "0.25": 0.886,
+     "0.5": 0.882,
+     "0.7": 0.886,
+     "0.85": 0.86,
+     "1.0": 0.812
+    },
+    "largest_difference": 0.05
+   }
+  },
+  "risky | mixed+mixed": {
+   "best": {
+    "name": "G10 count | trained on plain | risky|R|0.0|training",
+    "f1": 0.096,
+    "recall": 0.053,
+    "fpr": 0.019,
+    "balanced_accuracy": 0.517,
+    "accuracy": 0.735,
+    "recall_of_new_windows": 0.067
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.14,
+     "recall": 0.086,
+     "fpr": 0.053,
+     "balanced_accuracy": 0.517,
+     "accuracy": 0.719
+    },
+    "algorithm_2": {
+     "f1": 0.187,
+     "recall": 0.123,
+     "fpr": 0.069,
+     "balanced_accuracy": 0.527,
+     "accuracy": 0.717
+    }
+   },
+   "calibrated": {
+    "name": "G10 count | trained on plain | risky|R|0.7|training",
+    "f1": 0.801,
+    "recall": 0.994,
+    "fpr": 0.176,
+    "balanced_accuracy": 0.909,
+    "accuracy": 0.869
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | M | training | calibrated",
+    "f1": {
+     "0.0": 0.802,
+     "0.25": 0.802,
+     "0.5": 0.802,
+     "0.7": 0.802,
+     "0.85": 0.802,
+     "1.0": 0.801
+    },
+    "largest_difference": 0.128
+   }
+  },
+  "risky | benign+mixed": {
+   "best": {
+    "name": "G10 z | trained on augmented | risky|R|1.0|training",
+    "f1": 0.459,
+    "recall": 0.314,
+    "fpr": 0.02,
+    "balanced_accuracy": 0.647,
+    "accuracy": 0.804,
+    "recall_of_new_windows": 0.344
+   },
+   "goes_on": false,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.333,
+     "recall": 0.216,
+     "fpr": 0.028,
+     "balanced_accuracy": 0.594,
+     "accuracy": 0.772
+    },
+    "algorithm_2": {
+     "f1": 0.82,
+     "recall": 0.815,
+     "fpr": 0.062,
+     "balanced_accuracy": 0.876,
+     "accuracy": 0.905
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.858,
+    "recall": 0.952,
+    "fpr": 0.096,
+    "balanced_accuracy": 0.928,
+    "accuracy": 0.917
+   },
+   "reproduced": [],
+   "calibrated_near": [],
+   "nearest_to_figure_6": {
+    "name": "NAME z | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.8,
+     "0.25": 0.848,
+     "0.5": 0.852,
+     "0.7": 0.858,
+     "0.85": 0.859,
+     "1.0": 0.86
+    },
+    "largest_difference": 0.072
+   }
+  },
+  "risky | margin+benign": {
+   "best": {
+    "name": "G28 z | trained on augmented | risky|R|1.0|training",
+    "f1": 0.952,
+    "recall": 0.963,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.971,
+    "accuracy": 0.974,
+    "recall_of_new_windows": 0.974
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.833,
+     "recall": 0.719,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.858,
+     "accuracy": 0.923
+    },
+    "algorithm_2": {
+     "f1": 0.95,
+     "recall": 0.962,
+     "fpr": 0.023,
+     "balanced_accuracy": 0.97,
+     "accuracy": 0.973
+    }
+   },
+   "calibrated": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.951,
+    "recall": 0.962,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.97,
+    "accuracy": 0.973
+   },
+   "reproduced": [
+    "G10 count | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 count | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on augmented | risky|R|0.7|training | equation 3",
+    "G10 z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G28 count | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 count | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | risky|R|0.7|none | equation 3",
+    "G28 count | trained on plain | risky|R|0.7|none | algorithm 2",
+    "G28 count | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 z | trained on plain | risky|R|0.7|training | algorithm 2",
+    "NAME z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | risky|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G10 count | trained on augmented | risky|R|0.7|training",
+    "G10 count | trained on plain | risky|R|0.7|training",
+    "G10 z | trained on augmented | risky|R|0.7|none",
+    "G10 z | trained on augmented | risky|R|0.7|training",
+    "G10 z | trained on plain | risky|R|0.7|training",
+    "G28 count | trained on augmented | risky|R|0.7|none",
+    "G28 count | trained on augmented | risky|R|0.7|training",
+    "G28 count | trained on plain | risky|R|0.7|none",
+    "G28 count | trained on plain | risky|R|0.7|training",
+    "G28 z | trained on augmented | risky|R|0.7|none",
+    "G28 z | trained on plain | risky|R|0.7|training",
+    "NAME z | trained on augmented | risky|R|0.7|training",
+    "NAME z | trained on plain | risky|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.803,
+     "0.25": 0.897,
+     "0.5": 0.899,
+     "0.7": 0.899,
+     "0.85": 0.899,
+     "1.0": 0.899
+    },
+    "largest_difference": 0.067
+   }
+  },
+  "risky | margin+mixed": {
+   "best": {
+    "name": "G28 z | trained on augmented | risky|R|1.0|training",
+    "f1": 0.952,
+    "recall": 0.963,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.971,
+    "accuracy": 0.974,
+    "recall_of_new_windows": 0.974
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.832,
+     "recall": 0.718,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.858,
+     "accuracy": 0.923
+    },
+    "algorithm_2": {
+     "f1": 0.95,
+     "recall": 0.962,
+     "fpr": 0.022,
+     "balanced_accuracy": 0.97,
+     "accuracy": 0.973
+    }
+   },
+   "calibrated": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.951,
+    "recall": 0.963,
+    "fpr": 0.023,
+    "balanced_accuracy": 0.97,
+    "accuracy": 0.974
+   },
+   "reproduced": [
+    "G10 count | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 count | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on augmented | risky|R|0.7|training | equation 3",
+    "G10 z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G28 count | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 count | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G28 count | trained on plain | risky|R|0.7|none | equation 3",
+    "G28 count | trained on plain | risky|R|0.7|none | algorithm 2",
+    "G28 count | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G28 z | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 z | trained on plain | risky|R|0.7|training | algorithm 2",
+    "NAME z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | risky|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G10 count | trained on augmented | risky|R|0.7|training",
+    "G10 count | trained on plain | risky|R|0.7|training",
+    "G10 z | trained on augmented | risky|R|0.7|none",
+    "G10 z | trained on augmented | risky|R|0.7|training",
+    "G10 z | trained on plain | risky|R|0.7|training",
+    "G28 count | trained on augmented | risky|R|0.7|none",
+    "G28 count | trained on augmented | risky|R|0.7|training",
+    "G28 count | trained on plain | risky|R|0.7|none",
+    "G28 count | trained on plain | risky|R|0.7|training",
+    "G28 z | trained on augmented | risky|R|0.7|none",
+    "G28 z | trained on plain | risky|R|0.7|training",
+    "NAME z | trained on augmented | risky|R|0.7|training",
+    "NAME z | trained on plain | risky|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | R | training | calibrated",
+    "f1": {
+     "0.0": 0.802,
+     "0.25": 0.898,
+     "0.5": 0.899,
+     "0.7": 0.899,
+     "0.85": 0.898,
+     "1.0": 0.899
+    },
+    "largest_difference": 0.068
+   }
+  },
+  "risky | pair+pair": {
+   "best": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.957,
+    "recall": 0.969,
+    "fpr": 0.02,
+    "balanced_accuracy": 0.975,
+    "accuracy": 0.977,
+    "recall_of_new_windows": 0.976
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.432,
+     "recall": 0.278,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.637,
+     "accuracy": 0.806
+    },
+    "algorithm_2": {
+     "f1": 0.526,
+     "recall": 0.361,
+     "fpr": 0.004,
+     "balanced_accuracy": 0.678,
+     "accuracy": 0.828
+    }
+   },
+   "calibrated": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.957,
+    "recall": 0.96,
+    "fpr": 0.017,
+    "balanced_accuracy": 0.972,
+    "accuracy": 0.977
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "G28 count | trained on augmented | risky|R|0.7|training",
+    "G28 count | trained on plain | risky|R|0.7|training",
+    "G28 z | trained on augmented | risky|R|0.7|training",
+    "G28 z | trained on plain | risky|R|0.7|training",
+    "NAME z | trained on augmented | risky|R|0.7|none",
+    "NAME z | trained on plain | risky|R|0.7|none",
+    "NAME z | trained on plain | risky|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | plain | R | training | at_paper_fpr",
+    "f1": {
+     "0.0": 0.879,
+     "0.25": 0.897,
+     "0.5": 0.899,
+     "0.7": 0.898,
+     "0.85": 0.899,
+     "1.0": 0.878
+    },
+    "largest_difference": 0.032
+   }
+  },
+  "risky | benign+labels": {
+   "best": {
+    "name": "NAME z | trained on augmented | risky|R|0.0|none",
+    "f1": 0.971,
+    "recall": 1.0,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.989,
+    "accuracy": 0.984,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "NAME z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.347,
+     "recall": 0.225,
+     "fpr": 0.026,
+     "balanced_accuracy": 0.6,
+     "accuracy": 0.776
+    },
+    "algorithm_2": {
+     "f1": 0.883,
+     "recall": 0.915,
+     "fpr": 0.057,
+     "balanced_accuracy": 0.929,
+     "accuracy": 0.936
+    }
+   },
+   "calibrated": {
+    "name": "G28 z | trained on plain | risky|R|0.7|training",
+    "f1": 0.962,
+    "recall": 0.984,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.981,
+    "accuracy": 0.98
+   },
+   "reproduced": [],
+   "calibrated_near": [
+    "G10 count | trained on augmented | risky|R|0.7|none",
+    "G10 count | trained on plain | risky|R|0.7|none",
+    "G10 z | trained on augmented | risky|R|0.7|none",
+    "G10 z | trained on plain | risky|R|0.7|none",
+    "G28 count | trained on augmented | risky|R|0.7|none",
+    "G28 count | trained on plain | risky|R|0.7|none",
+    "G28 z | trained on augmented | risky|R|0.7|none",
+    "G28 z | trained on plain | risky|R|0.7|none",
+    "NAME z | trained on plain | risky|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | augmented | R | training | calibrated",
+    "f1": {
+     "0.0": 0.958,
+     "0.25": 0.958,
+     "0.5": 0.956,
+     "0.7": 0.952,
+     "0.85": 0.952,
+     "1.0": 0.803
+    },
+    "largest_difference": 0.088
+   }
+  },
+  "risky | margin+labels": {
+   "best": {
+    "name": "NAME z | trained on augmented | risky|R|0.0|none",
+    "f1": 0.971,
+    "recall": 1.0,
+    "fpr": 0.022,
+    "balanced_accuracy": 0.989,
+    "accuracy": 0.984,
+    "recall_of_new_windows": 1.0
+   },
+   "goes_on": true,
+   "word_for_word": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "equation_3": {
+     "f1": 0.864,
+     "recall": 0.766,
+     "fpr": 0.003,
+     "balanced_accuracy": 0.882,
+     "accuracy": 0.936
+    },
+    "algorithm_2": {
+     "f1": 0.966,
+     "recall": 0.981,
+     "fpr": 0.018,
+     "balanced_accuracy": 0.981,
+     "accuracy": 0.982
+    }
+   },
+   "calibrated": {
+    "name": "G28 z | trained on augmented | risky|R|0.7|training",
+    "f1": 0.968,
+    "recall": 0.976,
+    "fpr": 0.015,
+    "balanced_accuracy": 0.981,
+    "accuracy": 0.983
+   },
+   "reproduced": [
+    "G10 count | trained on augmented | risky|R|0.7|training | equation 3",
+    "G10 count | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 count | trained on plain | risky|R|0.7|training | equation 3",
+    "G10 count | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on augmented | risky|R|0.7|none | equation 3",
+    "G10 z | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G10 z | trained on augmented | risky|R|0.7|training | equation 3",
+    "G10 z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "G10 z | trained on plain | risky|R|0.7|training | equation 3",
+    "G10 z | trained on plain | risky|R|0.7|training | algorithm 2",
+    "G28 count | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 count | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 count | trained on plain | risky|R|0.7|none | equation 3",
+    "G28 count | trained on plain | risky|R|0.7|none | algorithm 2",
+    "G28 z | trained on augmented | risky|R|0.7|none | equation 3",
+    "G28 z | trained on augmented | risky|R|0.7|none | algorithm 2",
+    "G28 z | trained on plain | risky|R|0.7|none | equation 3",
+    "G28 z | trained on plain | risky|R|0.7|none | algorithm 2",
+    "NAME z | trained on augmented | risky|R|0.7|training | algorithm 2",
+    "NAME z | trained on plain | risky|R|0.7|training | algorithm 2"
+   ],
+   "calibrated_near": [
+    "G10 count | trained on augmented | risky|R|0.7|training",
+    "G10 count | trained on plain | risky|R|0.7|none",
+    "G10 count | trained on plain | risky|R|0.7|training",
+    "G10 z | trained on augmented | risky|R|0.7|none",
+    "G10 z | trained on augmented | risky|R|0.7|training",
+    "G10 z | trained on plain | risky|R|0.7|none",
+    "G10 z | trained on plain | risky|R|0.7|training",
+    "G28 count | trained on augmented | risky|R|0.7|none",
+    "G28 count | trained on plain | risky|R|0.7|none",
+    "G28 z | trained on augmented | risky|R|0.7|none",
+    "G28 z | trained on plain | risky|R|0.7|none",
+    "NAME z | trained on augmented | risky|R|0.7|training",
+    "NAME z | trained on plain | risky|R|0.7|training"
+   ],
+   "nearest_to_figure_6": {
+    "name": "G10 count | augmented | R | none | algorithm 2",
+    "f1": {
+     "0.0": 0.931,
+     "0.25": 0.942,
+     "0.5": 0.92,
+     "0.7": 0.883,
+     "0.85": 0.865,
+     "1.0": 0.856
+    },
+    "largest_difference": 0.061
+   }
+  }
+ }
+}

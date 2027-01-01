@@ -42,5 +42,309 @@
     "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8"
   },
   "checks": "synthetic data: without labels the network equals the one of amendment 50 bit for bit; with labels the error of attack windows rises above three times that of benign ones; training and test attack windows are disjoint parts of one division",
-  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run",
+  "outcome": {
+    "at": "2027-01-01T12:30+07:00",
+    "finished_at": "2027-01-01T12:29+07:00",
+    "fits": 10,
+    "output": "validation-evidence/results-20270101/desfam-a51/",
+    "result": "three pairs whose VAE is trained with labels come within 0.03 of the paper on unchanged attacks, without the leaking database; one division only, at the edge of the band. Not a reproduction before the confirmation",
+    "unchanged_attacks": {
+      "mixed+mixed": {
+        "best_at_paper_fpr": {
+          "name": "G10 z | trained on augmented | plain|R|0.0|training",
+          "f1": 0.127,
+          "recall": 0.072,
+          "fpr": 0.021,
+          "balanced_accuracy": 0.525,
+          "accuracy": 0.739,
+          "recall_of_new_windows": 0.091
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | trained on augmented | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.183,
+            "recall": 0.114,
+            "fpr": 0.05,
+            "balanced_accuracy": 0.532,
+            "accuracy": 0.729
+          },
+          "algorithm_2": {
+            "f1": 0.254,
+            "recall": 0.173,
+            "fpr": 0.069,
+            "balanced_accuracy": 0.552,
+            "accuracy": 0.731
+          }
+        },
+        "within_003": 0,
+        "readings": 40
+      },
+      "benign+mixed": {
+        "best_at_paper_fpr": {
+          "name": "G10 z | trained on augmented | plain|R|1.0|training",
+          "f1": 0.549,
+          "recall": 0.399,
+          "fpr": 0.02,
+          "balanced_accuracy": 0.69,
+          "accuracy": 0.826,
+          "recall_of_new_windows": 0.378
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | trained on augmented | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.344,
+            "recall": 0.219,
+            "fpr": 0.02,
+            "balanced_accuracy": 0.599,
+            "accuracy": 0.778
+          },
+          "algorithm_2": {
+            "f1": 0.71,
+            "recall": 0.645,
+            "fpr": 0.062,
+            "balanced_accuracy": 0.791,
+            "accuracy": 0.86
+          }
+        },
+        "within_003": 0,
+        "readings": 40
+      },
+      "margin+benign": {
+        "best_at_paper_fpr": {
+          "name": "G28 count | trained on plain | plain|R|1.0|training",
+          "f1": 0.891,
+          "recall": 0.853,
+          "fpr": 0.022,
+          "balanced_accuracy": 0.915,
+          "accuracy": 0.945,
+          "recall_of_new_windows": 0.96
+        },
+        "formula_of_the_paper": {
+          "name": "G28 count | trained on plain | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.728,
+            "recall": 0.585,
+            "fpr": 0.008,
+            "balanced_accuracy": 0.788,
+            "accuracy": 0.884
+          },
+          "algorithm_2": {
+            "f1": 0.891,
+            "recall": 0.864,
+            "fpr": 0.027,
+            "balanced_accuracy": 0.919,
+            "accuracy": 0.944
+          }
+        },
+        "within_003": 2,
+        "readings": 40
+      },
+      "margin+mixed": {
+        "best_at_paper_fpr": {
+          "name": "G28 count | trained on plain | plain|R|1.0|training",
+          "f1": 0.891,
+          "recall": 0.853,
+          "fpr": 0.022,
+          "balanced_accuracy": 0.915,
+          "accuracy": 0.945,
+          "recall_of_new_windows": 0.96
+        },
+        "formula_of_the_paper": {
+          "name": "G28 count | trained on augmented | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.761,
+            "recall": 0.626,
+            "fpr": 0.007,
+            "balanced_accuracy": 0.81,
+            "accuracy": 0.896
+          },
+          "algorithm_2": {
+            "f1": 0.892,
+            "recall": 0.856,
+            "fpr": 0.022,
+            "balanced_accuracy": 0.917,
+            "accuracy": 0.945
+          }
+        },
+        "within_003": 2,
+        "readings": 40
+      },
+      "pair+pair": {
+        "best_at_paper_fpr": {
+          "name": "NAME z | trained on augmented | plain|R|0.7|training",
+          "f1": 0.9,
+          "recall": 0.863,
+          "fpr": 0.02,
+          "balanced_accuracy": 0.921,
+          "accuracy": 0.949,
+          "recall_of_new_windows": 0.973
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | trained on augmented | plain|R|0.7|none",
+          "equation_3": {
+            "f1": 0.512,
+            "recall": 0.35,
+            "fpr": 0.006,
+            "balanced_accuracy": 0.672,
+            "accuracy": 0.823
+          },
+          "algorithm_2": {
+            "f1": 0.568,
+            "recall": 0.405,
+            "fpr": 0.007,
+            "balanced_accuracy": 0.699,
+            "accuracy": 0.837
+          }
+        },
+        "within_003": 0,
+        "readings": 40
+      },
+      "benign+labels": {
+        "best_at_paper_fpr": {
+          "name": "NAME z | trained on plain | plain|R|0.0|none",
+          "f1": 0.945,
+          "recall": 0.938,
+          "fpr": 0.017,
+          "balanced_accuracy": 0.96,
+          "accuracy": 0.971,
+          "recall_of_new_windows": 1.0
+        },
+        "formula_of_the_paper": {
+          "name": "NAME z | trained on plain | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.351,
+            "recall": 0.224,
+            "fpr": 0.019,
+            "balanced_accuracy": 0.602,
+            "accuracy": 0.78
+          },
+          "algorithm_2": {
+            "f1": 0.82,
+            "recall": 0.805,
+            "fpr": 0.057,
+            "balanced_accuracy": 0.874,
+            "accuracy": 0.906
+          }
+        },
+        "within_003": 0,
+        "readings": 40
+      },
+      "margin+labels": {
+        "best_at_paper_fpr": {
+          "name": "NAME z | trained on plain | plain|R|0.0|none",
+          "f1": 0.945,
+          "recall": 0.938,
+          "fpr": 0.017,
+          "balanced_accuracy": 0.96,
+          "accuracy": 0.971,
+          "recall_of_new_windows": 1.0
+        },
+        "formula_of_the_paper": {
+          "name": "G28 z | trained on augmented | plain|R|0.7|training",
+          "equation_3": {
+            "f1": 0.77,
+            "recall": 0.633,
+            "fpr": 0.004,
+            "balanced_accuracy": 0.815,
+            "accuracy": 0.9
+          },
+          "algorithm_2": {
+            "f1": 0.909,
+            "recall": 0.875,
+            "fpr": 0.018,
+            "balanced_accuracy": 0.928,
+            "accuracy": 0.954
+          }
+        },
+        "within_003": 4,
+        "readings": 40
+      }
+    },
+    "changed_attacks_within_003_of_40": {
+      "mixed+mixed": {
+        "replaced": 0,
+        "risky": 0
+      },
+      "benign+mixed": {
+        "replaced": 0,
+        "risky": 0
+      },
+      "margin+benign": {
+        "replaced": 10,
+        "risky": 16
+      },
+      "margin+mixed": {
+        "replaced": 10,
+        "risky": 16
+      },
+      "pair+pair": {
+        "replaced": 0,
+        "risky": 0
+      },
+      "benign+labels": {
+        "replaced": 0,
+        "risky": 0
+      },
+      "margin+labels": {
+        "replaced": 10,
+        "risky": 20
+      }
+    },
+    "goes_on": "on unchanged attacks only the pairs with the random forest on labels (recall 0.938, forest alone); the VAE with labels stays at 0.853, below the mark of 0.8635. On changed attacks the VAE with labels passes too (0.935)",
+    "chosen_by_the_rule": {
+      "configuration": "margin+benign, 28 groups standardised, training attacks half changed, alpha 0.7 raw sum, T0, floor 0.5, Algorithm 2, windows known from benign training bypassed",
+      "tie": "two readings of this pair fit on unchanged attacks (28 groups standardised with changed training attacks; 28 groups as counts with unchanged ones, F1 0.8915). The order of the tables in the code decides; it is also the one with the data augmentation the paper describes",
+      "unchanged_attacks": {
+        "f1": 0.8903,
+        "precision": 0.9316,
+        "recall": 0.8525,
+        "fpr": 0.0226,
+        "balanced_accuracy": 0.915,
+        "accuracy": 0.9444
+      },
+      "one_syscall_replaced": {
+        "f1": 0.9369,
+        "precision": 0.9373,
+        "recall": 0.9365,
+        "fpr": 0.0226,
+        "balanced_accuracy": 0.957,
+        "accuracy": 0.9666
+      },
+      "attacks_holding_clone_or_setuid": {
+        "f1": 0.9503,
+        "precision": 0.9389,
+        "recall": 0.962,
+        "fpr": 0.0226,
+        "balanced_accuracy": 0.9697,
+        "accuracy": 0.9733
+      },
+      "threshold_from_benign_validation": {
+        "f1": 0.8897,
+        "precision": 0.9347,
+        "recall": 0.8488,
+        "fpr": 0.0214,
+        "balanced_accuracy": 0.9137,
+        "accuracy": 0.9443
+      },
+      "equation_3": {
+        "f1": 0.7202,
+        "precision": 0.9746,
+        "recall": 0.5711,
+        "fpr": 0.0053,
+        "balanced_accuracy": 0.7829,
+        "accuracy": 0.8825
+      }
+    },
+    "limits": [
+      "the VAE is trained with attack labels, which IV.D.4a does not say (benign windows only); the size 1 of the margin is ours. With the threshold taken from benign validation windows the recall is the same (0.849 at FPR 0.021), so the fit does not come from the margin sitting above the floor 0.5",
+      "both models on the mixture without labels, the reading closest to the text, fail (recall 0.072)",
+      "Figure 6 is not met: F1 by alpha 0.367, 0.873, 0.883, 0.890, 0.891, 0.891 at the FPR of the paper (paper 0.87, 0.89, 0.91, 0.93, 0.91, 0.86). The isolation forest adds nothing",
+      "equation 3 gives F1 0.720; only Algorithm 2 fits",
+      "62.7 % of the attack test windows occur word for word among the training attacks. Of the others 95.5 % are found. 9.3 % of the attack test windows equal a benign training window and cannot be found, so the recall cannot pass 0.907. Neighbouring windows of one sequence are still on both sides; the division by sequences shows how much that gives",
+      "chosen among 70 combinations on one division",
+      "LID-DS has no attack recording in its training part, so this version cannot be trained there as it is"
+    ],
+    "next": "confirmation on divisions 2 to 5 and on divisions by sequences (scripts/analysis/desfam_dongting_a52.py, to be registered as amendment 52), after the owner agrees"
+  }
 }

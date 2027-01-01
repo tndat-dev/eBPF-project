@@ -1,13 +1,13 @@
 # Chiến lược tái lập baseline và việc còn phải làm
 
-Cập nhật: 01/01/2027, 12:07. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
+Cập nhật: 01/01/2027, 12:31. File này nói **đang ở đâu, còn phải chạy cấu hình nào, có kết quả thì làm gì**. Quá trình và số liệu chi tiết nằm trong [TAI_LAP.md](TAI_LAP.md). Các bản đăng ký ("amendment") nằm trong [sentinel_pulse/protocol/](../sentinel_pulse/protocol/).
 
 ## 1. Tóm tắt
 
 | Phương pháp | Tái lập được số của bài chưa | Còn phải làm |
 |---|---|---|
 | **U-SCAD** | Bản được thầy chấp nhận: chưa. Bản đã sửa cho sát bài hơn: vào khoảng số của bài khi chấm theo bản ghi, ở hai lần học; cổng còn chờ lần học thứ ba | Xong các lần học lại trên CB-DS, chạy nốt LID-DS, rồi trình thầy |
-| **DeSFAM** | Chưa. **Thầy chưa chấp nhận bản nào** | Tiếp tục tái lập. Hình 15 cho biết bài chấm theo cửa sổ; bốn lượt theo cửa sổ chưa đạt, đang thử cho tấn công tham gia lúc học (mục 4) |
+| **DeSFAM** | Chưa. **Thầy chưa chấp nhận bản nào.** Bản học VAE có nhãn tấn công vào khoảng ± 0,03 của bài trên một cách chia (F1 0,890), chưa xác nhận | Xác nhận bản đó trên cách chia mới (mục 4, bước 5), rồi trình thầy |
 | **CHIDS** | Đạt, chạy bằng code của tác giả | Không còn gì, trừ khi chấm phần official của LID-DS |
 
 Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch bản) để so với Pulse. Số của DeSFAM trong đó là của bản đang dùng tạm, chưa được thầy chấp nhận. Việc còn lại: tái lập tiếp DeSFAM, và quyết định có thay U-SCAD bằng bản đã sửa không.
@@ -24,7 +24,7 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 | 4 | DeSFAM, cách chia chính thức của DongTing, ba bảng nhóm × hai thang đặc trưng | DongTing | .237 | Tạm dừng, tự chạy tiếp sau #3; chỉ để tham khảo | tối 2/1 |
 | 5 | U-SCAD đã sửa, **giải mã đúng chữ của bài**, cho mô hình cũ và ba mô hình #1–#3 | CB-DS, đủ 2.301 bản ghi test | .237 | Chờ #4; không học lại, chỉ chấm | sáng 3/1 |
 | 6 | U-SCAD đã sửa, fastText 100, seed 0 | LID-DS 2021 development, 12 kịch bản | .234, .235, .236 | Xong 4, đang chạy 3, còn chờ 5 | sáng 4/1 |
-| 6b | **DeSFAM, đơn vị là cửa sổ**, chia ngẫu nhiên theo cửa sổ, ba bảng nhóm × hai thang đặc trưng; kèm nhánh tấn công có chèn syscall rủi ro ([amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json) đến [51](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-51.json)) | DongTing | .237, chạy cạnh #2 | Amendment 47–50 xong, chưa đạt; 51 đang chạy | chiều 1/1 |
+| 6b | **DeSFAM, đơn vị là cửa sổ**, chia ngẫu nhiên theo cửa sổ, ba bảng nhóm × hai thang đặc trưng; kèm nhánh tấn công có chèn syscall rủi ro ([amendment 47](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-47.json) đến [51](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-51.json)) | DongTing | .237 | Amendment 47–50 không đạt; 51 xong 1/1: có cấu hình đạt, chờ xác nhận (mục 4, bước 5) | xong |
 
 Chi tiết #6:
 - **Xong:** EPS_CWE-434, CVE-2020-13942, CVE-2019-5418, CVE-2017-12635_6. Ba kịch bản khác đã có từ lượt ngắn: CVE-2014-0160, CVE-2017-7529, PHP_CWE-434.
@@ -137,10 +137,12 @@ Thứ tự thử:
 | 2b | Gán nhãn cửa sổ theo `clone`/`setuid`, năm cách. **Trượt; gần bài nhất: F1 0,833, bắt 0,849, báo nhầm 0,068** | Như trên |
 | 2c | Kho mẫu bình thường lấy từ toàn bộ phần bình thường. **Trượt: mô hình quyết định thì F1 0,796; F1 0,951 chỉ do tra kho mẫu đã chứa dữ liệu test** | F1, độ chính xác cân bằng, độ chính xác trong ± 0,03 |
 | 3 | Học VAE đúng chữ của bài, chỉ tối thiểu lỗi tái tạo; bản cũ cộng thêm thành phần KL. Kèm học lâu hơn, tốc độ học nhỏ hơn, rừng lớn hơn. **Trượt: bắt 0,456; bỏ KL thì tái tạo tốt hơn nhưng phát hiện không tốt hơn** (amendment 50) | Như bước 1 |
-| 4 | Cho cửa sổ tấn công tham gia lúc học, vì bài viết "tập huấn luyện cân bằng" và "18,966 labeled sequences to train and calibrate". Bảy cách ghép, từ sát chữ nhất đến xa nhất. **Đang chạy** (amendment 51) | Như trên, và phải ghi rõ mô hình đã thấy tấn công lúc học |
-| 5 | Cấu hình đạt: khoá lại, chạy trên bốn cách chia mới | F1, độ chính xác cân bằng và độ chính xác đều trong ± 0,03 của bài |
+| 4 | Cho cửa sổ tấn công tham gia lúc học, vì bài viết "tập huấn luyện cân bằng" và "18,966 labeled sequences to train and calibrate". Bảy cách ghép. **Hai cách sát chữ nhất, không dùng nhãn, trượt. VAE học có nhãn thì đạt: F1 0,890, bắt 0,853, báo nhầm 0,023.** Mốc bắt 0,8635 thì còn thiếu một chút (amendment 51) | Như trên, và phải ghi rõ mô hình đã thấy tấn công lúc học |
+| 5 | Cấu hình đạt: khoá lại, chạy trên bốn cách chia mới, và trên cách chia theo chuỗi để biết bao nhiêu phần do cửa sổ gần giống nhau ở hai phía. **Script đã sẵn sàng, chờ chủ đồ án đồng ý** | F1, độ chính xác cân bằng và độ chính xác đều trong ± 0,03 của bài, ở cả bốn cách chia |
 
-Nếu đạt ở bước 1, phải nói rõ khi viết: các cửa sổ cạnh nhau trùng 12/15 syscall, nên chia ngẫu nhiên theo cửa sổ đưa bản gần giống vào cả hai phía. Kết quả như vậy cho biết bài có thể đã đo thế nào, không cho biết phương pháp phát hiện tốt đến đâu.
+Khi viết về bản đạt ở bước 4, phải nói rõ: (1) dùng nhãn tấn công để học VAE là giả định của đồ án, bài viết VAE chỉ học cửa sổ bình thường; (2) cửa sổ cạnh nhau trùng 12/15 syscall, nên chia ngẫu nhiên theo cửa sổ đưa bản gần giống vào cả hai phía; (3) hình 6 của bài không khớp, rừng cô lập hầu như không đóng góp. Kết quả như vậy cho biết bài có thể đã đo thế nào, không cho biết phương pháp phát hiện tấn công chưa biết tốt đến đâu.
+
+**Với LID-DS:** phần học của LID-DS không có bản ghi tấn công, nên bản này không học được ở đó nếu không mượn tấn công từ DongTing. Phải quyết định trước khi dùng nó để so với Pulse.
 
 Cấu hình đang dùng tạm, chưa được thầy chấp nhận:
 
@@ -160,7 +162,7 @@ Cấu hình đang dùng tạm, chưa được thầy chấp nhận:
 | DongTing | F1 0,926 (bài 0,92); độ chính xác cân bằng 0,865 (bài 0,94) |
 | LID-DS 2021 development | 157/544, 28/3.403 báo nhầm, F1 0,431 |
 
-- **Đang chạy:** #6b (bước 4). Mục #4 vẫn chia theo chuỗi nên chỉ để tham khảo.
+- Mục #4 ở bảng 2.1 vẫn chia theo chuỗi nên chỉ để tham khảo.
 
 ## 5. CHIDS
 
@@ -193,6 +195,8 @@ Cấu hình Pulse được chọn trên chính phần development này, nên ph�
 | Thầy | Thay U-SCAD bằng bản đã sửa hay không | Sau khi có #1, #2 và #6, khoảng 4/1 |
 | Thầy | Chấm baseline nào trên LID-DS official. Đề xuất: CHIDS, U-SCAD bản được chọn, và DeSFAM khi có bản được chấp nhận | Cùng lúc |
 | Thầy | Chấp nhận bản DeSFAM nào | Khi có bản đạt các bước ở mục 4 |
+| Chủ đồ án | Chạy bước xác nhận DeSFAM (mục 4, bước 5) | Bây giờ |
+| Chủ đồ án, thầy | DeSFAM trên LID-DS: giữ bản dùng tạm, hay học kèm tấn công của DongTing | Sau bước xác nhận |
 | Chủ đồ án | Khi nào chạy POT/SPOT cho Pulse (#11) và bật lại cụm (#12) | Sau khi chốt baseline |
 
 ## 8. Không làm nữa
