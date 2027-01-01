@@ -1,0 +1,54 @@
+{
+  "schema": "baseline-comparison-v1-amendment-56",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-01T22:12+07:00",
+  "owner_request": "01/01 22:08: 'ok chạy xác nhận desfam đi', after the question whether to confirm the configuration of amendment 54 on four unused divisions and two by sequences on 10.1.16.237",
+  "registered_before": "any training or scoring on divisions 6 to 9 of the windows or on division 4 by sequences (code run on synthetic data only). Seen: amendments 47 to 54 complete; amendment 55 is still training, none of its results seen",
+  "question": "does the configuration amendment 54 selected on the mean of five seen divisions keep the numbers of table 11 on divisions it was not chosen on",
+  "fixed_configuration": {
+    "network": "VAE with labels (lowers the error of benign windows, raises that of attack windows up to 1), at most 200 epochs, patience 20",
+    "forest": "isolation forest on the features of benign training windows",
+    "table": "28 groups, standardised",
+    "training_attacks": "half of them with one syscall replaced by clone or setuid",
+    "test_attacks": "half of them with one syscall replaced by clone or setuid",
+    "reading": "raw sum with alpha 0.7, T0 = p99.5 of the VAE errors on benign validation windows, floor 0.5, EMA by Algorithm 2, windows known from the benign training bypassed",
+    "nothing_else": "no value is chosen again"
+  },
+  "divisions": {
+    "window 6, 7, 8, 9": "never used in any amendment: the criterion",
+    "sequence 4": "sequences divided 80/10/10 first, then cut: no test window has neighbours of its own sequence in the training; beside",
+    "distinct 4": "the same with identical sequences kept on one side; beside"
+  },
+  "rule": {
+    "confirmed": "F1, balanced accuracy and accuracy within 0.03 of 0.92, 0.94 and 0.96 in EACH of the four divisions of the windows (F1 >= 0.89, balanced accuracy >= 0.91, accuracy >= 0.93)",
+    "not_confirmed": "any of the four outside; the mean is reported but does not make it confirmed",
+    "near_copies": "mean F1 of the four minus F1 by sequences, and minus F1 with identical sequences on one side; both go wherever the F1 of the window divisions goes",
+    "amendment_55": "if amendment 55 selects an input of the forest, that configuration is judged on the same four divisions by the same rule and by its own figure 6 rule, and named apart. It does not change the verdict on the configuration above",
+    "beside": "all ten numbers of table 11 and figure 15; unchanged attacks and all attacks changed; equation 3; the twelve values of figure 6. None of them can take the place of the criterion"
+  },
+  "what_follows": {
+    "confirmed": "shown to the supervisor as a reading with labels that gives table 11 and figure 15 of the paper on DongTing, with its limits: labels in the VAE, half of the test attacks changed, windows divided at random, figure 6 open. It is accepted only if the supervisor accepts it, and the work on figure 6 goes on",
+    "not_confirmed": "recorded as not reproduced; the work on DeSFAM goes on",
+    "either_way": "LID-DS has no attack recording in its training part, so its use there is a decision of the owner and the supervisor"
+  },
+  "expectation": "in amendment 54 the lowest of five divisions had F1 0.895, 0.005 above the edge, with the network that stopped after 41 epochs. One early stop can fail the criterion; it is not loosened for that",
+  "caveat": "the share of changed test attacks is free in the paper and moves the recall from 0.854 to 0.951, so meeting 0.90 is weak evidence; what can be refuted here is the stability of FPR, precision and F1 across divisions",
+  "where": "10.1.16.237, unit desfam-a56, starts by itself when desfam-a55 ends, nice 19, 3 processes of one thread beside compare-a44, MemoryMax 6G; output /mnt/sentinel-pulse-archive/compare-1210/a56/, scores kept",
+  "code": {
+    "scripts/analysis/desfam_dongting_a56.py": "b403c7e9893449bf55652a977dd95a5721c39117c7964b7de726d0b4626c15b1",
+    "scripts/analysis/desfam_dongting_a55.py": "6ffb45c7268df872fe6ae190358959a0eda7940ddb923695167df57fbae9c784",
+    "scripts/analysis/desfam_dongting_a54.py": "7a5c96d71d45d5cfbf24622ac0c038ce5cea9e4847c6f0741f3d4eac46a7ee69",
+    "scripts/analysis/desfam_dongting_a52.py": "d99bd74073087c7a68a8c54070e281b23d37c135d2318c5b3965b8d6ca81dc0f",
+    "scripts/analysis/desfam_dongting_a51.py": "9fbe46da1628273d78782302e8dd52e96109873d811c684c78e7b496da557ea8",
+    "scripts/analysis/desfam_dongting_a49.py": "aaf4d98f003b23e8539d65c21eaf046b82630b07435a33dae9064ae1289b4e80",
+    "scripts/analysis/desfam_dongting_a48.py": "b16a02006472f2e6ed1e06712b9db22b1a58783d8e59d6f580ff63e699287ca7",
+    "scripts/analysis/desfam_dongting_a47.py": "60ff804e598c7e7a61fba94a60cb5eb3bbcbf0a21febbe1575b6bcd1752a52d7",
+    "baselines/desfam/detector.py": "09e83219fba6291d58810925b2b7c6b0d39ea275537bc3bc4fccb34a1c90ee90",
+    "baselines/desfam/lean.py": "ec94979d937d901394f82b1545c3e950e937695892071f97eb9613118166d44b"
+  },
+  "data": {
+    "sequences.npz": "88ba02fdf74cfa8c621b0303456cae752f1aab4c01f7bfee7b89b6edfb56cc4c (DongTing, 18,966 sequences, names only; the file of amendments 43 and 47 to 55)"
+  },
+  "checks": "synthetic data: both divisions by sequences run to the end; one of four divisions outside gives 'not confirmed'; the ten numbers equal those computed from counts; no reading beside the criterion carries the word confirmed",
+  "unchanged": "the working configuration of amendment 32 and the package re-implement; U-SCAD, CHIDS; no LID-DS run"
+}
