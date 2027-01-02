@@ -1,0 +1,36 @@
+{
+ "sizes": {
+  "test": 20000,
+  "validation": 20129,
+  "train": 160000,
+  "plain": 7202,
+  "replaced": 7202,
+  "risky": 7202,
+  "attack_validation plain": 20129,
+  "attack_validation augmented": 20129,
+  "attack_train plain": 80000,
+  "attack_train augmented": 80000
+ },
+ "known_good": {
+  "test": 0.82545,
+  "validation": 0.8254260022852601,
+  "plain": 0.09205776173285199,
+  "replaced": 0.0012496528742016106,
+  "risky": 0.005554012774229381,
+  "attack_validation plain": 0.09503701127726166,
+  "attack_validation augmented": 0.04838789805752894
+ },
+ "in_attack_training": {
+  "test": 0.0903,
+  "plain": 0.6201055262427103,
+  "replaced": 0.009302971396834213,
+  "risky": 0.45765065259650095
+ },
+ "holds_clone_or_setuid": {
+  "test": 0.1494,
+  "plain": 0.3528186614829214,
+  "replaced": 1.0,
+  "risky": 1.0
+ },
+ "attack_windows_not_among_benign_training": 0.907942238267148
+}

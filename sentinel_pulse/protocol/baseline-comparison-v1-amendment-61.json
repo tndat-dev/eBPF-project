@@ -39,5 +39,116 @@
     "scripts/analysis/desfam_dongting_a61.py": "39ea74154368dbaa09b1aa7c2ceafac715b7312c8d97f284e763ccedac48dae0"
   },
   "checks": "synthetic data: input 'table' equals amendment 54 on every shared reading; a permuted window keeps its table and changes its order view; 'new' holds no known benign window; the known benign windows are those of amendment 51",
-  "unchanged": "all working configurations, the package re-implement, U-SCAD, CHIDS"
+  "unchanged": "all working configurations, the package re-implement, U-SCAD, CHIDS",
+  "outcome": {
+    "at": "2027-01-02T17:41+07:00",
+    "finished_at": "2027-01-02T13:38+07:00",
+    "output": "validation-evidence/results-20270102/desfam-a61/",
+    "result": "nothing goes on: 6 of 600 readings meet table 11, all with the old input (table) and labels; no input that holds the order does, with or without labels; none meets figure 6",
+    "plain_attacks": {
+      "table: benign long": {
+        "f1": 0.231,
+        "precision": 0.845,
+        "recall": 0.134,
+        "fpr": 0.009,
+        "balanced_accuracy": 0.562,
+        "accuracy": 0.764,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.32
+      },
+      "table: margin long": {
+        "f1": 0.888,
+        "precision": 0.925,
+        "recall": 0.853,
+        "fpr": 0.025,
+        "balanced_accuracy": 0.914,
+        "accuracy": 0.943,
+        "divisions_within": "2 of 3",
+        "recall_at_paper_fpr": 0.84
+      },
+      "order: benign long": {
+        "f1": 0.701,
+        "precision": 0.659,
+        "recall": 0.749,
+        "fpr": 0.14,
+        "balanced_accuracy": 0.805,
+        "accuracy": 0.831,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.254
+      },
+      "order: margin long": {
+        "f1": 0.709,
+        "precision": 0.662,
+        "recall": 0.763,
+        "fpr": 0.14,
+        "balanced_accuracy": 0.811,
+        "accuracy": 0.834,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.247
+      },
+      "order+table: benign long": {
+        "f1": 0.703,
+        "precision": 0.667,
+        "recall": 0.744,
+        "fpr": 0.134,
+        "balanced_accuracy": 0.805,
+        "accuracy": 0.834,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.244
+      },
+      "order+table: margin long": {
+        "f1": 0.72,
+        "precision": 0.671,
+        "recall": 0.777,
+        "fpr": 0.137,
+        "balanced_accuracy": 0.82,
+        "accuracy": 0.84,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.242
+      },
+      "number: benign long": {
+        "f1": 0.215,
+        "precision": 0.612,
+        "recall": 0.131,
+        "fpr": 0.03,
+        "balanced_accuracy": 0.55,
+        "accuracy": 0.748,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.091
+      },
+      "number: margin long": {
+        "f1": 0.741,
+        "precision": 0.702,
+        "recall": 0.785,
+        "fpr": 0.12,
+        "balanced_accuracy": 0.833,
+        "accuracy": 0.855,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.278
+      },
+      "number+table: benign long": {
+        "f1": 0.448,
+        "precision": 0.753,
+        "recall": 0.32,
+        "fpr": 0.037,
+        "balanced_accuracy": 0.641,
+        "accuracy": 0.792,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.197
+      },
+      "number+table: margin long": {
+        "f1": 0.822,
+        "precision": 0.826,
+        "recall": 0.818,
+        "fpr": 0.062,
+        "balanced_accuracy": 0.878,
+        "accuracy": 0.906,
+        "divisions_within": "0 of 3",
+        "recall_at_paper_fpr": 0.758
+      }
+    },
+    "without_labels": "the order raises F1 from 0.23 to 0.70, but not because the models detect: flagging every window that does not occur in the benign training data, with no model at all, gives F1 0.76 (recall 0.910, FPR 0.175); the min-max readings of the order inputs give exactly that, 0.759. At the FPR of the paper the order view finds 0.25 of the attacks",
+    "new": "leaving out attack windows known from benign training (9 % of them) does not help without labels (F1 at most 0.75 with the raw sum; 0.804 with min-max, exactly what flagging every unknown window gives); with labels and the old input it gives 0.935, above the paper",
+    "closest": "the configuration of amendment 56 stays the closest"
+  }
 }
