@@ -28,6 +28,7 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 | 8 | U-SCAD đã sửa, ba mô hình đã có: chấm lại để lấy điểm **từng sự kiện** | CB-DS | .237 | Đang chấm | tối 2/1 |
 | 9 | U-SCAD đã sửa, decoder nhận đầu ra của chính nó, bốn mô hình | CB-DS | .237 | Sau #8 | 4/1 |
 | 10 | **DeSFAM** có nhãn, ba lượt phản hồi, tấn công nguyên bản, xác nhận trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)) | DongTing | .237 | **Xong 2/1: không đạt, 3/4 cách chia** | xong |
+| 10b | **DeSFAM: mô hình thấy thứ tự syscall** trong cửa sổ (theo nhóm hoặc theo số syscall), không nhãn và có nhãn ([amendment 61](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-61.json)) | DongTing | .237 | Đang chạy | chiều 2/1 |
 | 11 | DeSFAM, cách chia chính thức của DongTing, theo chuỗi | DongTing | .237 | Tạm dừng, xếp cuối hàng; chỉ để tham khảo | sau #9 |
 | 12 | U-SCAD đã sửa trên LID-DS 2021 development, 12 kịch bản | LID-DS | .234–.236 | **Tạm dừng để nhường máy.** Xong 7, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection sau vòng 4, ba kịch bản chưa bắt đầu | khi chốt được bản U-SCAD |
 
@@ -144,6 +145,7 @@ Thứ tự thử:
 | 9 | Hình 6: riêng rừng cô lập của bài có F1 0,87, của đồ án chỉ 0,40. Bốn đầu vào khác cho rừng ([amendment 55](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-55.json)). **Không đạt (1/1): rừng trên lỗi tái tạo từng đặc trưng cho F1 0,887 khi đứng riêng, khớp hai đầu của hình 6, nhưng cộng với VAE không tạo được đỉnh 0,93** | Khớp cả bảng 11 lẫn sáu số F1 của hình 6 |
 | 10 | Bốn chỗ bài mô tả mà chưa dựng ở mức cửa sổ: cửa sổ 5/10/15 gộp, học trên toàn bộ cửa sổ bình thường, vòng phản hồi ba lượt, T0 từ dữ liệu học; cả bản không nhãn lẫn có nhãn ([amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json)). **Không cấu hình nào đi tiếp (2/1): không nhãn F1 tối đa 0,41 với tấn công nguyên bản; không cách nào khớp hình 6** | Bản không nhãn đạt bảng 11 với tối đa một syscall bị thay ở một nửa tấn công; hoặc bản có nhãn đạt cả bảng 11 lẫn hình 6. Rồi xác nhận trên cách chia 10–13 |
 | 11 | Nhận xét từ bước 10: có nhãn và ba lượt phản hồi thì tấn công nguyên bản cũng khớp bảng 11 (F1 0,899, 3/3 cách chia đã dùng). Chạy trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)). **Không đạt (2/1): 3/4 cách chia, cách chia 11 F1 0,852** | Đạt ở cả bốn; khi đó bỏ được phần "thay một syscall" |
+| 12 | Cho mô hình thấy thứ tự syscall: bài viết VAE "reconstruct benign syscall windows" và "models nonlinear sequence structures", các bước trước chỉ đưa vào tần suất nhóm. Kèm cách chấm bỏ cửa sổ tấn công giống hệt cửa sổ bình thường đã học ([amendment 61](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-61.json)). **Đang chạy** | Không nhãn: đạt bảng 11. Có nhãn: tấn công nguyên bản đạt ở cả ba cách chia, F1 trung bình từ 0,91. Rồi xác nhận trên cách chia 14–17 |
 
 Ở bước 5 có một số phụ đáng ghi: khi mỗi cửa sổ tấn công của tập test bị thay một syscall, cấu hình của bước 4 nằm trong ± 0,03 ở cả bốn cách chia mới (F1 trung bình 0,924). Bước 7 chấm lại cách đọc này.
 

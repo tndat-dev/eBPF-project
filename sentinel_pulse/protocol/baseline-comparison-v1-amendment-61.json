@@ -1,0 +1,43 @@
+{
+  "schema": "baseline-comparison-v1-amendment-61",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-02T11:45+07:00",
+  "owner_request": "02/01: 'Không còn cấu hình nào có thể thử với desfam à'; 01/01: 'tìm mọi cấu hình gần bài nhất và thử hết'",
+  "registered_before": "any scoring on DongTing with an input that holds the order of the syscalls, or of the attack windows that differ from benign ones (code run on synthetic data only). Seen: amendments 47 to 60 complete",
+  "text_of_the_paper": [
+    "IV.D.4a: the VAE 'learns to reconstruct benign syscall windows'",
+    "IV.D.4: 'the VAE models nonlinear sequence structures and latent dependencies'",
+    "IV.D.3: malicious sequences are changed by 'insertion or permutation'; a permutation cannot be seen in frequencies",
+    "against it: IV.D.3 and Algorithm 2 describe a window by frequencies, timing and pattern match, which are the features of every earlier amendment"
+  ],
+  "hypothesis": "the models of the authors saw the syscalls of a window in their order, and that is what lets a VAE without labels find attacks",
+  "design": {
+    "inputs": {
+      "table": "28 frequencies and coverage, amendment 54 bit for bit",
+      "order": "which of the 28 groups each of the 15 places holds (420 columns)",
+      "order+table": "both",
+      "number": "the 15 x86-64 syscall numbers",
+      "number+table": "both"
+    },
+    "scaling": "standardised on benign training windows",
+    "networks": "benign short and long (no label, as written), margin long (labels)",
+    "forest": "same input as the network, benign training windows",
+    "test_attacks": "plain; half with one syscall replaced; all replaced; permuted: half in random order; new: plain windows that do not occur among the benign training windows",
+    "divisions": "windows 0, 2, 3, all seen: a screening on the mean",
+    "readings": "raw sum and min-max, with and without the bypass, Algorithm 2 and equation 3, as amendment 54"
+  },
+  "rule": {
+    "goes_on_without_labels": "a 'benign' network with an input other than table within 0.03 of table 11 (mean F1, balanced accuracy, accuracy) by the formula of the paper, alpha 0.7, on plain, new, half or permuted attacks",
+    "goes_on_with_labels": "a 'margin' network with an input other than table: on PLAIN attacks in all three divisions with mean F1 of at least 0.91, so not at the edge as in amendment 60; or table 11 and figure 6 together",
+    "then": "fixed and judged once on divisions 14 to 17, never used, each of the four within",
+    "choice": "without labels before with labels; plain, new, permuted, half; inputs in the order number, order, number+table, order+table",
+    "otherwise": "the configuration of amendment 56 stays the closest"
+  },
+  "caveat": "the input is a reading of this project against the feature list of the paper. 'new' leaves out windows no detector could tell from benign ones: a choice about the test set, to be stated with every number",
+  "where": "10.1.16.237, unit desfam-a61, nice 19, 3 processes of one thread beside uscad-a58-base, MemoryMax 12G; output /mnt/sentinel-pulse-archive/compare-1210/a61/",
+  "code": {
+    "scripts/analysis/desfam_dongting_a61.py": "39ea74154368dbaa09b1aa7c2ceafac715b7312c8d97f284e763ccedac48dae0"
+  },
+  "checks": "synthetic data: input 'table' equals amendment 54 on every shared reading; a permuted window keeps its table and changes its order view; 'new' holds no known benign window; the known benign windows are those of amendment 51",
+  "unchanged": "all working configurations, the package re-implement, U-SCAD, CHIDS"
+}
