@@ -15,5 +15,140 @@
   "code": {
     "scripts/analysis/desfam_dongting_a59.py": "f5819e4cfebc9fcc5d8c7a36d8910abe4f0490f5bc64d37d827a6f128a2ba488"
   },
-  "unchanged": "all accepted or working configurations, the package re-implement, U-SCAD, CHIDS"
+  "unchanged": "all accepted or working configurations, the package re-implement, U-SCAD, CHIDS",
+  "outcome": {
+    "at": "2027-01-02T11:19+07:00",
+    "output": "validation-evidence/results-20270102/desfam-a60/",
+    "result": "NOT CONFIRMED: three of the four new divisions are within 0.03; in division 11 F1 is 0.852. The configuration of amendment 56 stays the closest",
+    "unchanged_attacks": {
+      "before feedback": {
+        "f1": 0.893,
+        "precision": 0.929,
+        "recall": 0.86,
+        "fpr": 0.024,
+        "balanced_accuracy": 0.918,
+        "accuracy": 0.946,
+        "by_division": {
+          "window10": 0.891,
+          "window11": 0.888,
+          "window12": 0.896,
+          "window13": 0.897
+        },
+        "divisions_within": "3 of 4"
+      },
+      "two rounds": {
+        "f1": 0.897,
+        "precision": 0.939,
+        "recall": 0.858,
+        "fpr": 0.02,
+        "balanced_accuracy": 0.919,
+        "accuracy": 0.948,
+        "by_division": {
+          "window10": 0.901,
+          "window11": 0.897,
+          "window12": 0.891,
+          "window13": 0.898
+        },
+        "divisions_within": "4 of 4"
+      },
+      "three rounds of feedback": {
+        "f1": 0.887,
+        "precision": 0.932,
+        "recall": 0.846,
+        "fpr": 0.022,
+        "balanced_accuracy": 0.912,
+        "accuracy": 0.943,
+        "by_division": {
+          "window10": 0.897,
+          "window11": 0.852,
+          "window12": 0.9,
+          "window13": 0.898
+        },
+        "divisions_within": "3 of 4"
+      },
+      "control": {
+        "f1": 0.888,
+        "precision": 0.925,
+        "recall": 0.854,
+        "fpr": 0.025,
+        "balanced_accuracy": 0.914,
+        "accuracy": 0.943,
+        "by_division": {
+          "window10": 0.89,
+          "window11": 0.877,
+          "window12": 0.889,
+          "window13": 0.895
+        },
+        "divisions_within": "1 of 4"
+      }
+    },
+    "half_of_the_attacks_changed": {
+      "before feedback": {
+        "f1": 0.917,
+        "precision": 0.932,
+        "recall": 0.902,
+        "fpr": 0.024,
+        "balanced_accuracy": 0.939,
+        "accuracy": 0.957,
+        "by_division": {
+          "window10": 0.916,
+          "window11": 0.913,
+          "window12": 0.92,
+          "window13": 0.917
+        },
+        "divisions_within": "4 of 4"
+      },
+      "two rounds": {
+        "f1": 0.922,
+        "precision": 0.942,
+        "recall": 0.903,
+        "fpr": 0.02,
+        "balanced_accuracy": 0.942,
+        "accuracy": 0.96,
+        "by_division": {
+          "window10": 0.925,
+          "window11": 0.925,
+          "window12": 0.916,
+          "window13": 0.924
+        },
+        "divisions_within": "4 of 4"
+      },
+      "three rounds of feedback": {
+        "f1": 0.916,
+        "precision": 0.936,
+        "recall": 0.896,
+        "fpr": 0.022,
+        "balanced_accuracy": 0.937,
+        "accuracy": 0.956,
+        "by_division": {
+          "window10": 0.921,
+          "window11": 0.889,
+          "window12": 0.928,
+          "window13": 0.924
+        },
+        "divisions_within": "3 of 4"
+      },
+      "control": {
+        "f1": 0.913,
+        "precision": 0.928,
+        "recall": 0.898,
+        "fpr": 0.025,
+        "balanced_accuracy": 0.936,
+        "accuracy": 0.955,
+        "by_division": {
+          "window10": 0.914,
+          "window11": 0.902,
+          "window12": 0.911,
+          "window13": 0.923
+        },
+        "divisions_within": "4 of 4"
+      }
+    },
+    "beside": {
+      "without_labels_best_f1": 0.429,
+      "figure_6": "two readings of 2,112 come within its tolerance, but they detect nothing at the threshold of the paper (recall 0.0004), change two syscalls in every attack, and missed it in amendment 59: no evidence",
+      "amendment_56": "with half of the attacks changed the network before feedback is again within in all four divisions. It differs from amendment 56 only in learning from all benign training windows; the confirmed result does not rest on one set of divisions"
+    },
+    "reading": "on unchanged attacks the mean F1 is 0.885 to 0.897 whatever the number of rounds, at the edge of the tolerance (0.89), and single divisions fall on either side. Two rounds are within in all four here but were in only two of three in amendment 59: choosing them now would be choosing by the result"
+  }
 }

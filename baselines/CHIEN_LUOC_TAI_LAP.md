@@ -6,8 +6,8 @@ Cập nhật: 02/01/2027, 01:25. File này nói **đang ở đâu, còn phải c
 
 | Phương pháp | Tái lập được số của bài chưa | Còn phải làm |
 |---|---|---|
-| **U-SCAD** | **Coi như chưa chấp nhận (chủ đồ án, 01/01/2027).** Bản gần bài nhất hiện có đạt số của bài trên CB-DS khi chấm theo bản ghi (F1 0,961–0,985 ở ba lần học, không dùng nhãn), nhưng còn khác bài ở năm chỗ và chưa đạt khi đếm từng cửa sổ | Học lại sáu biến thể sát chữ bài hơn (amendment 58), rồi trình thầy |
-| **DeSFAM** | **Thầy chưa chấp nhận bản nào.** Bản gần nhất (VAE học có nhãn tấn công, một nửa tấn công của tập test bị thay một syscall) **đạt bảng 11 và hình 15 trên cả bốn cách chia chưa dùng, F1 0,898–0,921**. Hình 6 chưa khớp; học đúng chữ bài, không nhãn, F1 chỉ tới 0,39 | Xác nhận bản có vòng phản hồi, không đổi tấn công của tập test (amendment 60, đang chạy); trình thầy bản đã xác nhận |
+| **U-SCAD** | **Coi như chưa chấp nhận (chủ đồ án, 01/01/2027).** Bản gần bài nhất hiện có đạt số của bài trên CB-DS khi chấm theo bản ghi (F1 0,961–0,985 ở bốn lần học, không dùng nhãn), nhưng còn khác bài ở năm chỗ và chưa đạt khi đếm từng cửa sổ | Học lại sáu biến thể sát chữ bài hơn (amendment 58), rồi trình thầy |
+| **DeSFAM** | **Thầy chưa chấp nhận bản nào.** Bản gần nhất (VAE học có nhãn tấn công, một nửa tấn công của tập test bị thay một syscall) **đạt bảng 11 và hình 15 trên cả bốn cách chia chưa dùng, F1 0,898–0,921**. Hình 6 chưa khớp; học đúng chữ bài, không nhãn, F1 chỉ tới 0,39 | Trình thầy bản đã xác nhận. Bản có vòng phản hồi, không đổi tấn công của tập test, không được xác nhận (amendment 60). Còn mở: bản không nhãn và hình 6 |
 | **CHIDS** | Đạt, chạy bằng code của tác giả | Không còn gì, trừ khi chấm phần official của LID-DS |
 
 Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch bản) để so với Pulse. Số của U-SCAD và DeSFAM trong đó là của các bản cũ, nay đều chưa được chấp nhận. Chốt được bản nào thì phải chạy lại LID-DS với bản đó.
@@ -24,10 +24,10 @@ Ba baseline đã có đủ kết quả trên LID-DS 2021 development (15 kịch 
 | 4 | **U-SCAD cả năm chỗ cùng lúc**, sát chữ bài nhất | CB-DS | .235 | Đang học | tối 3/1 (gồm cả hai cách giải mã) |
 | 5 | U-SCAD `full`: decoder nhìn mọi đầu ra của encoder | CB-DS | .236 | Đang học | tối 3/1 (gồm cả hai cách giải mã) |
 | 6 | U-SCAD `half`: 50 % bản ghi bình thường để học, 50 % để test | CB-DS | .236 | Đang học | rạng sáng 3/1 |
-| 7 | U-SCAD đã sửa, fastText 50 (bảng 6 của bài) | CB-DS | .237 | Đang học, xong 11/20 vòng | sáng 2/1 |
-| 8 | U-SCAD đã sửa, ba mô hình đã có: chấm lại để lấy điểm **từng sự kiện** | CB-DS | .237 | Sau #7 | tối 2/1 |
+| 7 | U-SCAD đã sửa, fastText 50 (bảng 6 của bài) | CB-DS | .237 | **Xong 2/1: 891/891, 5/1.410, F1 0,975 theo bản ghi; 0,742 theo cửa sổ** | xong |
+| 8 | U-SCAD đã sửa, ba mô hình đã có: chấm lại để lấy điểm **từng sự kiện** | CB-DS | .237 | Đang chấm | tối 2/1 |
 | 9 | U-SCAD đã sửa, decoder nhận đầu ra của chính nó, bốn mô hình | CB-DS | .237 | Sau #8 | 4/1 |
-| 10 | **DeSFAM** có nhãn, ba lượt phản hồi, tấn công nguyên bản, xác nhận trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)) | DongTing | .237 | Đang chạy | khoảng 03:00 ngày 2/1 |
+| 10 | **DeSFAM** có nhãn, ba lượt phản hồi, tấn công nguyên bản, xác nhận trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)) | DongTing | .237 | **Xong 2/1: không đạt, 3/4 cách chia** | xong |
 | 11 | DeSFAM, cách chia chính thức của DongTing, theo chuỗi | DongTing | .237 | Tạm dừng, xếp cuối hàng; chỉ để tham khảo | sau #9 |
 | 12 | U-SCAD đã sửa trên LID-DS 2021 development, 12 kịch bản | LID-DS | .234–.236 | **Tạm dừng để nhường máy.** Xong 7, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection sau vòng 4, ba kịch bản chưa bắt đầu | khi chốt được bản U-SCAD |
 
@@ -143,7 +143,7 @@ Thứ tự thử:
 | 8 | Cấu hình đạt ở bước 7: khoá lại, chạy trên bốn cách chia chưa dùng lần nào ([amendment 56](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-56.json)). **ĐẠT (1/1): F1 0,898; 0,901; 0,921; 0,911, cả bốn trong ± 0,03. Chia theo chuỗi 0,899; giữ cả chuỗi giống hệt ở một phía 0,856** | Đạt ở cả bốn |
 | 9 | Hình 6: riêng rừng cô lập của bài có F1 0,87, của đồ án chỉ 0,40. Bốn đầu vào khác cho rừng ([amendment 55](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-55.json)). **Không đạt (1/1): rừng trên lỗi tái tạo từng đặc trưng cho F1 0,887 khi đứng riêng, khớp hai đầu của hình 6, nhưng cộng với VAE không tạo được đỉnh 0,93** | Khớp cả bảng 11 lẫn sáu số F1 của hình 6 |
 | 10 | Bốn chỗ bài mô tả mà chưa dựng ở mức cửa sổ: cửa sổ 5/10/15 gộp, học trên toàn bộ cửa sổ bình thường, vòng phản hồi ba lượt, T0 từ dữ liệu học; cả bản không nhãn lẫn có nhãn ([amendment 59](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-59.json)). **Không cấu hình nào đi tiếp (2/1): không nhãn F1 tối đa 0,41 với tấn công nguyên bản; không cách nào khớp hình 6** | Bản không nhãn đạt bảng 11 với tối đa một syscall bị thay ở một nửa tấn công; hoặc bản có nhãn đạt cả bảng 11 lẫn hình 6. Rồi xác nhận trên cách chia 10–13 |
-| 11 | Nhận xét từ bước 10: có nhãn và ba lượt phản hồi thì tấn công nguyên bản cũng khớp bảng 11 (F1 0,899, 3/3 cách chia đã dùng). Chạy trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)). **Đang chạy** | Đạt ở cả bốn; khi đó bỏ được phần "thay một syscall" |
+| 11 | Nhận xét từ bước 10: có nhãn và ba lượt phản hồi thì tấn công nguyên bản cũng khớp bảng 11 (F1 0,899, 3/3 cách chia đã dùng). Chạy trên cách chia 10–13 ([amendment 60](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-60.json)). **Không đạt (2/1): 3/4 cách chia, cách chia 11 F1 0,852** | Đạt ở cả bốn; khi đó bỏ được phần "thay một syscall" |
 
 Ở bước 5 có một số phụ đáng ghi: khi mỗi cửa sổ tấn công của tập test bị thay một syscall, cấu hình của bước 4 nằm trong ± 0,03 ở cả bốn cách chia mới (F1 trung bình 0,924). Bước 7 chấm lại cách đọc này.
 

@@ -1,0 +1,432 @@
+{
+ "protocol": "baseline-comparison-v1 amendments 44 and 46",
+ "paper_f1": 0.991,
+ "within": 0.03,
+ "rule": "dynamic threshold: SPOT level 0.98, q 0.0001, started on validation, restarted for every recording, no labels",
+ "runs": {
+  "seed0": {
+   "settings": {
+    "fasttext_dim": 100,
+    "seed": 0,
+    "epochs": 20,
+    "unit_vectors": 1,
+    "per_field": 1
+   },
+   "epochs_run": 20,
+   "validation_windows": 5015,
+   "first_threshold": 0.04082242027682959,
+   "recording": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 6,
+    "normal": 1410,
+    "precision": 0.9428571428571428,
+    "recall": 1.0,
+    "f1": 0.9705882352941175,
+    "scenarios": {
+     "CVE-2016-9962": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "CVE-2019-5736": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "CVE-2022-0492": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-MKNOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-NET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-SYS_ADMIN": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M-SYS_MOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M_SOCKET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     },
+     "M_UHELPER": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9428571428571428,
+      "recall": 1.0,
+      "f1": 0.9705882352941176
+     }
+    }
+   },
+   "segment": {
+    "precision": 0.9995198590652,
+    "recall": 1.0,
+    "f1": 0.9997598573855146
+   },
+   "window": {
+    "precision": 0.9989749201295375,
+    "recall": 0.62587605183031,
+    "f1": 0.7474627403289674
+   },
+   "passes": true,
+   "highest_normal": 0.04517281070456319,
+   "lowest_attack": 0.07868621380065521,
+   "auc": 1.0,
+   "control_random_scores_label_chosen": {
+    "recording": 0.22013862616774713,
+    "segment": 0.9168276934344735,
+    "window": 0.2985956200602129
+   },
+   "control_number_of_windows_label_chosen": 0.45263510839756954
+  },
+  "base-seed1": {
+   "settings": {
+    "fasttext_dim": 100,
+    "seed": 1,
+    "epochs": 20,
+    "unit_vectors": 1,
+    "per_field": 1
+   },
+   "epochs_run": 20,
+   "validation_windows": 5015,
+   "first_threshold": 0.04170361553403501,
+   "recording": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 3,
+    "normal": 1410,
+    "precision": 0.9705882352941175,
+    "recall": 1.0,
+    "f1": 0.9850746268656716,
+    "scenarios": {
+     "CVE-2016-9962": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "CVE-2019-5736": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "CVE-2022-0492": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M-MKNOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M-NET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M-SYS_ADMIN": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M-SYS_MOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M_SOCKET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     },
+     "M_UHELPER": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9705882352941176,
+      "recall": 1.0,
+      "f1": 0.9850746268656716
+     }
+    }
+   },
+   "segment": {
+    "precision": 0.9996997799063627,
+    "recall": 1.0,
+    "f1": 0.9998498617458842
+   },
+   "window": {
+    "precision": 0.9993591205666326,
+    "recall": 0.625187474924953,
+    "f1": 0.7470771027812891
+   },
+   "passes": true,
+   "highest_normal": 0.044534879854353546,
+   "lowest_attack": 0.08287480982983521,
+   "auc": 1.0,
+   "control_random_scores_label_chosen": {
+    "recording": 0.22085994139522824,
+    "segment": 0.9175289142084468,
+    "window": 0.29870848559657703
+   },
+   "control_number_of_windows_label_chosen": 0.45263510839756954
+  },
+  "base-seed2": {
+   "settings": {
+    "fasttext_dim": 100,
+    "seed": 2,
+    "epochs": 20,
+    "unit_vectors": 1,
+    "per_field": 1
+   },
+   "epochs_run": 20,
+   "validation_windows": 5015,
+   "first_threshold": 0.040374277227881866,
+   "recording": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 8,
+    "normal": 1410,
+    "precision": 0.925233644859813,
+    "recall": 1.0,
+    "f1": 0.9611650485436893,
+    "scenarios": {
+     "CVE-2016-9962": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "CVE-2019-5736": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "CVE-2022-0492": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M-MKNOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M-NET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M-SYS_ADMIN": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M-SYS_MOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M_SOCKET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     },
+     "M_UHELPER": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9252336448598131,
+      "recall": 1.0,
+      "f1": 0.9611650485436893
+     }
+    }
+   },
+   "segment": {
+    "precision": 0.9993998354915633,
+    "recall": 1.0,
+    "f1": 0.9996998050045488
+   },
+   "window": {
+    "precision": 0.9987369048381337,
+    "recall": 0.6293511160613395,
+    "f1": 0.75073590021182
+   },
+   "passes": true,
+   "highest_normal": 0.04487990150437762,
+   "lowest_attack": 0.08045188433867713,
+   "auc": 1.0,
+   "control_random_scores_label_chosen": {
+    "recording": 0.21846171029341985,
+    "segment": 0.9189935257813341,
+    "window": 0.29866155754344914
+   },
+   "control_number_of_windows_label_chosen": 0.45263510839756954
+  },
+  "base-ft50": {
+   "settings": {
+    "fasttext_dim": 50,
+    "seed": 0,
+    "epochs": 20,
+    "unit_vectors": 1,
+    "per_field": 1
+   },
+   "epochs_run": 20,
+   "validation_windows": 5015,
+   "first_threshold": 0.05479985200879532,
+   "recording": {
+    "detected": 891,
+    "attack": 891,
+    "false_alarms": 5,
+    "normal": 1410,
+    "precision": 0.9519230769230769,
+    "recall": 1.0,
+    "f1": 0.9753694581280788,
+    "scenarios": {
+     "CVE-2016-9962": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "CVE-2019-5736": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "CVE-2022-0492": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M-MKNOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M-NET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M-SYS_ADMIN": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M-SYS_MOD": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M_SOCKET": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     },
+     "M_UHELPER": {
+      "detected": 99,
+      "attack": 99,
+      "precision": 0.9519230769230769,
+      "recall": 1.0,
+      "f1": 0.9753694581280788
+     }
+    }
+   },
+   "segment": {
+    "precision": 0.9995797470422012,
+    "recall": 1.0,
+    "f1": 0.9997898182462757
+   },
+   "window": {
+    "precision": 0.9990860372957765,
+    "recall": 0.6191015579461067,
+    "f1": 0.74175090511745
+   },
+   "passes": true,
+   "highest_normal": 0.062131188508324484,
+   "lowest_attack": 0.09830754496860548,
+   "auc": 1.0,
+   "control_random_scores_label_chosen": {
+    "recording": 0.22086763155259273,
+    "segment": 0.9167562736541132,
+    "window": 0.29872099786618656
+   },
+   "control_number_of_windows_label_chosen": 0.45263510839756954
+  }
+ }
+}
