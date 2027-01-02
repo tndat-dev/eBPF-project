@@ -44,6 +44,7 @@ Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 l
 | Cùng ngưỡng, trên lỗi của **từng sự kiện**; cửa sổ hay bản ghi bị báo khi có một sự kiện vượt | như trên | Đúng chữ mục 3.4.3 |
 | Cùng ngưỡng, chạy **liền một mạch** qua mọi bản ghi theo thời gian | như trên | Giống hệ thống chạy thật |
 | Năm cách đếm: bản ghi theo số đếm, bản ghi theo tỉ lệ, ba cách gán nhãn cửa sổ | như trên | Bài không nói đã đếm cách nào ([amendment 57](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-57.json)) |
+| **Sau khi sửa bộ lọc:** luật template nhận theo điểm của chuỗi, giữ khối 128 và 128 sự kiện kế tiếp ([amendment 62](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-62.json), đang chạy trên .237) | bốn mô hình đã có; sau đó cả sáu biến thể | Bài chỉ đưa 13 % sự kiện vào mô hình, bản cài lại đưa 67–94 % |
 | Cùng ngưỡng trên LID-DS; mức báo chỉnh theo từng kịch bản bằng dữ liệu bình thường | #12 | Khi chốt được bản U-SCAD |
 
 ### 2.3 Chỉ chạy khi có quyết định
@@ -103,6 +104,7 @@ Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 l
 | Decoder nhận đầu ra của chính nó | hình 5, mục 3.4.3 | chấm thêm, cho bản có `full` và bốn mô hình cũ |
 | Số chiều fastText 50 | bảng 6 | #7 |
 | Một cửa sổ mỗi 128 sự kiện, bài là mỗi sự kiện | | Không thử: tốn gấp 128 lần, nêu là hạn chế |
+| **Tầng lọc theo template**, chỗ lệch thứ sáu, thấy khi đọc lại PDF ngày 2/1 | 3.3.2 điều kiện 4, 3.4.1, 5.3 | [amendment 62](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-62.json), không phải học lại |
 | Bước lọc sơ bộ ở bộ thu | bài chỉ cho một ví dụ | Không thử được, nêu là hạn chế |
 | KAS-DS, bảng 7 và 9 | | Không kiểm được, tác giả chưa công bố bản ghi |
 

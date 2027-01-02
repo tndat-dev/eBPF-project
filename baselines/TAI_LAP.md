@@ -868,7 +868,7 @@ Thang min–max lấy lỗi VAE lớn nhất khi học làm mốc 1. Mốc này 
 
 Các chỗ lệch khác đã ghi từ trước: ngưỡng xuất phát 0,009 thấp hơn sàn; luật 2 % cửa sổ chọn bằng nhãn; bỏ qua cửa sổ đã gặp ít nhất 5 lần thay cho mẫu PrefixSpan; tập test 70,7 % tấn công so với khoảng 26,5 %; DongTing không có thời gian. Các thang điểm khác đã thử ở amendment 19, 30 và 31. Độ chính xác cân bằng cao nhất vẫn là 0,865 của cấu hình đang giữ, so với 0,94 của bài, nên sửa riêng thang điểm không đủ để tái lập.
 
-**4. Những chỗ đã kiểm và khớp:** kích thước mạng, che loại syscall, luật 16-gram và phân vị 60, mã hoá số (dấu, trị tuyệt đối), phương trình 2 và 3 của DeSFAM, β 0,9, T_min 0,5, phân vị 99,5, bước 3. Tỉ lệ sự kiện còn lại sau lọc của U-SCAD cũng cùng cỡ với bài: 19 % trên bản ghi bình thường của CB-DS, 1–33 % trên LID-DS; bài trung bình 13 %, từng dịch vụ 7–49 %.
+**4. Những chỗ đã kiểm và khớp:** kích thước mạng, che loại syscall, luật 16-gram và phân vị 60, mã hoá số (dấu, trị tuyệt đối), phương trình 2 và 3 của DeSFAM, β 0,9, T_min 0,5, phân vị 99,5, bước 3. **Đính chính 2/1:** câu cũ ở đây nói tỉ lệ sự kiện còn lại sau lọc của U-SCAD (19 %) cùng cỡ với bài (13 %). So như vậy là sai, vì con số của bài tính cả phần ngữ cảnh quanh sự kiện; tính đúng cách đó thì bản cài lại giữ 67 % ở bản ghi bình thường và 94 % ở bản ghi tấn công (mục 4.29).
 
 Dữ liệu: [fidelity-a39](../validation-evidence/results-20261228/fidelity-a39/). Code: [fidelity_check.py](../scripts/analysis/fidelity_check.py). Sau khi đăng ký, script chỉ đổi cách nạp file mô hình, chạy song song và ghi kết quả sớm; cách tính giữ nguyên.
 
@@ -1302,6 +1302,27 @@ Năm biến thể đầu mỗi cái chỉ đổi một chỗ, để biết chỗ
 Các lượt LID-DS của bản đã sửa (amendment 41) tạm dừng để nhường máy: xong 7/12, ZipSlip dừng sau vòng 7, CWE-89-SQL-injection dừng sau vòng 4, ba kịch bản chưa bắt đầu. Tất cả chạy tiếp được từ chỗ dừng.
 
 Code: [uscad_a57_readings.py](../scripts/analysis/uscad_a57_readings.py), [uscad_a58.py](../scripts/analysis/uscad_a58.py), [uscad_a58_read.py](../scripts/analysis/uscad_a58_read.py), [uscad_a58_lab.sh](../scripts/uscad_a58_lab.sh).
+
+### 4.29 Đọc lại hai bài từ bản PDF: bộ lọc của U-SCAD dựng sai (2/1, amendment 62)
+
+Đọc từng trang của cả hai bài, gồm hình, bảng và công thức, rồi đối chiếu với code.
+
+**U-SCAD**
+
+| Bài viết | Bản cài lại | Đánh giá |
+|---|---|---|
+| 3.4.1: lúc phát hiện, mô hình nhận chuỗi **đã lọc**. 5.3: giữ khối 128 sự kiện có sự kiện lạ và 128 sự kiện kế tiếp, còn 13 % số syscall (từng dịch vụ 7–49 %) | Mô hình nhận 67 % sự kiện ở bản ghi bình thường, 94 % ở bản ghi tấn công | **Lệch lớn** |
+| 3.3.2, điều kiện 4: điểm bất thường của **chuỗi** dưới phân vị 60 | Xét sai số của **từng sự kiện**. Template phổ biến nhất chiếm 79 % sự kiện nên chỉ nó đạt: 1 luật trong 194 template, dù 136 template đủ tần suất | **Nguyên nhân của chỗ lệch trên** |
+| 5.4: "For each input sequence window, if it carries an anomaly label…" | Bản đã sửa chỉ đạt khi chấm theo bản ghi | Recall 0,994; 0,996; 0,988; 0,995; 0,992 ở bảng 8 không thể ra từ một lượt chấm trên 99 bản ghi mỗi kịch bản (0,994 cần ít nhất 154 mẫu, 0,996 cần 223). Bài đếm theo cửa sổ, nên đạt theo bản ghi chưa phải là tái lập bảng 8 |
+| Bảng 1, hình 5, 3.3.2, 3.4.2, 5.2 | Năm chỗ khác đã biết | Đang học lại (mục 4.28) |
+
+**DeSFAM:** không thấy thêm chỗ nào dựng sai.
+
+- Hình 4 đưa cả "DongTing Normal/Abnormal" vào phần học offline. Điều này hợp với việc mô hình có thấy tấn công lúc học, nhưng mục IV.D.4 vẫn viết VAE chỉ học cửa sổ bình thường.
+- Hình 15 có một điểm gãy duy nhất, tức vẽ từ nhãn 0/1, không từ điểm số.
+- Mục III.C nói đưa PID, namespace và thời điểm vào đặc trưng. Bản DongTing đang dùng không có các trường này.
+
+**Sửa bộ lọc ([amendment 62](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-62.json), đang chạy):** nhận luật theo điểm của chuỗi, giữ khối 128 và 128 sự kiện kế tiếp; đọc lại từ điểm đã lưu của bốn mô hình, không học lại. Có đối chứng không dùng mô hình: mọi cửa sổ lọt qua bộ lọc đều là cảnh báo. Code: [uscad_a62_filter.py](../scripts/analysis/uscad_a62_filter.py).
 
 ## 5. CHIDS
 
