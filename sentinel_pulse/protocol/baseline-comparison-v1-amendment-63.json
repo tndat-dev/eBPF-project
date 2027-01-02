@@ -1,0 +1,17 @@
+{
+  "schema": "baseline-comparison-v1-amendment-63",
+  "amends": "sentinel_pulse/protocol/baseline-comparison-v1.json",
+  "registered_at": "2027-01-02T18:25+07:00",
+  "owner_request": "02/01: 'uscad theo bản ghi cũng được', after being told that by recording the corrected U-SCAD has F1 0.961 to 0.985, that by window it has at most 0.848, and that table 8 of the paper counts windows",
+  "registered_before": "any score of the six variants of amendment 58 on test recordings. Seen: every reading of the base models (amendments 44, 46, 57), so for the base this rule is chosen with its results known",
+  "decision": "U-SCAD is judged on CB-DS by recordings, by counts, as Pulse and the other baselines are in the comparison. Windows are still reported beside it and no longer decide",
+  "rule": {
+    "criterion": "mean F1 by recording over the nine scenarios within 0.03 of 0.991 or above (0.961), SPOT 0.98 / 1e-4, no labels; the gate of amendment 44 part B. Replaces 'criterion' and 'better_than_base' of amendment 58 and the window condition of amendment 62",
+    "order": "as in amendment 58: all five changes together if it meets the criterion; a single variant that does; the base. Any variant needs seeds 1 and 2 to meet it as well before it is proposed",
+    "base": "meets it in seed 0, 1, 2 and with fastText 50 (0.971, 0.985, 0.961, 0.975)",
+    "half": "its test set has 850 normal recordings instead of 1,410, so its false alarms are given as a share too"
+  },
+  "wording": "'reaches the published F1 when counted by recording'. Not 'reproduces table 8': the paper counts windows, and by windows its numbers are not reached",
+  "not_decided": "the owner accepted the unit. Which version is the baseline is still open until the variants are read, and the supervisor has the last word",
+  "unchanged": "training of amendment 58, the running reading of amendment 62 (reported, decides nothing alone), DeSFAM, CHIDS, Pulse, the package re-implement"
+}

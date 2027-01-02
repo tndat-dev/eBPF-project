@@ -73,7 +73,7 @@ Các mốc là ước tính từ tốc độ đo được: hai tiến trình 7 l
 | Huấn luyện | không nêu | Adam 10⁻⁴, batch 16, che 15 % loại syscall, tối đa 20 vòng, dừng sớm sau 3 vòng | như bản 18/12 |
 | Dữ liệu học | 50 % dữ liệu, 50 % để test | CB-DS: mọi cửa sổ của 210/1.700 bản ghi bình thường; LID-DS: tối đa 21.000 cửa sổ mỗi kịch bản | như bản 18/12 |
 | Ngưỡng | **động**, POT theo bài SPOT, không nêu tham số | động, SPOT 0,98 / 10⁻³, **chọn bằng nhãn** | động, SPOT mặc định 0,98 / 10⁻⁴, **không dùng nhãn** |
-| Đơn vị chấm | không nêu | bản ghi | bản ghi; báo thêm hai cách theo cửa sổ |
+| Đơn vị chấm | cửa sổ (5.4; recall ở bảng 8 không thể ra từ 99 bản ghi) | bản ghi | bản ghi; báo thêm hai cách theo cửa sổ |
 
 ### 3.2 Kết quả hiện có trên CB-DS (bài: F1 0,991)
 
@@ -117,7 +117,7 @@ Tiêu chí: precision, recall và F1 đều trong ± 0,03 của 0,989; 0,994; 0,
 | Bản gộp cả năm chỗ đạt | Học thêm seed 1 và 2. Cả ba đạt thì đây là bản trình thầy |
 | Bản gộp trượt, biến thể đơn đạt | Học thêm hai seed cho biến thể đó; nêu chỗ nào làm bản gộp trượt |
 | Chỉ bản đã sửa đạt | Trình bản đã sửa, kèm danh sách chỗ khác bài và kết quả của sáu biến thể |
-| Không bản nào đạt khi đếm từng cửa sổ | Nói thẳng là bài không nêu cách đếm và theo cửa sổ thì không đạt tới |
+| Không bản nào đạt khi đếm từng cửa sổ | Không loại bản nào: chủ đồ án chốt chấm theo bản ghi ngày 2/1 ([amendment 63](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-63.json)), mốc F1 0,961. Nói thẳng là bảng 8 của bài đếm theo cửa sổ và theo cách đó thì không đạt tới |
 | Chốt được bản | Chạy lại LID-DS với bản đó (#12), rồi cập nhật gói [re-implement/](re-implement/README.md), bảng so với Pulse, slide và báo cáo |
 
 Kết quả trên LID-DS không dùng để chọn bản.
@@ -223,7 +223,7 @@ Cấu hình Pulse được chọn trên chính phần development này, nên ph�
 ## 9. Câu phải đi kèm khi trích số
 
 - **U-SCAD, bản duyệt 18/12:** "Chọn ngưỡng bằng nhãn và chấm theo bản ghi là hai phần đồ án thêm. Từ 01/01/2027 coi như chưa chấp nhận."
-- **U-SCAD, bản đã sửa:** "Đạt F1 công bố trên CB-DS khi chấm theo bản ghi, không dùng nhãn, ở ba lần học. Bài không nêu cách đếm, và đếm từng cửa sổ thì chưa đạt."
+- **U-SCAD, bản đã sửa:** "Đạt F1 công bố trên CB-DS khi chấm theo bản ghi, không dùng nhãn, ở ba lần học. Bài đếm theo cửa sổ, và đếm như vậy thì chưa đạt."
 - **DeSFAM, bản xác nhận 1/1:** "Đạt bảng 11 và hình 15 trên bốn cách chia chưa dùng, khi VAE học có nhãn tấn công và một nửa tấn công của tập test bị thay một syscall. Hai phần đó do đồ án thêm. Học đúng chữ bài thì không đạt. Thầy chưa chấp nhận."
 - **DeSFAM (bản dùng tạm):** "Dựng lại theo bài, chưa tái lập được số công bố." Kèm hai điều: 675/1.529 chuỗi bắt được và 84/140 báo nhầm chỉ có vì ngưỡng xuất phát 0,009 thấp hơn sàn 0,5 (xuất phát từ sàn thì F1 còn 0,672); và phương pháp thực chất gần như chỉ là Isolation Forest.
 - **Mọi so sánh trên LID-DS development:** "Cấu hình Pulse được chọn trên phần này."

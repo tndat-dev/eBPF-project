@@ -1312,9 +1312,11 @@ Code: [uscad_a57_readings.py](../scripts/analysis/uscad_a57_readings.py), [uscad
 | Bài viết | Bản cài lại | Đánh giá |
 |---|---|---|
 | 3.4.1: lúc phát hiện, mô hình nhận chuỗi **đã lọc**. 5.3: giữ khối 128 sự kiện có sự kiện lạ và 128 sự kiện kế tiếp, còn 13 % số syscall (từng dịch vụ 7–49 %) | Mô hình nhận 67 % sự kiện ở bản ghi bình thường, 94 % ở bản ghi tấn công | **Lệch lớn** |
-| 3.3.2, điều kiện 4: điểm bất thường của **chuỗi** dưới phân vị 60 | Xét sai số của **từng sự kiện**. Template phổ biến nhất chiếm 79 % sự kiện nên chỉ nó đạt: 1 luật trong 194 template, dù 136 template đủ tần suất | **Nguyên nhân của chỗ lệch trên** |
+| 3.3.2, điều kiện 4: điểm bất thường của **chuỗi** dưới phân vị 60 | Xét sai số của **từng sự kiện**. Template phổ biến nhất chiếm 79 % sự kiện nên chỉ nó đạt: 1 luật trong 194 template, dù 136 template đủ tần suất | Dựng lệch chữ của bài, nhưng **không phải nguyên nhân duy nhất**: xem đính chính dưới bảng |
 | 5.4: "For each input sequence window, if it carries an anomaly label…" | Bản đã sửa chỉ đạt khi chấm theo bản ghi | Recall 0,994; 0,996; 0,988; 0,995; 0,992 ở bảng 8 không thể ra từ một lượt chấm trên 99 bản ghi mỗi kịch bản (0,994 cần ít nhất 154 mẫu, 0,996 cần 223). Bài đếm theo cửa sổ, nên đạt theo bản ghi chưa phải là tái lập bảng 8 |
 | Bảng 1, hình 5, 3.3.2, 3.4.2, 5.2 | Năm chỗ khác đã biết | Đang học lại (mục 4.28) |
+
+**Đính chính sau khi có log đầu tiên (mô hình seed 0):** xét điều kiện 4 theo điểm của chuỗi cũng chỉ nhận 1 luật, bằng cách cũ. Nhận định ban đầu, rằng lệch là do xét theo từng sự kiện, không đứng vững. Nếu chỉ dùng tần suất (điều kiện 1–3) thì có 136 luật, nên điều kiện 4 vẫn là chỗ loại gần hết luật, nhưng chưa rõ bài áp dụng nó thế nào để còn 13 %.
 
 **DeSFAM:** không thấy thêm chỗ nào dựng sai.
 
@@ -1323,6 +1325,8 @@ Code: [uscad_a57_readings.py](../scripts/analysis/uscad_a57_readings.py), [uscad
 - Mục III.C nói đưa PID, namespace và thời điểm vào đặc trưng. Bản DongTing đang dùng không có các trường này.
 
 **Sửa bộ lọc ([amendment 62](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-62.json), đang chạy):** nhận luật theo điểm của chuỗi, giữ khối 128 và 128 sự kiện kế tiếp; đọc lại từ điểm đã lưu của bốn mô hình, không học lại. Có đối chứng không dùng mô hình: mọi cửa sổ lọt qua bộ lọc đều là cảnh báo. Code: [uscad_a62_filter.py](../scripts/analysis/uscad_a62_filter.py).
+
+**Đơn vị chấm (chủ đồ án, 2/1, [amendment 63](../sentinel_pulse/protocol/baseline-comparison-v1-amendment-63.json)):** U-SCAD được xét theo **bản ghi**, như Pulse và các baseline khác; mốc là F1 0,961, không dùng nhãn. Bản đã sửa đạt ở cả bốn lần học (0,971; 0,985; 0,961; fastText 50: 0,975). Số theo cửa sổ vẫn ghi kèm nhưng không quyết định. Chỉ được viết "đạt F1 công bố khi chấm theo bản ghi", không viết "tái lập được bảng 8". Dùng bản nào làm baseline thì chờ sáu biến thể.
 
 ## 5. CHIDS
 
